@@ -1,5 +1,300 @@
 # BeamBeam recovery and master merge (2026-11-20)
 
+## Master merge completed — 29 November 2026 (current)
+
+Merge commit: `8e98d11e709eb471371a429f4955d82446a22f8c` on
+`codex/beambeam-recovery`, parents `924d62767` and `89288ced6`. Master ancestry
+verified, no conflicts or MERGE_HEAD remain. Pushed with user approval to
+origin/271-implement-interation-point-element; git ls-remote verifies full hash
+8e98d11e709eb471371a429f4955d82446a22f8c. Seven pending
+Markdown redirect edits remain unstaged; no unstaged source changes.
+
+Validation completed:
+
+- GCC15 RelWithDebInfo/SERIAL executable and all selected targets build.
+  Kokkos 5.2.0; local CMake IPPL pin
+  `78651d0ba01a831333bf515cf37c2349a2511135`. The old 3.5.0 pin cannot build
+  master's moving-source P3M API. No dependency patches or committed pin change.
+- All 13 focused CTest entries pass. Log:
+  `/tmp/pr300-master-merge-focused-ctest-20261129.log`. Includes emission,
+  field services, diagnostics and survivor deletion/H5 on 1/2 ranks, plus
+  Cartesian algorithms/components, multi-container handling and moments.
+- Additional full two-rank BeamBeam suite (22 cases) and moments suite (11)
+  pass: `/tmp/pr300-merge-{beambeam,moments}-n2.log`.
+- Track-12: 1501 steps, six electrons/six positrons retained; Experiment 3:
+  160 steps, 10,000 primary and 1,297 witnesses per species retained. Both
+  cases complete on 1/2 ranks with finite phase space and nonempty timing.dat.
+  All stored witness IDs persist; no duplicate or disappearing IDs.
+- Track-12 versus former one-rank run: identical IDs and clocks; maximum
+  position difference 1.953e-10 m, maximum momentum-component difference
+  4.429e-7 beta*gamma. No new acceptance tolerance inferred.
+- Experiment 3 versus former run: clock offset after emission reaches
+  7.818e-14 s. Merge retains master's scheduling and drops the branch's extra
+  post-emission selectDT. Strict equal-time comparison rejects these outputs;
+  do not claim unchanged trajectories from equal step numbers.
+- Cross-rank birth ID labels differ due the existing rank-strided allocator,
+  as previously documented; this is not renumbering within a history. Strict
+  same-ID cross-rank comparison intentionally rejects differing label sets.
+- Reproduction script: `sandbox/scripts/check_master_merge_20261129.py`.
+  Results: `sandbox/experiment-{2,3}/results/master-merge-20261129-n{1,2}`.
+  Summary: experiment-3 n1 `merge-validation.json`; detailed Track-12 baseline
+  differences: experiment-2 n1 `merge-former-n1-phase-space.csv`.
+- clang-format dry run and staged/final diff whitespace checks pass. No
+  tolerances changed. Prescribed AppleClang build_openmp is still blocked in
+  unchanged master LossDataSink comparator; no OpenMP/GPU validation claimed.
+
+Follow-up: identical-timestep Experiment 3 on 1/2 ranks has exact clocks,
+steps, IDs and emission counts; no interpolation. Maximum lab position
+difference 1.188817e-15 m and normalized momentum difference 2.203348e-13,
+consistent with roundoff. The old saved binary first reproduces the original
+reference bitwise. See [control, limits and reproduction](diagnostics/IDENTICAL_TIMESTEP_COMPARISON_20261129.md).
+No simulation-source changes or extra code commits. This supersedes the open
+clock-comparison question above, not the convergence/GPU limitations.
+
+Merge push complete; local branch and remote tip agree. No Lumi update or GPU
+run performed by this task. No additional code commit was made.
+User authorizes a dedicated commit and push of the PR300 notes. Unrelated work
+in the documents repository and pending source-checkout Markdown redirects
+remain separate.
+
+## Merge preparation record — 29 November 2026 (superseded)
+
+- User approved retaining only generic Tracker interaction hooks and adopting
+  master's moments API. Merge target: `89288ced694b96d0f50e71c69469f49ae57264e3`;
+  pre-merge branch HEAD: `924d62767`. No push authorized.
+- All five conflicts are resolved and staged. Seven pre-existing Markdown
+  redirects remain unstaged and must not enter the merge commit.
+- BeamBeam bounds use explicit `opalx::moments::compute(..., Moment::Bounds)`
+  snapshots. Removed obsolete cache-dirty APIs. Diagnostic metadata and H5
+  deletion regression now use the new moments API. Tracker retains master's
+  standard emission/source-plane ordering and moments/output schedule.
+- `build_openmp` fails in unchanged master `LossDataSink.h:224` with AppleClang's
+  `std::less<SetStatistics>` comparator. Log:
+  `/tmp/pr300-master-merge-build-20261129.log`.
+- Initial GCC build found stale local IPPL 3.5.0 incompatible with master's
+  moving-source P3M constructor. Reconfigured through normal CMake with
+  `-DIPPL_GIT_TAG=78651d0ba01a831333bf515cf37c2349a2511135` (current IPPL master).
+  No dependency source patches or repository CMake changes. Kokkos is 5.2.0.
+  Both local build directories use SERIAL, not OpenMP. GCC15 rebuild is running;
+  log `/tmp/pr300-master-merge-gcc-build-20261129.log`.
+- Fresh integration directories are `sandbox/experiment-{2,3}/results/` plus
+  `master-merge-20261129-n{1,2}`. Inputs copied from `cutoff-20261122-n1`, not
+  overwritten. Track-12: 1501 steps; full-population timed emission: 160 steps.
+- Next: finish GCC build, run focused CTest plus manual two-rank moments and
+  BeamBeam checks, run both integration cases on one/two ranks, compare by IDs,
+  review staged diff, then commit merge if validation succeeds. Do not push.
+
+## Earlier in-progress details
+
+User approves master's newmomentsAPI andgenericinteractionhook adaptation,
+complete merge+relevant1/2ranktests, NO PUSH. Startedgitmerge--no-commit--no-ff
+origin/master89288ced6 intoHEAD924d62767. Fiveconflictsresolvedinworkingfiles
+butnotyetstaged: .gitignore(masterversion), AlgorithmsCMake(dropdeleted
+DistributionMoments,keepElementInteraction), UtilitiesCMake(dropmasterdeleted
+.cpp,keepBeamBeamWindowAnimation), ParallelTracker.cpp/.h. Trackerkeepsmaster
+newmoments/output/standardemission/sourceplaneordering, retainsgeneric
+SelfField/AfterEmission/Diagnostics dispatch andorbitthreadercontext. Removed
+deferTrackerMoments andoldupdateAllParticleMoments; noBeamBeam-specificbranch.
+
+PortedbranchBeamBeamInteraction toexplicitMoment::Bounds snapshots, reusing
+persource/witnessboundssnapshotsfordiagnostics, removedcache-dirtycalls.
+Portedbranchfielddumpmetadata toMeanPosition andH5outputtomastermomentshelper;
+removedremainingbranchmarkMomentsDirtyinmarkAllParticlesInvalid andtests.
+Deletion/H5regression nowpassesoutputMoments() tomasterDataSink signature.
+Sourceheaders/units/fieldwindow/cutoff unchanged. Master'sreduction/APIchange
+canchangefloating-point/order; doNOTclaimbitwiseunchangedphysicsyet.
+
+build_openmp attemptedfirst perAGENTS; failsunchangedAppleClangLossDataSink.h
+std::less<SetStatistics> comparator whencompilingMonitor.cpp (samepriorblocker).
+Log/tmp/pr300-master-merge-build-20261129.log. GCC15/KokkosSERIALfallbackbuild
+runningopalxand12focusedtesttargets -j4; log
+/tmp/pr300-master-merge-gcc-build-20261129.log. NormalmasterCMake fetchesTPS
+KokkosKernels5.2 dependencies; noupstreammanualpatches. Needfinishbuild,
+fixonlybranchcompatibilityerrors, focusedCTest+manualMPI2 andTrack12/emission/
+loss smokes, reviewmasterdelta, stageonlymergepaths(not7pendingMDredirects),
+commitmergeaftervalidation, NO PUSH. CurrentMERGE_HEAD present. Noautostash.
+
+## Upstream master merge — 29 November 2026 (preview; awaiting Tracker permission)
+
+User requests merge upstreammaster. ReadAGENTS andopalx-git-cli. Currentbranch
+codex/beambeam-recovery at924d62767, trackingorigin/271-implement-interation-point-element.
+Onlyoriginremote exists, git@github.com:OPALX-project/OPALX.git; fetchedorigin.
+Latestorigin/master89288ced694b96d0f50e71c69469f49ae57264e3(PR698COFhousekeeping).
+Pending7trackedMarkdownredirectedits anduntrackedAGENTS/HANDOFF/PYTHONinventory/
+PDFpreserved; noautostash/reset/checkout/merge/pushperformed. Masterdoesnot
+modifythose7dirtypaths, so theyneednotbestashed orincludedinmergecommit.
+
+Ran gitmerge-tree--write-tree--name-only HEADorigin/master only. Previewtree
+04e78af4a561dbea5bb559d586f264b2bdbbb4b7, savedstdout
+/tmp/pr300-master-merge-preview-20261129.txt. Fiveconflicts: .gitignore,
+src/Algorithms/{CMakeLists.txt,ParallelTracker.cpp,ParallelTracker.h},
+src/Utilities/CMakeLists.txt. No workingtreeconflictmarkers orMERGE_HEAD.
+
+MasterreplacedcachedDistributionMoments/updateAllParticleMoments with new
+Moments API, removeddeferFFT2D5Moments/deferTrackerMoments scheduling and
+changed computeSpaceChargeFields() signature. Conflicts overlapbranchgeneric
+SelfField/AfterEmission hooks andsource-plane/timestepordering. Blindtheirs
+woulddrop essentialnewbornwitnessgathering; blindourswouldrestoredeletedAPIs.
+BeamBeamInteraction also stillcalls calcBeamParameters(), requiringadapter
+updates tonewMoments API. CMake shouldremove master-deletedDistributionMoments,
+ArithmeticError/CLRangeError entries while retainingbranchElementInteraction
+andBeamBeamWindowAnimation files. .gitignore masterwins (sandboxignore/TPSdocs).
+
+Standinguserpolicy: masterwins; askpermission beforealteringmaster, especially
+Tracker. Requestnarrowpermissiontoadapt/retain genericinteractiondispatch in
+ParallelTracker.cpp/.h whilekeepingmasternewmoments/output/standardtracking
+semantics; noBeamBeam-specificTrackerbranch. Afterapproval: actualmerge,
+minimalbranchcompatibilityport, focusedCPU/MPI tests andsmokes, diffreview;
+mergecommitonly, nopushunlessrequested. No testsrunyet becausecheckoutnotmerged.
+
+## Deferred proposal: COLLISION with REPEATS — 22 November 2026
+
+Saved at the user's request for later discussion. This is a design proposal,
+not an implemented feature or an approved public API change.
+
+| Proposed COLLISION | REPEATS | Interpretation |
+| --- | ---: | --- |
+| FALSE | 0 | Single primary |
+| FALSE | K > 0 | Primary plus 2K translated, co-moving neighbors |
+| TRUE | 0 | Physical primary plus one reflected, counter-propagating primary |
+| TRUE | K > 0 | Reject initially; colliding bunch trains need separate validation |
+
+Reuse the neighboring-bunch configuration/solver infrastructure, charge
+deposition, mesh/MPI distribution and gathering. For collision mode, dispatch
+to the existing BeamBeam reflection and opposite-longitudinal-velocity field
+composition, not the translated-copy Green kernel unchanged. Preserve one
+primary Poisson solve plus field reflection/accumulation; no automatic solve
+count or performance improvement is claimed.
+
+Keep geometry, activation and completion in BeamBeamInteraction, with the IP
+exclusively at the placed element midpoint and generic Tracker dispatch.
+Prefer a collision policy supplied by the element/interaction to the existing
+field-composition layer. If COLLISION is exposed on FIELDSOLVER, require the
+BeamBeam context; it must not introduce a second IP or independent lifecycle.
+The flag's placement is still to be decided.
+
+The physics distinction must remain explicit: translated neighbors share the
+source boost/current direction; the opposing primary requires reversed pz and
+the corresponding magnetic-field sign. For symmetric head-on beams, off-axis
+in the IP plane, transverse E adds while B cancels. Any future integration
+must preserve these symmetry checks and manufactured/Track-12 comparisons.
+Colliding trains would additionally require lifecycle/window validation for
+later neighboring-bunch encounters. No code changes, commit or push for this note.
+
+## Master neighboring-bunch reuse audit — 22 November 2026
+
+User asks check masterneighborbunch support anddiscussreuse; noimplementation
+authorized. ReadAGENTS andopalx-git-cli; gitfetchorigin only, nocheckout/merge.
+Latestorigin/master c20fbbdce. Featuremerge438751675(PR683,sns-1to1-repeats)
+isalreadyancestorofourHEAD924d62767 viaearliermastermerge. Sourceinterfaces
+FieldSolverCmd.cpp92..102 REPEATS/REPEAT_SPACING; Open/P3MPoisson adapters
+andrepeatconfig areidenticaltomaster. SpaceChargeConfig testpasses locally.
+
+REPEATS=K adds2K translatedidenticalfieldcopies±ka alongz, usingoneconvolution;
+REPEATS1means3bunchestotal, not2. Positivefinitefixedlabspacing, gamma*spacing
+perbinnedsolve, OPEN/P3M allopenBC, noDirichletplane. Noadditionaltracked
+particles/independentprimarybeams created. IPPL addRepeatedKernels summedGreen
+hasnoseparatecopyvelocity; totalE isLorentzcomposedwithsamebinboost. BeamBeam
+needsonez-reflectedsamechargeprimarywithreversedpz andcorrectBsign, dynamic
+separationthrough0, notsymmetricco-movingtranslations. OffaxisatIP foridentical
+head-onroundbeams, Etransverseadds butB cancels; co-movingcopieswouldaddB.
+ThusREPEATS cannotdirectlyreplaceBeamBeammirror andshouldstay0 forcurrent
+two-primary model. Alreadyoneprimarysolve+fieldmirror meansnoautomatic
+solve-countsaving. Varyingrepeatspacing wouldrebuildGreenkernel; no performance
+benefit established. Futuretwo-bunch-trainapproximationcouldcombineco-moving
+repeatfield+opposingreflection butmustvalidateE/B/currentparity andextend
+windowactivation/completion/cutoffforneighborencounters; currentlifecycleonly
+trackscentralprimaryexit. Couldreusegenericconfig/adapters/kernelinfrastructure
+withoutTracker-specificlogic; independentbuncheswouldneedseparatesourceboosts.
+No dependency/source/docrelocationchanges, no commit/push. Onlythishandoffupdated;
+priorMarkdownredirectdirtywork preserved.
+
+## Header repair committed and pushed — 22 November 2026
+
+User authorized commit/push. Created and pushed924d62767 to
+origin/271-implement-interation-point-element:
+fix(distribution): recognize unit-annotated emitted-file headers.
+Exactly6files: parser.cpp/.h, Distributiontest/CMake, diagnosticrunner/.gitignore.
+FinalsixCTestentries/format/diffcheckpass. No input/reference/tolerancechanges.
+Unrelateddocumentationrelocationedits/source redirects remainuncommitted;
+opalx-documents repository notcommitted/pushed. Earlierno-commitinstructions
+below recordpreviousauthorization, superseded for thiscodecommitonly.
+
+## Header repair — 22 November 2026 (completed, uncommitted)
+
+FINAL: parser strips balancedunitannotations beforemapping and rejects actual
+duplicatecolumns evenincommentheaders(noaccidentallegacyfallback). Fournewtests;
+14-test suite passesn1/n2. SixrelevantCTestentries pass. All3exactCIcasesfrom
+testrevision8fdc450 complete on1/2ranks, finiteSDDS, finalcounts4096/4096/4083.
+Finalrunlabelrepaired-final; runnerhascanonicalheadercontrolandcomparemode.
+OldP3Mexecutable5ce041a6...withcanonicalheader givesall98savedsametimes and
+identicalphysicsmetricsn1; n2roundoffonly(maxenergy3.55e-15,rms_ps4.58e-16).
+P3Mfinalreference discrepancy~.017rms_ps thereforepredatesrepair; doNOTclaim
+remoteCIavg/lastcomparatorpassed (localreportfinaldifferencesonly). AppleClang
+build_openmpfailsunchangedLossDataSink std::less<SetStatistics>; validations
+useGCC15.2/KokkosSERIAL+MPI, notOpenMP. No newkernels/units/tolerances/refs changed.
+See diagnostics/EMITTED_HEADER_REPAIR_20261122.md forreprotable/provenance.
+Finalformat/diffreviewpass. UserNOcommit/push respected; previousdocumentation
+relocationedits preserved. Belowentriesrecordintermediatestate, notremainingwork.
+
+User explicitly authorizes repair+regressions+1/2rank affected-case reruns;
+NO commit/push. Changed only EmittedFromFile.cpp/.h and Distribution test/CMake
+plus new reproducible sandbox/header-parser-regression-20261122/run.py.
+Balanced bracket annotations removed before column-name mapping; repeated unit
+labels no longer look like duplicate columns. Actual duplicate names still
+reject. No changes to legacy row/time/bin semantics, explicit birth mapping,
+tracking/field kernels, tolerances, device movement or MPI order. Doc redirects
+from prior task remain dirty and must not be mistaken for changes from repair.
+
+Three new tests cover annotation count/comment matrix, reordered explicit
+timed mapping/first-step phase space, and malformed/duplicate rejection.
+Red phase: both new valid-format tests fail on oldparser. Rebuilt GCC parser:
+13emissiontests pass n1; new persistent MPI2 registration/fullsuite passes.
+Six relevantCTest entries pass (Emitted n1/n2, FromFile, fieldservicesn1/n2,
+witnessdeletionMPI2), using PRTE oversubscribe/no-binding runtime options.
+Existing build_openmp also attempted; currently rebuilding its dependencies.
+GCC build_gcc is KokkosSERIAL; do not label these results OpenMP validation.
+
+Obtained exact regression-tests-x revision8fdc4502e2cac74f0bd13ba871d2a5023d80a59a
+via GitHub codeload archive /tmp/pr300-tests-8fdc450.tar.gz. Did not update
+older local regression checkout (dirty unrelated folders). Extracted only3
+affected fixtures under sandbox/header-parser-regression-20261122/fixtures/.
+New runner executes original decks/rows unchanged on1and2ranks,--info4,OMP1,
+records hashes/finiteSDDS/finalreference differences (NOT remoteCI comparator).
+Running label repaired-gcc, log /tmp/pr300-header-cases.log; perrunoutputs in
+sandbox/header-parser-regression-20261122/runs/repaired-gcc/n{1,2}/CASE.
+SeparateSwissFEL rms_ps failure not partofheaderfix. HTTP attempt toobtain
+remoteCI run_suite.py returned404; no tolerance/acceptance change inferred.
+Next: finish6fullcases, inspect reference differences, validate build_openmp
+result, formatting/diff, finalstate and docs. No commit or push.
+
+## Header autodetection regression — 22 November 2026 (diagnosed)
+
+User reports regression dashboard run20261122-071950-1914/cpu-zen2-openmp,
+code4231c717f/tests8fdc450. Fetched actualstaticrunJSON via dashboardapp.js
+observeddata/runs route (webreader couldnotloadSPA). All149unittests pass;
+threecases abort156 at EmittedFromFile::readFile aftercountline:
+AWAGun-1-emittedfromfile, AWAGun-binned-p3m-emittedfromfile, Dist-emittedfromfile.
+Their count+uncommented legacyunitheader has repeated [m]/gamma] tokens;
+parseHeader inserts everywhitespace token inuniquename map and rejects
+duplicates, so expectHeaderAfterN rejects validlegacyheader. Existingunittest
+covers annotatedCOMMENT withoutcount, not thisactualcombination. SwissFEL
+booster completes butfailsrms_ps: separate numericalfailure, notheaderparse.
+
+Reproduced with actual Dist-emittedfromfile deckand4096rowfixture copiedfrom
+/Users/adelmann/git/regression-tests-x/RegressionTests/Dist-emittedfromfile.
+Scratch /tmp/opalx-pr300-header-MKs7Fp/{original,canonical,original-mpi2,canonical-mpi2}.
+Existingbuild_gcc/src/opalx, mpiexec--oversubscribe--bind-to none, --info4,
+coresdisabled. Original exits156 on1and2ranks. Change ONLYsecondline to
+canonicallegacyheader x px y py t pz bin ->completesexit0 on1and2ranks.
+Particle rows anddeckunchanged. Logs retainedinscratchdirs. No source/test
+or originalregressionfixture changes; previousdocumentationrelocationdirty
+state preserved. No commit/push. Nextproposedrepair: accept unit-annotated
+legacyheaders with/withoutcount/comment whilepreserving legacycolumn/time/bin
+semantics and strict explicitseven-column spacetime mapping. Addrealfixture
+regressions, retaininvalid/duplicateactualcolumnrejection, rerun3affectedcases
+andexplicitTrack12/emissiontests on1and2ranks. Implementationnotyetstarted.
+
 ## Current handoff — PR #300, 22 November 2026
 
 The maintained notes now live in `/Users/adelmann/git/opalx-documents/prs/300`.

@@ -1,6 +1,6 @@
 # PR #300 — BeamBeam interaction and validation
 
-Updated: 22 November 2026. This directory is the maintained Markdown record for
+Updated: 29 November 2026. This directory is the maintained Markdown record for
 [OPALX PR #300](https://github.com/OPALX-project/OPALX/pull/300).
 Update these notes here; the former paths contain redirects rather than copies.
 
@@ -11,6 +11,31 @@ Code: `/Users/adelmann/git/opalx-beambeam`, local branch
 Commit `4231c717f`, `fix(beambeam): cut off witness fields outside the longitudinal solve window`,
 has been pushed. Code, inputs, scripts, raw data, figures and the LaTeX manuscript
 remain in the source checkout. This relocation changes documentation only.
+
+Pushed follow-up `924d62767`: the legacy emitted-file header compatibility repair
+is implemented. Both legacy and explicit timed formats pass the 14-test emission
+suite on 1/2 ranks; the three affected CI cases complete on 1/2 ranks without
+changing their inputs. The P3M stored-reference discrepancy also occurs with
+the old parser. See [header repair and validation](diagnostics/EMITTED_HEADER_REPAIR_20261122.md)
+for exact scope, controls and the unrelated local OpenMP build blocker.
+
+Pushed merge `8e98d11e7` incorporates master `89288ced6` using its new moments
+API and standard tracking/output schedule, retaining generic interaction hooks.
+Remote branch `271-implement-interation-point-element` is verified at this hash.
+GCC15/SERIAL validation passes all 13 focused CTest entries,
+additional two-rank BeamBeam/moments suites, and Track-12/full-population timed
+emission on 1/2 ranks. The AppleClang build remains blocked by unchanged master
+`LossDataSink.h:224`. Track-12 differs from the former one-rank result by at most
+0.196 nm in stored moving-frame coordinates; Experiment 3 has a 78.2 fs post-emission clock offset, so equal-step
+outputs are not equal-time comparisons. See [merge validation](HANDOFF.md).
+
+The [identical-timestep control](diagnostics/IDENTICAL_TIMESTEP_COMPARISON_20261129.md)
+isolates that offset: old and merged Experiment 3 use the same 921.823140 fs
+timestep for 160 steps. On both 1/2 ranks, clocks, steps, IDs and emission counts
+match exactly, without interpolation. Maximum lab-frame trajectory differences
+are 1.19e-15 m and 2.20e-13 in momentum divided by mc, consistent with roundoff.
+The previous micrometre-scale discrepancy disappears for this case; this is
+not a timestep/mesh convergence result.
 
 Only primary container 0 deposits charge. Passive electron/positron witnesses
 sample the physical-plus-mirrored primary field. The IP is the element midpoint.
@@ -71,6 +96,11 @@ not a measured GPU primary history.
 Next: define the intended primary waist/correlations at the IP; separately
 control source preparation and witness birth timing; then establish mesh,
 timestep and force-window convergence with the full timed CAIN population.
+
+Deferred design option: `COLLISION=TRUE, REPEATS=0` could select our two-primary
+model through shared solver infrastructure, retaining reflection and separate
+velocity-dependent field composition. Flag placement and implementation are
+not decided. See the [saved proposal](HANDOFF.md#deferred-proposal-collision-with-repeats--22-november-2026).
 
 ## Document inventory and former paths
 
