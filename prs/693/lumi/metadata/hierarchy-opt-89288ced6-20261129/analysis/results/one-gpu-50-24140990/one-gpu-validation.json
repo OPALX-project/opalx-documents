@@ -1,0 +1,647 @@
+{
+  "status": "PASS",
+  "job": 24140990,
+  "emittance": 50,
+  "requested_mpi_ranks": 1,
+  "requested_gpus": 1,
+  "tolerances": {
+    "phase_mean_abs_rad": 0.05,
+    "phase_sigma_rad": [
+      0.06,
+      0.22
+    ],
+    "sigma_E_MeV": [
+      0.54,
+      0.66
+    ],
+    "sigma_s_m": [
+      1.35,
+      1.65
+    ],
+    "fitted_voltage_kV": [
+      51.0,
+      69.0
+    ],
+    "centroid_E_abs_MeV": 0.03,
+    "centroid_s_abs_m": 0.1,
+    "voltage_standard_error_max_kV": 1.0
+  },
+  "binary_sha256": "2b431d7d5c1536af516df77df537fe13a8728b222961951907ac8524a8195793",
+  "result": {
+    "emittance": 50,
+    "job": 24140990,
+    "run": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/hierarchy-opt-89288ced6-20261129/emittance-50/outputs/smok-24140990",
+    "status": "PASS",
+    "final_particles": 131072,
+    "lost_particles": 0,
+    "final_time_s": 4.570800000002178e-07,
+    "stats": {
+      "rows": 22854,
+      "minimum_particles": 131072,
+      "maximum_particles": 131072
+    },
+    "station_crossings": {
+      "0": 196608,
+      "1": 262144,
+      "2": 196726,
+      "3": 131072,
+      "4": 131072,
+      "5": 131072,
+      "6": 131072,
+      "7": 131072
+    },
+    "initial_longitudinal": {
+      "n": 131072,
+      "mean_s_m": 5.413541756820503e-08,
+      "sigma_s_m": 1.4991990297527558,
+      "mean_dE_MeV": 5.421010862427522e-19,
+      "sigma_E_MeV": 0.6,
+      "correlation_s_E": 0.0019410483476960236,
+      "max_abs_dE_MeV": 2.376010239171116
+    },
+    "turn1_longitudinal": {
+      "n": 131072,
+      "mean_s_m": 3.087668511877928e-05,
+      "sigma_s_m": 1.4990834617436142,
+      "mean_dE_MeV": 0.00014297921933226904,
+      "sigma_E_MeV": 0.6000791630882372,
+      "correlation_s_E": -0.0009297453148933915,
+      "max_abs_dE_MeV": 2.3836591311761595
+    },
+    "rf_gaps": [
+      {
+        "gap": 0,
+        "crossings": 262088,
+        "particles": 131072,
+        "phase_mean_rad": -1.1739121509531087e-05,
+        "phase_sigma_rad": 0.1316696972764313,
+        "fitted_voltage_kV": 59.3333891889287,
+        "standard_error_kV": 0.0703279688640646,
+        "mean_interval_work_keV": 0.19459513119652755,
+        "fit_R_squared": 0.8444908085900631,
+        "interval_stations": [
+          0,
+          1
+        ],
+        "upstream_reference_turn": 1,
+        "interval_time_order_verified": true
+      },
+      {
+        "gap": 1,
+        "crossings": 131072,
+        "particles": 131072,
+        "phase_mean_rad": -1.7041021428032107e-05,
+        "phase_sigma_rad": 0.13167761856405089,
+        "fitted_voltage_kV": 60.22863384133135,
+        "standard_error_kV": 0.07565518448397737,
+        "mean_interval_work_keV": -0.03193973519588052,
+        "fit_R_squared": 0.8286298299490972,
+        "interval_stations": [
+          4,
+          5
+        ],
+        "upstream_reference_turn": 0,
+        "interval_time_order_verified": true
+      }
+    ],
+    "timing": {
+      "file": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/hierarchy-opt-89288ced6-20261129/emittance-50/outputs/smok-24140990/timing.dat",
+      "main_wall_s": 1327.0,
+      "ranks": 1,
+      "timers": {
+        "mainTimer": {
+          "ranks": 1,
+          "wall_total_s": 1327.0,
+          "wall_max_s": 1327.0,
+          "wall_min_s": 1327.0,
+          "wall_avg_s": 1327.0
+        },
+        "H5 open close": {
+          "ranks": 1,
+          "wall_max_s": 0.132,
+          "wall_min_s": 0.132,
+          "wall_avg_s": 0.132
+        },
+        "H5 total step": {
+          "ranks": 1,
+          "wall_max_s": 0.02691,
+          "wall_min_s": 0.02691,
+          "wall_avg_s": 0.02691
+        },
+        "H5 step header": {
+          "ranks": 1,
+          "wall_max_s": 0.0003739,
+          "wall_min_s": 0.0003739,
+          "wall_avg_s": 0.0003739
+        },
+        "H5 device host copy": {
+          "ranks": 1,
+          "wall_max_s": 0.0009003,
+          "wall_min_s": 0.0009003,
+          "wall_avg_s": 0.0009003
+        },
+        "H5 dataset write": {
+          "ranks": 1,
+          "wall_max_s": 0.01305,
+          "wall_min_s": 0.01305,
+          "wall_avg_s": 0.01305
+        },
+        "Write Stat": {
+          "ranks": 1,
+          "wall_max_s": 2.551,
+          "wall_min_s": 2.551,
+          "wall_avg_s": 2.551
+        },
+        "samplingTime": {
+          "ranks": 1,
+          "wall_max_s": 0.1245,
+          "wall_min_s": 0.1245,
+          "wall_avg_s": 0.1245
+        },
+        "2D5 Initialize": {
+          "ranks": 1,
+          "wall_max_s": 0.09113,
+          "wall_min_s": 0.09113,
+          "wall_avg_s": 0.09113
+        },
+        "2D5 Warmup": {
+          "ranks": 1,
+          "wall_max_s": 6.269,
+          "wall_min_s": 6.269,
+          "wall_avg_s": 6.269
+        },
+        "2D5 Plan": {
+          "ranks": 1,
+          "wall_max_s": 20.17,
+          "wall_min_s": 20.17,
+          "wall_avg_s": 20.17
+        },
+        "2D5 Green Init": {
+          "ranks": 1,
+          "wall_max_s": 0.0003494,
+          "wall_min_s": 0.0003494,
+          "wall_avg_s": 0.0003494
+        },
+        "2D5 First Solve": {
+          "ranks": 1,
+          "wall_max_s": 0.02426,
+          "wall_min_s": 0.02426,
+          "wall_avg_s": 0.02426
+        },
+        "2D5 Solve": {
+          "ranks": 1,
+          "wall_max_s": 141.5,
+          "wall_min_s": 141.5,
+          "wall_avg_s": 141.5
+        },
+        "2D5 Geometry": {
+          "ranks": 1,
+          "wall_max_s": 26.06,
+          "wall_min_s": 26.06,
+          "wall_avg_s": 26.06
+        },
+        "2D5 Migration": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "2D5 Scatter": {
+          "ranks": 1,
+          "wall_max_s": 13.41,
+          "wall_min_s": 13.41,
+          "wall_avg_s": 13.41
+        },
+        "2D5 Rho Halo": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "2D5 Poisson": {
+          "ranks": 1,
+          "wall_max_s": 93.26,
+          "wall_min_s": 93.26,
+          "wall_avg_s": 93.26
+        },
+        "2D5 Line density": {
+          "ranks": 1,
+          "wall_max_s": 0.6332,
+          "wall_min_s": 0.6332,
+          "wall_avg_s": 0.6332
+        },
+        "2D5 E Halo": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "2D5 Gather": {
+          "ranks": 1,
+          "wall_max_s": 4.761,
+          "wall_min_s": 4.761,
+          "wall_avg_s": 4.761
+        },
+        "2D5 Pack": {
+          "ranks": 1,
+          "wall_max_s": 8.923,
+          "wall_min_s": 8.923,
+          "wall_avg_s": 8.923
+        },
+        "2D5 FFT Rho": {
+          "ranks": 1,
+          "wall_max_s": 15.99,
+          "wall_min_s": 15.99,
+          "wall_avg_s": 15.99
+        },
+        "2D5 Convolution": {
+          "ranks": 1,
+          "wall_max_s": 4.387,
+          "wall_min_s": 4.387,
+          "wall_avg_s": 4.387
+        },
+        "2D5 FFT Back": {
+          "ranks": 1,
+          "wall_max_s": 16.34,
+          "wall_min_s": 16.34,
+          "wall_avg_s": 16.34
+        },
+        "2D5 Extract": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "2D5 Field": {
+          "ranks": 1,
+          "wall_max_s": 6.734,
+          "wall_min_s": 6.734,
+          "wall_avg_s": 6.734
+        },
+        "2D5 Path Transform": {
+          "ranks": 1,
+          "wall_max_s": 0.9149,
+          "wall_min_s": 0.9149,
+          "wall_avg_s": 0.9149
+        },
+        "2D5 Segments": {
+          "ranks": 1,
+          "wall_max_s": 0.5321,
+          "wall_min_s": 0.5321,
+          "wall_avg_s": 0.5321
+        },
+        "2D5 Hierarchy": {
+          "ranks": 1,
+          "wall_max_s": 3.993,
+          "wall_min_s": 3.993,
+          "wall_avg_s": 3.993
+        },
+        "2D5 Project First": {
+          "ranks": 1,
+          "wall_max_s": 21.39,
+          "wall_min_s": 21.39,
+          "wall_avg_s": 21.39
+        },
+        "2D5 Project Post": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "computeMoments": {
+          "ranks": 1,
+          "wall_max_s": 14.5,
+          "wall_min_s": 14.5,
+          "wall_avg_s": 14.5
+        },
+        "TIntegration1": {
+          "ranks": 1,
+          "wall_max_s": 1.255,
+          "wall_min_s": 1.255,
+          "wall_avg_s": 1.255
+        },
+        "TIntegration2": {
+          "ranks": 1,
+          "wall_max_s": 2.34,
+          "wall_min_s": 2.34,
+          "wall_avg_s": 2.34
+        },
+        "External field eval": {
+          "ranks": 1,
+          "wall_max_s": 1007.0,
+          "wall_min_s": 1007.0,
+          "wall_avg_s": 1007.0
+        },
+        "OrbThreader": {
+          "ranks": 1,
+          "wall_max_s": 1.134,
+          "wall_min_s": 1.134,
+          "wall_avg_s": 1.134
+        },
+        "OT reference": {
+          "ranks": 1,
+          "wall_max_s": 1.116,
+          "wall_min_s": 1.116,
+          "wall_avg_s": 1.116
+        },
+        "OT output": {
+          "ranks": 1,
+          "wall_max_s": 0.0153,
+          "wall_min_s": 0.0153,
+          "wall_avg_s": 0.0153
+        }
+      },
+      "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+      "nominal_turns": 1.2500481521083027,
+      "wall_s_per_turn": 1061.55910695273,
+      "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+    }
+  },
+  "reference_job": 24139066,
+  "timing_comparison": [
+    {
+      "timer": "mainTimer",
+      "two_gpu_s_per_turn": 1063.9590145042432,
+      "one_gpu_s_per_turn": 1061.55910695273,
+      "two_over_one_ratio": 1.0022607385079125
+    },
+    {
+      "timer": "H5 open close",
+      "two_gpu_s_per_turn": 0.02835090787521081,
+      "one_gpu_s_per_turn": 0.10559593226658655,
+      "two_over_one_ratio": 0.2684848484848485
+    },
+    {
+      "timer": "H5 total step",
+      "two_gpu_s_per_turn": 0.021479172586044308,
+      "one_gpu_s_per_turn": 0.021527170737074573,
+      "two_over_one_ratio": 0.9977703455964326
+    },
+    {
+      "timer": "H5 step header",
+      "two_gpu_s_per_turn": 0.00031918770435127296,
+      "one_gpu_s_per_turn": 0.00029910847783694473,
+      "two_over_one_ratio": 1.067130248729607
+    },
+    {
+      "timer": "H5 device host copy",
+      "two_gpu_s_per_turn": 0.0007242121021283394,
+      "one_gpu_s_per_turn": 0.0007202122562091505,
+      "two_over_one_ratio": 1.005553704320782
+    },
+    {
+      "timer": "H5 dataset write",
+      "two_gpu_s_per_turn": 0.01430344900701945,
+      "one_gpu_s_per_turn": 0.010439597849082988,
+      "two_over_one_ratio": 1.3701149425287356
+    },
+    {
+      "timer": "Write Stat",
+      "two_gpu_s_per_turn": 2.6022997550242883,
+      "one_gpu_s_per_turn": 2.040721387970169,
+      "two_over_one_ratio": 1.275186201489612
+    },
+    {
+      "timer": "samplingTime",
+      "two_gpu_s_per_turn": 0.06195761328823582,
+      "one_gpu_s_per_turn": 0.09959616338780322,
+      "two_over_one_ratio": 0.6220883534136546
+    },
+    {
+      "timer": "2D5 Initialize",
+      "two_gpu_s_per_turn": 0.07270119942717716,
+      "one_gpu_s_per_turn": 0.07290119172313661,
+      "two_over_one_ratio": 0.9972566663008888
+    },
+    {
+      "timer": "2D5 Warmup",
+      "two_gpu_s_per_turn": 4.942209617749786,
+      "one_gpu_s_per_turn": 5.015006813479023,
+      "two_over_one_ratio": 0.9854841282501197
+    },
+    {
+      "timer": "2D5 Plan",
+      "two_gpu_s_per_turn": 11.695549467708297,
+      "one_gpu_s_per_turn": 16.13537843800796,
+      "two_over_one_ratio": 0.724838869608329
+    },
+    {
+      "timer": "2D5 Green Init",
+      "two_gpu_s_per_turn": 0.006454151375203184,
+      "one_gpu_s_per_turn": 0.00027950923283291923,
+      "two_over_one_ratio": 23.091013165426446
+    },
+    {
+      "timer": "2D5 First Solve",
+      "two_gpu_s_per_turn": 0.13175492457808186,
+      "one_gpu_s_per_turn": 0.019407252399904467,
+      "two_over_one_ratio": 6.788953009068425
+    },
+    {
+      "timer": "2D5 Solve",
+      "two_gpu_s_per_turn": 175.19325126047312,
+      "one_gpu_s_per_turn": 113.19563951304542,
+      "two_over_one_ratio": 1.547703180212014
+    },
+    {
+      "timer": "2D5 Geometry",
+      "two_gpu_s_per_turn": 16.151377821684715,
+      "one_gpu_s_per_turn": 20.847196930812462,
+      "two_over_one_ratio": 0.7747505755947814
+    },
+    {
+      "timer": "2D5 Migration",
+      "two_gpu_s_per_turn": 30.390829293997143,
+      "one_gpu_s_per_turn": 0.0,
+      "two_over_one_ratio": null
+    },
+    {
+      "timer": "2D5 Scatter",
+      "two_gpu_s_per_turn": 43.622319594673975,
+      "one_gpu_s_per_turn": 10.727586755264587,
+      "two_over_one_ratio": 4.066368381804624
+    },
+    {
+      "timer": "2D5 Rho Halo",
+      "two_gpu_s_per_turn": 24.04707366616357,
+      "one_gpu_s_per_turn": 0.0,
+      "two_over_one_ratio": null
+    },
+    {
+      "timer": "2D5 Poisson",
+      "two_gpu_s_per_turn": 86.63666260963123,
+      "one_gpu_s_per_turn": 74.60512608471107,
+      "two_over_one_ratio": 1.1612695689470296
+    },
+    {
+      "timer": "2D5 Line density",
+      "two_gpu_s_per_turn": 0.5300595812109109,
+      "one_gpu_s_per_turn": 0.5065404872060802,
+      "two_over_one_ratio": 1.0464308275426406
+    },
+    {
+      "timer": "2D5 E Halo",
+      "two_gpu_s_per_turn": 52.4299803087279,
+      "one_gpu_s_per_turn": 0.0,
+      "two_over_one_ratio": null
+    },
+    {
+      "timer": "2D5 Gather",
+      "two_gpu_s_per_turn": 3.8478517742597065,
+      "one_gpu_s_per_turn": 3.8086532842516556,
+      "two_over_one_ratio": 1.0102919554715395
+    },
+    {
+      "timer": "2D5 Pack",
+      "two_gpu_s_per_turn": 4.062243515528231,
+      "one_gpu_s_per_turn": 7.138125027384483,
+      "two_over_one_ratio": 0.5690911128544213
+    },
+    {
+      "timer": "2D5 FFT Rho",
+      "two_gpu_s_per_turn": 7.431713717852946,
+      "one_gpu_s_per_turn": 12.791507249566052,
+      "two_over_one_ratio": 0.5809881175734833
+    },
+    {
+      "timer": "2D5 Convolution",
+      "two_gpu_s_per_turn": 2.0583207100145997,
+      "one_gpu_s_per_turn": 3.5094648094963268,
+      "two_over_one_ratio": 0.5865055846820151
+    },
+    {
+      "timer": "2D5 FFT Back",
+      "two_gpu_s_per_turn": 7.556508910531639,
+      "one_gpu_s_per_turn": 13.071496463909273,
+      "two_over_one_ratio": 0.5780905752753978
+    },
+    {
+      "timer": "2D5 Extract",
+      "two_gpu_s_per_turn": 0.0,
+      "one_gpu_s_per_turn": 0.0,
+      "two_over_one_ratio": null
+    },
+    {
+      "timer": "2D5 Field",
+      "two_gpu_s_per_turn": 3.1606782453430564,
+      "one_gpu_s_per_turn": 5.386992483963589,
+      "two_over_one_ratio": 0.5867240867240867
+    },
+    {
+      "timer": "2D5 Path Transform",
+      "two_gpu_s_per_turn": 0.7194122870253127,
+      "one_gpu_s_per_turn": 0.7318918062931821,
+      "two_over_one_ratio": 0.9829489561700732
+    },
+    {
+      "timer": "2D5 Segments",
+      "two_gpu_s_per_turn": 0.4081442775940337,
+      "one_gpu_s_per_turn": 0.4256636027200811,
+      "two_over_one_ratio": 0.9588423228716405
+    },
+    {
+      "timer": "2D5 Hierarchy",
+      "two_gpu_s_per_turn": 3.3614705104863383,
+      "one_gpu_s_per_turn": 3.194276951064243,
+      "two_over_one_ratio": 1.0523415977961432
+    },
+    {
+      "timer": "2D5 Project First",
+      "two_gpu_s_per_turn": 6.73254065117873,
+      "one_gpu_s_per_turn": 17.111340842290048,
+      "two_over_one_ratio": 0.3934548854604955
+    },
+    {
+      "timer": "2D5 Project Post",
+      "two_gpu_s_per_turn": 5.544586413179632,
+      "one_gpu_s_per_turn": 0.0,
+      "two_over_one_ratio": null
+    },
+    {
+      "timer": "computeMoments",
+      "two_gpu_s_per_turn": 415.34400024857376,
+      "one_gpu_s_per_turn": 11.599553165647764,
+      "two_over_one_ratio": 35.806896551724144
+    },
+    {
+      "timer": "TIntegration1",
+      "two_gpu_s_per_turn": 1.4191453321282161,
+      "one_gpu_s_per_turn": 1.00396132571641,
+      "two_over_one_ratio": 1.4135458167330677
+    },
+    {
+      "timer": "TIntegration2",
+      "two_gpu_s_per_turn": 27.062957489231987,
+      "one_gpu_s_per_turn": 1.8719278901803977,
+      "two_over_one_ratio": 14.457264957264956
+    },
+    {
+      "timer": "External field eval",
+      "two_gpu_s_per_turn": 729.8918833335875,
+      "one_gpu_s_per_turn": 805.5689681246413,
+      "two_over_one_ratio": 0.9060575968222442
+    },
+    {
+      "timer": "OrbThreader",
+      "two_gpu_s_per_turn": 0.8951655167144723,
+      "one_gpu_s_per_turn": 0.9071650544720389,
+      "two_over_one_ratio": 0.9867724867724869
+    },
+    {
+      "timer": "OT reference",
+      "two_gpu_s_per_turn": 0.8815660405892302,
+      "one_gpu_s_per_turn": 0.892765609162959,
+      "two_over_one_ratio": 0.9874551971326165
+    },
+    {
+      "timer": "OT output",
+      "two_gpu_s_per_turn": 0.012359523890293652,
+      "one_gpu_s_per_turn": 0.012239528512717986,
+      "two_over_one_ratio": 1.0098039215686274
+    }
+  ],
+  "longitudinal_comparison": [
+    {
+      "metric": "n",
+      "two_gpu": 131072,
+      "one_gpu": 131072,
+      "delta": 0
+    },
+    {
+      "metric": "mean_s_m",
+      "two_gpu": 3.0876659602565554e-05,
+      "one_gpu": 3.087668511877928e-05,
+      "delta": 2.551621372824447e-11
+    },
+    {
+      "metric": "sigma_s_m",
+      "two_gpu": 1.4990834617543318,
+      "one_gpu": 1.4990834617436142,
+      "delta": -1.0717648990521411e-11
+    },
+    {
+      "metric": "mean_dE_MeV",
+      "two_gpu": 0.0001429783249979645,
+      "one_gpu": 0.00014297921933226904,
+      "delta": 8.943343045297869e-10
+    },
+    {
+      "metric": "sigma_E_MeV",
+      "two_gpu": 0.6000791632867905,
+      "one_gpu": 0.6000791630882372,
+      "delta": -1.9855328492468516e-10
+    },
+    {
+      "metric": "correlation_s_E",
+      "two_gpu": -0.0009297447733905998,
+      "one_gpu": -0.0009297453148933915,
+      "delta": -5.415027917168511e-10
+    },
+    {
+      "metric": "max_abs_dE_MeV",
+      "two_gpu": 2.383659130064359,
+      "one_gpu": 2.3836591311761595,
+      "delta": 1.111800429498544e-09
+    }
+  ]
+}

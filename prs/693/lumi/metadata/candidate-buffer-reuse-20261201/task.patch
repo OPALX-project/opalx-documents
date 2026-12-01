@@ -1,0 +1,270 @@
+--- a/src/Algorithms/DeviceExternalField.h
++++ b/src/Algorithms/DeviceExternalField.h
+@@ -375,6 +375,38 @@
+         }
+     };
+ 
++    /** Reusable rank-local spatial candidate workspace, internal to tracking.
++     * Calls are serialized on the default Kokkos queue, including different
++     * particle containers. prepare() clears every active flag; capacity survives
++     * changing counts/lattices but no candidate membership survives a call.
++     * scan() evaluates the same exact Element::contains(toLab.pointTo(r))
++     * predicate and per-hit atomic update as ordinary per-particle selection.
++     * No particle copies, new kernel launches or MPI operations.
++     * copyToHost() completes queued work before the host uses the active prefix.
++     */
++    class CandidateSelection {
++    public:
++        using Flags          = Kokkos::View<int*>;
++        using HostFlags      = Kokkos::View<int*, Kokkos::HostSpace>;
++        CandidateSelection() = default;
++        ~CandidateSelection();
++        CandidateSelection(const CandidateSelection&)            = delete;
++        CandidateSelection& operator=(const CandidateSelection&) = delete;
++        void prepare(size_t elements);
++        void scan(
++                Kokkos::View<Vector*> positions, size_t count, Rigid toLab,
++                Kokkos::View<const Element*> elements);
++        void copyToHost();
++        HostFlags hostFlags() const { return host_m; }
++        size_t capacity() const { return storage_m.extent(0); }
++        size_t allocationEpoch() const { return allocationEpoch_m; }
++
++    private:
++        Flags storage_m, active_m;
++        HostFlags hostStorage_m, host_m;
++        size_t allocationEpoch_m = 0;
++    };
++
+     /// Host-only snapshot builder; never receives or reads particle arrays.
+     struct Builder {
+         /// Inspect eligibility without building descriptors or changing the lattice.
+--- a/src/Algorithms/DeviceExternalField.cpp
++++ b/src/Algorithms/DeviceExternalField.cpp
+@@ -10,6 +10,42 @@
+ #include "AbsBeamline/VariableRFCavity.h"
+ #include "Elements/OpalBeamline.h"
+ #include "Utilities/OpalException.h"
++
++device_external::CandidateSelection::~CandidateSelection() {
++    if (capacity()) Kokkos::fence("CandidateSelection release");
++}
++
++void device_external::CandidateSelection::prepare(size_t elements) {
++    if (elements > capacity()) {
++        Kokkos::fence("CandidateSelection growth");
++        storage_m = Flags(
++                Kokkos::view_alloc(Kokkos::WithoutInitializing, "Boris::activeElements"), elements);
++        hostStorage_m = Kokkos::create_mirror_view(storage_m);
++        ++allocationEpoch_m;
++    }
++    active_m = Kokkos::subview(storage_m, std::make_pair(size_t(0), elements));
++    host_m   = Kokkos::subview(hostStorage_m, std::make_pair(size_t(0), elements));
++    if (elements) Kokkos::deep_copy(Kokkos::DefaultExecutionSpace{}, active_m, 0);
++}
++
++void device_external::CandidateSelection::scan(
++        Kokkos::View<Vector*> positions, size_t count, Rigid toLab,
++        Kokkos::View<const Element*> elements) {
++    if (count > positions.extent(0) || elements.extent(0) != active_m.extent(0))
++        throw OpalException("CandidateSelection::scan", "Position or candidate extent mismatch");
++    if (!count || !elements.extent(0)) return;
++    const auto active = active_m;
++    Kokkos::parallel_for(
++            "Boris::spatialCandidates", count, KOKKOS_LAMBDA(size_t i) {
++                const auto lab = toLab.pointTo(positions(i));
++                for (size_t j = 0; j < elements.extent(0); ++j)
++                    if (elements(j).contains(lab)) Kokkos::atomic_exchange(&active(j), 1);
++            });
++}
++
++void device_external::CandidateSelection::copyToHost() {
++    if (active_m.extent(0)) Kokkos::deep_copy(host_m, active_m);
++}
+ 
+ bool device_external::applyInBunchFrame(
+         ElementBase& element, const std::shared_ptr<ParticleContainer_t>& pc,
+--- a/src/Algorithms/ParallelTracker.h
++++ b/src/Algorithms/ParallelTracker.h
+@@ -199,6 +199,7 @@
+     unsigned long long requestedTurns_m = 0;
+     device_external::Lattice
+             deviceRingFields_m;  ///< Geometry for device field selection and trial support checks.
++    device_external::CandidateSelection candidateSelection_m;  ///< Serialized rank-local flags.
+     bool spatialRing_m =
+             false;  ///< Select analytic ring fields by physical position, independent of retries.
+     bool boundaryControlled_m = false;
+--- a/src/Algorithms/ParallelTracker.cpp
++++ b/src/Algorithms/ParallelTracker.cpp
+@@ -1740,25 +1740,19 @@
+             // existing per-element device kernels apply their exact support test.
+             const auto all     = itsOpalBeamline_m.getElements();
+             const auto lattice = deviceRingFields_m;
+-            Kokkos::View<int*> active;
+             {
+                 const Region timer(Stage::CandidateAlloc);
+-                active = Kokkos::View<int*>("Boris::activeElements", all.size());
++                candidateSelection_m.prepare(all.size());
+             }
+             const auto r      = pc->R.getView();
+             const auto& frame = pc->getToLabTrafo();
+             const device_external::Rigid toLab{frame.getOrigin(), frame.getRotationMatrix()};
+             Region scanTimer(Stage::CandidateScan);
+-            Kokkos::parallel_for(
+-                    "Boris::spatialCandidates", pc->getLocalNum(), KOKKOS_LAMBDA(size_t i) {
+-                        const auto lab = toLab.pointTo(r(i));
+-                        for (size_t j = 0; j < lattice.elements.extent(0); ++j)
+-                            if (lattice.elements(j).contains(lab))
+-                                Kokkos::atomic_exchange(&active(j), 1);
+-                    });
++            candidateSelection_m.scan(r, pc->getLocalNum(), toLab, lattice.elements);
+             scanTimer.stop();
+             Region copyTimer(Stage::CandidateCopy);
+-            auto host = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), active);
++            candidateSelection_m.copyToHost();
++            const auto host = candidateSelection_m.hostFlags();
+             copyTimer.stop();
+             // Element application and frame changes operate on local particles
+             // only. Keep these flags local: this pointer-ordered element set
+--- a/unit_tests/Algorithms/TestDeviceExternalField.cpp
++++ b/unit_tests/Algorithms/TestDeviceExternalField.cpp
+@@ -44,6 +44,19 @@
+ 
+         KOKKOS_INLINE_FUNCTION void operator()(int i) const {
+             flags(i) = elements(0).contains(points(i));
++        }
++    };
++
++    // Original per-hit atomic selector, retained only as a device-side oracle.
++    struct CandidateOracle {
++        Kokkos::View<Vector*> points;
++        Kokkos::View<const device_external::Element*> elements;
++        device_external::Rigid toLab;
++        Kokkos::View<int*> active;
++        KOKKOS_INLINE_FUNCTION void operator()(size_t i) const {
++            const auto lab = toLab.pointTo(points(i));
++            for (size_t j = 0; j < elements.extent(0); ++j)
++                if (elements(j).contains(lab)) Kokkos::atomic_exchange(&active(j), 1);
+         }
+     };
+ }  // namespace
+@@ -277,6 +290,88 @@
+     }
+ }
+ 
++TEST_F(DeviceExternalFieldTest, CandidateWorkspaceMatchesPerHitOracleAndReusesChangingActivePrefixes) {
++    device_external::CandidateSelection selection;
++    const auto frame = fieldTestFrame();
++    const device_external::Rigid toLab{frame.getOrigin(), frame.getRotationMatrix()};
++    const int rank   = ippl::Comm->rank();
++    size_t highWater = 0, epoch = 0;
++    const int* allocation = nullptr;
++    // Grow, shrink, empty, then reuse. Interior hits, exact faces, outside rays,
++    // partial/full tiles and empty ranks must produce identical integer flags.
++    for (size_t ne : {0u, 1u, 9u, 3u, 0u, 37u, 2u}) {
++        Kokkos::View<device_external::Element*> elements("candidate test elements", ne);
++        auto eh = Kokkos::create_mirror_view(elements);
++        for (size_t j = 0; j < ne; ++j) {
++            auto& e     = eh(j);
++            e.kind      = static_cast<device_external::Element::Kind>(j % 6);
++            e.begin     = -.2;
++            e.end       = .4;
++            e.apertureX = .2;
++            e.apertureY = .1;
++            e.aperture  = j % 2 ? ApertureType::ELLIPTICAL : ApertureType::RECTANGULAR;
++            const CoordinateSystemTrafo placed(
++                    Vector(.01 * j, -.005 * j, .003 * j),
++                    Quaternion(std::cos(.01 * j), 0., std::sin(.01 * j), 0.));
++            e.frame                 = {placed.getOrigin(), placed.getRotationMatrix()};
++            e.bend.bodyLength       = .6;
++            e.bend.curvature        = .25;
++            e.ffa.r0_m              = j % 2 ? -3.7 : 3.7;
++            e.ffa.rMin_m            = 3.5;
++            e.ffa.rMax_m            = 3.9;
++            e.ffa.verticalExtent_m  = .1;
++            e.ffa.azimuthalExtent_m = .2;
++            e.ffa.phiStart_m        = .01;
++            e.ffa.tanDelta_m        = .37;
++        }
++        Kokkos::deep_copy(elements, eh);
++        for (size_t requested : {0u, 1u, 63u, 256u, 257u, 4097u, 0u, 3u}) {
++            const size_t n = rank % 2 ? 0 : requested;
++            Kokkos::View<Vector*> positions("candidate test positions", n);
++            auto rh = Kokkos::create_mirror_view(positions);
++            for (size_t i = 0; i < n; ++i) {
++                const Vector lab(
++                        .1 * (int(i % 7) - 3), .05 * (int(i % 5) - 2), .1 * (int(i % 11) - 4));
++                rh(i) = frame.transformFrom(lab);
++            }
++            Kokkos::deep_copy(positions, rh);
++            Kokkos::View<int*> oracle("old candidate flags", ne);
++            Kokkos::parallel_for(
++                    "candidate per-hit oracle", n,
++                    CandidateOracle{positions, elements, toLab, oracle});
++            selection.prepare(ne);
++            if (ne > highWater) {
++                highWater = ne;
++                ++epoch;
++                allocation = selection.hostFlags().data();
++            }
++            EXPECT_EQ(selection.capacity(), highWater);
++            EXPECT_EQ(selection.allocationEpoch(), epoch);
++            EXPECT_EQ(selection.hostFlags().data(), allocation);
++            selection.scan(positions, n, toLab, elements);
++            selection.copyToHost();
++            const auto expected = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), oracle);
++            const auto flags    = selection.hostFlags();
++            ASSERT_EQ(flags.extent(0), ne);
++            for (size_t j = 0; j < ne; ++j)
++                EXPECT_EQ(flags(j), expected(j)) << "elements " << ne << " particles " << n;
++            // Identical extents but changed coordinates may turn every flag off.
++            Kokkos::deep_copy(positions, Vector(1e5, 1e5, 1e5));
++            selection.prepare(ne);
++            selection.scan(positions, n, toLab, elements);
++            selection.copyToHost();
++            for (size_t j = 0; j < ne; ++j)
++                EXPECT_EQ(selection.hostFlags()(j), 0);
++        }
++    }
++    selection.prepare(1);
++    Kokkos::View<Vector*> empty;
++    Kokkos::View<const device_external::Element*> noElements;
++    EXPECT_THROW(selection.scan(empty, 0, {}, noElements), OpalException);
++    selection.prepare(0);
++    EXPECT_THROW(selection.scan(empty, 1, {}, noElements), OpalException);
++}
++
+ TEST_F(DeviceExternalFieldTest, OrderedCandidatesPreserveOccurrencesAndRejectUnknowns) {
+     Beam beam;
+     PartBunch_t bunch(
+--- a/unit_tests/Algorithms/ExternalFieldProfiling.md
++++ b/unit_tests/Algorithms/ExternalFieldProfiling.md
+@@ -78,6 +78,28 @@
+ lookups can still enter that timer. Measure optimization speedups with profiling
+ disabled, using unchanged inputs and the clean pre-skip baseline.
+ 
++## Retained candidate flags
++
++Spatial field selection retains the original particle-wise exact support test
++and per-hit atomic flag update. The team-per-element OR experiment did not show
++an improvement and is not the production default. The candidate set, arithmetic,
++subsequent host element order and arbitrary supports remain unchanged.
++
++The tracker retains rank-local device flags and a host mirror across calls and
++containers. Capacity grows only with the element count. Every call clears the
++active prefix; empty particle ranks still return all-zero flags. The host copy
++completes the scan before host dispatch or buffer reuse. Capacity growth and
++destruction complete pending queue work before releasing storage. Lattice
++changes, shrink/grow sequences and partial tiles must match the original per-hit
++atomic selector exactly. Existing Ext candidate alloc/scan/copy/host timers now
++measure buffer preparation, particle-wise selection, retained-mirror copy and host
++dispatch respectively. No particle state or field formula is changed.
++
++Tests in TestDeviceExternalField compare against the original device-side
++per-hit atomic oracle for mixed element descriptors, general rigid transforms,
++support faces, empty ranks, partial/full tiles, changed coordinates and changing
++lattice sizes. Allocation epochs and retained host addresses check reuse.
++
+ ## Frame-aware field accumulation
+ 
+ The ordinary external-field pass can now accumulate ScalingFFAMagnet and

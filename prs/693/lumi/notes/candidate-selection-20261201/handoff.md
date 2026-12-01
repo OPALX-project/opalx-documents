@@ -1,0 +1,17 @@
+# Candidate-selection optimisation
+
+Goal: implement team OR selection and reusable flags; validate exact candidate sets, 1/2/4-rank physics tests; compare one-GPU 50-emittance short profile against frame-transform baseline. User additionally asks for a read-only check of 100-turn runs; agent /root/check_100turn handles this explicitly requested parallel subtask.
+
+Design: one team per element/particle tile, exact existing contains(toLab(position)) predicate, integer bitwise OR reduction, at most one flag atomic per team. No cross-element field fusion or order change. Reusable high-water device flag storage and host mirror; clear active flags every call, empty ranks/lattice changes handled. No physics/units/support/boundary change; OR is exact and order independent. Default Kokkos execution/memory space. No new MPI calls. Test against original per-hit atomic oracle.
+
+Preserve all previous Enge/frame changes and unrelated user edits. Snapshot of six task files in before/. No commits or pushes requested. Baseline remote: /flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/frame-transform-20261130, binary 03df3c129e5091e0e7499ab2f70af7e6736bd35db1132671bb43db44ccc6d5b8, source fingerprint c8ece08468415fc785d0ecf032c4f85c403d31d01dbd4c16414d980e5ebabca1.
+
+Status: implementation beginning; tests/build/profile pending. Use the unchanged 512-step input and paired same-GPU ABBA timing plus traces/counters. Projection optimisation deferred until this is measured.
+
+Implementation reviewed and local build/tests PASS: 23 launches, 640 per-rank test instances, including 1/2/4 MPI ranks. Exact candidate oracle and allocation reuse checks pass. Initial compile rejected deprecated HostMirror alias in current Kokkos; replaced with explicit HostSpace view type, no numerical/test tolerance change. Task-only patch saved relative to before snapshots; staged six file hashes still match local. LUMI build/tests 24170873, dependent profile 24170874, source fingerprint b8f0c1b322ea027da8c69ef967c81d686eaaae8043363f50af6925659be6d2b3. No GPU outcome yet. Bounded watcher/reducer writes watch.log/current-state.json.
+
+Parallel 100-turn status task complete: 50/70/90 jobs 24157822/24157823/24157825 COMPLETED 0:0. All 1828250 steps, 131072 final particle IDs, finite phase-space/time and SDDS retention pass. Native nominal runtime/turn 318.1/314.6/317.4 s, startup included. These are older checkpoint 044cef873 / binary 127a517..., before recent workspace/frame/candidate changes. No 100-turn NAFF exists yet. Evidence ../prab-100turn-status-20261201/README.md and JSON/CSV. User has been informed; no jobs or metadata changed.
+
+Active watcher/reducer exec session 37712. Local all-suite build/test session 18228 completed successfully. New report uses candidate-comparison.png/.pdf and candidate scan-specific metrics; watcher will reduce, collect SHA-verified evidence, then render it.
+
+Team trial complete and rejected: tests/beam PASS; scan GPUtime+0.41%, clean main-0.34% within variation. Counter workgroup1024->256, grid131072->10747904 (82x), VGPR116->128, private0->76B/thread, reportedtraffic3.02->1139.45MiB/dispatch, occupancy32.86->47.88%. Do not call private storage proven register spilling or traffic a DRAM byte count. Source repeats bunch-to-lab82x more often. Frozen source and raw evidence remain in this campaign. Working tree now retains original scan with flag buffers; next/final experiment ../prab-candidate-buffer-reuse-20261201. User informed.

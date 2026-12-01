@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "profile_job": 24147062,
+  "reference_job": 24146147,
+  "binary_sha256": "cab5ab1b2bba9ed6cf3cf51527e419290e2b5c6eff0d35ccb5fdb2e405b10d8e",
+  "source_fingerprint": "3f9d2dfc266b0144a1ef3ba5ec2343367af534af4ae8d83fe9d5d847b3a93764",
+  "nominal_turns": 1.2500481521083027,
+  "macroparticles": 131072,
+  "profile_main_s_per_turn": 783.8898032426375,
+  "profile_external_s_per_turn": 521.7399016989981,
+  "clean_main_s_per_turn": 761.1706784216447,
+  "profile_to_clean_time_change_percent": 2.984760903836059,
+  "components": [
+    {
+      "component": "Fringe derivatives",
+      "s_per_turn": 326.46742392419674,
+      "percent_external": 62.572830420116524,
+      "percent_main": 41.64710684763752,
+      "timers": "Ext FFA fringe"
+    },
+    {
+      "component": "FFA allocation + release",
+      "s_per_turn": 97.56424166085526,
+      "percent_external": 18.699785341919654,
+      "percent_main": 12.446167976324114,
+      "timers": "Ext FFA alloc + Ext FFA release"
+    },
+    {
+      "component": "Particle frame transforms",
+      "s_per_turn": 45.37425210727871,
+      "percent_external": 8.69671879791475,
+      "percent_main": 5.788345749566283,
+      "timers": "Ext frame to local + Ext frame to bunch"
+    },
+    {
+      "component": "Other FFA arithmetic",
+      "s_per_turn": 23.118309443727913,
+      "percent_external": 4.431002759889604,
+      "percent_main": 2.9491784876007756,
+      "timers": "Ext FFA coordinates + Ext FFA phi copy + Ext FFA field"
+    },
+    {
+      "component": "Candidate selection",
+      "s_per_turn": 22.94311619246744,
+      "percent_external": 4.397424103035878,
+      "percent_main": 2.9268292682926824,
+      "timers": "Ext candidates"
+    }
+  ],
+  "allocation_s_per_turn": 69.7013149877855,
+  "release_s_per_turn": 27.862926673069765,
+  "frame_to_local_s_per_turn": 22.127147624952908,
+  "frame_to_bunch_s_per_turn": 23.247104482325796,
+  "zero_FFA_s_per_turn": 0,
+  "monitor_s_per_turn": 0,
+  "maximum_relative_final_spread_difference": 1.0160539076764508e-11,
+  "maximum_rms_particle_delta_over_reference_std": 2.481325195967839e-09,
+  "caveats": [
+    "Completed-device profiling adds fences. Compare stage costs here; use unprofiled job24146147 for performance.",
+    "Native mainTimer includes startup/warmup; external legacy timer can shift asynchronous attribution after skips.",
+    "Same executable with profiling off/on; quantitative differences introduce no new numerical tolerance."
+  ]
+}

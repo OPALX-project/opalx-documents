@@ -1,0 +1,233 @@
+diff --git a/src/AbsBeamline/EndFieldModel/Enge-inl.icc b/src/AbsBeamline/EndFieldModel/Enge-inl.icc
+index a10fa4067..266cd0043 100644
+--- a/src/AbsBeamline/EndFieldModel/Enge-inl.icc
++++ b/src/AbsBeamline/EndFieldModel/Enge-inl.icc
+@@ -77,26 +77,56 @@ namespace endfieldmodel {
+         }
+     }
+ 
+-    // Use
+-    // d^n E/dx^n = a_n1m1 F(n1) g(m1) + a_n2m1m2 F(n2) g(m1)g(m2)+...
+-    // where
+     template <class Config>
+     KOKKOS_INLINE_FUNCTION double Enge::getEngeImpl(
+             const Config& config, double x, int n, EngeWorkspace& ws) {
+-        setupWorkspaceImpl(config, x, n, ws);
+-        for (int k = 0; k <= n; ++k) {
+-            const auto& qt = config.gIndices[k];
+-            double e       = 0;
+-            for (size_t i = 0; i < qt.extent(0); ++i) {
+-                double ei(qt(i, 0));
+-                for (size_t j = 1; j < qt.extent(1); ++j) {
+-                    double de = Kokkos::pow(ws.gNVec[j - 1], static_cast<int>(qt(i, j)));
+-                    ei *= de;
+-                }
+-                if (ei != ei) ei = 0;  // div 0, usually g == 0 and index < 0
+-                e += ei;
+-            }
+-            ws.enge[k] = e;
++        if (n < 0 || n > EngeWorkspace::max_derivative)
++            Kokkos::abort("Enge: derivative order must be between 0 and 12");
++
++        // Factorial-normalized Taylor coefficients of h(x+t), for an arbitrary
++        // polynomial degree. Horner multiplication by (x+t)/lambda generates
++        // the complete requested prefix without powers or derivative tables.
++        const double inverseLambda = 1. / config.lambda_m;
++        const double scaledX       = x * inverseLambda;
++        const size_t degreePlusOne = config.a_m.size();
++        ws.hNVec[0]                = degreePlusOne ? config.a_m(degreePlusOne - 1) : 0.;
++        for (int k = 1; k <= n; ++k)
++            ws.hNVec[k] = 0.;
++        for (size_t i = degreePlusOne; i > 1; --i) {
++            for (int k = n; k > 0; --k)
++                ws.hNVec[k] = scaledX * ws.hNVec[k] + inverseLambda * ws.hNVec[k - 1];
++            ws.hNVec[0] = scaledX * ws.hNVec[0] + config.a_m(i - 2);
++        }
++
++        // Keep the exponential's constant term <= 1. For h>=0 evaluate
++        // exp(-h)/(1+exp(-h)); its higher derivatives equal those of
++        // -1/(1+exp(-h)). This also preserves small positive tails in order 0.
++        const bool positive = ws.hNVec[0] >= 0.;
++        if (positive)
++            for (int k = 0; k <= n; ++k)
++                ws.hNVec[k] = -ws.hNVec[k];
++        ws.gNVec[0] = exp(ws.hNVec[0]);
++        for (int k = 1; k <= n; ++k) {
++            double sum = 0.;
++            for (int j = 1; j <= k; ++j)
++                sum += j * ws.hNVec[j] * ws.gNVec[k - j];
++            ws.gNVec[k] = sum / k;
++        }
++
++        // Series inversion of 1+exp(+/-h). Only after the complete recurrence
++        // is available do we convert Taylor coefficients back to derivatives.
++        ws.enge[0] = 1. / (1. + ws.gNVec[0]);
++        for (int k = 1; k <= n; ++k) {
++            double sum = 0.;
++            for (int j = 1; j <= k; ++j)
++                sum += ws.gNVec[j] * ws.enge[k - j];
++            ws.enge[k] = -ws.enge[0] * sum;
++        }
++        if (positive) ws.enge[0] *= ws.gNVec[0];
++        double factorial = 1.;
++        for (int k = 1; k <= n; ++k) {
++            factorial *= k;
++            ws.enge[k] *= positive ? -factorial : factorial;
+         }
+         return ws.enge[n];
+     }
+diff --git a/src/AbsBeamline/EndFieldModel/Enge.h b/src/AbsBeamline/EndFieldModel/Enge.h
+index 9db116797..9061328c4 100644
+--- a/src/AbsBeamline/EndFieldModel/Enge.h
++++ b/src/AbsBeamline/EndFieldModel/Enge.h
+@@ -53,7 +53,9 @@ namespace endfieldmodel {
+      */
+ 
+     /** Workspace for orders 0..max_derivative, including both endpoints.
+-     * Only the requested prefix is written/read during evaluation.
++     * Only the requested prefix is written/read during evaluation. getEnge
++     * uses hNVec/gNVec as Taylor-series scratch and returns derivatives in enge.
++     * Call setupWorkspace before using the separate legacy gN helper.
+      */
+     struct EngeWorkspace {
+         static constexpr int max_derivative = 12;
+@@ -194,8 +196,10 @@ namespace endfieldmodel {
+         }
+ 
+         /** Returns the value of the Enge function or its \f$n^{th}\f$ derivative.
+-         *
+-         *  Please call setEngeDiffIndices(n) before calling if n > max_index
++         * Computes the complete prefix in ws.enge using general polynomial,
++         * exponential and reciprocal Taylor recurrences, for orders 0..12.
++         * Arbitrary coefficient arrays are supported; no field-map-specific
++         * specialization, interpolation or derivative-table lookup is used.
+          */
+         static KOKKOS_INLINE_FUNCTION double getEnge(
+                 const EngeConfig& config, double x, int n, EngeWorkspace& ws);
+diff --git a/unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp b/unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp
+index 20a265b0c..c99841e79 100644
+--- a/unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp
++++ b/unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp
+@@ -358,6 +358,122 @@ TEST_F(TestEnge, CompactedDerivativesMatchExpandedAndProductRuleReferences) {
+     }
+ }
+ 
++TEST_F(TestEnge, GeneralRecurrenceMatchesIndependentReferencesForEveryRequestedPrefix) {
++    using namespace endfieldmodel;
++    std::vector<double> degree13{.1, .7};
++    for (int k = 2; k <= 13; ++k)
++        degree13.push_back(k % 2 ? -.0002 : .0002);
++    const std::vector<std::vector<double>> polynomials{
++            {},
++            {.2},
++            {0., 1.},
++            {.2, 3.91},
++            {0., .8, .1},
++            {.2, -1.1, .02},
++            {-.3, .5, -.1, .08, -.02, .01, .003},
++            degree13};
++    const std::array<double, 8> positions{-2., -.6, -1e-12, 0., 1e-12, .3, 1.1, 2.};
++    for (const auto& coefficients : polynomials) {
++        for (double lambda : {.003770298974650929, .14, .7, 2.}) {
++            const double x0 = .3 * lambda;
++            Enge model(coefficients, x0, lambda);
++            model.initialise();
++            Kokkos::View<double*> points("general recurrence points", positions.size());
++            auto hostPoints = Kokkos::create_mirror_view(points);
++            for (size_t i = 0; i < positions.size(); ++i)
++                hostPoints(i) = positions[i] * lambda;
++            Kokkos::deep_copy(points, hostPoints);
++            std::array<enge_test::Derivatives, positions.size()> expected{}, tolerances{};
++            for (size_t i = 0; i < positions.size(); ++i) {
++                const auto left = enge_test::referenceEnd(
++                        coefficients, static_cast<long double>(hostPoints(i)) - x0, lambda);
++                const auto right = enge_test::referenceEnd(
++                        coefficients, -static_cast<long double>(hostPoints(i)) - x0, lambda);
++                for (int k = 0; k <= EngeConfig::max_derivative; ++k) {
++                    const auto [tableLeft, scaleLeft] =
++                            enge_test::evaluateTable(Enge::getQIndex(k), left.g);
++                    const auto [tableRight, scaleRight] =
++                            enge_test::evaluateTable(Enge::getQIndex(k), right.g);
++                    const int sign = k % 2 ? -1 : 1;
++                    expected[i][k] =
++                            left.reciprocal[k] + sign * right.reciprocal[k] - (k == 0 ? 1 : 0);
++                    // Reuse the existing independent-reference roundoff bound:
++                    // absolute monomial sums account for cancellation near zeros.
++                    tolerances[i][k] = 128 * std::numeric_limits<double>::epsilon()
++                                       * (1 + scaleLeft + scaleRight);
++                    EXPECT_NEAR(
++                            expected[i][k], tableLeft + sign * tableRight - (k == 0 ? 1 : 0),
++                            tolerances[i][k]);
++                }
++            }
++            for (int n = 0; n <= EngeConfig::max_derivative; ++n) {
++                Kokkos::View<double**> values("general recurrence prefix", positions.size(), n + 1);
++                model.function(points, n, values);
++                const auto host = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), values);
++                for (size_t i = 0; i < positions.size(); ++i) {
++                    std::array<double, EngeConfig::max_derivative + 1> scalar{};
++                    model.function(hostPoints(i), n, scalar.data());
++                    for (int k = 0; k <= n; ++k) {
++                        SCOPED_TRACE(
++                                ::testing::Message()
++                                << "coefficients=" << coefficients.size() << " lambda=" << lambda
++                                << " point=" << i << " prefix=" << n << " derivative=" << k);
++                        EXPECT_TRUE(std::isfinite(host(i, k)));
++                        EXPECT_TRUE(std::isfinite(scalar[k]));
++                        EXPECT_NEAR(host(i, k), expected[i][k], tolerances[i][k]);
++                        EXPECT_NEAR(scalar[k], expected[i][k], tolerances[i][k]);
++                    }
++                }
++            }
++        }
++    }
++}
++
++TEST_F(TestEnge, RecurrencePreservesSmallTailDerivativesAndLegacyWorkspaceHelpers) {
++    using namespace endfieldmodel;
++    for (double exponent : {-1000., -700., -40., 40., 700., 1000.}) {
++        Enge model({exponent, .8, -.1}, .3, .7);
++        model.initialise();
++        Kokkos::View<double*> result("tail derivatives", EngeConfig::max_derivative + 1);
++        const auto config = model.getConfig();
++        Kokkos::parallel_for(
++                "general recurrence tails", 1, KOKKOS_LAMBDA(int) {
++                    EngeWorkspace ws;
++                    Enge::getEnge(config, 0., EngeConfig::max_derivative, ws);
++                    for (int k = 0; k <= EngeConfig::max_derivative; ++k)
++                        result(k) = ws.enge[k];
++                });
++        const auto host   = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result);
++        const double tail = std::exp(-std::abs(exponent));
++        const double expectedFirst = -(.8 / .7) * tail / ((1 + tail) * (1 + tail));
++        // The first derivative has no cancellation in this tail. The same
++        // 128-epsilon factor checks relative accuracy, including subnormal bounds.
++        EXPECT_NEAR(
++                host(1), expectedFirst,
++                128 * std::numeric_limits<double>::epsilon() * std::abs(expectedFirst));
++        for (int k = 0; k <= EngeConfig::max_derivative; ++k)
++            EXPECT_TRUE(std::isfinite(host(k)));
++    }
++    Enge model({.2, .8, -.1}, .3, .7);
++    model.initialise();
++    Kokkos::View<double*> result("legacy workspace derivatives", 5);
++    const auto config = model.getConfig();
++    Kokkos::parallel_for(
++            "legacy Enge helpers", 1, KOKKOS_LAMBDA(int) {
++                EngeWorkspace ws;
++                Enge::setupWorkspace(config, .2, 4, ws);
++                for (int k = 0; k <= 4; ++k)
++                    result(k) = Enge::gN(config, k, ws);
++            });
++    const auto host     = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), result);
++    const auto expected = enge_test::referenceEnd({.2, .8, -.1}, .2, .7);
++    for (int k = 0; k <= 4; ++k)
++        EXPECT_NEAR(
++                host(k), expected.g[k],
++                128 * std::numeric_limits<double>::epsilon()
++                        * std::max(1.L, std::abs(expected.g[k])));
++}
++
+ TEST_F(TestEnge, HostPointsMatchBatchedValuesAfterModelUpdates) {
+     using namespace endfieldmodel;
+     Enge model({.1, 1.2, -.05}, .2, .15);

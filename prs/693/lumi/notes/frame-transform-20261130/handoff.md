@@ -1,0 +1,19 @@
+# Frame-aware external-field optimisation — complete
+
+Goal: implement general rigid-frame field accumulation, test on 1/2/4 MPI ranks, repeat unchanged one-GPU 50-emittance short profile against the Enge-workspace baseline.
+
+Changed files: ScalingFFAMagnet.h; VariableRFCavity.h/.cpp; DeviceExternalField.h/.cpp; ParallelTracker.h/.cpp; unit_tests/Algorithms/TestDeviceExternalField.cpp and ExternalFieldProfiling.md. The exact task-only diff is task.patch. Pre-existing Enge workspace and unrelated user changes are preserved. No commits/pushes.
+
+Design: each element remains an independent object applied in existing order. For supported ordinary ScalingFFAMagnet and VariableRFCavity, fuse r_local=R(r-o) into its coordinate kernel and R^T times its new field contribution into accumulation. No cross-element fusion, new buffer or new kernel. Other models/subclasses retain virtual apply and frame round trips. Apertures/monitors unchanged. Units, exact supports, arbitrary fringe coefficients/orders, RF midpoint and alignments unchanged. Floating-point rounding changes because redundant state rotations are removed; no test tolerances changed.
+
+Tests: local Release/OpenMP and LUMI Release/HIP both passed 23 launches / 633 per-rank test instances, including all relevant suites on 1/2/4 ranks. New regressions cover composed 3D frames, radius signs, three fringe models, orders 0–12, RF time dependence/support, repeated fields, empty ranks, exact state preservation, zero fields and subclass fallback. git diff --check and task diff review passed. Plots visually inspected.
+
+LUMI: /flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/frame-transform-20261130. Compilation job 24170126 succeeded but its launcher failed on build/bin versus build/unit_tests paths; no test assertion failed. Corrected workflow, reused binaries, all tests passed in recovery job 24170447. Original dependent profile 24170127 cancelled; actual profile 24170448 passed. Original workflow files preserved in evidence. No source/tolerance changes for recovery.
+
+Source fingerprint c8ece08468415fc785d0ecf032c4f85c403d31d01dbd4c16414d980e5ebabca1; candidate binary 03df3c129e5091e0e7499ab2f70af7e6736bd35db1132671bb43db44ccc6d5b8; baseline c3643db2c4abd39ea53753968a81ee2859e99005efbfd68e25ed450e2823fb2c. Same input hashes, GPU nid005030, ABBA clean protocol. Large raw captures stay remotely; compact archive and analysis SHA256SUMS verified locally.
+
+Results (512 steps, 131072 particles, two clean trials/executable): process median 15.94415 -> 15.04446 s (-5.64%); native mainTimer 15.390 -> 14.515 s (-5.69%); inclusive external-field timer 2.8235 -> 1.8895 s (-33.08%). Matched post-100-step-warmup GPU frame duration .833176 -> .071185 s (-91.46%); total GPU kernel time -16.36%; dispatches 165948 -> 85052. 2D5 kernel time essentially unchanged. Coordinate VGPR 96 -> 76, field VGPR 92 unchanged, both zero private storage; Enge 64 VGPR / 448 private bytes unchanged.
+
+Beam: every phase retains all 131072 IDs and finite coordinates at expected time. Maximum candidate RMS particle difference / coordinate rms 2.9051e-10; relative width change 4.6681e-12. Short-capture guards 1e-6 and 1e-7 pass; existing C++ tolerances unchanged. No new full-turn RF/tune validation or production turn runtime claimed. Native timers overlap; trace shares are not wall shares or peak performance. Generic labels remain unresolved. Counter samples 5–10 can precede tracking warmup.
+
+Outputs: README.md, timing-comparison.csv, gpu-group-comparison.csv, report-metrics.json, frame-comparison.png/.pdf, beam-comparison.png/.pdf, evidence/, task.patch, reproducible scripts. No further implementation or jobs required by this request. A future full-turn validation would be a separate measurement, not inferred from this short profile.

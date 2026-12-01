@@ -1,0 +1,1522 @@
+{
+  "status": "PASS",
+  "analysis_job": "24157066",
+  "source_head": "89288ced694b96d0f50e71c69469f49ae57264e3",
+  "source_fingerprint": "5230a6bb062f47363fc9d02cd191a6e0e00a010ee13c37f06b3d1f06eca1c328",
+  "new_binary_sha256": "127a5171566a519dffd6addbdcd6999e911d981b2a5f7e05967a299234568569",
+  "previous_binary_sha256": "cf61045331591c77b477476280790a1806159e6ebb8ead05f5f7f7af25e9ca3c",
+  "previous_summary_sha256": "4a2d715afda5744826aac7732be4ac3955ab0c6f7f05b858c2cd72f1937e22d1",
+  "method": "DBA nafflib2.1.1 tune, Hannorder2. Existing mean removal, normalized complex signals, signed Q=-8f, coherence window and acceptance thresholds retained. Native library window used internally.",
+  "window": "All available ordered records from full10reference-turn run; skip0; N79..81 grouped without padding",
+  "bare_reference_tunes": [
+    3.2331550674403444,
+    2.813216350386136
+  ],
+  "interpretation": "Optimized one-GPU build versus original RF and previous merged-master two-GPU production. Physics inputs and full-record NAFF estimator unchanged; hardware/rank differences are labeled, not an isolated same-allocation software speedup.",
+  "dba_library_sha256": {
+    "nafflib/optimize.py": "a163f45eed491b58a08965da79dc5451729ce0036d72ef11555bfe6dabe1d427",
+    "nafflib/_version.py": "ccf24880f19ca123620f4aa67b5f0e9d825813703d555cad9613be5790da016d",
+    "nafflib/toolbox.py": "7c3498813d0af46c01411dfca831a197677520662281358cc4b4acd38731b492",
+    "nafflib/windowing.py": "3686f424078a3a1dcf06c6cd8d84e571d32c7130471ab08a45ebee0b2171ee3b",
+    "nafflib/__init__.py": "b00c3d96584d843e695b07336c51356d495c2ac2ddc861e971e166ea7f175864",
+    "nafflib/backward_compatibility.py": "fe520606f9c354d51079e6271bdde79cf8ccc5ee8c0e8540651e86787c571215",
+    "nafflib/indexing.py": "b69f144db2e234f3db2112a95bcbf0048b5c3dbe2f76c19dde9e8ce5b31c8f54",
+    "nafflib/naff.py": "7eb0d7ead45d403563f64b007818291100c2f8b87cb5ba00017911e2d712892b"
+  },
+  "dependencies": {
+    "numpy": "2.4.6",
+    "numba": "0.68.1",
+    "llvmlite": "0.50.0",
+    "nafflib": "2.1.1",
+    "pandas": "3.1.1",
+    "scipy": "1.17.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2"
+  },
+  "sanity": {
+    "status": "PASS",
+    "synthetic": [
+      {
+        "n": 79,
+        "Q": 2.28,
+        "extracted_Q": 2.2800000001713543,
+        "error": 1.7135448615590576e-10
+      },
+      {
+        "n": 79,
+        "Q": 2.71,
+        "extracted_Q": 2.7100000002956595,
+        "error": 2.956594968850368e-10
+      },
+      {
+        "n": 79,
+        "Q": 3.23,
+        "extracted_Q": 3.2300000000724864,
+        "error": 7.248646127777647e-11
+      },
+      {
+        "n": 80,
+        "Q": 2.28,
+        "extracted_Q": 2.2800000004116323,
+        "error": 4.1163250585896094e-10
+      },
+      {
+        "n": 80,
+        "Q": 2.71,
+        "extracted_Q": 2.7099999999327222,
+        "error": -6.727773893544509e-11
+      },
+      {
+        "n": 80,
+        "Q": 3.23,
+        "extracted_Q": 3.229999999978947,
+        "error": -2.105293717136192e-11
+      },
+      {
+        "n": 81,
+        "Q": 2.28,
+        "extracted_Q": 2.279999999692878,
+        "error": -3.0712188348047675e-10
+      },
+      {
+        "n": 81,
+        "Q": 2.71,
+        "extracted_Q": 2.7099999999364495,
+        "error": -6.355049819717351e-11
+      },
+      {
+        "n": 81,
+        "Q": 3.23,
+        "extracted_Q": 3.2300000000997224,
+        "error": 9.972245251788081e-11
+      }
+    ],
+    "serial_worker_max_difference": 0.0
+  },
+  "comparison": [
+    {
+      "emittance": 50,
+      "job": "24155678",
+      "macroparticles": 131072,
+      "nominal_turns": 10.000002336973854,
+      "new_gpus": 1,
+      "previous_merged_master_gpus": 2,
+      "previous_RF_wall_s_per_turn": 1199.9997195632031,
+      "new_RF_wall_s_per_turn": 309.1999277407853,
+      "previous_merged_master_job": "24122797",
+      "previous_merged_master_wall_s_per_turn": 1185.9997228349657,
+      "speedup": 3.8809831824062098,
+      "speedup_vs_merged_master_wall": 3.835705045278137,
+      "runtime_change_percent": -74.23333333333333,
+      "paper_delta_Qx": -0.4913000000000003,
+      "paper_delta_Qy_visible_hull_approx": -0.5333319502074692,
+      "new_RF_delta_Qx": -0.5219916016958117,
+      "previous_RF_delta_Qx": -0.5219916122766084,
+      "change_delta_Qx": 1.0580796683257176e-08,
+      "previous_merged_master_delta_Qx": -0.5219916109680258,
+      "change_vs_merged_master_delta_Qx": 9.272214107625132e-09,
+      "new_RF_delta_Qy": -0.5496618826837776,
+      "previous_RF_delta_Qy": -0.5496619271376542,
+      "change_delta_Qy": 4.445387657980859e-08,
+      "previous_merged_master_delta_Qy": -0.5496619120738542,
+      "change_vs_merged_master_delta_Qy": 2.939007659463755e-08
+    },
+    {
+      "emittance": 70,
+      "job": "24155679",
+      "macroparticles": 131072,
+      "nominal_turns": 10.000002336973854,
+      "new_gpus": 1,
+      "previous_merged_master_gpus": 2,
+      "previous_RF_wall_s_per_turn": 1191.9997214327818,
+      "new_RF_wall_s_per_turn": 311.1999272733907,
+      "previous_merged_master_job": "24122798",
+      "previous_merged_master_wall_s_per_turn": 1196.999720264295,
+      "speedup": 3.8303341902313623,
+      "speedup_vs_merged_master_wall": 3.8464010282776346,
+      "runtime_change_percent": -73.89261744966443,
+      "paper_delta_Qx": -0.35050000000000026,
+      "paper_delta_Qy_visible_hull_approx": -0.3839543568464734,
+      "new_RF_delta_Qx": -0.38952099879767754,
+      "previous_RF_delta_Qx": -0.38952099415636576,
+      "change_delta_Qx": -4.641311779352009e-09,
+      "previous_merged_master_delta_Qx": -0.38952099701694776,
+      "change_vs_merged_master_delta_Qx": -1.780729785849644e-09,
+      "new_RF_delta_Qy": -0.39126834776847996,
+      "previous_RF_delta_Qy": -0.3912683532392931,
+      "change_delta_Qy": 5.470813135843855e-09,
+      "previous_merged_master_delta_Qy": -0.3912683356933515,
+      "change_vs_merged_master_delta_Qy": -1.2075128452693207e-08
+    },
+    {
+      "emittance": 90,
+      "job": "24155680",
+      "macroparticles": 131072,
+      "nominal_turns": 10.000002336973854,
+      "new_gpus": 1,
+      "previous_merged_master_gpus": 2,
+      "previous_RF_wall_s_per_turn": 1184.9997230686631,
+      "new_RF_wall_s_per_turn": 311.49992720328146,
+      "previous_merged_master_job": "24122799",
+      "previous_merged_master_wall_s_per_turn": 1184.9997230686631,
+      "speedup": 3.804173354735153,
+      "speedup_vs_merged_master_wall": 3.804173354735153,
+      "runtime_change_percent": -73.71308016877637,
+      "paper_delta_Qx": -0.2636000000000003,
+      "paper_delta_Qy_visible_hull_approx": -0.3009668049792529,
+      "new_RF_delta_Qx": -0.325950684579408,
+      "previous_RF_delta_Qx": -0.3259506825706553,
+      "change_delta_Qx": -2.008752719717677e-09,
+      "previous_merged_master_delta_Qx": -0.3259506782867745,
+      "change_vs_merged_master_delta_Qx": -6.292633525362135e-09,
+      "new_RF_delta_Qy": -0.3422107021530949,
+      "previous_RF_delta_Qy": -0.34221066982428994,
+      "change_delta_Qy": -3.232880496639723e-08,
+      "previous_merged_master_delta_Qy": -0.342210691587721,
+      "change_vs_merged_master_delta_Qy": -1.0565373909088294e-08
+    }
+  ],
+  "diagnostics": [
+    {
+      "status": "PASS",
+      "emittance": 50,
+      "job": "24155678",
+      "run": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/full10-044cef873-20261130/emittance-50/outputs/prod-24155678",
+      "minimum_particles": 131072,
+      "final_particles": 131072,
+      "final_time_s": 3.656500000008057e-06,
+      "station_crossings": [
+        1310733,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720
+      ],
+      "record_count_histogram": {
+        "79": 4803,
+        "80": 121453,
+        "81": 4816
+      },
+      "extremes": {
+        "x": {
+          "id": 42317,
+          "reference_id": 84634,
+          "source_row": 42317,
+          "Q": 2.7111634657445327,
+          "delta_Q": -0.5219916016958117,
+          "coherence": 0.9095502397197152,
+          "phase_Q": 2.747634361969408,
+          "accepted_core": 10397,
+          "n_samples": 79
+        },
+        "y": {
+          "id": 3840,
+          "reference_id": 7680,
+          "source_row": 3840,
+          "Q": 2.2635544677023582,
+          "delta_Q": -0.5496618826837776,
+          "coherence": 0.8638779491609986,
+          "phase_Q": 2.2968877068680937,
+          "accepted_core": 10440,
+          "n_samples": 80
+        }
+      },
+      "paired_comparison": [
+        {
+          "axis": "x",
+          "common_particles": 130571,
+          "common_core": 10397,
+          "paired_p95_abs": 3.385425295654443e-08,
+          "paired_max_abs": 1.308965446522592e-05,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        },
+        {
+          "axis": "y",
+          "common_particles": 131037,
+          "common_core": 10440,
+          "paired_p95_abs": 3.375541881567301e-08,
+          "paired_max_abs": 8.271628949341192e-06,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        }
+      ],
+      "merged_master_comparison": [
+        {
+          "axis": "x",
+          "common_particles": 130571,
+          "common_core": 10397,
+          "paired_p95_abs": 3.430288586514507e-08,
+          "paired_max_abs": 1.3089534594001861e-05,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        },
+        {
+          "axis": "y",
+          "common_particles": 131037,
+          "common_core": 10440,
+          "paired_p95_abs": 3.3738238069958017e-08,
+          "paired_max_abs": 8.273600907937606e-06,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        }
+      ],
+      "final_particle_comparison": [
+        {
+          "coordinate": "x",
+          "paired_by": "source_row",
+          "baseline_std": 0.2749791625751309,
+          "new_std": 0.27497913834241056,
+          "std_relative_change": -8.812566054672288e-08,
+          "rms_delta": 2.3135305518236562e-07,
+          "rms_delta_over_std": 8.413475879982522e-07,
+          "max_abs_delta": 4.456202893332595e-05
+        },
+        {
+          "coordinate": "y",
+          "paired_by": "source_row",
+          "baseline_std": 0.016028812925784362,
+          "new_std": 0.01602881307559866,
+          "std_relative_change": 9.3465621908706e-09,
+          "rms_delta": 5.307752307783408e-08,
+          "rms_delta_over_std": 3.3113820295732695e-06,
+          "max_abs_delta": 7.889322366821244e-06
+        },
+        {
+          "coordinate": "z",
+          "paired_by": "source_row",
+          "baseline_std": 1.4531499123612328,
+          "new_std": 1.4531499127369705,
+          "std_relative_change": 2.585676117661251e-10,
+          "rms_delta": 1.5642550018382085e-06,
+          "rms_delta_over_std": 1.0764581056172246e-06,
+          "max_abs_delta": 0.00027340894776850533
+        },
+        {
+          "coordinate": "px",
+          "paired_by": "source_row",
+          "baseline_std": 0.14775813544468305,
+          "new_std": 0.1477581299031049,
+          "std_relative_change": -3.7504385930198225e-08,
+          "rms_delta": 2.3831287429811003e-07,
+          "rms_delta_over_std": 1.6128578882029031e-06,
+          "max_abs_delta": 5.8407128254306384e-05
+        },
+        {
+          "coordinate": "py",
+          "paired_by": "source_row",
+          "baseline_std": 0.004055020717047045,
+          "new_std": 0.0040550207390630056,
+          "std_relative_change": 5.429309002380478e-09,
+          "rms_delta": 2.281657215024903e-08,
+          "rms_delta_over_std": 5.626746135803853e-06,
+          "max_abs_delta": 4.604832558454319e-06
+        },
+        {
+          "coordinate": "pz",
+          "paired_by": "source_row",
+          "baseline_std": 0.03693921309063803,
+          "new_std": 0.03693921097051489,
+          "std_relative_change": -5.739491892864379e-08,
+          "rms_delta": 4.5494799008561727e-08,
+          "rms_delta_over_std": 1.2316125656746068e-06,
+          "max_abs_delta": 8.912846233832816e-06
+        }
+      ],
+      "timing": {
+        "file": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/full10-044cef873-20261130/emittance-50/outputs/prod-24155678/timing.dat",
+        "main_wall_s": 3092.0,
+        "ranks": 1,
+        "timers": {
+          "mainTimer": {
+            "ranks": 1,
+            "wall_total_s": 3092.0,
+            "wall_max_s": 3092.0,
+            "wall_min_s": 3092.0,
+            "wall_avg_s": 3092.0
+          },
+          "H5 open close": {
+            "ranks": 1,
+            "wall_max_s": 0.02607,
+            "wall_min_s": 0.02607,
+            "wall_avg_s": 0.02607
+          },
+          "H5 total step": {
+            "ranks": 1,
+            "wall_max_s": 0.02555,
+            "wall_min_s": 0.02555,
+            "wall_avg_s": 0.02555
+          },
+          "H5 step header": {
+            "ranks": 1,
+            "wall_max_s": 0.0003605,
+            "wall_min_s": 0.0003605,
+            "wall_avg_s": 0.0003605
+          },
+          "H5 device host copy": {
+            "ranks": 1,
+            "wall_max_s": 0.000828,
+            "wall_min_s": 0.000828,
+            "wall_avg_s": 0.000828
+          },
+          "H5 dataset write": {
+            "ranks": 1,
+            "wall_max_s": 0.01189,
+            "wall_min_s": 0.01189,
+            "wall_avg_s": 0.01189
+          },
+          "Write Stat": {
+            "ranks": 1,
+            "wall_max_s": 0.212,
+            "wall_min_s": 0.212,
+            "wall_avg_s": 0.212
+          },
+          "samplingTime": {
+            "ranks": 1,
+            "wall_max_s": 0.1241,
+            "wall_min_s": 0.1241,
+            "wall_avg_s": 0.1241
+          },
+          "2D5 Initialize": {
+            "ranks": 1,
+            "wall_max_s": 0.09066,
+            "wall_min_s": 0.09066,
+            "wall_avg_s": 0.09066
+          },
+          "2D5 Warmup": {
+            "ranks": 1,
+            "wall_max_s": 6.257,
+            "wall_min_s": 6.257,
+            "wall_avg_s": 6.257
+          },
+          "2D5 Plan": {
+            "ranks": 1,
+            "wall_max_s": 6.294,
+            "wall_min_s": 6.294,
+            "wall_avg_s": 6.294
+          },
+          "2D5 Green Init": {
+            "ranks": 1,
+            "wall_max_s": 0.0003575,
+            "wall_min_s": 0.0003575,
+            "wall_avg_s": 0.0003575
+          },
+          "2D5 First Solve": {
+            "ranks": 1,
+            "wall_max_s": 0.02473,
+            "wall_min_s": 0.02473,
+            "wall_avg_s": 0.02473
+          },
+          "2D5 Solve": {
+            "ranks": 1,
+            "wall_max_s": 948.0,
+            "wall_min_s": 948.0,
+            "wall_avg_s": 948.0
+          },
+          "2D5 Geometry": {
+            "ranks": 1,
+            "wall_max_s": 204.4,
+            "wall_min_s": 204.4,
+            "wall_avg_s": 204.4
+          },
+          "2D5 Migration": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Scatter": {
+            "ranks": 1,
+            "wall_max_s": 107.0,
+            "wall_min_s": 107.0,
+            "wall_avg_s": 107.0
+          },
+          "2D5 Rho Halo": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Poisson": {
+            "ranks": 1,
+            "wall_max_s": 566.7,
+            "wall_min_s": 566.7,
+            "wall_avg_s": 566.7
+          },
+          "2D5 Line density": {
+            "ranks": 1,
+            "wall_max_s": 5.518,
+            "wall_min_s": 5.518,
+            "wall_avg_s": 5.518
+          },
+          "2D5 E Halo": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Gather": {
+            "ranks": 1,
+            "wall_max_s": 37.5,
+            "wall_min_s": 37.5,
+            "wall_avg_s": 37.5
+          },
+          "2D5 Pack": {
+            "ranks": 1,
+            "wall_max_s": 71.17,
+            "wall_min_s": 71.17,
+            "wall_avg_s": 71.17
+          },
+          "2D5 FFT Rho": {
+            "ranks": 1,
+            "wall_max_s": 128.3,
+            "wall_min_s": 128.3,
+            "wall_avg_s": 128.3
+          },
+          "2D5 Convolution": {
+            "ranks": 1,
+            "wall_max_s": 35.52,
+            "wall_min_s": 35.52,
+            "wall_avg_s": 35.52
+          },
+          "2D5 FFT Back": {
+            "ranks": 1,
+            "wall_max_s": 131.7,
+            "wall_min_s": 131.7,
+            "wall_avg_s": 131.7
+          },
+          "2D5 Extract": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 1,
+            "wall_max_s": 54.51,
+            "wall_min_s": 54.51,
+            "wall_avg_s": 54.51
+          },
+          "2D5 Path Transform": {
+            "ranks": 1,
+            "wall_max_s": 7.063,
+            "wall_min_s": 7.063,
+            "wall_avg_s": 7.063
+          },
+          "2D5 Segments": {
+            "ranks": 1,
+            "wall_max_s": 3.83,
+            "wall_min_s": 3.83,
+            "wall_avg_s": 3.83
+          },
+          "2D5 Hierarchy": {
+            "ranks": 1,
+            "wall_max_s": 31.87,
+            "wall_min_s": 31.87,
+            "wall_avg_s": 31.87
+          },
+          "2D5 Project First": {
+            "ranks": 1,
+            "wall_max_s": 167.6,
+            "wall_min_s": 167.6,
+            "wall_avg_s": 167.6
+          },
+          "2D5 Project Post": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "computeMoments": {
+            "ranks": 1,
+            "wall_max_s": 61.54,
+            "wall_min_s": 61.54,
+            "wall_avg_s": 61.54
+          },
+          "TIntegration1": {
+            "ranks": 1,
+            "wall_max_s": 9.852,
+            "wall_min_s": 9.852,
+            "wall_avg_s": 9.852
+          },
+          "TIntegration2": {
+            "ranks": 1,
+            "wall_max_s": 19.16,
+            "wall_min_s": 19.16,
+            "wall_avg_s": 19.16
+          },
+          "External field eval": {
+            "ranks": 1,
+            "wall_max_s": 1364.0,
+            "wall_min_s": 1364.0,
+            "wall_avg_s": 1364.0
+          },
+          "OrbThreader": {
+            "ranks": 1,
+            "wall_max_s": 0.8194,
+            "wall_min_s": 0.8194,
+            "wall_avg_s": 0.8194
+          },
+          "OT reference": {
+            "ranks": 1,
+            "wall_max_s": 0.8014,
+            "wall_min_s": 0.8014,
+            "wall_avg_s": 0.8014
+          },
+          "OT output": {
+            "ranks": 1,
+            "wall_max_s": 0.01568,
+            "wall_min_s": 0.01568,
+            "wall_avg_s": 0.01568
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 10.000002336973854,
+        "wall_s_per_turn": 309.1999277407853,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      },
+      "longitudinal": {
+        "common_reference_turn": 9,
+        "moments": {
+          "n": 131072,
+          "mean_s_m": 0.0012671406945116257,
+          "sigma_s_m": 1.4943034073470816,
+          "mean_dE_MeV": 0.00032459992397733525,
+          "sigma_E_MeV": 0.602194609703313,
+          "correlation_s_E": -0.020878635245786207,
+          "max_abs_dE_MeV": 2.522378774332026
+        },
+        "rf_gaps": [
+          {
+            "gap": 0,
+            "particles": 131072,
+            "total_crossings": 1310716,
+            "reference_cycle": 8,
+            "voltage_kV": 59.94955277786339,
+            "standard_error_kV": 0.07740987363110281,
+            "phase_mean_rad": -0.0001010982815630913,
+            "phase_sigma_rad": 0.13132846026464354,
+            "fit_R_squared": 0.8206565359908573
+          },
+          {
+            "gap": 1,
+            "particles": 131072,
+            "total_crossings": 1310720,
+            "reference_cycle": 8,
+            "voltage_kV": 59.94777891980938,
+            "standard_error_kV": 0.08014144503274033,
+            "phase_mean_rad": -0.00012240673059873492,
+            "phase_sigma_rad": 0.13128593421523446,
+            "fit_R_squared": 0.81021151659508
+          }
+        ]
+      },
+      "fits_reused_sha256": "1d5842565033f13eb0c5370e7ba8bbb8d2d31228bd49b0961693a6ae47da29dd",
+      "mapping_audit_sha256": "905a9e0e13e9b8653f23b03006ed586747c484abaf777f85bac02032540b596b",
+      "naff_fit_columns_unchanged": true
+    },
+    {
+      "status": "PASS",
+      "emittance": 70,
+      "job": "24155679",
+      "run": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/full10-044cef873-20261130/emittance-70/outputs/prod-24155679",
+      "minimum_particles": 131072,
+      "final_particles": 131072,
+      "final_time_s": 3.656500000008057e-06,
+      "station_crossings": [
+        1310740,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720
+      ],
+      "record_count_histogram": {
+        "79": 4920,
+        "80": 121212,
+        "81": 4940
+      },
+      "extremes": {
+        "x": {
+          "id": 127410,
+          "reference_id": 123749,
+          "source_row": 127410,
+          "Q": 2.843634068642667,
+          "delta_Q": -0.38952099879767754,
+          "coherence": 0.8996139211970272,
+          "phase_Q": 2.8786861804135615,
+          "accepted_core": 10385,
+          "n_samples": 81
+        },
+        "y": {
+          "id": 32128,
+          "reference_id": 64256,
+          "source_row": 32128,
+          "Q": 2.421948002617656,
+          "delta_Q": -0.39126834776847996,
+          "coherence": 0.9848469996074023,
+          "phase_Q": 2.429044591625556,
+          "accepted_core": 10439,
+          "n_samples": 80
+        }
+      },
+      "paired_comparison": [
+        {
+          "axis": "x",
+          "common_particles": 130480,
+          "common_core": 10385,
+          "paired_p95_abs": 3.347342754089759e-08,
+          "paired_max_abs": 1.8282692215265683e-05,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        },
+        {
+          "axis": "y",
+          "common_particles": 131044,
+          "common_core": 10439,
+          "paired_p95_abs": 3.86248064421224e-08,
+          "paired_max_abs": 1.9548659177637262e-05,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        }
+      ],
+      "merged_master_comparison": [
+        {
+          "axis": "x",
+          "common_particles": 130480,
+          "common_core": 10385,
+          "paired_p95_abs": 2.7532929913753888e-08,
+          "paired_max_abs": 1.828317306840077e-05,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        },
+        {
+          "axis": "y",
+          "common_particles": 131044,
+          "common_core": 10439,
+          "paired_p95_abs": 3.4983060759330424e-08,
+          "paired_max_abs": 1.9548399742053135e-05,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        }
+      ],
+      "final_particle_comparison": [
+        {
+          "coordinate": "x",
+          "paired_by": "source_row",
+          "baseline_std": 0.2752185249240716,
+          "new_std": 0.27521848955397105,
+          "std_relative_change": -1.2851642372524452e-07,
+          "rms_delta": 9.891849570620997e-07,
+          "rms_delta_over_std": 3.594180142252416e-06,
+          "max_abs_delta": 0.0002488650338321463
+        },
+        {
+          "coordinate": "y",
+          "paired_by": "source_row",
+          "baseline_std": 0.018226469174833615,
+          "new_std": 0.01822646917140516,
+          "std_relative_change": -1.8810308866079595e-10,
+          "rms_delta": 8.692333102716764e-08,
+          "rms_delta_over_std": 4.769071299184371e-06,
+          "max_abs_delta": 1.3013042889247796e-05
+        },
+        {
+          "coordinate": "z",
+          "paired_by": "source_row",
+          "baseline_std": 1.4538972030382082,
+          "new_std": 1.4538971899071338,
+          "std_relative_change": -9.031638881218385e-09,
+          "rms_delta": 2.6124885107072145e-06,
+          "rms_delta_over_std": 1.7968866748267336e-06,
+          "max_abs_delta": 0.0006069267008412815
+        },
+        {
+          "coordinate": "px",
+          "paired_by": "source_row",
+          "baseline_std": 0.14782124663978377,
+          "new_std": 0.1478212417253945,
+          "std_relative_change": -3.324548669692007e-08,
+          "rms_delta": 2.608311625744888e-07,
+          "rms_delta_over_std": 1.764503875482066e-06,
+          "max_abs_delta": 3.427895058111252e-05
+        },
+        {
+          "coordinate": "py",
+          "paired_by": "source_row",
+          "baseline_std": 0.004709784602250444,
+          "new_std": 0.004709784577162344,
+          "std_relative_change": -5.326804108918282e-09,
+          "rms_delta": 1.691574929688384e-08,
+          "rms_delta_over_std": 3.591618455077777e-06,
+          "max_abs_delta": 1.7869236134775146e-06
+        },
+        {
+          "coordinate": "pz",
+          "paired_by": "source_row",
+          "baseline_std": 0.03695752051830035,
+          "new_std": 0.036957518812286407,
+          "std_relative_change": -4.6161482636364326e-08,
+          "rms_delta": 1.0755842880133996e-07,
+          "rms_delta_over_std": 2.9103258901819452e-06,
+          "max_abs_delta": 1.8930297109975847e-05
+        }
+      ],
+      "timing": {
+        "file": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/full10-044cef873-20261130/emittance-70/outputs/prod-24155679/timing.dat",
+        "main_wall_s": 3112.0,
+        "ranks": 1,
+        "timers": {
+          "mainTimer": {
+            "ranks": 1,
+            "wall_total_s": 3112.0,
+            "wall_max_s": 3112.0,
+            "wall_min_s": 3112.0,
+            "wall_avg_s": 3112.0
+          },
+          "H5 open close": {
+            "ranks": 1,
+            "wall_max_s": 0.02811,
+            "wall_min_s": 0.02811,
+            "wall_avg_s": 0.02811
+          },
+          "H5 total step": {
+            "ranks": 1,
+            "wall_max_s": 0.0251,
+            "wall_min_s": 0.0251,
+            "wall_avg_s": 0.0251
+          },
+          "H5 step header": {
+            "ranks": 1,
+            "wall_max_s": 0.000361,
+            "wall_min_s": 0.000361,
+            "wall_avg_s": 0.000361
+          },
+          "H5 device host copy": {
+            "ranks": 1,
+            "wall_max_s": 0.000855,
+            "wall_min_s": 0.000855,
+            "wall_avg_s": 0.000855
+          },
+          "H5 dataset write": {
+            "ranks": 1,
+            "wall_max_s": 0.01268,
+            "wall_min_s": 0.01268,
+            "wall_avg_s": 0.01268
+          },
+          "Write Stat": {
+            "ranks": 1,
+            "wall_max_s": 0.2486,
+            "wall_min_s": 0.2486,
+            "wall_avg_s": 0.2486
+          },
+          "samplingTime": {
+            "ranks": 1,
+            "wall_max_s": 0.1246,
+            "wall_min_s": 0.1246,
+            "wall_avg_s": 0.1246
+          },
+          "2D5 Initialize": {
+            "ranks": 1,
+            "wall_max_s": 0.09114,
+            "wall_min_s": 0.09114,
+            "wall_avg_s": 0.09114
+          },
+          "2D5 Warmup": {
+            "ranks": 1,
+            "wall_max_s": 6.109,
+            "wall_min_s": 6.109,
+            "wall_avg_s": 6.109
+          },
+          "2D5 Plan": {
+            "ranks": 1,
+            "wall_max_s": 6.146,
+            "wall_min_s": 6.146,
+            "wall_avg_s": 6.146
+          },
+          "2D5 Green Init": {
+            "ranks": 1,
+            "wall_max_s": 0.0003513,
+            "wall_min_s": 0.0003513,
+            "wall_avg_s": 0.0003513
+          },
+          "2D5 First Solve": {
+            "ranks": 1,
+            "wall_max_s": 0.02383,
+            "wall_min_s": 0.02383,
+            "wall_avg_s": 0.02383
+          },
+          "2D5 Solve": {
+            "ranks": 1,
+            "wall_max_s": 954.4,
+            "wall_min_s": 954.4,
+            "wall_avg_s": 954.4
+          },
+          "2D5 Geometry": {
+            "ranks": 1,
+            "wall_max_s": 211.0,
+            "wall_min_s": 211.0,
+            "wall_avg_s": 211.0
+          },
+          "2D5 Migration": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Scatter": {
+            "ranks": 1,
+            "wall_max_s": 103.8,
+            "wall_min_s": 103.8,
+            "wall_avg_s": 103.8
+          },
+          "2D5 Rho Halo": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Poisson": {
+            "ranks": 1,
+            "wall_max_s": 569.0,
+            "wall_min_s": 569.0,
+            "wall_avg_s": 569.0
+          },
+          "2D5 Line density": {
+            "ranks": 1,
+            "wall_max_s": 5.557,
+            "wall_min_s": 5.557,
+            "wall_avg_s": 5.557
+          },
+          "2D5 E Halo": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Gather": {
+            "ranks": 1,
+            "wall_max_s": 38.06,
+            "wall_min_s": 38.06,
+            "wall_avg_s": 38.06
+          },
+          "2D5 Pack": {
+            "ranks": 1,
+            "wall_max_s": 71.37,
+            "wall_min_s": 71.37,
+            "wall_avg_s": 71.37
+          },
+          "2D5 FFT Rho": {
+            "ranks": 1,
+            "wall_max_s": 129.0,
+            "wall_min_s": 129.0,
+            "wall_avg_s": 129.0
+          },
+          "2D5 Convolution": {
+            "ranks": 1,
+            "wall_max_s": 36.03,
+            "wall_min_s": 36.03,
+            "wall_avg_s": 36.03
+          },
+          "2D5 FFT Back": {
+            "ranks": 1,
+            "wall_max_s": 132.3,
+            "wall_min_s": 132.3,
+            "wall_avg_s": 132.3
+          },
+          "2D5 Extract": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 1,
+            "wall_max_s": 54.26,
+            "wall_min_s": 54.26,
+            "wall_avg_s": 54.26
+          },
+          "2D5 Path Transform": {
+            "ranks": 1,
+            "wall_max_s": 7.101,
+            "wall_min_s": 7.101,
+            "wall_avg_s": 7.101
+          },
+          "2D5 Segments": {
+            "ranks": 1,
+            "wall_max_s": 3.823,
+            "wall_min_s": 3.823,
+            "wall_avg_s": 3.823
+          },
+          "2D5 Hierarchy": {
+            "ranks": 1,
+            "wall_max_s": 31.8,
+            "wall_min_s": 31.8,
+            "wall_avg_s": 31.8
+          },
+          "2D5 Project First": {
+            "ranks": 1,
+            "wall_max_s": 174.3,
+            "wall_min_s": 174.3,
+            "wall_avg_s": 174.3
+          },
+          "2D5 Project Post": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "computeMoments": {
+            "ranks": 1,
+            "wall_max_s": 61.96,
+            "wall_min_s": 61.96,
+            "wall_avg_s": 61.96
+          },
+          "TIntegration1": {
+            "ranks": 1,
+            "wall_max_s": 9.965,
+            "wall_min_s": 9.965,
+            "wall_avg_s": 9.965
+          },
+          "TIntegration2": {
+            "ranks": 1,
+            "wall_max_s": 19.0,
+            "wall_min_s": 19.0,
+            "wall_avg_s": 19.0
+          },
+          "External field eval": {
+            "ranks": 1,
+            "wall_max_s": 1376.0,
+            "wall_min_s": 1376.0,
+            "wall_avg_s": 1376.0
+          },
+          "OrbThreader": {
+            "ranks": 1,
+            "wall_max_s": 0.8136,
+            "wall_min_s": 0.8136,
+            "wall_avg_s": 0.8136
+          },
+          "OT reference": {
+            "ranks": 1,
+            "wall_max_s": 0.7964,
+            "wall_min_s": 0.7964,
+            "wall_avg_s": 0.7964
+          },
+          "OT output": {
+            "ranks": 1,
+            "wall_max_s": 0.01488,
+            "wall_min_s": 0.01488,
+            "wall_avg_s": 0.01488
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 10.000002336973854,
+        "wall_s_per_turn": 311.1999272733907,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      },
+      "longitudinal": {
+        "common_reference_turn": 9,
+        "moments": {
+          "n": 131072,
+          "mean_s_m": 0.0011558807967582542,
+          "sigma_s_m": 1.4949500911622018,
+          "mean_dE_MeV": 0.0002014432335663884,
+          "sigma_E_MeV": 0.6019487387378677,
+          "correlation_s_E": -0.01719870080974146,
+          "max_abs_dE_MeV": 2.522643414363529
+        },
+        "rf_gaps": [
+          {
+            "gap": 0,
+            "particles": 131072,
+            "total_crossings": 1310716,
+            "reference_cycle": 8,
+            "voltage_kV": 60.013556603685174,
+            "standard_error_kV": 0.07392988857610407,
+            "phase_mean_rad": -9.209980773958686e-05,
+            "phase_sigma_rad": 0.13137443733101367,
+            "fit_R_squared": 0.8340947721354878
+          },
+          {
+            "gap": 1,
+            "particles": 131072,
+            "total_crossings": 1310720,
+            "reference_cycle": 8,
+            "voltage_kV": 59.910676043003676,
+            "standard_error_kV": 0.07391058430640934,
+            "phase_mean_rad": -0.00011900970975330224,
+            "phase_sigma_rad": 0.13133652304396695,
+            "fit_R_squared": 0.8336918009670254
+          }
+        ]
+      },
+      "fits_reused_sha256": "0c71e397aaad01b7bdffe5a537cf32e59cb6821c7b8eb890b87ea36ae1712569",
+      "mapping_audit_sha256": "693a6da1b68e8c61336b7ca8425ad34aa135045385eaeda7ede80e774b7c107f",
+      "naff_fit_columns_unchanged": true
+    },
+    {
+      "status": "PASS",
+      "emittance": 90,
+      "job": "24155680",
+      "run": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/full10-044cef873-20261130/emittance-90/outputs/prod-24155680",
+      "minimum_particles": 131072,
+      "final_particles": 131072,
+      "final_time_s": 3.656500000008057e-06,
+      "station_crossings": [
+        1310736,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720
+      ],
+      "record_count_histogram": {
+        "79": 4999,
+        "80": 121058,
+        "81": 5015
+      },
+      "extremes": {
+        "x": {
+          "id": 10957,
+          "reference_id": 21914,
+          "source_row": 10957,
+          "Q": 2.9072043828609364,
+          "delta_Q": -0.325950684579408,
+          "coherence": 0.9384849970997836,
+          "phase_Q": 2.9350215723335977,
+          "accepted_core": 10386,
+          "n_samples": 80
+        },
+        "y": {
+          "id": 79743,
+          "reference_id": 28415,
+          "source_row": 79743,
+          "Q": 2.471005648233041,
+          "delta_Q": -0.3422107021530949,
+          "coherence": 0.9311252411329827,
+          "phase_Q": 2.4998646752004876,
+          "accepted_core": 10441,
+          "n_samples": 80
+        }
+      },
+      "paired_comparison": [
+        {
+          "axis": "x",
+          "common_particles": 130397,
+          "common_core": 10386,
+          "paired_p95_abs": 2.5410226189848115e-08,
+          "paired_max_abs": 1.3883023556093832e-05,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        },
+        {
+          "axis": "y",
+          "common_particles": 131054,
+          "common_core": 10441,
+          "paired_p95_abs": 2.507696674758364e-08,
+          "paired_max_abs": 1.0855773459717e-05,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        }
+      ],
+      "merged_master_comparison": [
+        {
+          "axis": "x",
+          "common_particles": 130397,
+          "common_core": 10386,
+          "paired_p95_abs": 2.5247929080762788e-08,
+          "paired_max_abs": 1.3882911077178761e-05,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        },
+        {
+          "axis": "y",
+          "common_particles": 131054,
+          "common_core": 10441,
+          "paired_p95_abs": 2.4611492488446558e-08,
+          "paired_max_abs": 1.08557141484944e-05,
+          "gained": 0,
+          "lost": 0,
+          "changed_record_counts": 0
+        }
+      ],
+      "final_particle_comparison": [
+        {
+          "coordinate": "x",
+          "paired_by": "source_row",
+          "baseline_std": 0.27541863686101614,
+          "new_std": 0.2754186114036963,
+          "std_relative_change": -9.243136245284944e-08,
+          "rms_delta": 5.292186937614108e-07,
+          "rms_delta_over_std": 1.9215064739009265e-06,
+          "max_abs_delta": 9.939267490277626e-05
+        },
+        {
+          "coordinate": "y",
+          "paired_by": "source_row",
+          "baseline_std": 0.020481619532152676,
+          "new_std": 0.020481619564353667,
+          "std_relative_change": 1.5721897117515482e-09,
+          "rms_delta": 6.940821603861178e-08,
+          "rms_delta_over_std": 3.3888050663988085e-06,
+          "max_abs_delta": 1.8290079922505045e-05
+        },
+        {
+          "coordinate": "z",
+          "paired_by": "source_row",
+          "baseline_std": 1.4543075593661794,
+          "new_std": 1.454307566730662,
+          "std_relative_change": 5.063909958025192e-09,
+          "rms_delta": 1.7996247190274012e-06,
+          "rms_delta_over_std": 1.2374443819928426e-06,
+          "max_abs_delta": 0.0002765981853873889
+        },
+        {
+          "coordinate": "px",
+          "paired_by": "source_row",
+          "baseline_std": 0.1478613899174438,
+          "new_std": 0.14786138561796225,
+          "std_relative_change": -2.9077783958442183e-08,
+          "rms_delta": 3.7821071230848303e-07,
+          "rms_delta_over_std": 2.557873373973093e-06,
+          "max_abs_delta": 7.65629214548591e-05
+        },
+        {
+          "coordinate": "py",
+          "paired_by": "source_row",
+          "baseline_std": 0.005370500427917204,
+          "new_std": 0.005370500377319845,
+          "std_relative_change": -9.4213490342554e-09,
+          "rms_delta": 2.23610060357334e-08,
+          "rms_delta_over_std": 4.163672703477557e-06,
+          "max_abs_delta": 3.6362372899546164e-06
+        },
+        {
+          "coordinate": "pz",
+          "paired_by": "source_row",
+          "baseline_std": 0.03697295280855137,
+          "new_std": 0.03697295116070545,
+          "std_relative_change": -4.45689561923146e-08,
+          "rms_delta": 1.2095025026143245e-07,
+          "rms_delta_over_std": 3.27131703241885e-06,
+          "max_abs_delta": 3.3203357785560605e-05
+        }
+      ],
+      "timing": {
+        "file": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/full10-044cef873-20261130/emittance-90/outputs/prod-24155680/timing.dat",
+        "main_wall_s": 3115.0,
+        "ranks": 1,
+        "timers": {
+          "mainTimer": {
+            "ranks": 1,
+            "wall_total_s": 3115.0,
+            "wall_max_s": 3115.0,
+            "wall_min_s": 3115.0,
+            "wall_avg_s": 3115.0
+          },
+          "H5 open close": {
+            "ranks": 1,
+            "wall_max_s": 0.03831,
+            "wall_min_s": 0.03831,
+            "wall_avg_s": 0.03831
+          },
+          "H5 total step": {
+            "ranks": 1,
+            "wall_max_s": 0.02612,
+            "wall_min_s": 0.02612,
+            "wall_avg_s": 0.02612
+          },
+          "H5 step header": {
+            "ranks": 1,
+            "wall_max_s": 0.0003567,
+            "wall_min_s": 0.0003567,
+            "wall_avg_s": 0.0003567
+          },
+          "H5 device host copy": {
+            "ranks": 1,
+            "wall_max_s": 0.0007734,
+            "wall_min_s": 0.0007734,
+            "wall_avg_s": 0.0007734
+          },
+          "H5 dataset write": {
+            "ranks": 1,
+            "wall_max_s": 0.01328,
+            "wall_min_s": 0.01328,
+            "wall_avg_s": 0.01328
+          },
+          "Write Stat": {
+            "ranks": 1,
+            "wall_max_s": 0.2169,
+            "wall_min_s": 0.2169,
+            "wall_avg_s": 0.2169
+          },
+          "samplingTime": {
+            "ranks": 1,
+            "wall_max_s": 0.1249,
+            "wall_min_s": 0.1249,
+            "wall_avg_s": 0.1249
+          },
+          "2D5 Initialize": {
+            "ranks": 1,
+            "wall_max_s": 0.0897,
+            "wall_min_s": 0.0897,
+            "wall_avg_s": 0.0897
+          },
+          "2D5 Warmup": {
+            "ranks": 1,
+            "wall_max_s": 6.2,
+            "wall_min_s": 6.2,
+            "wall_avg_s": 6.2
+          },
+          "2D5 Plan": {
+            "ranks": 1,
+            "wall_max_s": 6.237,
+            "wall_min_s": 6.237,
+            "wall_avg_s": 6.237
+          },
+          "2D5 Green Init": {
+            "ranks": 1,
+            "wall_max_s": 0.0003526,
+            "wall_min_s": 0.0003526,
+            "wall_avg_s": 0.0003526
+          },
+          "2D5 First Solve": {
+            "ranks": 1,
+            "wall_max_s": 0.02375,
+            "wall_min_s": 0.02375,
+            "wall_avg_s": 0.02375
+          },
+          "2D5 Solve": {
+            "ranks": 1,
+            "wall_max_s": 957.7,
+            "wall_min_s": 957.7,
+            "wall_avg_s": 957.7
+          },
+          "2D5 Geometry": {
+            "ranks": 1,
+            "wall_max_s": 215.5,
+            "wall_min_s": 215.5,
+            "wall_avg_s": 215.5
+          },
+          "2D5 Migration": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Scatter": {
+            "ranks": 1,
+            "wall_max_s": 102.3,
+            "wall_min_s": 102.3,
+            "wall_avg_s": 102.3
+          },
+          "2D5 Rho Halo": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Poisson": {
+            "ranks": 1,
+            "wall_max_s": 568.7,
+            "wall_min_s": 568.7,
+            "wall_avg_s": 568.7
+          },
+          "2D5 Line density": {
+            "ranks": 1,
+            "wall_max_s": 6.055,
+            "wall_min_s": 6.055,
+            "wall_avg_s": 6.055
+          },
+          "2D5 E Halo": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Gather": {
+            "ranks": 1,
+            "wall_max_s": 38.52,
+            "wall_min_s": 38.52,
+            "wall_avg_s": 38.52
+          },
+          "2D5 Pack": {
+            "ranks": 1,
+            "wall_max_s": 71.42,
+            "wall_min_s": 71.42,
+            "wall_avg_s": 71.42
+          },
+          "2D5 FFT Rho": {
+            "ranks": 1,
+            "wall_max_s": 129.5,
+            "wall_min_s": 129.5,
+            "wall_avg_s": 129.5
+          },
+          "2D5 Convolution": {
+            "ranks": 1,
+            "wall_max_s": 35.49,
+            "wall_min_s": 35.49,
+            "wall_avg_s": 35.49
+          },
+          "2D5 FFT Back": {
+            "ranks": 1,
+            "wall_max_s": 131.9,
+            "wall_min_s": 131.9,
+            "wall_avg_s": 131.9
+          },
+          "2D5 Extract": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 1,
+            "wall_max_s": 54.75,
+            "wall_min_s": 54.75,
+            "wall_avg_s": 54.75
+          },
+          "2D5 Path Transform": {
+            "ranks": 1,
+            "wall_max_s": 7.023,
+            "wall_min_s": 7.023,
+            "wall_avg_s": 7.023
+          },
+          "2D5 Segments": {
+            "ranks": 1,
+            "wall_max_s": 3.815,
+            "wall_min_s": 3.815,
+            "wall_avg_s": 3.815
+          },
+          "2D5 Hierarchy": {
+            "ranks": 1,
+            "wall_max_s": 32.89,
+            "wall_min_s": 32.89,
+            "wall_avg_s": 32.89
+          },
+          "2D5 Project First": {
+            "ranks": 1,
+            "wall_max_s": 177.7,
+            "wall_min_s": 177.7,
+            "wall_avg_s": 177.7
+          },
+          "2D5 Project Post": {
+            "ranks": 1,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "computeMoments": {
+            "ranks": 1,
+            "wall_max_s": 62.35,
+            "wall_min_s": 62.35,
+            "wall_avg_s": 62.35
+          },
+          "TIntegration1": {
+            "ranks": 1,
+            "wall_max_s": 9.81,
+            "wall_min_s": 9.81,
+            "wall_avg_s": 9.81
+          },
+          "TIntegration2": {
+            "ranks": 1,
+            "wall_max_s": 18.7,
+            "wall_min_s": 18.7,
+            "wall_avg_s": 18.7
+          },
+          "External field eval": {
+            "ranks": 1,
+            "wall_max_s": 1365.0,
+            "wall_min_s": 1365.0,
+            "wall_avg_s": 1365.0
+          },
+          "OrbThreader": {
+            "ranks": 1,
+            "wall_max_s": 0.8148,
+            "wall_min_s": 0.8148,
+            "wall_avg_s": 0.8148
+          },
+          "OT reference": {
+            "ranks": 1,
+            "wall_max_s": 0.7972,
+            "wall_min_s": 0.7972,
+            "wall_avg_s": 0.7972
+          },
+          "OT output": {
+            "ranks": 1,
+            "wall_max_s": 0.01531,
+            "wall_min_s": 0.01531,
+            "wall_avg_s": 0.01531
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 10.000002336973854,
+        "wall_s_per_turn": 311.49992720328146,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      },
+      "longitudinal": {
+        "common_reference_turn": 9,
+        "moments": {
+          "n": 131072,
+          "mean_s_m": 0.0010664711216511553,
+          "sigma_s_m": 1.4953136596830545,
+          "mean_dE_MeV": 0.00021319173907868166,
+          "sigma_E_MeV": 0.6018105485572066,
+          "correlation_s_E": -0.015148184797109042,
+          "max_abs_dE_MeV": 2.521304572794577
+        },
+        "rf_gaps": [
+          {
+            "gap": 0,
+            "particles": 131072,
+            "total_crossings": 1310716,
+            "reference_cycle": 8,
+            "voltage_kV": 60.044043463024856,
+            "standard_error_kV": 0.0707117813004567,
+            "phase_mean_rad": -8.494833250342287e-05,
+            "phase_sigma_rad": 0.1314002887398916,
+            "fit_R_squared": 0.846180916252627
+          },
+          {
+            "gap": 1,
+            "particles": 131072,
+            "total_crossings": 1310720,
+            "reference_cycle": 8,
+            "voltage_kV": 59.985242552977674,
+            "standard_error_kV": 0.072161354255025,
+            "phase_mean_rad": -0.00011703932527841319,
+            "phase_sigma_rad": 0.13136461339034558,
+            "fit_R_squared": 0.8405614674975995
+          }
+        ]
+      },
+      "fits_reused_sha256": "4a733b83f2efbb66f52c3e532e32d4fdcff47865746e8452a1b7abee5ca0f79f",
+      "mapping_audit_sha256": "af56e48dfcb0d4b59245c2b08a0dae90cf1a12ee01515face664da5be489077d",
+      "naff_fit_columns_unchanged": true
+    }
+  ],
+  "analysis_script_sha256": "9630397630f570a88fdb8b39fb47efff192b8269c2856aa62f4cbfd55827bdc8",
+  "naff_frequencies_recomputed": false,
+  "id_mapping": "One-rank native id equals input source_row. Preserve native id and attach reference_id from the immutable two-rank labels. Pair previous runs by source_row.",
+  "superseded_analysis": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/full10-044cef873-20261130/analysis/results/attic/naff-comparison-uncorrected-id-map-24155715",
+  "superseded_analysis_manifest_sha256": "2ab34fabb56f218b16b1184f0c15c7b7c6da70e2742990222849a7f493dea9a0",
+  "analysis_wall_s": 128.22384282201529
+}

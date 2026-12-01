@@ -1,0 +1,104 @@
+{
+  "created_UTC": "2026-11-27T03:37:38.507312Z",
+  "source_head": "f8ac635389152f906f0df022978e6a834e671ba0",
+  "executable": "/flash/project_465002453/opalx-pr693/bin/opalx-production-f8ac63538915",
+  "binary_sha256": "cf61045331591c77b477476280790a1806159e6ebb8ead05f5f7f7af25e9ca3c",
+  "inputs": {
+    "emittance-50-particles.dat": "a322ef3d277c97bedbad1d8f689bca17addddc4857cc6bbbac025dec71fc9c82",
+    "emittance-50/reference-path.dat": "8646df11e0469cfd386dfcac72ace7f5758f9a21595d4d5feb969aeea13f8a2a",
+    "analysis/emittance-50-source-labels.npz": "543811f2ac4062e88ebd6ed8096c25e253db0e17a66cbd16c8b956f91c0ca2f6",
+    "emittance-50/emittance-50-smok.in": "29becebedb2bf78c416688237db60e347b0986c41874e0b2e5b35cbbf3c47481",
+    "emittance-50/emittance-50-smok.json": "7a0d179839090b0868105f13cd781fe8ee77190c83073d2ec52221afe978b748",
+    "emittance-50/emittance-50-prod.in": "8acc08b019c8b5e1e191e75f661c5fdc9832eff49f1b2acaa6d03e0f46c6baca",
+    "emittance-50/emittance-50-prod.json": "903f2fe8e5cc48b0975ed294b2d263f98f3937b94beecb10aaeec767a1244f28",
+    "emittance-70-particles.dat": "ded8735561e4b51fb2019b5941ae615e58926ff368cb80924739bf1f1426f569",
+    "emittance-70/reference-path.dat": "8646df11e0469cfd386dfcac72ace7f5758f9a21595d4d5feb969aeea13f8a2a",
+    "analysis/emittance-70-source-labels.npz": "296b244643ec12aa6773c0a00dab6e9644a538bc1a541958606b9137b9b52572",
+    "emittance-70/emittance-70-smok.in": "63a8de2adc7bac921a53db7a68d7d5d0423e8d4cf0fb659ced42e0c4be03f8d0",
+    "emittance-70/emittance-70-smok.json": "14c6e0b317bbeba8a9ccb600b3403f3a287edbe0988eba8f3731ca40f0ee2f64",
+    "emittance-70/emittance-70-prod.in": "7140e3e596574b70852c24efb3f566e38f4c6b151406d9329d2c6eebf3d1f621",
+    "emittance-70/emittance-70-prod.json": "f9c2684c6a61ae89b43074f5b033a3dad3888c1097d5bc873f7f8b944b84b8da",
+    "emittance-90-particles.dat": "6b23e473c55e3301707dfca7db2795ae05837892b30509f6aebb1df67674ef49",
+    "emittance-90/reference-path.dat": "8646df11e0469cfd386dfcac72ace7f5758f9a21595d4d5feb969aeea13f8a2a",
+    "analysis/emittance-90-source-labels.npz": "8fcf18a4df9f6d7edde871733f4a2b400a75147d0d539701f0eaf8f7d71262cc",
+    "emittance-90/emittance-90-smok.in": "639f862d19d153fa29aa40d17225f60b99c17d485672a9305c3a593f80d2844d",
+    "emittance-90/emittance-90-smok.json": "d585b0438e959b5bb66c007e53dfd6565e86f9c3091d3b5859bc222e01f039f2",
+    "emittance-90/emittance-90-prod.in": "beb1aeb20d2c660817889c57d691ba4a92ff92ffa47283956ff0810e4ee0bb29",
+    "emittance-90/emittance-90-prod.json": "82002c1472de6b59ffbc71ca4a2db4e7fe5892ce5d5e991724f831691aea765d",
+    "lattice.in": "bd6c011b59e88426f78337f3a64f574f310aa1a797de926ea89b2a27b852ecc1"
+  },
+  "smokes": [
+    {
+      "emittance": 50,
+      "job": "24064980"
+    },
+    {
+      "emittance": 70,
+      "job": "24064981"
+    },
+    {
+      "emittance": 90,
+      "job": "24064982"
+    }
+  ],
+  "production": [
+    {
+      "emittance": 50,
+      "job": "24065128"
+    },
+    {
+      "emittance": 70,
+      "job": "24065129"
+    },
+    {
+      "emittance": 90,
+      "job": "24065130"
+    }
+  ],
+  "production_gate": "ALL3smokes must pass physics diagnostics before submission",
+  "workflow_sha256": {
+    "run_rf.sbatch": "6cd7b26aac2d49611be064ddb5d3959367b4b18e98f6d2439da45c1776974de3",
+    "validate_rf_smokes.py": "f97ff3db54f13deaf1ca6820a1fa65e280fc4e6c640e6267045cf7d4dc335f7a",
+    "validate_rf.sbatch": "ccc3bf31df7f652972122455cb7d00b545091b777073225767ea84c9f67bd59e"
+  },
+  "validation_job": "24065126",
+  "validation_dependency": "Three already-completed smokes; full physics gate repeated",
+  "workflow_revision_history": [
+    {
+      "previous_sha256": {
+        "run_rf.sbatch": "6cd7b26aac2d49611be064ddb5d3959367b4b18e98f6d2439da45c1776974de3",
+        "validate_rf_smokes.py": "f7480747752945d5435a0e9fb5fe012178bfe317f132550987ea762041560a4f",
+        "validate_rf.sbatch": "ccc3bf31df7f652972122455cb7d00b545091b777073225767ea84c9f67bd59e"
+      },
+      "UTC": "2026-11-27T03:49:29.527354Z",
+      "reason": "Pair RF0 complete common turn-1 cohort; avoid mixing SC work from different passes. No run input changes."
+    },
+    {
+      "previous_sha256": {
+        "run_rf.sbatch": "6cd7b26aac2d49611be064ddb5d3959367b4b18e98f6d2439da45c1776974de3",
+        "validate_rf_smokes.py": "1cd62c67cc0816bf483026107896783bd876844a3dab295a92049db2f0b2d0fd",
+        "validate_rf.sbatch": "ccc3bf31df7f652972122455cb7d00b545091b777073225767ea84c9f67bd59e"
+      },
+      "UTC": "2026-11-27T03:57:20.956593Z",
+      "reason": "Require resolved RF voltage estimate: standard error below1kV. Gate tightened before RF0 results; no run input changes."
+    },
+    {
+      "previous_sha256": {
+        "run_rf.sbatch": "6cd7b26aac2d49611be064ddb5d3959367b4b18e98f6d2439da45c1776974de3",
+        "validate_rf_smokes.py": "cce541baf1ff3943d27319977c2bc6abcb8fe9d8009bafb2a8e5e529643ae3fb",
+        "validate_rf.sbatch": "ccc3bf31df7f652972122455cb7d00b545091b777073225767ea84c9f67bd59e"
+      },
+      "UTC": "2026-11-27T04:11:27.294244Z",
+      "reason": "Resolve both executable paths before comparison; preserve binary SHA and all physics tolerances. Include traceback on failures."
+    }
+  ],
+  "validation_attempts": [
+    {
+      "job": "24065014",
+      "status": "FAILED",
+      "reason": "Path-string comparison rejected equivalent /flash and /pfs/lustref1/flash aliases; binary SHA matched."
+    }
+  ],
+  "smoke_diagnostics": "/flash/project_465002453/2d5-PRAB-PAPER/analysis/results/rf-60kv-smokes-20261127/diagnostics.json",
+  "smoke_gate_status": "PASS"
+}

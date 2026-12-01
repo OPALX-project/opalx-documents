@@ -1,0 +1,1272 @@
+{
+  "status": "PASS",
+  "mode": "smok",
+  "binary_sha256": "afafed3471a936b09ca77c267283c766217e1601b761d885a7ca2da60bd66052",
+  "source_fingerprint": "8d178f03d8602bb28a2fedb71dc1291464146d5f963658508ee2d50bc1848728",
+  "tolerances": {
+    "phase_mean_abs_rad": 0.05,
+    "phase_sigma_rad": [
+      0.06,
+      0.22
+    ],
+    "sigma_E_MeV": [
+      0.54,
+      0.66
+    ],
+    "sigma_s_m": [
+      1.35,
+      1.65
+    ],
+    "fitted_voltage_kV": [
+      51.0,
+      69.0
+    ],
+    "centroid_E_abs_MeV": 0.03,
+    "centroid_s_abs_m": 0.1,
+    "voltage_standard_error_max_kV": 1.0
+  },
+  "cases": [
+    {
+      "emittance": 50,
+      "job": 24138014,
+      "run": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/geometry-89288ced6-20261129/emittance-50/outputs/smok-24138014",
+      "status": "PASS",
+      "final_particles": 131072,
+      "lost_particles": 0,
+      "final_time_s": 4.570800000002178e-07,
+      "stats": {
+        "rows": 22854,
+        "minimum_particles": 131072,
+        "maximum_particles": 131072
+      },
+      "station_crossings": {
+        "0": 196608,
+        "1": 262144,
+        "2": 196726,
+        "3": 131072,
+        "4": 131072,
+        "5": 131072,
+        "6": 131072,
+        "7": 131072
+      },
+      "initial_longitudinal": {
+        "n": 131072,
+        "mean_s_m": 5.413541756820503e-08,
+        "sigma_s_m": 1.4991990297527558,
+        "mean_dE_MeV": 5.421010862427522e-19,
+        "sigma_E_MeV": 0.6,
+        "correlation_s_E": 0.0019410483476960236,
+        "max_abs_dE_MeV": 2.376010239171116
+      },
+      "turn1_longitudinal": {
+        "n": 131072,
+        "mean_s_m": 3.087665939260269e-05,
+        "sigma_s_m": 1.4990834617523274,
+        "mean_dE_MeV": 0.00014297827731516582,
+        "sigma_E_MeV": 0.6000791632004867,
+        "correlation_s_E": -0.0009297449278653567,
+        "max_abs_dE_MeV": 2.3836591301625845
+      },
+      "rf_gaps": [
+        {
+          "gap": 0,
+          "crossings": 262088,
+          "particles": 131072,
+          "phase_mean_rad": -1.1739118951296205e-05,
+          "phase_sigma_rad": 0.1316696972773402,
+          "fitted_voltage_kV": 59.333389718030965,
+          "standard_error_kV": 0.07032796920335105,
+          "mean_interval_work_keV": 0.19459486311069887,
+          "fit_R_squared": 0.8444908096651246,
+          "interval_stations": [
+            0,
+            1
+          ],
+          "upstream_reference_turn": 1,
+          "interval_time_order_verified": true
+        },
+        {
+          "gap": 1,
+          "crossings": 131072,
+          "particles": 131072,
+          "phase_mean_rad": -1.704102092886164e-05,
+          "phase_sigma_rad": 0.13167761856442942,
+          "fitted_voltage_kV": 60.228634532622834,
+          "standard_error_kV": 0.07565518415887343,
+          "mean_interval_work_keV": -0.03194000401994696,
+          "fit_R_squared": 0.8286298344292649,
+          "interval_stations": [
+            4,
+            5
+          ],
+          "upstream_reference_turn": 0,
+          "interval_time_order_verified": true
+        }
+      ],
+      "timing": {
+        "file": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/geometry-89288ced6-20261129/emittance-50/outputs/smok-24138014/timing.dat",
+        "main_wall_s": 1521.0,
+        "ranks": 2,
+        "timers": {
+          "mainTimer": {
+            "ranks": 2,
+            "wall_total_s": 1521.0,
+            "wall_max_s": 1521.0,
+            "wall_min_s": 1521.0,
+            "wall_avg_s": 1521.0
+          },
+          "H5 open close": {
+            "ranks": 2,
+            "wall_max_s": 0.04934,
+            "wall_min_s": 0.04801,
+            "wall_avg_s": 0.04867
+          },
+          "H5 total step": {
+            "ranks": 2,
+            "wall_max_s": 0.02741,
+            "wall_min_s": 0.02718,
+            "wall_avg_s": 0.0273
+          },
+          "H5 step header": {
+            "ranks": 2,
+            "wall_max_s": 0.0003805,
+            "wall_min_s": 0.0003575,
+            "wall_avg_s": 0.000369
+          },
+          "H5 device host copy": {
+            "ranks": 2,
+            "wall_max_s": 0.0007421,
+            "wall_min_s": 4.76e-05,
+            "wall_avg_s": 0.0003948
+          },
+          "H5 dataset write": {
+            "ranks": 2,
+            "wall_max_s": 0.01827,
+            "wall_min_s": 0.01369,
+            "wall_avg_s": 0.01598
+          },
+          "Write Stat": {
+            "ranks": 2,
+            "wall_max_s": 3.008,
+            "wall_min_s": 2.794,
+            "wall_avg_s": 2.901
+          },
+          "findInternal": {
+            "ranks": 2,
+            "wall_max_s": 5.059e-06,
+            "wall_min_s": 4.559e-06,
+            "wall_avg_s": 4.809e-06
+          },
+          "findPeriodic": {
+            "ranks": 2,
+            "wall_max_s": 7.414e-06,
+            "wall_min_s": 6.753e-06,
+            "wall_avg_s": 7.084e-06
+          },
+          "samplingTime": {
+            "ranks": 2,
+            "wall_max_s": 0.07601,
+            "wall_min_s": 0.07594,
+            "wall_avg_s": 0.07597
+          },
+          "2D5 Initialize": {
+            "ranks": 2,
+            "wall_max_s": 0.09462,
+            "wall_min_s": 0.09303,
+            "wall_avg_s": 0.09383
+          },
+          "2D5 Warmup": {
+            "ranks": 2,
+            "wall_max_s": 6.166,
+            "wall_min_s": 6.151,
+            "wall_avg_s": 6.158
+          },
+          "2D5 Plan": {
+            "ranks": 2,
+            "wall_max_s": 14.5,
+            "wall_min_s": 12.61,
+            "wall_avg_s": 13.55
+          },
+          "2D5 Green Init": {
+            "ranks": 2,
+            "wall_max_s": 0.008247,
+            "wall_min_s": 0.007996,
+            "wall_avg_s": 0.008121
+          },
+          "2D5 First Solve": {
+            "ranks": 2,
+            "wall_max_s": 0.1388,
+            "wall_min_s": 0.1249,
+            "wall_avg_s": 0.1319
+          },
+          "2D5 Solve": {
+            "ranks": 2,
+            "wall_max_s": 405.0,
+            "wall_min_s": 404.9,
+            "wall_avg_s": 404.9
+          },
+          "2D5 Geometry": {
+            "ranks": 2,
+            "wall_max_s": 203.7,
+            "wall_min_s": 200.6,
+            "wall_avg_s": 202.1
+          },
+          "2D5 Migration": {
+            "ranks": 2,
+            "wall_max_s": 39.07,
+            "wall_min_s": 37.59,
+            "wall_avg_s": 38.33
+          },
+          "2D5 Scatter": {
+            "ranks": 2,
+            "wall_max_s": 54.22,
+            "wall_min_s": 52.69,
+            "wall_avg_s": 53.45
+          },
+          "2D5 Rho Halo": {
+            "ranks": 2,
+            "wall_max_s": 29.97,
+            "wall_min_s": 29.38,
+            "wall_avg_s": 29.68
+          },
+          "2D5 Poisson": {
+            "ranks": 2,
+            "wall_max_s": 109.6,
+            "wall_min_s": 109.3,
+            "wall_avg_s": 109.4
+          },
+          "2D5 Line density": {
+            "ranks": 2,
+            "wall_max_s": 0.6627,
+            "wall_min_s": 0.5861,
+            "wall_avg_s": 0.6244
+          },
+          "2D5 E Halo": {
+            "ranks": 2,
+            "wall_max_s": 66.87,
+            "wall_min_s": 56.14,
+            "wall_avg_s": 61.5
+          },
+          "2D5 Gather": {
+            "ranks": 2,
+            "wall_max_s": 5.279,
+            "wall_min_s": 3.921,
+            "wall_avg_s": 4.6
+          },
+          "2D5 Pack": {
+            "ranks": 2,
+            "wall_max_s": 5.097,
+            "wall_min_s": 3.636,
+            "wall_avg_s": 4.367
+          },
+          "2D5 FFT Rho": {
+            "ranks": 2,
+            "wall_max_s": 9.387,
+            "wall_min_s": 6.794,
+            "wall_avg_s": 8.091
+          },
+          "2D5 Convolution": {
+            "ranks": 2,
+            "wall_max_s": 2.57,
+            "wall_min_s": 1.875,
+            "wall_avg_s": 2.222
+          },
+          "2D5 FFT Back": {
+            "ranks": 2,
+            "wall_max_s": 9.542,
+            "wall_min_s": 6.926,
+            "wall_avg_s": 8.234
+          },
+          "2D5 Extract": {
+            "ranks": 2,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 2,
+            "wall_max_s": 4.008,
+            "wall_min_s": 2.854,
+            "wall_avg_s": 3.431
+          },
+          "2D5 Path Transform": {
+            "ranks": 2,
+            "wall_max_s": 0.9196,
+            "wall_min_s": 0.8795,
+            "wall_avg_s": 0.8996
+          },
+          "2D5 Segments": {
+            "ranks": 2,
+            "wall_max_s": 0.4963,
+            "wall_min_s": 0.4895,
+            "wall_avg_s": 0.4929
+          },
+          "2D5 Hierarchy": {
+            "ranks": 2,
+            "wall_max_s": 188.3,
+            "wall_min_s": 187.5,
+            "wall_avg_s": 187.9
+          },
+          "2D5 Project First": {
+            "ranks": 2,
+            "wall_max_s": 8.405,
+            "wall_min_s": 6.368,
+            "wall_avg_s": 7.387
+          },
+          "2D5 Project Post": {
+            "ranks": 2,
+            "wall_max_s": 7.085,
+            "wall_min_s": 5.247,
+            "wall_avg_s": 6.166
+          },
+          "computeMoments": {
+            "ranks": 2,
+            "wall_max_s": 526.7,
+            "wall_min_s": 352.8,
+            "wall_avg_s": 439.8
+          },
+          "TIntegration1": {
+            "ranks": 2,
+            "wall_max_s": 1.831,
+            "wall_min_s": 1.164,
+            "wall_avg_s": 1.497
+          },
+          "TIntegration2": {
+            "ranks": 2,
+            "wall_max_s": 34.62,
+            "wall_min_s": 23.88,
+            "wall_avg_s": 29.25
+          },
+          "External field eval": {
+            "ranks": 2,
+            "wall_max_s": 915.9,
+            "wall_min_s": 905.8,
+            "wall_avg_s": 910.9
+          },
+          "OrbThreader": {
+            "ranks": 2,
+            "wall_max_s": 1.118,
+            "wall_min_s": 1.118,
+            "wall_avg_s": 1.118
+          },
+          "OT reference": {
+            "ranks": 2,
+            "wall_max_s": 1.101,
+            "wall_min_s": 0.874,
+            "wall_avg_s": 0.9874
+          },
+          "OT output": {
+            "ranks": 2,
+            "wall_max_s": 0.01541,
+            "wall_min_s": 0.0008166,
+            "wall_avg_s": 0.008116
+          },
+          "particleBC": {
+            "ranks": 2,
+            "wall_max_s": 0.02254,
+            "wall_min_s": 0.02239,
+            "wall_avg_s": 0.02247
+          },
+          "updateParticle": {
+            "ranks": 2,
+            "wall_max_s": 24.03,
+            "wall_min_s": 23.16,
+            "wall_avg_s": 23.6
+          },
+          "locateParticles": {
+            "ranks": 2,
+            "wall_max_s": 4.275,
+            "wall_min_s": 3.862,
+            "wall_avg_s": 4.069
+          },
+          "sendPreprocess": {
+            "ranks": 2,
+            "wall_max_s": 1.211,
+            "wall_min_s": 0.5972,
+            "wall_avg_s": 0.9041
+          },
+          "particleSend": {
+            "ranks": 2,
+            "wall_max_s": 2.897,
+            "wall_min_s": 1.994,
+            "wall_avg_s": 2.446
+          },
+          "particleRecv": {
+            "ranks": 2,
+            "wall_max_s": 0.4804,
+            "wall_min_s": 0.4475,
+            "wall_avg_s": 0.4639
+          },
+          "particleDestroy": {
+            "ranks": 2,
+            "wall_max_s": 0.8033,
+            "wall_min_s": 0.5739,
+            "wall_avg_s": 0.6886
+          },
+          "particleWait": {
+            "ranks": 2,
+            "wall_max_s": 3.392,
+            "wall_min_s": 2.375,
+            "wall_avg_s": 2.883
+          },
+          "particleFreeBuffers": {
+            "ranks": 2,
+            "wall_max_s": 0.03189,
+            "wall_min_s": 0.03082,
+            "wall_avg_s": 0.03135
+          },
+          "particleDeserialize": {
+            "ranks": 2,
+            "wall_max_s": 12.04,
+            "wall_min_s": 10.92,
+            "wall_avg_s": 11.48
+          },
+          "particleDeserResize": {
+            "ranks": 2,
+            "wall_max_s": 9.091,
+            "wall_min_s": 8.995,
+            "wall_avg_s": 9.043
+          },
+          "particleDeserCopy": {
+            "ranks": 2,
+            "wall_max_s": 2.902,
+            "wall_min_s": 1.88,
+            "wall_avg_s": 2.391
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 1.2500481521083027,
+        "wall_s_per_turn": 1216.7531286172587,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      }
+    },
+    {
+      "emittance": 70,
+      "job": 24138015,
+      "run": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/geometry-89288ced6-20261129/emittance-70/outputs/smok-24138015",
+      "status": "PASS",
+      "final_particles": 131072,
+      "lost_particles": 0,
+      "final_time_s": 4.570800000002178e-07,
+      "stats": {
+        "rows": 22854,
+        "minimum_particles": 131072,
+        "maximum_particles": 131072
+      },
+      "station_crossings": {
+        "0": 196608,
+        "1": 262144,
+        "2": 196732,
+        "3": 131072,
+        "4": 131072,
+        "5": 131072,
+        "6": 131072,
+        "7": 131072
+      },
+      "initial_longitudinal": {
+        "n": 131072,
+        "mean_s_m": 5.413541756820503e-08,
+        "sigma_s_m": 1.4991990297527558,
+        "mean_dE_MeV": 5.421010862427522e-19,
+        "sigma_E_MeV": 0.6,
+        "correlation_s_E": 0.0019410483476960236,
+        "max_abs_dE_MeV": 2.376010239171116
+      },
+      "turn1_longitudinal": {
+        "n": 131072,
+        "mean_s_m": -1.0751558066998841e-05,
+        "sigma_s_m": 1.4991122055841506,
+        "mean_dE_MeV": 0.0002422697735016844,
+        "sigma_E_MeV": 0.6000833375097475,
+        "correlation_s_E": -0.0004306169782721811,
+        "max_abs_dE_MeV": 2.379895416541956
+      },
+      "rf_gaps": [
+        {
+          "gap": 0,
+          "crossings": 262088,
+          "particles": 131072,
+          "phase_mean_rad": -1.0136725741002804e-05,
+          "phase_sigma_rad": 0.13167140854004894,
+          "fitted_voltage_kV": 59.82279057092219,
+          "standard_error_kV": 0.06889113580449929,
+          "mean_interval_work_keV": -0.16155439353667758,
+          "fit_R_squared": 0.8519202724494239,
+          "interval_stations": [
+            0,
+            1
+          ],
+          "upstream_reference_turn": 1,
+          "interval_time_order_verified": true
+        },
+        {
+          "gap": 1,
+          "crossings": 131072,
+          "particles": 131072,
+          "phase_mean_rad": -1.9872730540886962e-05,
+          "phase_sigma_rad": 0.13167860963376465,
+          "fitted_voltage_kV": 60.102112738766856,
+          "standard_error_kV": 0.0729280164562355,
+          "mean_interval_work_keV": 0.0045770514618454355,
+          "fit_R_squared": 0.8382369191285707,
+          "interval_stations": [
+            4,
+            5
+          ],
+          "upstream_reference_turn": 0,
+          "interval_time_order_verified": true
+        }
+      ],
+      "timing": {
+        "file": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/geometry-89288ced6-20261129/emittance-70/outputs/smok-24138015/timing.dat",
+        "main_wall_s": 1530.0,
+        "ranks": 2,
+        "timers": {
+          "mainTimer": {
+            "ranks": 2,
+            "wall_total_s": 1530.0,
+            "wall_max_s": 1530.0,
+            "wall_min_s": 1530.0,
+            "wall_avg_s": 1530.0
+          },
+          "H5 open close": {
+            "ranks": 2,
+            "wall_max_s": 0.0356,
+            "wall_min_s": 0.03446,
+            "wall_avg_s": 0.03503
+          },
+          "H5 total step": {
+            "ranks": 2,
+            "wall_max_s": 0.0319,
+            "wall_min_s": 0.03166,
+            "wall_avg_s": 0.03178
+          },
+          "H5 step header": {
+            "ranks": 2,
+            "wall_max_s": 0.0004022,
+            "wall_min_s": 0.0003563,
+            "wall_avg_s": 0.0003792
+          },
+          "H5 device host copy": {
+            "ranks": 2,
+            "wall_max_s": 0.0009027,
+            "wall_min_s": 4.732e-05,
+            "wall_avg_s": 0.000475
+          },
+          "H5 dataset write": {
+            "ranks": 2,
+            "wall_max_s": 0.01864,
+            "wall_min_s": 0.0134,
+            "wall_avg_s": 0.01602
+          },
+          "Write Stat": {
+            "ranks": 2,
+            "wall_max_s": 3.199,
+            "wall_min_s": 2.911,
+            "wall_avg_s": 3.055
+          },
+          "findInternal": {
+            "ranks": 2,
+            "wall_max_s": 5.301e-06,
+            "wall_min_s": 4.779e-06,
+            "wall_avg_s": 5.04e-06
+          },
+          "findPeriodic": {
+            "ranks": 2,
+            "wall_max_s": 9.519e-06,
+            "wall_min_s": 7.334e-06,
+            "wall_avg_s": 8.426e-06
+          },
+          "samplingTime": {
+            "ranks": 2,
+            "wall_max_s": 0.07412,
+            "wall_min_s": 0.07407,
+            "wall_avg_s": 0.0741
+          },
+          "2D5 Initialize": {
+            "ranks": 2,
+            "wall_max_s": 0.09257,
+            "wall_min_s": 0.09195,
+            "wall_avg_s": 0.09226
+          },
+          "2D5 Warmup": {
+            "ranks": 2,
+            "wall_max_s": 6.193,
+            "wall_min_s": 6.193,
+            "wall_avg_s": 6.193
+          },
+          "2D5 Plan": {
+            "ranks": 2,
+            "wall_max_s": 14.89,
+            "wall_min_s": 12.77,
+            "wall_avg_s": 13.83
+          },
+          "2D5 Green Init": {
+            "ranks": 2,
+            "wall_max_s": 0.008203,
+            "wall_min_s": 0.00807,
+            "wall_avg_s": 0.008136
+          },
+          "2D5 First Solve": {
+            "ranks": 2,
+            "wall_max_s": 0.1196,
+            "wall_min_s": 0.1192,
+            "wall_avg_s": 0.1194
+          },
+          "2D5 Solve": {
+            "ranks": 2,
+            "wall_max_s": 408.6,
+            "wall_min_s": 408.5,
+            "wall_avg_s": 408.6
+          },
+          "2D5 Geometry": {
+            "ranks": 2,
+            "wall_max_s": 204.7,
+            "wall_min_s": 200.6,
+            "wall_avg_s": 202.6
+          },
+          "2D5 Migration": {
+            "ranks": 2,
+            "wall_max_s": 39.57,
+            "wall_min_s": 39.19,
+            "wall_avg_s": 39.38
+          },
+          "2D5 Scatter": {
+            "ranks": 2,
+            "wall_max_s": 55.05,
+            "wall_min_s": 53.38,
+            "wall_avg_s": 54.21
+          },
+          "2D5 Rho Halo": {
+            "ranks": 2,
+            "wall_max_s": 30.51,
+            "wall_min_s": 30.14,
+            "wall_avg_s": 30.32
+          },
+          "2D5 Poisson": {
+            "ranks": 2,
+            "wall_max_s": 110.9,
+            "wall_min_s": 110.7,
+            "wall_avg_s": 110.8
+          },
+          "2D5 Line density": {
+            "ranks": 2,
+            "wall_max_s": 0.6762,
+            "wall_min_s": 0.6012,
+            "wall_avg_s": 0.6387
+          },
+          "2D5 E Halo": {
+            "ranks": 2,
+            "wall_max_s": 67.89,
+            "wall_min_s": 57.19,
+            "wall_avg_s": 62.54
+          },
+          "2D5 Gather": {
+            "ranks": 2,
+            "wall_max_s": 5.198,
+            "wall_min_s": 4.177,
+            "wall_avg_s": 4.688
+          },
+          "2D5 Pack": {
+            "ranks": 2,
+            "wall_max_s": 5.101,
+            "wall_min_s": 3.624,
+            "wall_avg_s": 4.363
+          },
+          "2D5 FFT Rho": {
+            "ranks": 2,
+            "wall_max_s": 9.369,
+            "wall_min_s": 6.784,
+            "wall_avg_s": 8.076
+          },
+          "2D5 Convolution": {
+            "ranks": 2,
+            "wall_max_s": 2.553,
+            "wall_min_s": 1.88,
+            "wall_avg_s": 2.216
+          },
+          "2D5 FFT Back": {
+            "ranks": 2,
+            "wall_max_s": 9.519,
+            "wall_min_s": 6.933,
+            "wall_avg_s": 8.226
+          },
+          "2D5 Extract": {
+            "ranks": 2,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 2,
+            "wall_max_s": 4.009,
+            "wall_min_s": 2.911,
+            "wall_avg_s": 3.46
+          },
+          "2D5 Path Transform": {
+            "ranks": 2,
+            "wall_max_s": 0.9455,
+            "wall_min_s": 0.9029,
+            "wall_avg_s": 0.9242
+          },
+          "2D5 Segments": {
+            "ranks": 2,
+            "wall_max_s": 0.5031,
+            "wall_min_s": 0.4956,
+            "wall_avg_s": 0.4993
+          },
+          "2D5 Hierarchy": {
+            "ranks": 2,
+            "wall_max_s": 188.0,
+            "wall_min_s": 187.9,
+            "wall_avg_s": 188.0
+          },
+          "2D5 Project First": {
+            "ranks": 2,
+            "wall_max_s": 8.698,
+            "wall_min_s": 6.491,
+            "wall_avg_s": 7.594
+          },
+          "2D5 Project Post": {
+            "ranks": 2,
+            "wall_max_s": 7.293,
+            "wall_min_s": 5.467,
+            "wall_avg_s": 6.38
+          },
+          "computeMoments": {
+            "ranks": 2,
+            "wall_max_s": 527.1,
+            "wall_min_s": 354.0,
+            "wall_avg_s": 440.5
+          },
+          "TIntegration1": {
+            "ranks": 2,
+            "wall_max_s": 1.83,
+            "wall_min_s": 1.209,
+            "wall_avg_s": 1.52
+          },
+          "TIntegration2": {
+            "ranks": 2,
+            "wall_max_s": 35.07,
+            "wall_min_s": 23.91,
+            "wall_avg_s": 29.49
+          },
+          "External field eval": {
+            "ranks": 2,
+            "wall_max_s": 918.2,
+            "wall_min_s": 907.5,
+            "wall_avg_s": 912.9
+          },
+          "OrbThreader": {
+            "ranks": 2,
+            "wall_max_s": 1.142,
+            "wall_min_s": 1.141,
+            "wall_avg_s": 1.141
+          },
+          "OT reference": {
+            "ranks": 2,
+            "wall_max_s": 1.123,
+            "wall_min_s": 0.8747,
+            "wall_avg_s": 0.9988
+          },
+          "OT output": {
+            "ranks": 2,
+            "wall_max_s": 0.01634,
+            "wall_min_s": 0.0007831,
+            "wall_avg_s": 0.008562
+          },
+          "particleBC": {
+            "ranks": 2,
+            "wall_max_s": 0.02367,
+            "wall_min_s": 0.02332,
+            "wall_avg_s": 0.0235
+          },
+          "updateParticle": {
+            "ranks": 2,
+            "wall_max_s": 24.42,
+            "wall_min_s": 23.73,
+            "wall_avg_s": 24.07
+          },
+          "locateParticles": {
+            "ranks": 2,
+            "wall_max_s": 4.52,
+            "wall_min_s": 4.141,
+            "wall_avg_s": 4.331
+          },
+          "sendPreprocess": {
+            "ranks": 2,
+            "wall_max_s": 1.262,
+            "wall_min_s": 0.6696,
+            "wall_avg_s": 0.9655
+          },
+          "particleSend": {
+            "ranks": 2,
+            "wall_max_s": 2.935,
+            "wall_min_s": 2.007,
+            "wall_avg_s": 2.471
+          },
+          "particleRecv": {
+            "ranks": 2,
+            "wall_max_s": 0.5,
+            "wall_min_s": 0.4701,
+            "wall_avg_s": 0.485
+          },
+          "particleDestroy": {
+            "ranks": 2,
+            "wall_max_s": 0.8219,
+            "wall_min_s": 0.5781,
+            "wall_avg_s": 0.7
+          },
+          "particleWait": {
+            "ranks": 2,
+            "wall_max_s": 3.439,
+            "wall_min_s": 2.385,
+            "wall_avg_s": 2.912
+          },
+          "particleFreeBuffers": {
+            "ranks": 2,
+            "wall_max_s": 0.03214,
+            "wall_min_s": 0.03124,
+            "wall_avg_s": 0.03169
+          },
+          "particleDeserialize": {
+            "ranks": 2,
+            "wall_max_s": 11.99,
+            "wall_min_s": 11.05,
+            "wall_avg_s": 11.52
+          },
+          "particleDeserResize": {
+            "ranks": 2,
+            "wall_max_s": 9.092,
+            "wall_min_s": 9.015,
+            "wall_avg_s": 9.053
+          },
+          "particleDeserCopy": {
+            "ranks": 2,
+            "wall_max_s": 2.921,
+            "wall_min_s": 1.906,
+            "wall_avg_s": 2.413
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 1.2500481521083027,
+        "wall_s_per_turn": 1223.9528512717986,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      }
+    },
+    {
+      "emittance": 90,
+      "job": 24138016,
+      "run": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/geometry-89288ced6-20261129/emittance-90/outputs/smok-24138016",
+      "status": "PASS",
+      "final_particles": 131072,
+      "lost_particles": 0,
+      "final_time_s": 4.570800000002178e-07,
+      "stats": {
+        "rows": 22854,
+        "minimum_particles": 131072,
+        "maximum_particles": 131072
+      },
+      "station_crossings": {
+        "0": 196608,
+        "1": 262144,
+        "2": 196737,
+        "3": 131072,
+        "4": 131072,
+        "5": 131072,
+        "6": 131072,
+        "7": 131072
+      },
+      "initial_longitudinal": {
+        "n": 131072,
+        "mean_s_m": 5.413541756820503e-08,
+        "sigma_s_m": 1.4991990297527558,
+        "mean_dE_MeV": 5.421010862427522e-19,
+        "sigma_E_MeV": 0.6,
+        "correlation_s_E": 0.0019410483476960236,
+        "max_abs_dE_MeV": 2.376010239171116
+      },
+      "turn1_longitudinal": {
+        "n": 131072,
+        "mean_s_m": -5.509588268060043e-05,
+        "sigma_s_m": 1.499136473517692,
+        "mean_dE_MeV": 0.00025830615728901886,
+        "sigma_E_MeV": 0.600083592971887,
+        "correlation_s_E": -0.0001553226497156717,
+        "max_abs_dE_MeV": 2.375391729285866
+      },
+      "rf_gaps": [
+        {
+          "gap": 0,
+          "crossings": 262088,
+          "particles": 131072,
+          "phase_mean_rad": -8.800217821001801e-06,
+          "phase_sigma_rad": 0.13167275880229132,
+          "fitted_voltage_kV": 60.04379202250402,
+          "standard_error_kV": 0.06940754265426667,
+          "mean_interval_work_keV": -0.2078167338226065,
+          "fit_R_squared": 0.8509638789657108,
+          "interval_stations": [
+            0,
+            1
+          ],
+          "upstream_reference_turn": 1,
+          "interval_time_order_verified": true
+        },
+        {
+          "gap": 1,
+          "crossings": 131072,
+          "particles": 131072,
+          "phase_mean_rad": -2.286005583565919e-05,
+          "phase_sigma_rad": 0.1316795147980813,
+          "fitted_voltage_kV": 60.00492257067068,
+          "standard_error_kV": 0.07110130030704652,
+          "mean_interval_work_keV": 0.020227559626361264,
+          "fit_R_squared": 0.8445744038481104,
+          "interval_stations": [
+            4,
+            5
+          ],
+          "upstream_reference_turn": 0,
+          "interval_time_order_verified": true
+        }
+      ],
+      "timing": {
+        "file": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/geometry-89288ced6-20261129/emittance-90/outputs/smok-24138016/timing.dat",
+        "main_wall_s": 1512.0,
+        "ranks": 2,
+        "timers": {
+          "mainTimer": {
+            "ranks": 2,
+            "wall_total_s": 1512.0,
+            "wall_max_s": 1512.0,
+            "wall_min_s": 1512.0,
+            "wall_avg_s": 1512.0
+          },
+          "H5 open close": {
+            "ranks": 2,
+            "wall_max_s": 0.03386,
+            "wall_min_s": 0.03383,
+            "wall_avg_s": 0.03385
+          },
+          "H5 total step": {
+            "ranks": 2,
+            "wall_max_s": 0.02822,
+            "wall_min_s": 0.02801,
+            "wall_avg_s": 0.02812
+          },
+          "H5 step header": {
+            "ranks": 2,
+            "wall_max_s": 0.0004047,
+            "wall_min_s": 0.0004005,
+            "wall_avg_s": 0.0004026
+          },
+          "H5 device host copy": {
+            "ranks": 2,
+            "wall_max_s": 0.0008736,
+            "wall_min_s": 4.58e-05,
+            "wall_avg_s": 0.0004597
+          },
+          "H5 dataset write": {
+            "ranks": 2,
+            "wall_max_s": 0.01764,
+            "wall_min_s": 0.01325,
+            "wall_avg_s": 0.01544
+          },
+          "Write Stat": {
+            "ranks": 2,
+            "wall_max_s": 2.965,
+            "wall_min_s": 2.729,
+            "wall_avg_s": 2.847
+          },
+          "findInternal": {
+            "ranks": 2,
+            "wall_max_s": 4.719e-06,
+            "wall_min_s": 4.68e-06,
+            "wall_avg_s": 4.699e-06
+          },
+          "findPeriodic": {
+            "ranks": 2,
+            "wall_max_s": 7.103e-06,
+            "wall_min_s": 6.903e-06,
+            "wall_avg_s": 7.003e-06
+          },
+          "samplingTime": {
+            "ranks": 2,
+            "wall_max_s": 0.07568,
+            "wall_min_s": 0.07567,
+            "wall_avg_s": 0.07568
+          },
+          "2D5 Initialize": {
+            "ranks": 2,
+            "wall_max_s": 0.09315,
+            "wall_min_s": 0.09105,
+            "wall_avg_s": 0.0921
+          },
+          "2D5 Warmup": {
+            "ranks": 2,
+            "wall_max_s": 6.217,
+            "wall_min_s": 6.197,
+            "wall_avg_s": 6.207
+          },
+          "2D5 Plan": {
+            "ranks": 2,
+            "wall_max_s": 14.59,
+            "wall_min_s": 12.44,
+            "wall_avg_s": 13.52
+          },
+          "2D5 Green Init": {
+            "ranks": 2,
+            "wall_max_s": 0.008082,
+            "wall_min_s": 0.007952,
+            "wall_avg_s": 0.008017
+          },
+          "2D5 First Solve": {
+            "ranks": 2,
+            "wall_max_s": 0.1376,
+            "wall_min_s": 0.1151,
+            "wall_avg_s": 0.1264
+          },
+          "2D5 Solve": {
+            "ranks": 2,
+            "wall_max_s": 401.2,
+            "wall_min_s": 401.0,
+            "wall_avg_s": 401.1
+          },
+          "2D5 Geometry": {
+            "ranks": 2,
+            "wall_max_s": 204.6,
+            "wall_min_s": 200.6,
+            "wall_avg_s": 202.6
+          },
+          "2D5 Migration": {
+            "ranks": 2,
+            "wall_max_s": 38.75,
+            "wall_min_s": 38.5,
+            "wall_avg_s": 38.62
+          },
+          "2D5 Scatter": {
+            "ranks": 2,
+            "wall_max_s": 52.82,
+            "wall_min_s": 50.42,
+            "wall_avg_s": 51.62
+          },
+          "2D5 Rho Halo": {
+            "ranks": 2,
+            "wall_max_s": 28.27,
+            "wall_min_s": 27.9,
+            "wall_avg_s": 28.09
+          },
+          "2D5 Poisson": {
+            "ranks": 2,
+            "wall_max_s": 107.3,
+            "wall_min_s": 107.2,
+            "wall_avg_s": 107.3
+          },
+          "2D5 Line density": {
+            "ranks": 2,
+            "wall_max_s": 0.5869,
+            "wall_min_s": 0.5856,
+            "wall_avg_s": 0.5862
+          },
+          "2D5 E Halo": {
+            "ranks": 2,
+            "wall_max_s": 64.8,
+            "wall_min_s": 54.5,
+            "wall_avg_s": 59.65
+          },
+          "2D5 Gather": {
+            "ranks": 2,
+            "wall_max_s": 4.362,
+            "wall_min_s": 4.319,
+            "wall_avg_s": 4.341
+          },
+          "2D5 Pack": {
+            "ranks": 2,
+            "wall_max_s": 5.084,
+            "wall_min_s": 3.61,
+            "wall_avg_s": 4.347
+          },
+          "2D5 FFT Rho": {
+            "ranks": 2,
+            "wall_max_s": 9.279,
+            "wall_min_s": 6.773,
+            "wall_avg_s": 8.026
+          },
+          "2D5 Convolution": {
+            "ranks": 2,
+            "wall_max_s": 2.567,
+            "wall_min_s": 1.851,
+            "wall_avg_s": 2.209
+          },
+          "2D5 FFT Back": {
+            "ranks": 2,
+            "wall_max_s": 9.46,
+            "wall_min_s": 6.903,
+            "wall_avg_s": 8.181
+          },
+          "2D5 Extract": {
+            "ranks": 2,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 2,
+            "wall_max_s": 3.989,
+            "wall_min_s": 2.883,
+            "wall_avg_s": 3.436
+          },
+          "2D5 Path Transform": {
+            "ranks": 2,
+            "wall_max_s": 0.8981,
+            "wall_min_s": 0.8793,
+            "wall_avg_s": 0.8887
+          },
+          "2D5 Segments": {
+            "ranks": 2,
+            "wall_max_s": 0.4847,
+            "wall_min_s": 0.4818,
+            "wall_avg_s": 0.4833
+          },
+          "2D5 Hierarchy": {
+            "ranks": 2,
+            "wall_max_s": 187.7,
+            "wall_min_s": 187.5,
+            "wall_avg_s": 187.6
+          },
+          "2D5 Project First": {
+            "ranks": 2,
+            "wall_max_s": 8.847,
+            "wall_min_s": 6.766,
+            "wall_avg_s": 7.806
+          },
+          "2D5 Project Post": {
+            "ranks": 2,
+            "wall_max_s": 7.382,
+            "wall_min_s": 5.651,
+            "wall_avg_s": 6.516
+          },
+          "computeMoments": {
+            "ranks": 2,
+            "wall_max_s": 522.9,
+            "wall_min_s": 354.1,
+            "wall_avg_s": 438.5
+          },
+          "TIntegration1": {
+            "ranks": 2,
+            "wall_max_s": 1.842,
+            "wall_min_s": 1.148,
+            "wall_avg_s": 1.495
+          },
+          "TIntegration2": {
+            "ranks": 2,
+            "wall_max_s": 34.74,
+            "wall_min_s": 23.78,
+            "wall_avg_s": 29.26
+          },
+          "External field eval": {
+            "ranks": 2,
+            "wall_max_s": 912.7,
+            "wall_min_s": 902.3,
+            "wall_avg_s": 907.5
+          },
+          "OrbThreader": {
+            "ranks": 2,
+            "wall_max_s": 1.115,
+            "wall_min_s": 1.115,
+            "wall_avg_s": 1.115
+          },
+          "OT reference": {
+            "ranks": 2,
+            "wall_max_s": 1.099,
+            "wall_min_s": 0.8725,
+            "wall_avg_s": 0.9857
+          },
+          "OT output": {
+            "ranks": 2,
+            "wall_max_s": 0.01458,
+            "wall_min_s": 0.0008105,
+            "wall_avg_s": 0.007693
+          },
+          "particleBC": {
+            "ranks": 2,
+            "wall_max_s": 0.02246,
+            "wall_min_s": 0.02202,
+            "wall_avg_s": 0.02224
+          },
+          "updateParticle": {
+            "ranks": 2,
+            "wall_max_s": 23.44,
+            "wall_min_s": 22.71,
+            "wall_avg_s": 23.08
+          },
+          "locateParticles": {
+            "ranks": 2,
+            "wall_max_s": 4.005,
+            "wall_min_s": 3.871,
+            "wall_avg_s": 3.938
+          },
+          "sendPreprocess": {
+            "ranks": 2,
+            "wall_max_s": 0.9371,
+            "wall_min_s": 0.7006,
+            "wall_avg_s": 0.8188
+          },
+          "particleSend": {
+            "ranks": 2,
+            "wall_max_s": 2.877,
+            "wall_min_s": 1.945,
+            "wall_avg_s": 2.411
+          },
+          "particleRecv": {
+            "ranks": 2,
+            "wall_max_s": 0.4506,
+            "wall_min_s": 0.4469,
+            "wall_avg_s": 0.4488
+          },
+          "particleDestroy": {
+            "ranks": 2,
+            "wall_max_s": 0.7995,
+            "wall_min_s": 0.5448,
+            "wall_avg_s": 0.6721
+          },
+          "particleWait": {
+            "ranks": 2,
+            "wall_max_s": 3.363,
+            "wall_min_s": 2.305,
+            "wall_avg_s": 2.834
+          },
+          "particleFreeBuffers": {
+            "ranks": 2,
+            "wall_max_s": 0.03128,
+            "wall_min_s": 0.03099,
+            "wall_avg_s": 0.03113
+          },
+          "particleDeserialize": {
+            "ranks": 2,
+            "wall_max_s": 11.79,
+            "wall_min_s": 10.83,
+            "wall_avg_s": 11.31
+          },
+          "particleDeserResize": {
+            "ranks": 2,
+            "wall_max_s": 8.944,
+            "wall_min_s": 8.908,
+            "wall_avg_s": 8.926
+          },
+          "particleDeserCopy": {
+            "ranks": 2,
+            "wall_max_s": 2.796,
+            "wall_min_s": 1.876,
+            "wall_avg_s": 2.336
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 1.2500481521083027,
+        "wall_s_per_turn": 1209.5534059627187,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      }
+    }
+  ]
+}

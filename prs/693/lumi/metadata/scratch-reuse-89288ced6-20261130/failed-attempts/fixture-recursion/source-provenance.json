@@ -1,0 +1,42 @@
+{
+  "opalx_head": "89288ced694b96d0f50e71c69469f49ae57264e3",
+  "ippl_head": "78651d0ba01a831333bf515cf37c2349a2511135",
+  "ippl_patch_sha256": "764b5261b1815b17e8e072276c6da49e8be68516cb341a835d3be6b5de4db0dd",
+  "source_fingerprint": "4495801a197f068b90283a484f1fc8838ea3bd74a5640f8e15458198fc2a24c4",
+  "archives": {
+    "opalx-source.tar.gz": "43b97551ff7d51d5d1f540f6e14495f5aa6325ca3b9f2e6003612931cd235c61",
+    "ippl-source.tar.gz": "81837c86414f8ca4e1289d58c93a20eadb0fe10b7e64a15e66f72a8dd0da2705",
+    "kokkoskernels-source.tar.gz": "b60b01db76eb6400aa68f9397cd650bc7b943e1083acfd719bdaa8af67b94b32"
+  },
+  "local_executable": "/Users/adelmann/git/opalx/build_openmp/bin/opalx",
+  "description": "Per-container general high-water field scratch reuse; exact active views, asynchronous derivative reset, fenced growth/lifetime, no field/support changes.",
+  "source_files": 3559,
+  "local_test_matrix": "59 PASS MPI launches on1/2/4 with particle-container and field/model/FFT tests,profiling off/on.",
+  "reference_note": "Earlier RF executable used different OPALX/IPPL revisions; old runtime is context, not an isolated count-exchange comparison.",
+  "kokkoskernels_head": "a77a71ebe3939db7f1d855e22511e605e08677ac",
+  "kokkoskernels_note": "Exact local source including existing project CMake Getrf unused-variable cleanup; isolated copy avoids modifying old LUMI build sources.",
+  "parent_source_fingerprint": "cc5a69f8fb3268a165d94a1c954765cb258bd076424dad8974bd6d5553e11303",
+  "task_changed_files": [
+    "src/Utilities/CMakeLists.txt",
+    "src/Utilities/ExternalFieldScratch.h",
+    "src/Utilities/ExternalFieldScratch.cpp",
+    "src/PartBunch/ParticleContainer.hpp",
+    "src/AbsBeamline/ScalingFFAMagnet.cpp",
+    "src/AbsBeamline/ScalingFFAMagnet.h",
+    "unit_tests/AbsBeamline/TestScalingFFAMagnet.cpp",
+    "unit_tests/AbsBeamline/FieldScratchReuse.md",
+    "unit_tests/Algorithms/ExternalFieldProfiling.md"
+  ],
+  "excludes_live_working_tree_edits": true,
+  "scratch_overlay_sha256": {
+    "src/Utilities/CMakeLists.txt": "62e0cde88232cf3f71ba14814f9a998b6819f9afe024f3e49b77b1183f2f395e",
+    "src/Utilities/ExternalFieldScratch.h": "a57cb112bb01b7db0bb1007a073964b47f6b6a184f25fdb7e5ba67de07a04703",
+    "src/Utilities/ExternalFieldScratch.cpp": "91b3b5191a6466876192d76246bbd1aff60bd57659b75474d5937aec1d351cb0",
+    "src/PartBunch/ParticleContainer.hpp": "19bcf864912b74f9e47ebc5e83d9d3940190f98c73fa2f8a16947a015596438b",
+    "src/AbsBeamline/ScalingFFAMagnet.cpp": "3533c67f5650a5bbc9e7d1496a465329b05dfacd74569c790d56f9d77bd9e388",
+    "src/AbsBeamline/ScalingFFAMagnet.h": "afe9c8538d13e49e72e062a91384c480658102d7735883b5bae5b476f3dc145d",
+    "unit_tests/AbsBeamline/TestScalingFFAMagnet.cpp": "c1514e5f48d5d7bc750d1a5b010faaa6ee8a9de824db679dcd962c1be8fb57e1",
+    "unit_tests/AbsBeamline/FieldScratchReuse.md": "48d08d2f85222d36080f44aeb9d97e1ecf869ed59936438479b0265f4f1f58ba",
+    "unit_tests/Algorithms/ExternalFieldProfiling.md": "c46142ba30169e83100e0f4bede18ac32757c914c18bffa908c1020af2c0612c"
+  }
+}

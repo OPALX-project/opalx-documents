@@ -1,0 +1,3103 @@
+{
+  "status": "PASS",
+  "analysis_job": "24092607",
+  "window": "All available ordered records from full10reference-turn run; skip0; N79..81 grouped without padding",
+  "source_head": "f8ac635389152f906f0df022978e6a834e671ba0",
+  "binary_sha256": "cf61045331591c77b477476280790a1806159e6ebb8ead05f5f7f7af25e9ca3c",
+  "bare_tunes": [
+    3.2331550674403444,
+    2.813216350386136
+  ],
+  "dependencies": {
+    "nafflib": "2.1.1",
+    "numpy": "2.4.6",
+    "numba": "0.68.1",
+    "llvmlite": "0.50.0",
+    "scipy": "1.17.1",
+    "pandas": "3.1.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.11.2"
+  },
+  "python": "3.11.7 (main, Jun 17 2024, 15:36:19) [GCC 12.3.0]",
+  "method": "DBA nafflib2.1.1 tune, Hannorder2. Existing mean removal, normalized complex signals, signed Q=-8f, coherence window and acceptance thresholds retained. Native library window used internally.",
+  "previous_summary_sha256": "5d822cf1c6bcaf6b120f42c543f42c36836bb25342f4a47ae252e8a0af722037",
+  "dba_library_sha256": {
+    "nafflib/optimize.py": "a163f45eed491b58a08965da79dc5451729ce0036d72ef11555bfe6dabe1d427",
+    "nafflib/_version.py": "ccf24880f19ca123620f4aa67b5f0e9d825813703d555cad9613be5790da016d",
+    "nafflib/toolbox.py": "7c3498813d0af46c01411dfca831a197677520662281358cc4b4acd38731b492",
+    "nafflib/windowing.py": "3686f424078a3a1dcf06c6cd8d84e571d32c7130471ab08a45ebee0b2171ee3b",
+    "nafflib/__init__.py": "b00c3d96584d843e695b07336c51356d495c2ac2ddc861e971e166ea7f175864",
+    "nafflib/backward_compatibility.py": "fe520606f9c354d51079e6271bdde79cf8ccc5ee8c0e8540651e86787c571215",
+    "nafflib/indexing.py": "b69f144db2e234f3db2112a95bcbf0048b5c3dbe2f76c19dde9e8ce5b31c8f54",
+    "nafflib/naff.py": "7eb0d7ead45d403563f64b007818291100c2f8b87cb5ba00017911e2d712892b"
+  },
+  "diagnostics": [
+    {
+      "status": "PASS",
+      "mode": "rf",
+      "emittance": 50,
+      "job": "24065128",
+      "run": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-50/outputs/prod-24065128",
+      "physical_time_s": 3.656500000008057e-06,
+      "minimum_particles": 131072,
+      "final_particles": 131072,
+      "station_crossings": [
+        1310733,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720
+      ],
+      "record_count_histogram": {
+        "79": 4803,
+        "80": 121453,
+        "81": 4816
+      },
+      "core_candidates": 10441,
+      "valid_x": 130571,
+      "valid_y": 131037,
+      "extremes": {
+        "x": {
+          "Q": 2.711163455163736,
+          "delta_Q": -0.5219916122766084,
+          "id": 84634,
+          "coherence": 0.9095502257135218,
+          "phase_Q": 2.747634341806426,
+          "initial_s_m": 0.0737605368579566,
+          "n_samples": 79,
+          "accepted_core": 10397
+        },
+        "y": {
+          "Q": 2.2635544232484817,
+          "delta_Q": -0.5496619271376542,
+          "id": 7680,
+          "coherence": 0.8638777604628629,
+          "phase_Q": 2.296887735710024,
+          "initial_s_m": 0.14811435957706953,
+          "n_samples": 80,
+          "accepted_core": 10440
+        }
+      },
+      "timing": {
+        "file": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-50/outputs/prod-24065128/timing.dat",
+        "main_wall_s": 12000.0,
+        "ranks": 2,
+        "timers": {
+          "mainTimer": {
+            "ranks": 2,
+            "wall_total_s": 12000.0,
+            "wall_max_s": 12000.0,
+            "wall_min_s": 12000.0,
+            "wall_avg_s": 12000.0
+          },
+          "H5 open close": {
+            "ranks": 2,
+            "wall_max_s": 0.02963,
+            "wall_min_s": 0.02878,
+            "wall_avg_s": 0.02921
+          },
+          "H5 total step": {
+            "ranks": 2,
+            "wall_max_s": 0.02912,
+            "wall_min_s": 0.02846,
+            "wall_avg_s": 0.02879
+          },
+          "H5 step header": {
+            "ranks": 2,
+            "wall_max_s": 0.0004256,
+            "wall_min_s": 0.0003749,
+            "wall_avg_s": 0.0004003
+          },
+          "H5 dataset write": {
+            "ranks": 2,
+            "wall_max_s": 0.01446,
+            "wall_min_s": 0.0137,
+            "wall_avg_s": 0.01408
+          },
+          "Write Stat": {
+            "ranks": 2,
+            "wall_max_s": 0.1486,
+            "wall_min_s": 0.1481,
+            "wall_avg_s": 0.1484
+          },
+          "findInternal": {
+            "ranks": 2,
+            "wall_max_s": 4.789e-06,
+            "wall_min_s": 4.71e-06,
+            "wall_avg_s": 4.75e-06
+          },
+          "findPeriodic": {
+            "ranks": 2,
+            "wall_max_s": 7.265e-06,
+            "wall_min_s": 6.233e-06,
+            "wall_avg_s": 6.749e-06
+          },
+          "samplingTime": {
+            "ranks": 2,
+            "wall_max_s": 0.07883,
+            "wall_min_s": 0.07872,
+            "wall_avg_s": 0.07877
+          },
+          "2D5 Initialize": {
+            "ranks": 2,
+            "wall_max_s": 0.09351,
+            "wall_min_s": 0.09107,
+            "wall_avg_s": 0.09229
+          },
+          "2D5 Warmup": {
+            "ranks": 2,
+            "wall_max_s": 6.209,
+            "wall_min_s": 6.182,
+            "wall_avg_s": 6.196
+          },
+          "2D5 Plan": {
+            "ranks": 2,
+            "wall_max_s": 77.68,
+            "wall_min_s": 77.18,
+            "wall_avg_s": 77.43
+          },
+          "2D5 Green Init": {
+            "ranks": 2,
+            "wall_max_s": 0.00808,
+            "wall_min_s": 0.008052,
+            "wall_avg_s": 0.008066
+          },
+          "2D5 First Solve": {
+            "ranks": 2,
+            "wall_max_s": 0.1485,
+            "wall_min_s": 0.1237,
+            "wall_avg_s": 0.1361
+          },
+          "2D5 Solve": {
+            "ranks": 2,
+            "wall_max_s": 3028.0,
+            "wall_min_s": 3028.0,
+            "wall_avg_s": 3028.0
+          },
+          "2D5 Geometry": {
+            "ranks": 2,
+            "wall_max_s": 1487.0,
+            "wall_min_s": 1481.0,
+            "wall_avg_s": 1484.0
+          },
+          "2D5 Migration": {
+            "ranks": 2,
+            "wall_max_s": 250.8,
+            "wall_min_s": 245.5,
+            "wall_avg_s": 248.1
+          },
+          "2D5 Scatter": {
+            "ranks": 2,
+            "wall_max_s": 376.0,
+            "wall_min_s": 369.0,
+            "wall_avg_s": 372.5
+          },
+          "2D5 Rho Halo": {
+            "ranks": 2,
+            "wall_max_s": 250.7,
+            "wall_min_s": 243.2,
+            "wall_avg_s": 247.0
+          },
+          "2D5 Poisson": {
+            "ranks": 2,
+            "wall_max_s": 911.4,
+            "wall_min_s": 911.1,
+            "wall_avg_s": 911.2
+          },
+          "2D5 Line density": {
+            "ranks": 2,
+            "wall_max_s": 5.404,
+            "wall_min_s": 4.852,
+            "wall_avg_s": 5.128
+          },
+          "2D5 E Halo": {
+            "ranks": 2,
+            "wall_max_s": 512.9,
+            "wall_min_s": 512.6,
+            "wall_avg_s": 512.8
+          },
+          "2D5 Gather": {
+            "ranks": 2,
+            "wall_max_s": 40.17,
+            "wall_min_s": 32.08,
+            "wall_avg_s": 36.12
+          },
+          "2D5 Pack": {
+            "ranks": 2,
+            "wall_max_s": 35.07,
+            "wall_min_s": 35.05,
+            "wall_avg_s": 35.06
+          },
+          "2D5 FFT Rho": {
+            "ranks": 2,
+            "wall_max_s": 65.36,
+            "wall_min_s": 65.19,
+            "wall_avg_s": 65.28
+          },
+          "2D5 Convolution": {
+            "ranks": 2,
+            "wall_max_s": 18.15,
+            "wall_min_s": 18.12,
+            "wall_avg_s": 18.13
+          },
+          "2D5 FFT Back": {
+            "ranks": 2,
+            "wall_max_s": 66.86,
+            "wall_min_s": 66.76,
+            "wall_avg_s": 66.81
+          },
+          "2D5 Extract": {
+            "ranks": 2,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 2,
+            "wall_max_s": 27.86,
+            "wall_min_s": 27.85,
+            "wall_avg_s": 27.85
+          },
+          "computeMoments": {
+            "ranks": 2,
+            "wall_max_s": 3449.0,
+            "wall_min_s": 3406.0,
+            "wall_avg_s": 3427.0
+          },
+          "TIntegration1": {
+            "ranks": 2,
+            "wall_max_s": 12.29,
+            "wall_min_s": 12.13,
+            "wall_avg_s": 12.21
+          },
+          "TIntegration2": {
+            "ranks": 2,
+            "wall_max_s": 238.2,
+            "wall_min_s": 233.6,
+            "wall_avg_s": 235.9
+          },
+          "OrbThreader": {
+            "ranks": 2,
+            "wall_max_s": 1.121,
+            "wall_min_s": 1.121,
+            "wall_avg_s": 1.121
+          },
+          "OT reference": {
+            "ranks": 2,
+            "wall_max_s": 1.102,
+            "wall_min_s": 0.8786,
+            "wall_avg_s": 0.9905
+          },
+          "OT output": {
+            "ranks": 2,
+            "wall_max_s": 0.01581,
+            "wall_min_s": 0.000809,
+            "wall_avg_s": 0.008308
+          },
+          "particleBC": {
+            "ranks": 2,
+            "wall_max_s": 0.1846,
+            "wall_min_s": 0.181,
+            "wall_avg_s": 0.1828
+          },
+          "updateParticle": {
+            "ranks": 2,
+            "wall_max_s": 125.9,
+            "wall_min_s": 125.3,
+            "wall_avg_s": 125.6
+          },
+          "locateParticles": {
+            "ranks": 2,
+            "wall_max_s": 35.22,
+            "wall_min_s": 33.63,
+            "wall_avg_s": 34.43
+          },
+          "sendPreprocess": {
+            "ranks": 2,
+            "wall_max_s": 9.191,
+            "wall_min_s": 6.843,
+            "wall_avg_s": 8.017
+          },
+          "particleSend": {
+            "ranks": 2,
+            "wall_max_s": 19.9,
+            "wall_min_s": 19.42,
+            "wall_avg_s": 19.66
+          },
+          "particleRecv": {
+            "ranks": 2,
+            "wall_max_s": 0.241,
+            "wall_min_s": 0.2348,
+            "wall_avg_s": 0.2379
+          },
+          "particleDestroy": {
+            "ranks": 2,
+            "wall_max_s": 5.702,
+            "wall_min_s": 5.522,
+            "wall_avg_s": 5.612
+          },
+          "particleWait": {
+            "ranks": 2,
+            "wall_max_s": 23.58,
+            "wall_min_s": 23.1,
+            "wall_avg_s": 23.34
+          },
+          "particleDeserCopy": {
+            "ranks": 2,
+            "wall_max_s": 19.57,
+            "wall_min_s": 18.88,
+            "wall_avg_s": 19.23
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 10.000002336973854,
+        "wall_s_per_turn": 1199.9997195632031,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      },
+      "method": "nafflib.tune2.1.1, Hannorder2; mean-removed normalized complex signal; signed Q=-8f; unchanged acceptance coherence window/cuts",
+      "current_fit_sha256": "cee2dfda6085bcccf11ce732e52ebe33d1e3fff9d0e1fd625490e4f1b680c81e",
+      "events": [],
+      "serial_worker_checks": [
+        {
+          "id": 60,
+          "axis": "x",
+          "worker_frequency": -0.34895249574934395,
+          "serial_frequency": -0.34895249574934395
+        },
+        {
+          "id": 60,
+          "axis": "y",
+          "worker_frequency": -0.29457788914154687,
+          "serial_frequency": -0.29457788914154687
+        },
+        {
+          "id": 13869,
+          "axis": "x",
+          "worker_frequency": -0.35014864644658217,
+          "serial_frequency": -0.35014864644658217
+        },
+        {
+          "id": 13869,
+          "axis": "y",
+          "worker_frequency": -0.295967475703591,
+          "serial_frequency": -0.295967475703591
+        },
+        {
+          "id": 27547,
+          "axis": "x",
+          "worker_frequency": -0.3532669099546497,
+          "serial_frequency": -0.3532669099546497
+        },
+        {
+          "id": 27547,
+          "axis": "y",
+          "worker_frequency": -0.29946728818456286,
+          "serial_frequency": -0.29946728818456286
+        },
+        {
+          "id": 41872,
+          "axis": "x",
+          "worker_frequency": -0.35549413927019013,
+          "serial_frequency": -0.35549413927019013
+        },
+        {
+          "id": 41872,
+          "axis": "y",
+          "worker_frequency": -0.29704217758364626,
+          "serial_frequency": -0.29704217758364626
+        }
+      ],
+      "paired_comparison": [
+        {
+          "mode": "rf",
+          "emittance": 50,
+          "axis": "x",
+          "naff_delta_Q": -0.5219916122766084,
+          "custom_delta_Q": -0.5227347488384853,
+          "difference": 0.000743136561876856,
+          "naff_id": 84634,
+          "custom_id": 84634,
+          "naff_winner_custom_Q": 2.710420318601859,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.711163455163736,
+          "custom_winner_naff_valid": true,
+          "common_core": 10397,
+          "common_naff_delta_Q": -0.5219916122766084,
+          "common_custom_delta_Q": -0.5227347488384853,
+          "common_particles": 130569,
+          "new_accepted": 130571,
+          "old_accepted": 130572,
+          "gained": 2,
+          "lost": 3,
+          "paired_median": 3.3316542640271507e-06,
+          "paired_p95_abs": 0.0006573961276919776,
+          "paired_p99_abs": 0.0009577437489613944,
+          "paired_max_abs": 0.006681502787163396,
+          "native_window_acceptance_changes": 0
+        },
+        {
+          "mode": "rf",
+          "emittance": 50,
+          "axis": "y",
+          "naff_delta_Q": -0.5496619271376542,
+          "custom_delta_Q": -0.5513044684129484,
+          "difference": 0.0016425412752942847,
+          "naff_id": 7680,
+          "custom_id": 7680,
+          "naff_winner_custom_Q": 2.2619118819731874,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.2635544232484817,
+          "custom_winner_naff_valid": true,
+          "common_core": 10440,
+          "common_naff_delta_Q": -0.5496619271376542,
+          "common_custom_delta_Q": -0.5513044684129484,
+          "common_particles": 131035,
+          "new_accepted": 131037,
+          "old_accepted": 131036,
+          "gained": 2,
+          "lost": 1,
+          "paired_median": 3.877814526376255e-06,
+          "paired_p95_abs": 0.0006803448321582186,
+          "paired_p99_abs": 0.0009881243938901912,
+          "paired_max_abs": 0.014739678159129799,
+          "native_window_acceptance_changes": 0
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "mode": "no-rf",
+      "emittance": 50,
+      "job": "24039424",
+      "run": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-50/outputs/prod-24039424",
+      "physical_time_s": 3.656500000008057e-06,
+      "minimum_particles": 131072,
+      "final_particles": 131072,
+      "station_crossings": [
+        1310827,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720
+      ],
+      "record_count_histogram": {
+        "79": 38,
+        "80": 130889,
+        "81": 145
+      },
+      "core_candidates": 10441,
+      "valid_x": 130628,
+      "valid_y": 131072,
+      "extremes": {
+        "x": {
+          "Q": 2.738826208908939,
+          "delta_Q": -0.4943288585314054,
+          "id": 24164,
+          "coherence": 0.9124297966306167,
+          "phase_Q": 2.760434512409807,
+          "initial_s_m": -0.080254438015395,
+          "n_samples": 80,
+          "accepted_core": 10409
+        },
+        "y": {
+          "Q": 2.3306971689510396,
+          "delta_Q": -0.4825191814350962,
+          "id": 19712,
+          "coherence": 0.9951815383794917,
+          "phase_Q": 2.32882521110423,
+          "initial_s_m": 0.07829747546008661,
+          "n_samples": 80,
+          "accepted_core": 10441
+        }
+      },
+      "timing": {
+        "file": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-50/outputs/prod-24039424/timing.dat",
+        "main_wall_s": 11620.0,
+        "ranks": 2,
+        "timers": {
+          "mainTimer": {
+            "ranks": 2,
+            "wall_total_s": 11620.0,
+            "wall_max_s": 11620.0,
+            "wall_min_s": 11620.0,
+            "wall_avg_s": 11620.0
+          },
+          "H5 open close": {
+            "ranks": 2,
+            "wall_max_s": 0.03748,
+            "wall_min_s": 0.03633,
+            "wall_avg_s": 0.0369
+          },
+          "H5 total step": {
+            "ranks": 2,
+            "wall_max_s": 0.03708,
+            "wall_min_s": 0.03616,
+            "wall_avg_s": 0.03662
+          },
+          "H5 step header": {
+            "ranks": 2,
+            "wall_max_s": 0.002093,
+            "wall_min_s": 0.002085,
+            "wall_avg_s": 0.002089
+          },
+          "H5 dataset write": {
+            "ranks": 2,
+            "wall_max_s": 0.01458,
+            "wall_min_s": 0.01414,
+            "wall_avg_s": 0.01436
+          },
+          "Write Stat": {
+            "ranks": 2,
+            "wall_max_s": 0.1222,
+            "wall_min_s": 0.1214,
+            "wall_avg_s": 0.1218
+          },
+          "findInternal": {
+            "ranks": 2,
+            "wall_max_s": 5.41e-06,
+            "wall_min_s": 4.678e-06,
+            "wall_avg_s": 5.044e-06
+          },
+          "findPeriodic": {
+            "ranks": 2,
+            "wall_max_s": 8.216e-06,
+            "wall_min_s": 7.765e-06,
+            "wall_avg_s": 7.991e-06
+          },
+          "samplingTime": {
+            "ranks": 2,
+            "wall_max_s": 0.07758,
+            "wall_min_s": 0.07747,
+            "wall_avg_s": 0.07752
+          },
+          "2D5 Initialize": {
+            "ranks": 2,
+            "wall_max_s": 0.0931,
+            "wall_min_s": 0.09153,
+            "wall_avg_s": 0.09231
+          },
+          "2D5 Warmup": {
+            "ranks": 2,
+            "wall_max_s": 6.207,
+            "wall_min_s": 6.192,
+            "wall_avg_s": 6.2
+          },
+          "2D5 Plan": {
+            "ranks": 2,
+            "wall_max_s": 68.45,
+            "wall_min_s": 66.22,
+            "wall_avg_s": 67.34
+          },
+          "2D5 Green Init": {
+            "ranks": 2,
+            "wall_max_s": 0.008108,
+            "wall_min_s": 0.00793,
+            "wall_avg_s": 0.008019
+          },
+          "2D5 First Solve": {
+            "ranks": 2,
+            "wall_max_s": 0.1466,
+            "wall_min_s": 0.1305,
+            "wall_avg_s": 0.1385
+          },
+          "2D5 Solve": {
+            "ranks": 2,
+            "wall_max_s": 2964.0,
+            "wall_min_s": 2964.0,
+            "wall_avg_s": 2964.0
+          },
+          "2D5 Geometry": {
+            "ranks": 2,
+            "wall_max_s": 1484.0,
+            "wall_min_s": 1474.0,
+            "wall_avg_s": 1479.0
+          },
+          "2D5 Migration": {
+            "ranks": 2,
+            "wall_max_s": 232.0,
+            "wall_min_s": 225.2,
+            "wall_avg_s": 228.6
+          },
+          "2D5 Scatter": {
+            "ranks": 2,
+            "wall_max_s": 363.9,
+            "wall_min_s": 357.6,
+            "wall_avg_s": 360.7
+          },
+          "2D5 Rho Halo": {
+            "ranks": 2,
+            "wall_max_s": 244.6,
+            "wall_min_s": 237.1,
+            "wall_avg_s": 240.8
+          },
+          "2D5 Poisson": {
+            "ranks": 2,
+            "wall_max_s": 882.6,
+            "wall_min_s": 881.7,
+            "wall_avg_s": 882.1
+          },
+          "2D5 Line density": {
+            "ranks": 2,
+            "wall_max_s": 5.234,
+            "wall_min_s": 4.674,
+            "wall_avg_s": 4.954
+          },
+          "2D5 E Halo": {
+            "ranks": 2,
+            "wall_max_s": 498.7,
+            "wall_min_s": 494.5,
+            "wall_avg_s": 496.6
+          },
+          "2D5 Gather": {
+            "ranks": 2,
+            "wall_max_s": 41.06,
+            "wall_min_s": 32.03,
+            "wall_avg_s": 36.54
+          },
+          "2D5 Pack": {
+            "ranks": 2,
+            "wall_max_s": 34.9,
+            "wall_min_s": 34.8,
+            "wall_avg_s": 34.85
+          },
+          "2D5 FFT Rho": {
+            "ranks": 2,
+            "wall_max_s": 64.69,
+            "wall_min_s": 64.2,
+            "wall_avg_s": 64.44
+          },
+          "2D5 Convolution": {
+            "ranks": 2,
+            "wall_max_s": 17.9,
+            "wall_min_s": 17.76,
+            "wall_avg_s": 17.83
+          },
+          "2D5 FFT Back": {
+            "ranks": 2,
+            "wall_max_s": 65.87,
+            "wall_min_s": 65.42,
+            "wall_avg_s": 65.64
+          },
+          "2D5 Extract": {
+            "ranks": 2,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 2,
+            "wall_max_s": 27.64,
+            "wall_min_s": 27.6,
+            "wall_avg_s": 27.62
+          },
+          "computeMoments": {
+            "ranks": 2,
+            "wall_max_s": 3408.0,
+            "wall_min_s": 3362.0,
+            "wall_avg_s": 3385.0
+          },
+          "TIntegration1": {
+            "ranks": 2,
+            "wall_max_s": 11.95,
+            "wall_min_s": 11.79,
+            "wall_avg_s": 11.87
+          },
+          "TIntegration2": {
+            "ranks": 2,
+            "wall_max_s": 232.9,
+            "wall_min_s": 227.2,
+            "wall_avg_s": 230.0
+          },
+          "OrbThreader": {
+            "ranks": 2,
+            "wall_max_s": 1.112,
+            "wall_min_s": 1.112,
+            "wall_avg_s": 1.112
+          },
+          "OT reference": {
+            "ranks": 2,
+            "wall_max_s": 1.095,
+            "wall_min_s": 0.8622,
+            "wall_avg_s": 0.9784
+          },
+          "OT output": {
+            "ranks": 2,
+            "wall_max_s": 0.01473,
+            "wall_min_s": 0.0007366,
+            "wall_avg_s": 0.007733
+          },
+          "particleBC": {
+            "ranks": 2,
+            "wall_max_s": 0.1849,
+            "wall_min_s": 0.1833,
+            "wall_avg_s": 0.1841
+          },
+          "updateParticle": {
+            "ranks": 2,
+            "wall_max_s": 112.2,
+            "wall_min_s": 111.8,
+            "wall_avg_s": 112.0
+          },
+          "locateParticles": {
+            "ranks": 2,
+            "wall_max_s": 33.64,
+            "wall_min_s": 31.57,
+            "wall_avg_s": 32.6
+          },
+          "sendPreprocess": {
+            "ranks": 2,
+            "wall_max_s": 9.525,
+            "wall_min_s": 6.712,
+            "wall_avg_s": 8.118
+          },
+          "particleSend": {
+            "ranks": 2,
+            "wall_max_s": 16.82,
+            "wall_min_s": 16.33,
+            "wall_avg_s": 16.58
+          },
+          "particleRecv": {
+            "ranks": 2,
+            "wall_max_s": 0.2445,
+            "wall_min_s": 0.2387,
+            "wall_avg_s": 0.2416
+          },
+          "particleDestroy": {
+            "ranks": 2,
+            "wall_max_s": 5.39,
+            "wall_min_s": 5.165,
+            "wall_avg_s": 5.278
+          },
+          "particleWait": {
+            "ranks": 2,
+            "wall_max_s": 19.86,
+            "wall_min_s": 19.39,
+            "wall_avg_s": 19.63
+          },
+          "particleDeserCopy": {
+            "ranks": 2,
+            "wall_max_s": 16.41,
+            "wall_min_s": 15.86,
+            "wall_avg_s": 16.13
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 10.000002336973854,
+        "wall_s_per_turn": 1161.9997284437018,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      },
+      "method": "nafflib.tune2.1.1, Hannorder2; mean-removed normalized complex signal; signed Q=-8f; unchanged acceptance coherence window/cuts",
+      "current_fit_sha256": "55b3ed329646312e0215163e77c093ee586ea92338df240ca6f0a8541df0ef13",
+      "events": [],
+      "serial_worker_checks": [
+        {
+          "id": 206,
+          "axis": "x",
+          "worker_frequency": -0.3496611957586823,
+          "serial_frequency": -0.3496611957586823
+        },
+        {
+          "id": 206,
+          "axis": "y",
+          "worker_frequency": -0.2943856123834242,
+          "serial_frequency": -0.2943856123834242
+        },
+        {
+          "id": 0,
+          "axis": "x",
+          "worker_frequency": -0.40169515567880665,
+          "serial_frequency": -0.40169515567880665
+        },
+        {
+          "id": 0,
+          "axis": "y",
+          "worker_frequency": -0.34880699546213606,
+          "serial_frequency": -0.34880699546213606
+        },
+        {
+          "id": 514,
+          "axis": "x",
+          "worker_frequency": -0.35064484350477493,
+          "serial_frequency": -0.35064484350477493
+        },
+        {
+          "id": 514,
+          "axis": "y",
+          "worker_frequency": -0.2971512481842769,
+          "serial_frequency": -0.2971512481842769
+        },
+        {
+          "id": 1027,
+          "axis": "x",
+          "worker_frequency": -0.36615788302417,
+          "serial_frequency": -0.36615788302417
+        },
+        {
+          "id": 1027,
+          "axis": "y",
+          "worker_frequency": -0.3131493183042219,
+          "serial_frequency": -0.3131493183042219
+        }
+      ],
+      "paired_comparison": [
+        {
+          "mode": "no-rf",
+          "emittance": 50,
+          "axis": "x",
+          "naff_delta_Q": -0.4943288585314054,
+          "custom_delta_Q": -0.49411698086933153,
+          "difference": -0.00021187766207386716,
+          "naff_id": 24164,
+          "custom_id": 24164,
+          "naff_winner_custom_Q": 2.739038086571013,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.738826208908939,
+          "custom_winner_naff_valid": true,
+          "common_core": 10409,
+          "common_naff_delta_Q": -0.4943288585314054,
+          "common_custom_delta_Q": -0.49411698086933153,
+          "common_particles": 130628,
+          "new_accepted": 130628,
+          "old_accepted": 130629,
+          "gained": 0,
+          "lost": 1,
+          "paired_median": 1.5358859166703098e-06,
+          "paired_p95_abs": 0.00024582817260063725,
+          "paired_p99_abs": 0.00047200932577454884,
+          "paired_max_abs": 0.007810023366461749,
+          "native_window_acceptance_changes": 0
+        },
+        {
+          "mode": "no-rf",
+          "emittance": 50,
+          "axis": "y",
+          "naff_delta_Q": -0.4825191814350962,
+          "custom_delta_Q": -0.48279343585201673,
+          "difference": 0.00027425441692052743,
+          "naff_id": 19712,
+          "custom_id": 19712,
+          "naff_winner_custom_Q": 2.330422914534119,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.3306971689510396,
+          "custom_winner_naff_valid": true,
+          "common_core": 10441,
+          "common_naff_delta_Q": -0.4825191814350962,
+          "common_custom_delta_Q": -0.48279343585201673,
+          "common_particles": 131072,
+          "new_accepted": 131072,
+          "old_accepted": 131072,
+          "gained": 0,
+          "lost": 0,
+          "paired_median": -1.4080671633109887e-06,
+          "paired_p95_abs": 0.0002658674864112864,
+          "paired_p99_abs": 0.0004585060587547965,
+          "paired_max_abs": 0.002105129795917371,
+          "native_window_acceptance_changes": 0
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "mode": "rf",
+      "emittance": 70,
+      "job": "24065129",
+      "run": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-70/outputs/prod-24065129",
+      "physical_time_s": 3.656500000008057e-06,
+      "minimum_particles": 131072,
+      "final_particles": 131072,
+      "station_crossings": [
+        1310740,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720
+      ],
+      "record_count_histogram": {
+        "79": 4920,
+        "80": 121212,
+        "81": 4940
+      },
+      "core_candidates": 10441,
+      "valid_x": 130480,
+      "valid_y": 131044,
+      "extremes": {
+        "x": {
+          "Q": 2.8436340732839787,
+          "delta_Q": -0.38952099415636576,
+          "id": 123749,
+          "coherence": 0.8996139353338176,
+          "phase_Q": 2.878686186383912,
+          "initial_s_m": -0.05621730744602297,
+          "n_samples": 81,
+          "accepted_core": 10385
+        },
+        "y": {
+          "Q": 2.4219479971468427,
+          "delta_Q": -0.3912683532392931,
+          "id": 64256,
+          "coherence": 0.9848469958920637,
+          "phase_Q": 2.4290446219028325,
+          "initial_s_m": -0.07924766960730675,
+          "n_samples": 80,
+          "accepted_core": 10439
+        }
+      },
+      "timing": {
+        "file": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-70/outputs/prod-24065129/timing.dat",
+        "main_wall_s": 11920.0,
+        "ranks": 2,
+        "timers": {
+          "mainTimer": {
+            "ranks": 2,
+            "wall_total_s": 11920.0,
+            "wall_max_s": 11920.0,
+            "wall_min_s": 11920.0,
+            "wall_avg_s": 11920.0
+          },
+          "H5 open close": {
+            "ranks": 2,
+            "wall_max_s": 0.03352,
+            "wall_min_s": 0.03199,
+            "wall_avg_s": 0.03276
+          },
+          "H5 total step": {
+            "ranks": 2,
+            "wall_max_s": 0.03212,
+            "wall_min_s": 0.03143,
+            "wall_avg_s": 0.03177
+          },
+          "H5 step header": {
+            "ranks": 2,
+            "wall_max_s": 0.0003774,
+            "wall_min_s": 0.0003505,
+            "wall_avg_s": 0.000364
+          },
+          "H5 dataset write": {
+            "ranks": 2,
+            "wall_max_s": 0.01423,
+            "wall_min_s": 0.01333,
+            "wall_avg_s": 0.01378
+          },
+          "Write Stat": {
+            "ranks": 2,
+            "wall_max_s": 0.1173,
+            "wall_min_s": 0.1165,
+            "wall_avg_s": 0.1169
+          },
+          "findInternal": {
+            "ranks": 2,
+            "wall_max_s": 4.769e-06,
+            "wall_min_s": 4.749e-06,
+            "wall_avg_s": 4.759e-06
+          },
+          "findPeriodic": {
+            "ranks": 2,
+            "wall_max_s": 7.033e-06,
+            "wall_min_s": 7.033e-06,
+            "wall_avg_s": 7.033e-06
+          },
+          "samplingTime": {
+            "ranks": 2,
+            "wall_max_s": 0.0823,
+            "wall_min_s": 0.08222,
+            "wall_avg_s": 0.08226
+          },
+          "2D5 Initialize": {
+            "ranks": 2,
+            "wall_max_s": 0.09279,
+            "wall_min_s": 0.09222,
+            "wall_avg_s": 0.09251
+          },
+          "2D5 Warmup": {
+            "ranks": 2,
+            "wall_max_s": 6.169,
+            "wall_min_s": 6.167,
+            "wall_avg_s": 6.168
+          },
+          "2D5 Plan": {
+            "ranks": 2,
+            "wall_max_s": 76.35,
+            "wall_min_s": 74.97,
+            "wall_avg_s": 75.66
+          },
+          "2D5 Green Init": {
+            "ranks": 2,
+            "wall_max_s": 0.00806,
+            "wall_min_s": 0.008018,
+            "wall_avg_s": 0.008039
+          },
+          "2D5 First Solve": {
+            "ranks": 2,
+            "wall_max_s": 1.455,
+            "wall_min_s": 1.454,
+            "wall_avg_s": 1.454
+          },
+          "2D5 Solve": {
+            "ranks": 2,
+            "wall_max_s": 3008.0,
+            "wall_min_s": 3007.0,
+            "wall_avg_s": 3007.0
+          },
+          "2D5 Geometry": {
+            "ranks": 2,
+            "wall_max_s": 1496.0,
+            "wall_min_s": 1486.0,
+            "wall_avg_s": 1491.0
+          },
+          "2D5 Migration": {
+            "ranks": 2,
+            "wall_max_s": 255.5,
+            "wall_min_s": 244.2,
+            "wall_avg_s": 249.8
+          },
+          "2D5 Scatter": {
+            "ranks": 2,
+            "wall_max_s": 365.5,
+            "wall_min_s": 357.5,
+            "wall_avg_s": 361.5
+          },
+          "2D5 Rho Halo": {
+            "ranks": 2,
+            "wall_max_s": 240.8,
+            "wall_min_s": 232.5,
+            "wall_avg_s": 236.7
+          },
+          "2D5 Poisson": {
+            "ranks": 2,
+            "wall_max_s": 897.9,
+            "wall_min_s": 897.6,
+            "wall_avg_s": 897.7
+          },
+          "2D5 Line density": {
+            "ranks": 2,
+            "wall_max_s": 5.27,
+            "wall_min_s": 4.695,
+            "wall_avg_s": 4.983
+          },
+          "2D5 E Halo": {
+            "ranks": 2,
+            "wall_max_s": 503.0,
+            "wall_min_s": 501.1,
+            "wall_avg_s": 502.0
+          },
+          "2D5 Gather": {
+            "ranks": 2,
+            "wall_max_s": 40.68,
+            "wall_min_s": 31.58,
+            "wall_avg_s": 36.13
+          },
+          "2D5 Pack": {
+            "ranks": 2,
+            "wall_max_s": 35.12,
+            "wall_min_s": 34.95,
+            "wall_avg_s": 35.04
+          },
+          "2D5 FFT Rho": {
+            "ranks": 2,
+            "wall_max_s": 65.52,
+            "wall_min_s": 65.07,
+            "wall_avg_s": 65.3
+          },
+          "2D5 Convolution": {
+            "ranks": 2,
+            "wall_max_s": 18.08,
+            "wall_min_s": 17.95,
+            "wall_avg_s": 18.01
+          },
+          "2D5 FFT Back": {
+            "ranks": 2,
+            "wall_max_s": 66.88,
+            "wall_min_s": 66.6,
+            "wall_avg_s": 66.74
+          },
+          "2D5 Extract": {
+            "ranks": 2,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 2,
+            "wall_max_s": 27.85,
+            "wall_min_s": 27.76,
+            "wall_avg_s": 27.8
+          },
+          "computeMoments": {
+            "ranks": 2,
+            "wall_max_s": 3428.0,
+            "wall_min_s": 3410.0,
+            "wall_avg_s": 3419.0
+          },
+          "TIntegration1": {
+            "ranks": 2,
+            "wall_max_s": 12.44,
+            "wall_min_s": 11.29,
+            "wall_avg_s": 11.87
+          },
+          "TIntegration2": {
+            "ranks": 2,
+            "wall_max_s": 238.8,
+            "wall_min_s": 232.5,
+            "wall_avg_s": 235.7
+          },
+          "OrbThreader": {
+            "ranks": 2,
+            "wall_max_s": 1.117,
+            "wall_min_s": 1.117,
+            "wall_avg_s": 1.117
+          },
+          "OT reference": {
+            "ranks": 2,
+            "wall_max_s": 1.1,
+            "wall_min_s": 0.8754,
+            "wall_avg_s": 0.9879
+          },
+          "OT output": {
+            "ranks": 2,
+            "wall_max_s": 0.01486,
+            "wall_min_s": 0.0007986,
+            "wall_avg_s": 0.007828
+          },
+          "particleBC": {
+            "ranks": 2,
+            "wall_max_s": 0.1789,
+            "wall_min_s": 0.1772,
+            "wall_avg_s": 0.1781
+          },
+          "updateParticle": {
+            "ranks": 2,
+            "wall_max_s": 124.3,
+            "wall_min_s": 124.3,
+            "wall_avg_s": 124.3
+          },
+          "locateParticles": {
+            "ranks": 2,
+            "wall_max_s": 33.76,
+            "wall_min_s": 32.33,
+            "wall_avg_s": 33.05
+          },
+          "sendPreprocess": {
+            "ranks": 2,
+            "wall_max_s": 10.46,
+            "wall_min_s": 8.033,
+            "wall_avg_s": 9.245
+          },
+          "particleSend": {
+            "ranks": 2,
+            "wall_max_s": 19.72,
+            "wall_min_s": 19.21,
+            "wall_avg_s": 19.47
+          },
+          "particleRecv": {
+            "ranks": 2,
+            "wall_max_s": 0.2394,
+            "wall_min_s": 0.2357,
+            "wall_avg_s": 0.2376
+          },
+          "particleDestroy": {
+            "ranks": 2,
+            "wall_max_s": 5.613,
+            "wall_min_s": 5.383,
+            "wall_avg_s": 5.498
+          },
+          "particleWait": {
+            "ranks": 2,
+            "wall_max_s": 23.4,
+            "wall_min_s": 22.75,
+            "wall_avg_s": 23.08
+          },
+          "particleDeserCopy": {
+            "ranks": 2,
+            "wall_max_s": 19.25,
+            "wall_min_s": 18.68,
+            "wall_avg_s": 18.97
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 10.000002336973854,
+        "wall_s_per_turn": 1191.9997214327818,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      },
+      "method": "nafflib.tune2.1.1, Hannorder2; mean-removed normalized complex signal; signed Q=-8f; unchanged acceptance coherence window/cuts",
+      "current_fit_sha256": "d666fc8fd745af543fce4115b5dd9919c97659c79706561cc2581ce850ca4914",
+      "events": [],
+      "serial_worker_checks": [
+        {
+          "id": 60,
+          "axis": "x",
+          "worker_frequency": -0.3633571997771057,
+          "serial_frequency": -0.3633571997771057
+        },
+        {
+          "id": 60,
+          "axis": "y",
+          "worker_frequency": -0.31030417941665306,
+          "serial_frequency": -0.31030417941665306
+        },
+        {
+          "id": 13614,
+          "axis": "x",
+          "worker_frequency": -0.36434989069516516,
+          "serial_frequency": -0.36434989069516516
+        },
+        {
+          "id": 13614,
+          "axis": "y",
+          "worker_frequency": -0.30931366588189796,
+          "serial_frequency": -0.30931366588189796
+        },
+        {
+          "id": 27128,
+          "axis": "x",
+          "worker_frequency": -0.3632134439783894,
+          "serial_frequency": -0.3632134439783894
+        },
+        {
+          "id": 27128,
+          "axis": "y",
+          "worker_frequency": -0.3103557319872305,
+          "serial_frequency": -0.3103557319872305
+        },
+        {
+          "id": 40934,
+          "axis": "x",
+          "worker_frequency": -0.36713474198757723,
+          "serial_frequency": -0.36713474198757723
+        },
+        {
+          "id": 40934,
+          "axis": "y",
+          "worker_frequency": -0.31345961099770847,
+          "serial_frequency": -0.31345961099770847
+        }
+      ],
+      "paired_comparison": [
+        {
+          "mode": "rf",
+          "emittance": 70,
+          "axis": "x",
+          "naff_delta_Q": -0.38952099415636576,
+          "custom_delta_Q": -0.39047457532950514,
+          "difference": 0.0009535811731393729,
+          "naff_id": 123749,
+          "custom_id": 123749,
+          "naff_winner_custom_Q": 2.8426804921108393,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.8436340732839787,
+          "custom_winner_naff_valid": true,
+          "common_core": 10385,
+          "common_naff_delta_Q": -0.38952099415636576,
+          "common_custom_delta_Q": -0.39047457532950514,
+          "common_particles": 130479,
+          "new_accepted": 130480,
+          "old_accepted": 130479,
+          "gained": 1,
+          "lost": 0,
+          "paired_median": -9.589302005785783e-07,
+          "paired_p95_abs": 0.0005391095716743787,
+          "paired_p99_abs": 0.0007864093032867727,
+          "paired_max_abs": 0.00410342359083149,
+          "native_window_acceptance_changes": 0
+        },
+        {
+          "mode": "rf",
+          "emittance": 70,
+          "axis": "y",
+          "naff_delta_Q": -0.3912683532392931,
+          "custom_delta_Q": -0.39268494267716747,
+          "difference": 0.0014165894378743715,
+          "naff_id": 64256,
+          "custom_id": 64256,
+          "naff_winner_custom_Q": 2.4205314077089684,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.4219479971468427,
+          "custom_winner_naff_valid": true,
+          "common_core": 10439,
+          "common_naff_delta_Q": -0.3912683532392931,
+          "common_custom_delta_Q": -0.39268494267716747,
+          "common_particles": 131042,
+          "new_accepted": 131044,
+          "old_accepted": 131043,
+          "gained": 2,
+          "lost": 1,
+          "paired_median": 2.3043488037721716e-06,
+          "paired_p95_abs": 0.0005337406681715562,
+          "paired_p99_abs": 0.0007633530095610068,
+          "paired_max_abs": 0.006801637332076282,
+          "native_window_acceptance_changes": 0
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "mode": "no-rf",
+      "emittance": 70,
+      "job": "24039425",
+      "run": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-70/outputs/prod-24039425",
+      "physical_time_s": 3.656500000008057e-06,
+      "minimum_particles": 131072,
+      "final_particles": 131072,
+      "station_crossings": [
+        1310816,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720
+      ],
+      "record_count_histogram": {
+        "79": 77,
+        "80": 130822,
+        "81": 173
+      },
+      "core_candidates": 10441,
+      "valid_x": 130559,
+      "valid_y": 131071,
+      "extremes": {
+        "x": {
+          "Q": 2.85425629682253,
+          "delta_Q": -0.3788987706178144,
+          "id": 25188,
+          "coherence": 0.9321986043185148,
+          "phase_Q": 2.876540981814021,
+          "initial_s_m": 0.06589730599397157,
+          "n_samples": 80,
+          "accepted_core": 10407
+        },
+        "y": {
+          "Q": 2.4533423828534513,
+          "delta_Q": -0.3598739675326845,
+          "id": 19712,
+          "coherence": 0.9963421690512735,
+          "phase_Q": 2.4529037581550135,
+          "initial_s_m": 0.07829747546008661,
+          "n_samples": 80,
+          "accepted_core": 10441
+        }
+      },
+      "timing": {
+        "file": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-70/outputs/prod-24039425/timing.dat",
+        "main_wall_s": 11620.0,
+        "ranks": 2,
+        "timers": {
+          "mainTimer": {
+            "ranks": 2,
+            "wall_total_s": 11620.0,
+            "wall_max_s": 11620.0,
+            "wall_min_s": 11620.0,
+            "wall_avg_s": 11620.0
+          },
+          "H5 open close": {
+            "ranks": 2,
+            "wall_max_s": 0.03899,
+            "wall_min_s": 0.03626,
+            "wall_avg_s": 0.03762
+          },
+          "H5 total step": {
+            "ranks": 2,
+            "wall_max_s": 0.03122,
+            "wall_min_s": 0.03051,
+            "wall_avg_s": 0.03087
+          },
+          "H5 step header": {
+            "ranks": 2,
+            "wall_max_s": 0.0003667,
+            "wall_min_s": 0.0003515,
+            "wall_avg_s": 0.0003591
+          },
+          "H5 dataset write": {
+            "ranks": 2,
+            "wall_max_s": 0.01474,
+            "wall_min_s": 0.01398,
+            "wall_avg_s": 0.01436
+          },
+          "Write Stat": {
+            "ranks": 2,
+            "wall_max_s": 0.1187,
+            "wall_min_s": 0.1178,
+            "wall_avg_s": 0.1183
+          },
+          "findInternal": {
+            "ranks": 2,
+            "wall_max_s": 4.539e-06,
+            "wall_min_s": 4.438e-06,
+            "wall_avg_s": 4.489e-06
+          },
+          "findPeriodic": {
+            "ranks": 2,
+            "wall_max_s": 7.514e-06,
+            "wall_min_s": 6.604e-06,
+            "wall_avg_s": 7.059e-06
+          },
+          "samplingTime": {
+            "ranks": 2,
+            "wall_max_s": 0.07714,
+            "wall_min_s": 0.07709,
+            "wall_avg_s": 0.07711
+          },
+          "2D5 Initialize": {
+            "ranks": 2,
+            "wall_max_s": 0.09228,
+            "wall_min_s": 0.09179,
+            "wall_avg_s": 0.09203
+          },
+          "2D5 Warmup": {
+            "ranks": 2,
+            "wall_max_s": 6.248,
+            "wall_min_s": 6.225,
+            "wall_avg_s": 6.236
+          },
+          "2D5 Plan": {
+            "ranks": 2,
+            "wall_max_s": 67.87,
+            "wall_min_s": 67.25,
+            "wall_avg_s": 67.56
+          },
+          "2D5 Green Init": {
+            "ranks": 2,
+            "wall_max_s": 0.007966,
+            "wall_min_s": 0.007934,
+            "wall_avg_s": 0.00795
+          },
+          "2D5 First Solve": {
+            "ranks": 2,
+            "wall_max_s": 0.1503,
+            "wall_min_s": 0.128,
+            "wall_avg_s": 0.1391
+          },
+          "2D5 Solve": {
+            "ranks": 2,
+            "wall_max_s": 2960.0,
+            "wall_min_s": 2960.0,
+            "wall_avg_s": 2960.0
+          },
+          "2D5 Geometry": {
+            "ranks": 2,
+            "wall_max_s": 1484.0,
+            "wall_min_s": 1482.0,
+            "wall_avg_s": 1483.0
+          },
+          "2D5 Migration": {
+            "ranks": 2,
+            "wall_max_s": 231.2,
+            "wall_min_s": 230.9,
+            "wall_avg_s": 231.0
+          },
+          "2D5 Scatter": {
+            "ranks": 2,
+            "wall_max_s": 359.9,
+            "wall_min_s": 352.2,
+            "wall_avg_s": 356.0
+          },
+          "2D5 Rho Halo": {
+            "ranks": 2,
+            "wall_max_s": 240.5,
+            "wall_min_s": 232.0,
+            "wall_avg_s": 236.2
+          },
+          "2D5 Poisson": {
+            "ranks": 2,
+            "wall_max_s": 878.6,
+            "wall_min_s": 878.6,
+            "wall_avg_s": 878.6
+          },
+          "2D5 Line density": {
+            "ranks": 2,
+            "wall_max_s": 5.196,
+            "wall_min_s": 4.652,
+            "wall_avg_s": 4.924
+          },
+          "2D5 E Halo": {
+            "ranks": 2,
+            "wall_max_s": 495.8,
+            "wall_min_s": 491.0,
+            "wall_avg_s": 493.4
+          },
+          "2D5 Gather": {
+            "ranks": 2,
+            "wall_max_s": 40.79,
+            "wall_min_s": 32.1,
+            "wall_avg_s": 36.44
+          },
+          "2D5 Pack": {
+            "ranks": 2,
+            "wall_max_s": 34.88,
+            "wall_min_s": 34.75,
+            "wall_avg_s": 34.82
+          },
+          "2D5 FFT Rho": {
+            "ranks": 2,
+            "wall_max_s": 64.65,
+            "wall_min_s": 64.46,
+            "wall_avg_s": 64.56
+          },
+          "2D5 Convolution": {
+            "ranks": 2,
+            "wall_max_s": 17.82,
+            "wall_min_s": 17.76,
+            "wall_avg_s": 17.79
+          },
+          "2D5 FFT Back": {
+            "ranks": 2,
+            "wall_max_s": 65.91,
+            "wall_min_s": 65.55,
+            "wall_avg_s": 65.73
+          },
+          "2D5 Extract": {
+            "ranks": 2,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 2,
+            "wall_max_s": 27.52,
+            "wall_min_s": 27.31,
+            "wall_avg_s": 27.42
+          },
+          "computeMoments": {
+            "ranks": 2,
+            "wall_max_s": 3406.0,
+            "wall_min_s": 3378.0,
+            "wall_avg_s": 3392.0
+          },
+          "TIntegration1": {
+            "ranks": 2,
+            "wall_max_s": 12.21,
+            "wall_min_s": 11.27,
+            "wall_avg_s": 11.74
+          },
+          "TIntegration2": {
+            "ranks": 2,
+            "wall_max_s": 234.1,
+            "wall_min_s": 226.2,
+            "wall_avg_s": 230.1
+          },
+          "OrbThreader": {
+            "ranks": 2,
+            "wall_max_s": 1.111,
+            "wall_min_s": 1.111,
+            "wall_avg_s": 1.111
+          },
+          "OT reference": {
+            "ranks": 2,
+            "wall_max_s": 1.094,
+            "wall_min_s": 0.8629,
+            "wall_avg_s": 0.9785
+          },
+          "OT output": {
+            "ranks": 2,
+            "wall_max_s": 0.01426,
+            "wall_min_s": 0.0007603,
+            "wall_avg_s": 0.007511
+          },
+          "particleBC": {
+            "ranks": 2,
+            "wall_max_s": 0.1822,
+            "wall_min_s": 0.1804,
+            "wall_avg_s": 0.1813
+          },
+          "updateParticle": {
+            "ranks": 2,
+            "wall_max_s": 111.1,
+            "wall_min_s": 110.9,
+            "wall_avg_s": 111.0
+          },
+          "locateParticles": {
+            "ranks": 2,
+            "wall_max_s": 33.14,
+            "wall_min_s": 31.28,
+            "wall_avg_s": 32.21
+          },
+          "sendPreprocess": {
+            "ranks": 2,
+            "wall_max_s": 9.529,
+            "wall_min_s": 6.768,
+            "wall_avg_s": 8.149
+          },
+          "particleSend": {
+            "ranks": 2,
+            "wall_max_s": 16.66,
+            "wall_min_s": 16.25,
+            "wall_avg_s": 16.45
+          },
+          "particleRecv": {
+            "ranks": 2,
+            "wall_max_s": 0.2459,
+            "wall_min_s": 0.2312,
+            "wall_avg_s": 0.2385
+          },
+          "particleDestroy": {
+            "ranks": 2,
+            "wall_max_s": 5.338,
+            "wall_min_s": 5.071,
+            "wall_avg_s": 5.204
+          },
+          "particleWait": {
+            "ranks": 2,
+            "wall_max_s": 19.74,
+            "wall_min_s": 19.2,
+            "wall_avg_s": 19.47
+          },
+          "particleDeserCopy": {
+            "ranks": 2,
+            "wall_max_s": 16.33,
+            "wall_min_s": 15.71,
+            "wall_avg_s": 16.02
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 10.000002336973854,
+        "wall_s_per_turn": 1161.9997284437018,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      },
+      "method": "nafflib.tune2.1.1, Hannorder2; mean-removed normalized complex signal; signed Q=-8f; unchanged acceptance coherence window/cuts",
+      "current_fit_sha256": "f830127d93739ce895048042d7e4faa81b9ba4d06c13aeea7cb6cf4e4d513e74",
+      "events": [],
+      "serial_worker_checks": [
+        {
+          "id": 751,
+          "axis": "x",
+          "worker_frequency": -0.3641034668784276,
+          "serial_frequency": -0.3641034668784276
+        },
+        {
+          "id": 751,
+          "axis": "y",
+          "worker_frequency": -0.3097786221426994,
+          "serial_frequency": -0.3097786221426994
+        },
+        {
+          "id": 0,
+          "axis": "x",
+          "worker_frequency": -0.4023770505274749,
+          "serial_frequency": -0.4023770505274749
+        },
+        {
+          "id": 0,
+          "axis": "y",
+          "worker_frequency": -0.34963991689902235,
+          "serial_frequency": -0.34963991689902235
+        },
+        {
+          "id": 512,
+          "axis": "x",
+          "worker_frequency": -0.3705326282919729,
+          "serial_frequency": -0.3705326282919729
+        },
+        {
+          "id": 512,
+          "axis": "y",
+          "worker_frequency": -0.3152016456337088,
+          "serial_frequency": -0.3152016456337088
+        },
+        {
+          "id": 1027,
+          "axis": "x",
+          "worker_frequency": -0.37607757500311095,
+          "serial_frequency": -0.37607757500311095
+        },
+        {
+          "id": 1027,
+          "axis": "y",
+          "worker_frequency": -0.3251008552600055,
+          "serial_frequency": -0.3251008552600055
+        }
+      ],
+      "paired_comparison": [
+        {
+          "mode": "no-rf",
+          "emittance": 70,
+          "axis": "x",
+          "naff_delta_Q": -0.3788987706178144,
+          "custom_delta_Q": -0.3797472527173231,
+          "difference": 0.0008484820995087183,
+          "naff_id": 25188,
+          "custom_id": 25188,
+          "naff_winner_custom_Q": 2.8534078147230213,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.85425629682253,
+          "custom_winner_naff_valid": true,
+          "common_core": 10407,
+          "common_naff_delta_Q": -0.3788987706178144,
+          "common_custom_delta_Q": -0.3797472527173231,
+          "common_particles": 130558,
+          "new_accepted": 130559,
+          "old_accepted": 130558,
+          "gained": 1,
+          "lost": 0,
+          "paired_median": 4.901780112920306e-07,
+          "paired_p95_abs": 0.000286617019597468,
+          "paired_p99_abs": 0.0005347117396159421,
+          "paired_max_abs": 0.00593101575177446,
+          "native_window_acceptance_changes": 0
+        },
+        {
+          "mode": "no-rf",
+          "emittance": 70,
+          "axis": "y",
+          "naff_delta_Q": -0.3598739675326845,
+          "custom_delta_Q": -0.359941418330894,
+          "difference": 6.745079820946742e-05,
+          "naff_id": 19712,
+          "custom_id": 19712,
+          "naff_winner_custom_Q": 2.453274932055242,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.4533423828534513,
+          "custom_winner_naff_valid": true,
+          "common_core": 10441,
+          "common_naff_delta_Q": -0.3598739675326845,
+          "common_custom_delta_Q": -0.359941418330894,
+          "common_particles": 131071,
+          "new_accepted": 131071,
+          "old_accepted": 131071,
+          "gained": 0,
+          "lost": 0,
+          "paired_median": -4.474760684658463e-06,
+          "paired_p95_abs": 0.0002326624574828795,
+          "paired_p99_abs": 0.00033504497450280733,
+          "paired_max_abs": 0.0011102079683573685,
+          "native_window_acceptance_changes": 0
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "mode": "rf",
+      "emittance": 90,
+      "job": "24065130",
+      "run": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-90/outputs/prod-24065130",
+      "physical_time_s": 3.656500000008057e-06,
+      "minimum_particles": 131072,
+      "final_particles": 131072,
+      "station_crossings": [
+        1310736,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720
+      ],
+      "record_count_histogram": {
+        "79": 4999,
+        "80": 121058,
+        "81": 5015
+      },
+      "core_candidates": 10441,
+      "valid_x": 130397,
+      "valid_y": 131054,
+      "extremes": {
+        "x": {
+          "Q": 2.907204384869689,
+          "delta_Q": -0.3259506825706553,
+          "id": 21914,
+          "coherence": 0.9384849961383342,
+          "phase_Q": 2.935021576144328,
+          "initial_s_m": 0.04914557441766143,
+          "n_samples": 80,
+          "accepted_core": 10386
+        },
+        "y": {
+          "Q": 2.471005680561846,
+          "delta_Q": -0.34221066982428994,
+          "id": 28415,
+          "coherence": 0.9311253225553648,
+          "phase_Q": 2.499864658739848,
+          "initial_s_m": -0.03994407472650846,
+          "n_samples": 80,
+          "accepted_core": 10441
+        }
+      },
+      "timing": {
+        "file": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-90/outputs/prod-24065130/timing.dat",
+        "main_wall_s": 11850.0,
+        "ranks": 2,
+        "timers": {
+          "mainTimer": {
+            "ranks": 2,
+            "wall_total_s": 11850.0,
+            "wall_max_s": 11850.0,
+            "wall_min_s": 11850.0,
+            "wall_avg_s": 11850.0
+          },
+          "H5 open close": {
+            "ranks": 2,
+            "wall_max_s": 0.0277,
+            "wall_min_s": 0.02693,
+            "wall_avg_s": 0.02732
+          },
+          "H5 total step": {
+            "ranks": 2,
+            "wall_max_s": 0.03578,
+            "wall_min_s": 0.03527,
+            "wall_avg_s": 0.03552
+          },
+          "H5 step header": {
+            "ranks": 2,
+            "wall_max_s": 0.002212,
+            "wall_min_s": 0.002178,
+            "wall_avg_s": 0.002195
+          },
+          "H5 dataset write": {
+            "ranks": 2,
+            "wall_max_s": 0.01445,
+            "wall_min_s": 0.01401,
+            "wall_avg_s": 0.01423
+          },
+          "Write Stat": {
+            "ranks": 2,
+            "wall_max_s": 0.1125,
+            "wall_min_s": 0.1119,
+            "wall_avg_s": 0.1122
+          },
+          "findInternal": {
+            "ranks": 2,
+            "wall_max_s": 5.039e-06,
+            "wall_min_s": 4.65e-06,
+            "wall_avg_s": 4.844e-06
+          },
+          "findPeriodic": {
+            "ranks": 2,
+            "wall_max_s": 7.484e-06,
+            "wall_min_s": 7.364e-06,
+            "wall_avg_s": 7.424e-06
+          },
+          "samplingTime": {
+            "ranks": 2,
+            "wall_max_s": 0.0771,
+            "wall_min_s": 0.07706,
+            "wall_avg_s": 0.07708
+          },
+          "2D5 Initialize": {
+            "ranks": 2,
+            "wall_max_s": 0.09158,
+            "wall_min_s": 0.09139,
+            "wall_avg_s": 0.09149
+          },
+          "2D5 Warmup": {
+            "ranks": 2,
+            "wall_max_s": 6.173,
+            "wall_min_s": 6.173,
+            "wall_avg_s": 6.173
+          },
+          "2D5 Plan": {
+            "ranks": 2,
+            "wall_max_s": 76.3,
+            "wall_min_s": 74.83,
+            "wall_avg_s": 75.56
+          },
+          "2D5 Green Init": {
+            "ranks": 2,
+            "wall_max_s": 0.008096,
+            "wall_min_s": 0.007988,
+            "wall_avg_s": 0.008042
+          },
+          "2D5 First Solve": {
+            "ranks": 2,
+            "wall_max_s": 0.123,
+            "wall_min_s": 0.1222,
+            "wall_avg_s": 0.1226
+          },
+          "2D5 Solve": {
+            "ranks": 2,
+            "wall_max_s": 2980.0,
+            "wall_min_s": 2980.0,
+            "wall_avg_s": 2980.0
+          },
+          "2D5 Geometry": {
+            "ranks": 2,
+            "wall_max_s": 1491.0,
+            "wall_min_s": 1485.0,
+            "wall_avg_s": 1488.0
+          },
+          "2D5 Migration": {
+            "ranks": 2,
+            "wall_max_s": 248.9,
+            "wall_min_s": 240.3,
+            "wall_avg_s": 244.6
+          },
+          "2D5 Scatter": {
+            "ranks": 2,
+            "wall_max_s": 352.9,
+            "wall_min_s": 352.3,
+            "wall_avg_s": 352.6
+          },
+          "2D5 Rho Halo": {
+            "ranks": 2,
+            "wall_max_s": 228.8,
+            "wall_min_s": 228.2,
+            "wall_avg_s": 228.5
+          },
+          "2D5 Poisson": {
+            "ranks": 2,
+            "wall_max_s": 887.6,
+            "wall_min_s": 887.6,
+            "wall_avg_s": 887.6
+          },
+          "2D5 Line density": {
+            "ranks": 2,
+            "wall_max_s": 4.751,
+            "wall_min_s": 4.712,
+            "wall_avg_s": 4.731
+          },
+          "2D5 E Halo": {
+            "ranks": 2,
+            "wall_max_s": 493.2,
+            "wall_min_s": 492.7,
+            "wall_avg_s": 493.0
+          },
+          "2D5 Gather": {
+            "ranks": 2,
+            "wall_max_s": 35.42,
+            "wall_min_s": 34.79,
+            "wall_avg_s": 35.1
+          },
+          "2D5 Pack": {
+            "ranks": 2,
+            "wall_max_s": 35.05,
+            "wall_min_s": 34.84,
+            "wall_avg_s": 34.95
+          },
+          "2D5 FFT Rho": {
+            "ranks": 2,
+            "wall_max_s": 65.02,
+            "wall_min_s": 65.01,
+            "wall_avg_s": 65.02
+          },
+          "2D5 Convolution": {
+            "ranks": 2,
+            "wall_max_s": 18.12,
+            "wall_min_s": 17.87,
+            "wall_avg_s": 18.0
+          },
+          "2D5 FFT Back": {
+            "ranks": 2,
+            "wall_max_s": 66.51,
+            "wall_min_s": 66.49,
+            "wall_avg_s": 66.5
+          },
+          "2D5 Extract": {
+            "ranks": 2,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 2,
+            "wall_max_s": 27.67,
+            "wall_min_s": 27.66,
+            "wall_avg_s": 27.66
+          },
+          "computeMoments": {
+            "ranks": 2,
+            "wall_max_s": 3404.0,
+            "wall_min_s": 3402.0,
+            "wall_avg_s": 3403.0
+          },
+          "TIntegration1": {
+            "ranks": 2,
+            "wall_max_s": 11.99,
+            "wall_min_s": 11.45,
+            "wall_avg_s": 11.72
+          },
+          "TIntegration2": {
+            "ranks": 2,
+            "wall_max_s": 236.3,
+            "wall_min_s": 234.1,
+            "wall_avg_s": 235.2
+          },
+          "OrbThreader": {
+            "ranks": 2,
+            "wall_max_s": 1.122,
+            "wall_min_s": 1.122,
+            "wall_avg_s": 1.122
+          },
+          "OT reference": {
+            "ranks": 2,
+            "wall_max_s": 1.105,
+            "wall_min_s": 0.875,
+            "wall_avg_s": 0.99
+          },
+          "OT output": {
+            "ranks": 2,
+            "wall_max_s": 0.01498,
+            "wall_min_s": 0.0007901,
+            "wall_avg_s": 0.007887
+          },
+          "particleBC": {
+            "ranks": 2,
+            "wall_max_s": 0.1802,
+            "wall_min_s": 0.1767,
+            "wall_avg_s": 0.1784
+          },
+          "updateParticle": {
+            "ranks": 2,
+            "wall_max_s": 120.5,
+            "wall_min_s": 120.5,
+            "wall_avg_s": 120.5
+          },
+          "locateParticles": {
+            "ranks": 2,
+            "wall_max_s": 32.13,
+            "wall_min_s": 31.73,
+            "wall_avg_s": 31.93
+          },
+          "sendPreprocess": {
+            "ranks": 2,
+            "wall_max_s": 8.035,
+            "wall_min_s": 7.623,
+            "wall_avg_s": 7.829
+          },
+          "particleSend": {
+            "ranks": 2,
+            "wall_max_s": 19.21,
+            "wall_min_s": 19.09,
+            "wall_avg_s": 19.15
+          },
+          "particleRecv": {
+            "ranks": 2,
+            "wall_max_s": 0.2417,
+            "wall_min_s": 0.2354,
+            "wall_avg_s": 0.2385
+          },
+          "particleDestroy": {
+            "ranks": 2,
+            "wall_max_s": 5.361,
+            "wall_min_s": 5.352,
+            "wall_avg_s": 5.357
+          },
+          "particleWait": {
+            "ranks": 2,
+            "wall_max_s": 22.77,
+            "wall_min_s": 22.58,
+            "wall_avg_s": 22.68
+          },
+          "particleDeserCopy": {
+            "ranks": 2,
+            "wall_max_s": 18.72,
+            "wall_min_s": 18.6,
+            "wall_avg_s": 18.66
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 10.000002336973854,
+        "wall_s_per_turn": 1184.9997230686631,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      },
+      "method": "nafflib.tune2.1.1, Hannorder2; mean-removed normalized complex signal; signed Q=-8f; unchanged acceptance coherence window/cuts",
+      "current_fit_sha256": "197ae25eab16f08491b47d4e43f2c73b518eeb81e775ac5a38cdc783ffb3a724",
+      "events": [],
+      "serial_worker_checks": [
+        {
+          "id": 60,
+          "axis": "x",
+          "worker_frequency": -0.3720888266976021,
+          "serial_frequency": -0.3720888266976021
+        },
+        {
+          "id": 60,
+          "axis": "y",
+          "worker_frequency": -0.3201797419051599,
+          "serial_frequency": -0.3201797419051599
+        },
+        {
+          "id": 13456,
+          "axis": "x",
+          "worker_frequency": -0.37196284024675347,
+          "serial_frequency": -0.37196284024675347
+        },
+        {
+          "id": 13456,
+          "axis": "y",
+          "worker_frequency": -0.31737245486566507,
+          "serial_frequency": -0.31737245486566507
+        },
+        {
+          "id": 26280,
+          "axis": "x",
+          "worker_frequency": -0.37205925654431765,
+          "serial_frequency": -0.37205925654431765
+        },
+        {
+          "id": 26280,
+          "axis": "y",
+          "worker_frequency": -0.31871523704799115,
+          "serial_frequency": -0.31871523704799115
+        },
+        {
+          "id": 40105,
+          "axis": "x",
+          "worker_frequency": -0.3722271755737768,
+          "serial_frequency": -0.3722271755737768
+        },
+        {
+          "id": 40105,
+          "axis": "y",
+          "worker_frequency": -0.3194706921584752,
+          "serial_frequency": -0.3194706921584752
+        }
+      ],
+      "paired_comparison": [
+        {
+          "mode": "rf",
+          "emittance": 90,
+          "axis": "x",
+          "naff_delta_Q": -0.3259506825706553,
+          "custom_delta_Q": -0.32519705472424043,
+          "difference": -0.0007536278464148616,
+          "naff_id": 21914,
+          "custom_id": 21914,
+          "naff_winner_custom_Q": 2.907958012716104,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.907204384869689,
+          "custom_winner_naff_valid": true,
+          "common_core": 10386,
+          "common_naff_delta_Q": -0.3259506825706553,
+          "common_custom_delta_Q": -0.32519705472424043,
+          "common_particles": 130396,
+          "new_accepted": 130397,
+          "old_accepted": 130396,
+          "gained": 1,
+          "lost": 0,
+          "paired_median": -1.6978847927617835e-07,
+          "paired_p95_abs": 0.0004812612890715551,
+          "paired_p99_abs": 0.0007537083713914155,
+          "paired_max_abs": 0.006120944440068499,
+          "native_window_acceptance_changes": 0
+        },
+        {
+          "mode": "rf",
+          "emittance": 90,
+          "axis": "y",
+          "naff_delta_Q": -0.34221066982428994,
+          "custom_delta_Q": -0.3417029877938891,
+          "difference": -0.0005076820304008578,
+          "naff_id": 28415,
+          "custom_id": 28415,
+          "naff_winner_custom_Q": 2.4715133625922467,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.471005680561846,
+          "custom_winner_naff_valid": true,
+          "common_core": 10441,
+          "common_naff_delta_Q": -0.34221066982428994,
+          "common_custom_delta_Q": -0.3417029877938891,
+          "common_particles": 131053,
+          "new_accepted": 131054,
+          "old_accepted": 131053,
+          "gained": 1,
+          "lost": 0,
+          "paired_median": 1.6670450921907332e-06,
+          "paired_p95_abs": 0.00044006329409729245,
+          "paired_p99_abs": 0.0006171061255580844,
+          "paired_max_abs": 0.007615140647255103,
+          "native_window_acceptance_changes": 0
+        }
+      ]
+    },
+    {
+      "status": "PASS",
+      "mode": "no-rf",
+      "emittance": 90,
+      "job": "24039426",
+      "run": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-90/outputs/prod-24039426",
+      "physical_time_s": 3.656500000008057e-06,
+      "minimum_particles": 131072,
+      "final_particles": 131072,
+      "station_crossings": [
+        1310825,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720,
+        1310720
+      ],
+      "record_count_histogram": {
+        "79": 110,
+        "80": 130747,
+        "81": 215
+      },
+      "core_candidates": 10441,
+      "valid_x": 130443,
+      "valid_y": 131071,
+      "extremes": {
+        "x": {
+          "Q": 2.9340717988332043,
+          "delta_Q": -0.2990832686071401,
+          "id": 37274,
+          "coherence": 0.9472255117340375,
+          "phase_Q": 2.947132128131489,
+          "initial_s_m": 0.11112239571013702,
+          "n_samples": 80,
+          "accepted_core": 10403
+        },
+        "y": {
+          "Q": 2.52957543260524,
+          "delta_Q": -0.28364091778089584,
+          "id": 86782,
+          "coherence": 0.9981873874680366,
+          "phase_Q": 2.5305695549781735,
+          "initial_s_m": -0.0025699007927677832,
+          "n_samples": 80,
+          "accepted_core": 10441
+        }
+      },
+      "timing": {
+        "file": "/flash/project_465002453/2d5-PRAB-PAPER/emittance-90/outputs/prod-24039426/timing.dat",
+        "main_wall_s": 11620.0,
+        "ranks": 2,
+        "timers": {
+          "mainTimer": {
+            "ranks": 2,
+            "wall_total_s": 11620.0,
+            "wall_max_s": 11620.0,
+            "wall_min_s": 11620.0,
+            "wall_avg_s": 11620.0
+          },
+          "H5 open close": {
+            "ranks": 2,
+            "wall_max_s": 0.03131,
+            "wall_min_s": 0.03127,
+            "wall_avg_s": 0.03129
+          },
+          "H5 total step": {
+            "ranks": 2,
+            "wall_max_s": 0.02999,
+            "wall_min_s": 0.02926,
+            "wall_avg_s": 0.02962
+          },
+          "H5 step header": {
+            "ranks": 2,
+            "wall_max_s": 0.0005095,
+            "wall_min_s": 0.000491,
+            "wall_avg_s": 0.0005003
+          },
+          "H5 dataset write": {
+            "ranks": 2,
+            "wall_max_s": 0.01402,
+            "wall_min_s": 0.01339,
+            "wall_avg_s": 0.01371
+          },
+          "Write Stat": {
+            "ranks": 2,
+            "wall_max_s": 0.1187,
+            "wall_min_s": 0.1179,
+            "wall_avg_s": 0.1183
+          },
+          "findInternal": {
+            "ranks": 2,
+            "wall_max_s": 5.059e-06,
+            "wall_min_s": 4.679e-06,
+            "wall_avg_s": 4.869e-06
+          },
+          "findPeriodic": {
+            "ranks": 2,
+            "wall_max_s": 7.574e-06,
+            "wall_min_s": 7.554e-06,
+            "wall_avg_s": 7.564e-06
+          },
+          "samplingTime": {
+            "ranks": 2,
+            "wall_max_s": 0.07674,
+            "wall_min_s": 0.07637,
+            "wall_avg_s": 0.07656
+          },
+          "2D5 Initialize": {
+            "ranks": 2,
+            "wall_max_s": 0.09192,
+            "wall_min_s": 0.09174,
+            "wall_avg_s": 0.09183
+          },
+          "2D5 Warmup": {
+            "ranks": 2,
+            "wall_max_s": 6.169,
+            "wall_min_s": 6.159,
+            "wall_avg_s": 6.164
+          },
+          "2D5 Plan": {
+            "ranks": 2,
+            "wall_max_s": 66.68,
+            "wall_min_s": 66.17,
+            "wall_avg_s": 66.43
+          },
+          "2D5 Green Init": {
+            "ranks": 2,
+            "wall_max_s": 0.008021,
+            "wall_min_s": 0.00802,
+            "wall_avg_s": 0.00802
+          },
+          "2D5 First Solve": {
+            "ranks": 2,
+            "wall_max_s": 0.1193,
+            "wall_min_s": 0.1102,
+            "wall_avg_s": 0.1147
+          },
+          "2D5 Solve": {
+            "ranks": 2,
+            "wall_max_s": 2952.0,
+            "wall_min_s": 2952.0,
+            "wall_avg_s": 2952.0
+          },
+          "2D5 Geometry": {
+            "ranks": 2,
+            "wall_max_s": 1483.0,
+            "wall_min_s": 1481.0,
+            "wall_avg_s": 1482.0
+          },
+          "2D5 Migration": {
+            "ranks": 2,
+            "wall_max_s": 231.7,
+            "wall_min_s": 228.7,
+            "wall_avg_s": 230.2
+          },
+          "2D5 Scatter": {
+            "ranks": 2,
+            "wall_max_s": 358.5,
+            "wall_min_s": 350.9,
+            "wall_avg_s": 354.7
+          },
+          "2D5 Rho Halo": {
+            "ranks": 2,
+            "wall_max_s": 240.4,
+            "wall_min_s": 230.9,
+            "wall_avg_s": 235.7
+          },
+          "2D5 Poisson": {
+            "ranks": 2,
+            "wall_max_s": 874.9,
+            "wall_min_s": 873.5,
+            "wall_avg_s": 874.2
+          },
+          "2D5 Line density": {
+            "ranks": 2,
+            "wall_max_s": 5.228,
+            "wall_min_s": 4.598,
+            "wall_avg_s": 4.913
+          },
+          "2D5 E Halo": {
+            "ranks": 2,
+            "wall_max_s": 492.1,
+            "wall_min_s": 491.3,
+            "wall_avg_s": 491.7
+          },
+          "2D5 Gather": {
+            "ranks": 2,
+            "wall_max_s": 42.44,
+            "wall_min_s": 30.82,
+            "wall_avg_s": 36.63
+          },
+          "2D5 Pack": {
+            "ranks": 2,
+            "wall_max_s": 34.72,
+            "wall_min_s": 34.64,
+            "wall_avg_s": 34.68
+          },
+          "2D5 FFT Rho": {
+            "ranks": 2,
+            "wall_max_s": 64.7,
+            "wall_min_s": 64.33,
+            "wall_avg_s": 64.51
+          },
+          "2D5 Convolution": {
+            "ranks": 2,
+            "wall_max_s": 17.84,
+            "wall_min_s": 17.75,
+            "wall_avg_s": 17.8
+          },
+          "2D5 FFT Back": {
+            "ranks": 2,
+            "wall_max_s": 65.81,
+            "wall_min_s": 65.57,
+            "wall_avg_s": 65.69
+          },
+          "2D5 Extract": {
+            "ranks": 2,
+            "wall_max_s": 0.0,
+            "wall_min_s": 0.0,
+            "wall_avg_s": 0.0
+          },
+          "2D5 Field": {
+            "ranks": 2,
+            "wall_max_s": 27.26,
+            "wall_min_s": 27.23,
+            "wall_avg_s": 27.24
+          },
+          "computeMoments": {
+            "ranks": 2,
+            "wall_max_s": 3418.0,
+            "wall_min_s": 3366.0,
+            "wall_avg_s": 3392.0
+          },
+          "TIntegration1": {
+            "ranks": 2,
+            "wall_max_s": 11.79,
+            "wall_min_s": 11.75,
+            "wall_avg_s": 11.77
+          },
+          "TIntegration2": {
+            "ranks": 2,
+            "wall_max_s": 232.2,
+            "wall_min_s": 229.3,
+            "wall_avg_s": 230.7
+          },
+          "OrbThreader": {
+            "ranks": 2,
+            "wall_max_s": 1.109,
+            "wall_min_s": 1.109,
+            "wall_avg_s": 1.109
+          },
+          "OT reference": {
+            "ranks": 2,
+            "wall_max_s": 1.092,
+            "wall_min_s": 0.8592,
+            "wall_avg_s": 0.9755
+          },
+          "OT output": {
+            "ranks": 2,
+            "wall_max_s": 0.01519,
+            "wall_min_s": 0.0007655,
+            "wall_avg_s": 0.007976
+          },
+          "particleBC": {
+            "ranks": 2,
+            "wall_max_s": 0.1845,
+            "wall_min_s": 0.1843,
+            "wall_avg_s": 0.1844
+          },
+          "updateParticle": {
+            "ranks": 2,
+            "wall_max_s": 111.4,
+            "wall_min_s": 110.8,
+            "wall_avg_s": 111.1
+          },
+          "locateParticles": {
+            "ranks": 2,
+            "wall_max_s": 33.49,
+            "wall_min_s": 31.18,
+            "wall_avg_s": 32.33
+          },
+          "sendPreprocess": {
+            "ranks": 2,
+            "wall_max_s": 9.641,
+            "wall_min_s": 6.417,
+            "wall_avg_s": 8.029
+          },
+          "particleSend": {
+            "ranks": 2,
+            "wall_max_s": 16.79,
+            "wall_min_s": 16.2,
+            "wall_avg_s": 16.49
+          },
+          "particleRecv": {
+            "ranks": 2,
+            "wall_max_s": 0.243,
+            "wall_min_s": 0.2387,
+            "wall_avg_s": 0.2409
+          },
+          "particleDestroy": {
+            "ranks": 2,
+            "wall_max_s": 5.426,
+            "wall_min_s": 5.116,
+            "wall_avg_s": 5.271
+          },
+          "particleWait": {
+            "ranks": 2,
+            "wall_max_s": 19.86,
+            "wall_min_s": 19.23,
+            "wall_avg_s": 19.54
+          },
+          "particleDeserCopy": {
+            "ranks": 2,
+            "wall_max_s": 16.3,
+            "wall_min_s": 15.66,
+            "wall_avg_s": 15.98
+          }
+        },
+        "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+        "nominal_turns": 10.000002336973854,
+        "wall_s_per_turn": 1161.9997284437018,
+        "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+      },
+      "method": "nafflib.tune2.1.1, Hannorder2; mean-removed normalized complex signal; signed Q=-8f; unchanged acceptance coherence window/cuts",
+      "current_fit_sha256": "b8829ed36abdcd3b9c6de02d817ab8bad47772e3020e7ff7d0262260c4cab7df",
+      "events": [],
+      "serial_worker_checks": [
+        {
+          "id": 206,
+          "axis": "x",
+          "worker_frequency": -0.3722039076917834,
+          "serial_frequency": -0.3722039076917834
+        },
+        {
+          "id": 206,
+          "axis": "y",
+          "worker_frequency": -0.3191977975710334,
+          "serial_frequency": -0.3191977975710334
+        },
+        {
+          "id": 0,
+          "axis": "x",
+          "worker_frequency": -0.4027634452268274,
+          "serial_frequency": -0.4027634452268274
+        },
+        {
+          "id": 0,
+          "axis": "y",
+          "worker_frequency": -0.35010705795563396,
+          "serial_frequency": -0.35010705795563396
+        },
+        {
+          "id": 516,
+          "axis": "x",
+          "worker_frequency": -0.3956613724312261,
+          "serial_frequency": -0.3956613724312261
+        },
+        {
+          "id": 516,
+          "axis": "y",
+          "worker_frequency": -0.34804916000193886,
+          "serial_frequency": -0.34804916000193886
+        },
+        {
+          "id": 1028,
+          "axis": "x",
+          "worker_frequency": -0.3934065167483706,
+          "serial_frequency": -0.3934065167483706
+        },
+        {
+          "id": 1028,
+          "axis": "y",
+          "worker_frequency": -0.3455818825285768,
+          "serial_frequency": -0.3455818825285768
+        }
+      ],
+      "paired_comparison": [
+        {
+          "mode": "no-rf",
+          "emittance": 90,
+          "axis": "x",
+          "naff_delta_Q": -0.2990832686071401,
+          "custom_delta_Q": -0.29871208293231,
+          "difference": -0.0003711856748300768,
+          "naff_id": 37274,
+          "custom_id": 37274,
+          "naff_winner_custom_Q": 2.9344429845080344,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.9340717988332043,
+          "custom_winner_naff_valid": true,
+          "common_core": 10403,
+          "common_naff_delta_Q": -0.2990832686071401,
+          "common_custom_delta_Q": -0.29871208293231,
+          "common_particles": 130440,
+          "new_accepted": 130443,
+          "old_accepted": 130441,
+          "gained": 3,
+          "lost": 1,
+          "paired_median": -9.175296920016507e-07,
+          "paired_p95_abs": 0.0003259657782017642,
+          "paired_p99_abs": 0.000677930898849648,
+          "paired_max_abs": 0.005088319232720018,
+          "native_window_acceptance_changes": 0
+        },
+        {
+          "mode": "no-rf",
+          "emittance": 90,
+          "axis": "y",
+          "naff_delta_Q": -0.28364091778089584,
+          "custom_delta_Q": -0.2835387643435081,
+          "difference": -0.00010215343738773086,
+          "naff_id": 86782,
+          "custom_id": 86782,
+          "naff_winner_custom_Q": 2.5296775860426277,
+          "naff_winner_custom_valid": true,
+          "custom_winner_naff_Q": 2.52957543260524,
+          "custom_winner_naff_valid": true,
+          "common_core": 10441,
+          "common_naff_delta_Q": -0.28364091778089584,
+          "common_custom_delta_Q": -0.2835387643435081,
+          "common_particles": 131071,
+          "new_accepted": 131071,
+          "old_accepted": 131071,
+          "gained": 0,
+          "lost": 0,
+          "paired_median": -2.179666247048573e-06,
+          "paired_p95_abs": 0.00021669692255854578,
+          "paired_p99_abs": 0.0003206638528687749,
+          "paired_max_abs": 0.0011949284812877714,
+          "native_window_acceptance_changes": 0
+        }
+      ]
+    }
+  ],
+  "comparison": [
+    {
+      "emittance": 50,
+      "paper_delta_Qx": -0.4913000000000003,
+      "paper_delta_Qy_visible_hull_approx": -0.5333319502074692,
+      "RF_wall_s_per_turn": 1199.9997195632031,
+      "noRF_wall_s_per_turn": 1161.9997284437018,
+      "RF_delta_Qx": -0.5219916122766084,
+      "noRF_delta_Qx": -0.4943288585314054,
+      "RF_8turn_delta_Qx": -0.5304576861917485,
+      "noRF_8turn_delta_Qx": -0.4833421041939023,
+      "RF_delta_Qy": -0.5496619271376542,
+      "noRF_delta_Qy": -0.4825191814350962,
+      "RF_8turn_delta_Qy": -0.566486973452939,
+      "noRF_8turn_delta_Qy": -0.4890692564479595,
+      "custom_RF_delta_Qx": -0.5227347488384853,
+      "custom_RF_delta_Qy": -0.5513044684129484,
+      "custom_noRF_delta_Qx": -0.49411698086933153,
+      "custom_noRF_delta_Qy": -0.48279343585201673
+    },
+    {
+      "emittance": 70,
+      "paper_delta_Qx": -0.35050000000000026,
+      "paper_delta_Qy_visible_hull_approx": -0.3839543568464734,
+      "RF_wall_s_per_turn": 1191.9997214327818,
+      "noRF_wall_s_per_turn": 1161.9997284437018,
+      "RF_delta_Qx": -0.38952099415636576,
+      "noRF_delta_Qx": -0.3788987706178144,
+      "RF_8turn_delta_Qx": -0.4209597535376446,
+      "noRF_8turn_delta_Qx": -0.3894722165707867,
+      "RF_delta_Qy": -0.3912683532392931,
+      "noRF_delta_Qy": -0.3598739675326845,
+      "RF_8turn_delta_Qy": -0.411238525339332,
+      "noRF_8turn_delta_Qy": -0.36113345885199344,
+      "custom_RF_delta_Qx": -0.39047457532950514,
+      "custom_RF_delta_Qy": -0.39268494267716747,
+      "custom_noRF_delta_Qx": -0.3797472527173231,
+      "custom_noRF_delta_Qy": -0.359941418330894
+    },
+    {
+      "emittance": 90,
+      "paper_delta_Qx": -0.2636000000000003,
+      "paper_delta_Qy_visible_hull_approx": -0.3009668049792529,
+      "RF_wall_s_per_turn": 1184.9997230686631,
+      "noRF_wall_s_per_turn": 1161.9997284437018,
+      "RF_delta_Qx": -0.3259506825706553,
+      "noRF_delta_Qx": -0.2990832686071401,
+      "RF_8turn_delta_Qx": -0.3295403502560745,
+      "noRF_8turn_delta_Qx": -0.3104232258367765,
+      "RF_delta_Qy": -0.34221066982428994,
+      "noRF_delta_Qy": -0.28364091778089584,
+      "RF_8turn_delta_Qy": -0.3186921456888747,
+      "noRF_8turn_delta_Qy": -0.2821914109718597,
+      "custom_RF_delta_Qx": -0.32519705472424043,
+      "custom_RF_delta_Qy": -0.3417029877938891,
+      "custom_noRF_delta_Qx": -0.29871208293231,
+      "custom_noRF_delta_Qy": -0.2835387643435081
+    }
+  ],
+  "paired_comparison": [
+    {
+      "mode": "rf",
+      "emittance": 50,
+      "axis": "x",
+      "naff_delta_Q": -0.5219916122766084,
+      "custom_delta_Q": -0.5227347488384853,
+      "difference": 0.000743136561876856,
+      "naff_id": 84634,
+      "custom_id": 84634,
+      "naff_winner_custom_Q": 2.710420318601859,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.711163455163736,
+      "custom_winner_naff_valid": true,
+      "common_core": 10397,
+      "common_naff_delta_Q": -0.5219916122766084,
+      "common_custom_delta_Q": -0.5227347488384853,
+      "common_particles": 130569,
+      "new_accepted": 130571,
+      "old_accepted": 130572,
+      "gained": 2,
+      "lost": 3,
+      "paired_median": 3.3316542640271507e-06,
+      "paired_p95_abs": 0.0006573961276919776,
+      "paired_p99_abs": 0.0009577437489613944,
+      "paired_max_abs": 0.006681502787163396,
+      "native_window_acceptance_changes": 0
+    },
+    {
+      "mode": "rf",
+      "emittance": 50,
+      "axis": "y",
+      "naff_delta_Q": -0.5496619271376542,
+      "custom_delta_Q": -0.5513044684129484,
+      "difference": 0.0016425412752942847,
+      "naff_id": 7680,
+      "custom_id": 7680,
+      "naff_winner_custom_Q": 2.2619118819731874,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.2635544232484817,
+      "custom_winner_naff_valid": true,
+      "common_core": 10440,
+      "common_naff_delta_Q": -0.5496619271376542,
+      "common_custom_delta_Q": -0.5513044684129484,
+      "common_particles": 131035,
+      "new_accepted": 131037,
+      "old_accepted": 131036,
+      "gained": 2,
+      "lost": 1,
+      "paired_median": 3.877814526376255e-06,
+      "paired_p95_abs": 0.0006803448321582186,
+      "paired_p99_abs": 0.0009881243938901912,
+      "paired_max_abs": 0.014739678159129799,
+      "native_window_acceptance_changes": 0
+    },
+    {
+      "mode": "no-rf",
+      "emittance": 50,
+      "axis": "x",
+      "naff_delta_Q": -0.4943288585314054,
+      "custom_delta_Q": -0.49411698086933153,
+      "difference": -0.00021187766207386716,
+      "naff_id": 24164,
+      "custom_id": 24164,
+      "naff_winner_custom_Q": 2.739038086571013,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.738826208908939,
+      "custom_winner_naff_valid": true,
+      "common_core": 10409,
+      "common_naff_delta_Q": -0.4943288585314054,
+      "common_custom_delta_Q": -0.49411698086933153,
+      "common_particles": 130628,
+      "new_accepted": 130628,
+      "old_accepted": 130629,
+      "gained": 0,
+      "lost": 1,
+      "paired_median": 1.5358859166703098e-06,
+      "paired_p95_abs": 0.00024582817260063725,
+      "paired_p99_abs": 0.00047200932577454884,
+      "paired_max_abs": 0.007810023366461749,
+      "native_window_acceptance_changes": 0
+    },
+    {
+      "mode": "no-rf",
+      "emittance": 50,
+      "axis": "y",
+      "naff_delta_Q": -0.4825191814350962,
+      "custom_delta_Q": -0.48279343585201673,
+      "difference": 0.00027425441692052743,
+      "naff_id": 19712,
+      "custom_id": 19712,
+      "naff_winner_custom_Q": 2.330422914534119,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.3306971689510396,
+      "custom_winner_naff_valid": true,
+      "common_core": 10441,
+      "common_naff_delta_Q": -0.4825191814350962,
+      "common_custom_delta_Q": -0.48279343585201673,
+      "common_particles": 131072,
+      "new_accepted": 131072,
+      "old_accepted": 131072,
+      "gained": 0,
+      "lost": 0,
+      "paired_median": -1.4080671633109887e-06,
+      "paired_p95_abs": 0.0002658674864112864,
+      "paired_p99_abs": 0.0004585060587547965,
+      "paired_max_abs": 0.002105129795917371,
+      "native_window_acceptance_changes": 0
+    },
+    {
+      "mode": "rf",
+      "emittance": 70,
+      "axis": "x",
+      "naff_delta_Q": -0.38952099415636576,
+      "custom_delta_Q": -0.39047457532950514,
+      "difference": 0.0009535811731393729,
+      "naff_id": 123749,
+      "custom_id": 123749,
+      "naff_winner_custom_Q": 2.8426804921108393,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.8436340732839787,
+      "custom_winner_naff_valid": true,
+      "common_core": 10385,
+      "common_naff_delta_Q": -0.38952099415636576,
+      "common_custom_delta_Q": -0.39047457532950514,
+      "common_particles": 130479,
+      "new_accepted": 130480,
+      "old_accepted": 130479,
+      "gained": 1,
+      "lost": 0,
+      "paired_median": -9.589302005785783e-07,
+      "paired_p95_abs": 0.0005391095716743787,
+      "paired_p99_abs": 0.0007864093032867727,
+      "paired_max_abs": 0.00410342359083149,
+      "native_window_acceptance_changes": 0
+    },
+    {
+      "mode": "rf",
+      "emittance": 70,
+      "axis": "y",
+      "naff_delta_Q": -0.3912683532392931,
+      "custom_delta_Q": -0.39268494267716747,
+      "difference": 0.0014165894378743715,
+      "naff_id": 64256,
+      "custom_id": 64256,
+      "naff_winner_custom_Q": 2.4205314077089684,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.4219479971468427,
+      "custom_winner_naff_valid": true,
+      "common_core": 10439,
+      "common_naff_delta_Q": -0.3912683532392931,
+      "common_custom_delta_Q": -0.39268494267716747,
+      "common_particles": 131042,
+      "new_accepted": 131044,
+      "old_accepted": 131043,
+      "gained": 2,
+      "lost": 1,
+      "paired_median": 2.3043488037721716e-06,
+      "paired_p95_abs": 0.0005337406681715562,
+      "paired_p99_abs": 0.0007633530095610068,
+      "paired_max_abs": 0.006801637332076282,
+      "native_window_acceptance_changes": 0
+    },
+    {
+      "mode": "no-rf",
+      "emittance": 70,
+      "axis": "x",
+      "naff_delta_Q": -0.3788987706178144,
+      "custom_delta_Q": -0.3797472527173231,
+      "difference": 0.0008484820995087183,
+      "naff_id": 25188,
+      "custom_id": 25188,
+      "naff_winner_custom_Q": 2.8534078147230213,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.85425629682253,
+      "custom_winner_naff_valid": true,
+      "common_core": 10407,
+      "common_naff_delta_Q": -0.3788987706178144,
+      "common_custom_delta_Q": -0.3797472527173231,
+      "common_particles": 130558,
+      "new_accepted": 130559,
+      "old_accepted": 130558,
+      "gained": 1,
+      "lost": 0,
+      "paired_median": 4.901780112920306e-07,
+      "paired_p95_abs": 0.000286617019597468,
+      "paired_p99_abs": 0.0005347117396159421,
+      "paired_max_abs": 0.00593101575177446,
+      "native_window_acceptance_changes": 0
+    },
+    {
+      "mode": "no-rf",
+      "emittance": 70,
+      "axis": "y",
+      "naff_delta_Q": -0.3598739675326845,
+      "custom_delta_Q": -0.359941418330894,
+      "difference": 6.745079820946742e-05,
+      "naff_id": 19712,
+      "custom_id": 19712,
+      "naff_winner_custom_Q": 2.453274932055242,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.4533423828534513,
+      "custom_winner_naff_valid": true,
+      "common_core": 10441,
+      "common_naff_delta_Q": -0.3598739675326845,
+      "common_custom_delta_Q": -0.359941418330894,
+      "common_particles": 131071,
+      "new_accepted": 131071,
+      "old_accepted": 131071,
+      "gained": 0,
+      "lost": 0,
+      "paired_median": -4.474760684658463e-06,
+      "paired_p95_abs": 0.0002326624574828795,
+      "paired_p99_abs": 0.00033504497450280733,
+      "paired_max_abs": 0.0011102079683573685,
+      "native_window_acceptance_changes": 0
+    },
+    {
+      "mode": "rf",
+      "emittance": 90,
+      "axis": "x",
+      "naff_delta_Q": -0.3259506825706553,
+      "custom_delta_Q": -0.32519705472424043,
+      "difference": -0.0007536278464148616,
+      "naff_id": 21914,
+      "custom_id": 21914,
+      "naff_winner_custom_Q": 2.907958012716104,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.907204384869689,
+      "custom_winner_naff_valid": true,
+      "common_core": 10386,
+      "common_naff_delta_Q": -0.3259506825706553,
+      "common_custom_delta_Q": -0.32519705472424043,
+      "common_particles": 130396,
+      "new_accepted": 130397,
+      "old_accepted": 130396,
+      "gained": 1,
+      "lost": 0,
+      "paired_median": -1.6978847927617835e-07,
+      "paired_p95_abs": 0.0004812612890715551,
+      "paired_p99_abs": 0.0007537083713914155,
+      "paired_max_abs": 0.006120944440068499,
+      "native_window_acceptance_changes": 0
+    },
+    {
+      "mode": "rf",
+      "emittance": 90,
+      "axis": "y",
+      "naff_delta_Q": -0.34221066982428994,
+      "custom_delta_Q": -0.3417029877938891,
+      "difference": -0.0005076820304008578,
+      "naff_id": 28415,
+      "custom_id": 28415,
+      "naff_winner_custom_Q": 2.4715133625922467,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.471005680561846,
+      "custom_winner_naff_valid": true,
+      "common_core": 10441,
+      "common_naff_delta_Q": -0.34221066982428994,
+      "common_custom_delta_Q": -0.3417029877938891,
+      "common_particles": 131053,
+      "new_accepted": 131054,
+      "old_accepted": 131053,
+      "gained": 1,
+      "lost": 0,
+      "paired_median": 1.6670450921907332e-06,
+      "paired_p95_abs": 0.00044006329409729245,
+      "paired_p99_abs": 0.0006171061255580844,
+      "paired_max_abs": 0.007615140647255103,
+      "native_window_acceptance_changes": 0
+    },
+    {
+      "mode": "no-rf",
+      "emittance": 90,
+      "axis": "x",
+      "naff_delta_Q": -0.2990832686071401,
+      "custom_delta_Q": -0.29871208293231,
+      "difference": -0.0003711856748300768,
+      "naff_id": 37274,
+      "custom_id": 37274,
+      "naff_winner_custom_Q": 2.9344429845080344,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.9340717988332043,
+      "custom_winner_naff_valid": true,
+      "common_core": 10403,
+      "common_naff_delta_Q": -0.2990832686071401,
+      "common_custom_delta_Q": -0.29871208293231,
+      "common_particles": 130440,
+      "new_accepted": 130443,
+      "old_accepted": 130441,
+      "gained": 3,
+      "lost": 1,
+      "paired_median": -9.175296920016507e-07,
+      "paired_p95_abs": 0.0003259657782017642,
+      "paired_p99_abs": 0.000677930898849648,
+      "paired_max_abs": 0.005088319232720018,
+      "native_window_acceptance_changes": 0
+    },
+    {
+      "mode": "no-rf",
+      "emittance": 90,
+      "axis": "y",
+      "naff_delta_Q": -0.28364091778089584,
+      "custom_delta_Q": -0.2835387643435081,
+      "difference": -0.00010215343738773086,
+      "naff_id": 86782,
+      "custom_id": 86782,
+      "naff_winner_custom_Q": 2.5296775860426277,
+      "naff_winner_custom_valid": true,
+      "custom_winner_naff_Q": 2.52957543260524,
+      "custom_winner_naff_valid": true,
+      "common_core": 10441,
+      "common_naff_delta_Q": -0.28364091778089584,
+      "common_custom_delta_Q": -0.2835387643435081,
+      "common_particles": 131071,
+      "new_accepted": 131071,
+      "old_accepted": 131071,
+      "gained": 0,
+      "lost": 0,
+      "paired_median": -2.179666247048573e-06,
+      "paired_p95_abs": 0.00021669692255854578,
+      "paired_p99_abs": 0.0003206638528687749,
+      "paired_max_abs": 0.0011949284812877714,
+      "native_window_acceptance_changes": 0
+    }
+  ],
+  "sources": {
+    "analyze_naff_full10.py": "c61fee61aeace2b444d89ab001ed7119d4ccf430c29e2401554314223d95b699",
+    "analyze_full10.py": "fb684a0deaa1710c52886227d702c183723eaf12d0cc07da71f0c50dfec12d5f",
+    "tune_analysis.py": "5e093632289a412173b49275bf8281fa141564193df84716023f6f79ed191676",
+    "reference.py": "412f382f72a7c83cad09fb3933c543a7152d01f39cd33c0f0e4cc51665d63e27",
+    "reproduce.py": "90bd3fc867435532c5c98cd97bbcdcc985903f45bc2c0e4f7a8daae4e3b12295",
+    "analyze_rf_production.py": "0a756c8fd3b4f10dd3e8b71740e145dc25befd10f1be39cf779e12c21c6f2e7e",
+    "analyze_tunes.py": "b0c86cdb33d4e04c0898b053ec0a0704e375100a145ab963c366f1beb39e0b45",
+    "read_timing.py": "4432609acd6961ebaa4b892a0689f7656acce743efb1f4c1e89ac76d55623dc5",
+    "validate_rf_smokes.py": "f97ff3db54f13deaf1ca6820a1fa65e280fc4e6c640e6267045cf7d4dc335f7a"
+  },
+  "sanity": {
+    "status": "PASS",
+    "synthetic": [
+      {
+        "n": 79,
+        "Q": 2.28,
+        "extracted_Q": 2.2800000001713543,
+        "error": 1.7135448615590576e-10
+      },
+      {
+        "n": 79,
+        "Q": 2.71,
+        "extracted_Q": 2.7100000002956595,
+        "error": 2.956594968850368e-10
+      },
+      {
+        "n": 79,
+        "Q": 3.23,
+        "extracted_Q": 3.2300000000724864,
+        "error": 7.248646127777647e-11
+      },
+      {
+        "n": 80,
+        "Q": 2.28,
+        "extracted_Q": 2.2800000004116323,
+        "error": 4.1163250585896094e-10
+      },
+      {
+        "n": 80,
+        "Q": 2.71,
+        "extracted_Q": 2.7099999999327222,
+        "error": -6.727773893544509e-11
+      },
+      {
+        "n": 80,
+        "Q": 3.23,
+        "extracted_Q": 3.229999999978947,
+        "error": -2.105293717136192e-11
+      },
+      {
+        "n": 81,
+        "Q": 2.28,
+        "extracted_Q": 2.279999999692878,
+        "error": -3.0712188348047675e-10
+      },
+      {
+        "n": 81,
+        "Q": 2.71,
+        "extracted_Q": 2.7099999999364495,
+        "error": -6.355049819717351e-11
+      },
+      {
+        "n": 81,
+        "Q": 3.23,
+        "extracted_Q": 3.2300000000997224,
+        "error": 9.972245251788081e-11
+      }
+    ],
+    "serial_worker_max_difference": 0.0
+  },
+  "analysis_wall_s": 304.30879727518186
+}

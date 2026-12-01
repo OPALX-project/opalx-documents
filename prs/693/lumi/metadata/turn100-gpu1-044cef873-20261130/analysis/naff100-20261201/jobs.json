@@ -1,0 +1,21 @@
+{
+  "root": "/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/turn100-gpu1-044cef873-20261130",
+  "workspace": "/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/turn100-gpu1-044cef873-20261130/analysis/naff100-20261201",
+  "analysis_job": "24171812",
+  "production": [
+    "24157822",
+    "24157823",
+    "24157825"
+  ],
+  "outputs": "/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/turn100-gpu1-044cef873-20261130/analysis/naff100-20261201/results",
+  "partition": "small-g",
+  "cpu_workers": 6,
+  "note": "CPU-only NAFF analysis; small-g fallback reserves one GPU because project lacks small CPU partition association, but launches no GPU work",
+  "workflow_sha256": "ac5ca950ff421c8b0a466d97d16415c5e31320ec3b4be7cc17a12ba19753d09a",
+  "failed_initial_job": "24171585",
+  "initial_failure": "Batch placeholder corrupted NAFF_WORKERS export; failed before Python/data processing",
+  "failed_calibration_job": "24171677",
+  "calibration_failure": "All-finite calibration assertion stricter than established fitter; recovery saves exact signals/events and permits nonfinite returns as invalid, but still rejects API exceptions",
+  "failed_nan_equality_job": "24171717",
+  "nan_equality_recovery": "144 exact saved signals replay as both-NaN serial/worker, zero exceptions; accept identical nonfinite outcome as serial consistency but unchanged finite acceptance excludes them"
+}

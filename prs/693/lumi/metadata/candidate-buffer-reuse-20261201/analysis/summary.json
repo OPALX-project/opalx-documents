@@ -1,0 +1,256 @@
+{
+  "status": "PASS",
+  "job": "24171331",
+  "workload_wall_s": 144.89169185201172,
+  "request": {
+    "inputs": {
+      "lattice.in": "bd6c011b59e88426f78337f3a64f574f310aa1a797de926ea89b2a27b852ecc1",
+      "emittance-50-particles.dat": "a322ef3d277c97bedbad1d8f689bca17addddc4857cc6bbbac025dec71fc9c82",
+      "emittance-50/reference-path.dat": "8646df11e0469cfd386dfcac72ace7f5758f9a21595d4d5feb969aeea13f8a2a",
+      "emittance-50/profile.in": "e8da773b08ffc4064ad64adfeac3310e4990926c8eaeef4b9555b8caac0f2f0f",
+      "emittance-50/profile.json": "7c14d236ef7ce476c7d38cec6b571b6d85d0f6b482cb4320c451e0b45cc2dfd1"
+    },
+    "parent_binary_sha256": "03df3c129e5091e0e7499ab2f70af7e6736bd35db1132671bb43db44ccc6d5b8",
+    "binaries": {
+      "baseline": "03df3c129e5091e0e7499ab2f70af7e6736bd35db1132671bb43db44ccc6d5b8",
+      "candidate": "2b01e9357a34730a15de1e8196caf198aab3e5a5956cac59ae6ff23f8e5e8c62"
+    },
+    "source_fingerprint": "a77fef98c57cd72750bf996d9fd2abb0a69bf5b72ac601a7c1e6373d1dafcb59",
+    "baseline_root": "/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/frame-transform-20261130",
+    "steps": 512,
+    "counter_steps": 128
+  },
+  "build": {
+    "status": "PASS",
+    "job": "24171330",
+    "tests": [
+      {
+        "test": "TestAsymmetricEnge-n1",
+        "ranks": 1,
+        "tests_per_rank": 4
+      },
+      {
+        "test": "TestAsymmetricEnge-n2",
+        "ranks": 2,
+        "tests_per_rank": 4
+      },
+      {
+        "test": "TestAsymmetricEnge-n4",
+        "ranks": 4,
+        "tests_per_rank": 4
+      },
+      {
+        "test": "TestBorisMidpoint-n1",
+        "ranks": 1,
+        "tests_per_rank": 5
+      },
+      {
+        "test": "TestCoordinateSystemTrafo-n1",
+        "ranks": 1,
+        "tests_per_rank": 8
+      },
+      {
+        "test": "TestCoordinateSystemTrafo-n2",
+        "ranks": 2,
+        "tests_per_rank": 8
+      },
+      {
+        "test": "TestCoordinateSystemTrafo-n4",
+        "ranks": 4,
+        "tests_per_rank": 8
+      },
+      {
+        "test": "TestDeviceExternalField-n1",
+        "ranks": 1,
+        "tests_per_rank": 15
+      },
+      {
+        "test": "TestDeviceExternalField-n2",
+        "ranks": 2,
+        "tests_per_rank": 15
+      },
+      {
+        "test": "TestDeviceExternalField-n4",
+        "ranks": 4,
+        "tests_per_rank": 15
+      },
+      {
+        "test": "TestEnge-n1",
+        "ranks": 1,
+        "tests_per_rank": 13
+      },
+      {
+        "test": "TestEnge-n2",
+        "ranks": 2,
+        "tests_per_rank": 13
+      },
+      {
+        "test": "TestEnge-n4",
+        "ranks": 4,
+        "tests_per_rank": 13
+      },
+      {
+        "test": "TestFFT2D5Parallel-n1",
+        "ranks": 1,
+        "tests_per_rank": 3
+      },
+      {
+        "test": "TestFFT2D5Parallel-n2",
+        "ranks": 2,
+        "tests_per_rank": 3
+      },
+      {
+        "test": "TestFFT2D5Parallel-n4",
+        "ranks": 4,
+        "tests_per_rank": 3
+      },
+      {
+        "test": "TestPassiveRingProbe-n1",
+        "ranks": 1,
+        "tests_per_rank": 5
+      },
+      {
+        "test": "TestScalingFFAMagnet-n1",
+        "ranks": 1,
+        "tests_per_rank": 29
+      },
+      {
+        "test": "TestScalingFFAMagnet-n2",
+        "ranks": 2,
+        "tests_per_rank": 29
+      },
+      {
+        "test": "TestScalingFFAMagnet-n4",
+        "ranks": 4,
+        "tests_per_rank": 29
+      },
+      {
+        "test": "TestVariableRFCavity-n1",
+        "ranks": 1,
+        "tests_per_rank": 18
+      },
+      {
+        "test": "TestVariableRFCavity-n2",
+        "ranks": 2,
+        "tests_per_rank": 18
+      },
+      {
+        "test": "TestVariableRFCavity-n4",
+        "ranks": 4,
+        "tests_per_rank": 18
+      }
+    ],
+    "binary_sha256": "2b01e9357a34730a15de1e8196caf198aab3e5a5956cac59ae6ff23f8e5e8c62",
+    "source_fingerprint": "a77fef98c57cd72750bf996d9fd2abb0a69bf5b72ac601a7c1e6373d1dafcb59"
+  },
+  "beam_validation": [
+    {
+      "phase": "clean-baseline-1",
+      "reference": "clean-baseline-1",
+      "steps": 512,
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 0.0,
+      "max_RMS_delta_over_spread": 0.0
+    },
+    {
+      "phase": "clean-candidate-1",
+      "reference": "clean-baseline-1",
+      "steps": 512,
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 2.355893258254582e-13,
+      "max_RMS_delta_over_spread": 1.4350430586362143e-10
+    },
+    {
+      "phase": "clean-candidate-2",
+      "reference": "clean-baseline-1",
+      "steps": 512,
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 3.530509218307998e-13,
+      "max_RMS_delta_over_spread": 1.5592955082760714e-10
+    },
+    {
+      "phase": "clean-baseline-2",
+      "reference": "clean-baseline-1",
+      "steps": 512,
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 1.7763568394002505e-13,
+      "max_RMS_delta_over_spread": 1.5101735147792522e-10
+    },
+    {
+      "phase": "trace-baseline",
+      "reference": "clean-baseline-1",
+      "steps": 512,
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 1.113553693699032e-13,
+      "max_RMS_delta_over_spread": 2.188363743569758e-10
+    },
+    {
+      "phase": "trace-candidate",
+      "reference": "clean-baseline-1",
+      "steps": 512,
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 2.0650148258027912e-14,
+      "max_RMS_delta_over_spread": 1.0004218862194667e-10
+    },
+    {
+      "phase": "counter-baseline",
+      "reference": "counter-baseline",
+      "steps": 128,
+      "particles": 131072,
+      "time_s": 2.5599999999999953e-09,
+      "max_spread_relative_change": 0.0,
+      "max_RMS_delta_over_spread": 0.0
+    },
+    {
+      "phase": "counter-candidate",
+      "reference": "counter-baseline",
+      "steps": 128,
+      "particles": 131072,
+      "time_s": 2.5599999999999953e-09,
+      "max_spread_relative_change": 3.3306690738754696e-16,
+      "max_RMS_delta_over_spread": 2.187482738791448e-14
+    }
+  ],
+  "clean_wall_summary": {
+    "baseline": {
+      "min": 14.942852956010029,
+      "median": 15.09314001450548,
+      "max": 15.24342707300093
+    },
+    "candidate": {
+      "min": 14.991170425957534,
+      "median": 15.017531952471472,
+      "max": 15.04389347898541
+    }
+  },
+  "counter_sample_note": "Selected dispatches 5\u201310 per compiled kernel, matching prior capture; these can occur before tracking warmup. Same-GPU comparisons use identical selection. Counter runtimes include replay/serialization.",
+  "trace_warmup_steps": 100,
+  "trace_windows": {
+    "baseline": {
+      "window_s": 7.236567394,
+      "dispatches": 85052,
+      "gpu_kernel_s": 3.971219917
+    },
+    "candidate": {
+      "window_s": 7.295208894,
+      "dispatches": 85052,
+      "gpu_kernel_s": 3.946662103
+    }
+  },
+  "beam_guards": {
+    "max_RMS_delta_over_spread": 1e-06,
+    "max_spread_relative_change": 1e-07
+  },
+  "limitations": [
+    "Short captures cannot validate new full-turn RF/tune behavior.",
+    "Both baseline and candidate traces and clean trials use the same allocated GPU. Profiling overhead prevents treating kernel shares as wall-time fractions.",
+    "Private scratch allocation does not establish register spilling; video-memory counters include cache/interface effects.",
+    "Two timings per executable characterize this short sample, not production uncertainty."
+  ]
+}

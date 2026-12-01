@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "build_job": 24147654,
+  "profile_job": 24147655,
+  "reference_job": 24147062,
+  "source_fingerprint": "cc5a69f8fb3268a165d94a1c954765cb258bd076424dad8974bd6d5553e11303",
+  "binary_sha256": "c33aa444e10ac16d645d837496ea6095f00c76c12845feaeaa033d1e041245ac",
+  "macroparticles": 131072,
+  "nominal_turns": 1.2500481521083027,
+  "baseline_profile_main_s_per_turn": 783.8898032426375,
+  "recurrence_profile_main_s_per_turn": 539.739208335348,
+  "profile_main_speedup": 1.4523491922335852,
+  "profile_time_reduction_percent": 31.146035309725484,
+  "baseline_profile_external_s_per_turn": 521.7399016989981,
+  "recurrence_profile_external_s_per_turn": 280.8691804454435,
+  "baseline_fringe_s_per_turn": 326.46742392419674,
+  "recurrence_fringe_s_per_turn": 86.07668418094478,
+  "fringe_speedup": 3.79275092936803,
+  "components": [
+    {
+      "component": "Fringe derivatives",
+      "baseline_s_per_turn": 326.46742392419674,
+      "recurrence_s_per_turn": 86.07668418094478,
+      "time_change_percent": -73.63391325655478,
+      "speedup": 3.79275092936803
+    },
+    {
+      "component": "Allocation + release",
+      "baseline_s_per_turn": 97.56424166085526,
+      "recurrence_s_per_turn": 97.65223827107741,
+      "time_change_percent": 0.0901935060675596,
+      "speedup": 0.999098877693127
+    },
+    {
+      "component": "Frame transforms",
+      "baseline_s_per_turn": 45.37425210727871,
+      "recurrence_s_per_turn": 44.89427059697604,
+      "time_change_percent": -1.057827926657262,
+      "speedup": 1.0106913756236635
+    },
+    {
+      "component": "Other FFA arithmetic",
+      "baseline_s_per_turn": 23.118309443727913,
+      "recurrence_s_per_turn": 22.92151702450382,
+      "time_change_percent": -0.8512405273538803,
+      "speedup": 1.0085854884305308
+    },
+    {
+      "component": "Candidate selection",
+      "baseline_s_per_turn": 22.94311619246744,
+      "recurrence_s_per_turn": 23.23110509864904,
+      "time_change_percent": 1.2552301255230214,
+      "speedup": 0.987603305785124
+    }
+  ],
+  "maximum_relative_final_spread_difference": 6.596501123112829e-12,
+  "maximum_rms_particle_delta_over_reference_std": 2.312533352986553e-09,
+  "statistics_columns": 49,
+  "statistics_samples_per_column": 22854,
+  "maximum_emittance_history_difference_over_reference_max": 1.9530004829182653e-11,
+  "caveats": [
+    "Both runs enable completed-device profiling; ratios include fences and single-run/node variation, not unprofiled speedup.",
+    "Native mainTimer includes startup/warmup; external legacy timer can shift asynchronous attribution after skips.",
+    "General recurrence changes floating-point evaluation order; quantitative beam differences introduce no new numerical tolerance."
+  ]
+}

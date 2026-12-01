@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "build_job": 24148546,
+  "profile_job": 24148547,
+  "reference_job": 24147655,
+  "source_fingerprint": "a08cb9b0e3b77212de780aef719b2e031fae8566c4f9caeb41debf1af79f926d",
+  "binary_sha256": "11c335241ca7a6010b22ffd3d15caca69dc904adfbcccfcfb9e2e7479f451389",
+  "macroparticles": 131072,
+  "nominal_turns": 1.2500481521083027,
+  "baseline_profile_main_s_per_turn": 539.739208335348,
+  "reuse_profile_main_s_per_turn": 407.2643114918122,
+  "profile_main_speedup": 1.3252799057159694,
+  "profile_time_reduction_percent": 24.544241885282347,
+  "baseline_profile_external_s_per_turn": 280.8691804454435,
+  "reuse_profile_external_s_per_turn": 155.99399084836648,
+  "baseline_fringe_s_per_turn": 86.07668418094478,
+  "reuse_fringe_s_per_turn": 61.09364656969102,
+  "fringe_speedup": 1.408930208196936,
+  "components": [
+    {
+      "component": "Fringe derivatives",
+      "baseline_s_per_turn": 86.07668418094478,
+      "reuse_s_per_turn": 61.09364656969102,
+      "time_change_percent": -29.024163568773233,
+      "speedup": 1.408930208196936
+    },
+    {
+      "component": "Scratch setup + release",
+      "baseline_s_per_turn": 97.65223827107741,
+      "reuse_s_per_turn": 2.8170114839663474,
+      "time_change_percent": -97.11526173507005,
+      "speedup": 34.66518998125745
+    },
+    {
+      "component": "Frame transforms",
+      "baseline_s_per_turn": 44.89427059697604,
+      "reuse_s_per_turn": 42.574359963846476,
+      "time_change_percent": -5.167498218104094,
+      "speedup": 1.0544907929349872
+    },
+    {
+      "component": "Other FFA arithmetic",
+      "baseline_s_per_turn": 22.92151702450382,
+      "reuse_s_per_turn": 20.93599351021846,
+      "time_change_percent": -8.662269221372975,
+      "speedup": 1.094837797562187
+    },
+    {
+      "component": "Candidate selection",
+      "baseline_s_per_turn": 23.23110509864904,
+      "reuse_s_per_turn": 22.80712143121502,
+      "time_change_percent": -1.8250688705234053,
+      "speedup": 1.018589968432129
+    }
+  ],
+  "maximum_relative_final_spread_difference": 6.655898054930276e-12,
+  "maximum_rms_particle_delta_over_reference_std": 2.265691845443078e-09,
+  "statistics_columns": 49,
+  "statistics_samples_per_column": 22854,
+  "maximum_emittance_history_difference_over_reference_max": 2.0333468563970712e-11,
+  "caveats": [
+    "Both runs enable completed-device profiling; ratios include fences and single-run/node variation, not unprofiled speedup.",
+    "Native mainTimer includes startup/warmup; external legacy timer can shift asynchronous attribution after skips.",
+    "Scratch lifetime/synchronization changes; quantitative beam differences introduce no new numerical tolerance."
+  ]
+}

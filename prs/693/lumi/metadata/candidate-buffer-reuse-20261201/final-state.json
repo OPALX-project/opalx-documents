@@ -1,0 +1,55 @@
+{
+  "status": "COMPLETE",
+  "implementation": "REVERTED: active source restored exactly to pre-experiment frame optimisation; both trial patches archived",
+  "source_fingerprint": "a77fef98c57cd72750bf996d9fd2abb0a69bf5b72ac601a7c1e6373d1dafcb59",
+  "binaries": {
+    "baseline": "03df3c129e5091e0e7499ab2f70af7e6736bd35db1132671bb43db44ccc6d5b8",
+    "candidate": "2b01e9357a34730a15de1e8196caf198aab3e5a5956cac59ae6ff23f8e5e8c62"
+  },
+  "build_job": "24171330",
+  "profile_job": "24171331",
+  "local_test_launches": 23,
+  "hip_test_launches": 23,
+  "test_instances_per_backend": 640,
+  "metrics": {
+    "process_wall_baseline_s": 15.09314001450548,
+    "process_wall_candidate_s": 15.017531952471472,
+    "process_wall_change_percent": -0.5009432229565403,
+    "main_baseline_s": 14.525,
+    "main_candidate_s": 14.495,
+    "main_change_percent": -0.2065404475043109,
+    "max_candidate_RMS_delta_over_spread": 1.5592955082760714e-10,
+    "max_candidate_spread_relative_change": 3.5305092183079983e-13,
+    "selection_gpu_baseline_s": 0.479681838,
+    "selection_gpu_candidate_s": 0.47751378000000005,
+    "selection_gpu_change_percent": -0.4519783381917386,
+    "frame_gpu_baseline_s": 0.07064692,
+    "frame_gpu_candidate_s": 0.07039039200000001,
+    "frame_gpu_change_percent": -0.3631127867994688,
+    "gpu_kernel_change_percent": -0.6183947127902156
+  },
+  "next": "Freeze validated baseline and plan IPPL in-memory geometry/data interfaces; no additional optimisation or roofline job started",
+  "restored_tests": {
+    "status": "PASS",
+    "launches": 23,
+    "per_rank_instances": 633,
+    "ranks": [
+      1,
+      2,
+      4
+    ]
+  },
+  "active_source_restoration": {
+    "status": "RESTORED",
+    "baseline": "frame-transform-20261130",
+    "files": {
+      "src/Algorithms/DeviceExternalField.h": "7145e87d0df41d2ea19052b78ace629ac03f1e3660ede4a0bef6a948de3dbf18",
+      "src/Algorithms/DeviceExternalField.cpp": "0d11bc3030fe8ec73d2fb858bd457b15666c645d43f496a60ef1b81a9cb3c8a8",
+      "src/Algorithms/ParallelTracker.h": "3f197d6c282fd2096fb2ebd2cd26e0b0f047b53073a75f06b5fa4b9785e009bf",
+      "src/Algorithms/ParallelTracker.cpp": "5d2d3896499a93d5708fdbc312114f96a24bc7afbf1f0a2810f2727db6c69426",
+      "unit_tests/Algorithms/TestDeviceExternalField.cpp": "6fd06990bbaf28631f11f3f688bd4c382a9f49af100473184b09de9f5b1e461d",
+      "unit_tests/Algorithms/ExternalFieldProfiling.md": "8876dfca84a8871d17a4fce1537bebfd2672ffe0969652adf87102ba3f78b35c"
+    },
+    "reason": "User requests tidy codebase; team and buffer variants did not establish substantial runtime improvement"
+  }
+}
