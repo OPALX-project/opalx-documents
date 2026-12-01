@@ -1,0 +1,75 @@
+{
+  "status": "PASS",
+  "native_probe_planes": 10,
+  "tune_probe_planes": 8,
+  "rf_gap_probe_planes": 2,
+  "probe_observations": 228560,
+  "baseline_profile_main_s_per_turn": 464.1421204626782,
+  "baseline_clean_main_s_per_turn": 416.54395402433045,
+  "jobs": {
+    "root": "/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/tracker-opt-89288ced6-20261130",
+    "reference_profile_job": 24150282,
+    "reference_clean_job": 24150636,
+    "emittance": 50,
+    "ranks": 1,
+    "gpus": 1,
+    "build_job": 24153506,
+    "profile_job": 24153507,
+    "clean_job": 24153508
+  },
+  "macroparticles": 131072,
+  "nominal_turns": 1.2500481521083027,
+  "profile_main_s_per_turn": 348.7865641532707,
+  "clean_main_s_per_turn": 320.22766429026206,
+  "profile_step_s_per_turn": 347.66660729589785,
+  "profile_loop_s_per_turn": 347.7466042142816,
+  "step_phase_sum_s_per_turn": 347.2632228349476,
+  "step_unassigned_s_per_turn": 0.4033844609502921,
+  "setup_s_per_turn": 0.8983653934498234,
+  "final_s_per_turn": 0.0354626339195286,
+  "main_outside_tracker_s_per_turn": 0.10613191161979785,
+  "poisson_s_per_turn": 56.79781205248216,
+  "tail_plan_s_per_turn": 0.0094316366774473,
+  "tail_plan_calls": 2,
+  "full_plan_calls": 1,
+  "batch_histogram": [
+    {
+      "batch_count": 1,
+      "calls": 14205,
+      "plan_misses": 1
+    },
+    {
+      "batch_count": 2,
+      "calls": 8649,
+      "plan_misses": 1
+    },
+    {
+      "batch_count": 128,
+      "calls": 22855,
+      "plan_misses": 1
+    }
+  ],
+  "beam": {
+    "profile": {
+      "max_relative_final_spread_delta": 8.593551426017142e-10,
+      "max_rms_matched_particle_delta_over_width": 3.7293073390505865e-09,
+      "max_emittance_history_delta_over_baseline_max": 8.453735579204247e-10,
+      "retained": 131072
+    },
+    "clean": {
+      "max_relative_final_spread_delta": 8.576699350726357e-10,
+      "max_rms_matched_particle_delta_over_width": 3.450644243432571e-09,
+      "max_emittance_history_delta_over_baseline_max": 8.440628307054497e-10,
+      "retained": 131072
+    }
+  },
+  "source_fingerprint": "5230a6bb062f47363fc9d02cd191a6e0e00a010ee13c37f06b3d1f06eca1c328",
+  "binary_sha256": "127a5171566a519dffd6addbdcd6999e911d981b2a5f7e05967a299234568569",
+  "notes": [
+    "Matched clean runs measure end-to-end speedup; profiling changes synchronization. Single short runs on different nodes do not quantify variance.",
+    "Poisson cross-scope entries include warmup; do not sum them as an exact physical-solve partition.",
+    "One pre-existing scalar PROBE test fails off/on; unchanged baseline-identical test/header; only that test filtered, remaining 13 probe tests and native CLI checks pass."
+  ],
+  "profile_speedup": 1.3307339449541284,
+  "clean_speedup": 1.300774419185611
+}

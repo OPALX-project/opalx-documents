@@ -1,0 +1,394 @@
+{
+  "status": "PASS",
+  "job": "24158121",
+  "workload_steps": 512,
+  "macroparticles": 131072,
+  "phases": [
+    {
+      "command": [
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/bin/opalx",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "wall_s": 18.95319110993296,
+      "name": "clean",
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/emittance-50/outputs/clean-24158121",
+      "status": "PASS",
+      "files": [
+        {
+          "path": "case.json",
+          "bytes": 3983
+        }
+      ]
+    },
+    {
+      "command": [
+        "/opt/rocm-6.3.4/bin/rocprofv3",
+        "--runtime-trace",
+        "--kokkos-trace",
+        "--stats",
+        "--output-format",
+        "csv",
+        "--output-directory",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/emittance-50/outputs/trace-24158121/hardware",
+        "--",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/bin/opalx",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "wall_s": 28.319997002137825,
+      "name": "trace",
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/emittance-50/outputs/trace-24158121",
+      "status": "PASS",
+      "files": [
+        {
+          "path": "case.json",
+          "bytes": 3983
+        },
+        {
+          "path": "hardware/nid005078/109214_hip_api_stats.csv",
+          "bytes": 2368
+        },
+        {
+          "path": "hardware/nid005078/109214_domain_stats.csv",
+          "bytes": 460
+        },
+        {
+          "path": "hardware/nid005078/109237_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109214_kernel_stats.csv",
+          "bytes": 9974
+        },
+        {
+          "path": "hardware/nid005078/109228_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109214_memory_copy_stats.csv",
+          "bytes": 256
+        },
+        {
+          "path": "hardware/nid005078/109284_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109214_marker_api_stats.csv",
+          "bytes": 14983
+        },
+        {
+          "path": "hardware/nid005078/109214_scratch_memory_trace.csv",
+          "bytes": 943118
+        },
+        {
+          "path": "hardware/nid005078/109214_kernel_trace.csv",
+          "bytes": 28033496
+        },
+        {
+          "path": "hardware/nid005078/109214_marker_api_trace.csv",
+          "bytes": 59445816
+        },
+        {
+          "path": "hardware/nid005078/109296_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109255_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109214_hip_api_trace.csv",
+          "bytes": 86289700
+        },
+        {
+          "path": "hardware/nid005078/109214_scratch_memory_stats.csv",
+          "bytes": 232
+        },
+        {
+          "path": "hardware/nid005078/109318_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109214_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109307_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109214_memory_copy_trace.csv",
+          "bytes": 5398180
+        },
+        {
+          "path": "hardware/nid005078/109246_agent_info.csv",
+          "bytes": 1968
+        }
+      ]
+    },
+    {
+      "command": [
+        "/opt/rocm-6.3.4/bin/rocprofv3",
+        "--kokkos-trace",
+        "--pmc",
+        "SQ_WAVES",
+        "--kernel-include-regex",
+        "Enge|ScalingFFAMagnet|spatialCandidates|transformBunchTo|rotateBunchTo",
+        "--kernel-iteration-range",
+        "5-10",
+        "--output-format",
+        "csv",
+        "--output-directory",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/emittance-50/outputs/counter-wave-24158121/hardware",
+        "--",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/bin/opalx",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "wall_s": 28.52156694000587,
+      "name": "counter-wave",
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/emittance-50/outputs/counter-wave-24158121",
+      "status": "PASS",
+      "files": [
+        {
+          "path": "case.json",
+          "bytes": 3983
+        },
+        {
+          "path": "hardware/nid005078/109812_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109774_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109623_marker_api_trace.csv",
+          "bytes": 59271469
+        },
+        {
+          "path": "hardware/nid005078/109764_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109623_counter_collection.csv",
+          "bytes": 21740
+        },
+        {
+          "path": "hardware/nid005078/109779_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109818_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109783_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109833_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109826_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/109623_agent_info.csv",
+          "bytes": 1968
+        }
+      ]
+    },
+    {
+      "command": [
+        "/opt/rocm-6.3.4/bin/rocprofv3",
+        "--kokkos-trace",
+        "--pmc",
+        "GRBM_COUNT",
+        "GRBM_GUI_ACTIVE",
+        "--kernel-include-regex",
+        "Enge|ScalingFFAMagnet|spatialCandidates|transformBunchTo|rotateBunchTo",
+        "--kernel-iteration-range",
+        "5-10",
+        "--output-format",
+        "csv",
+        "--output-directory",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/emittance-50/outputs/counter-active-24158121/hardware",
+        "--",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/bin/opalx",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "wall_s": 28.22016766993329,
+      "name": "counter-active",
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/emittance-50/outputs/counter-active-24158121",
+      "status": "PASS",
+      "files": [
+        {
+          "path": "case.json",
+          "bytes": 3983
+        },
+        {
+          "path": "hardware/nid005078/110014_marker_api_trace.csv",
+          "bytes": 59271469
+        },
+        {
+          "path": "hardware/nid005078/110014_counter_collection.csv",
+          "bytes": 43636
+        },
+        {
+          "path": "hardware/nid005078/110078_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110035_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110072_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110014_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110027_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110066_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110031_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110059_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110023_agent_info.csv",
+          "bytes": 1968
+        }
+      ]
+    },
+    {
+      "command": [
+        "/opt/rocm-6.3.4/bin/rocprofv3",
+        "--kokkos-trace",
+        "--pmc",
+        "TCC_EA_RDREQ_sum",
+        "TCC_EA_WRREQ_sum",
+        "--kernel-include-regex",
+        "Enge|ScalingFFAMagnet|spatialCandidates|transformBunchTo|rotateBunchTo",
+        "--kernel-iteration-range",
+        "5-10",
+        "--output-format",
+        "csv",
+        "--output-directory",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/emittance-50/outputs/counter-memory-24158121/hardware",
+        "--",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/bin/opalx",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "wall_s": 29.08271539118141,
+      "name": "counter-memory",
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/emittance-50/outputs/counter-memory-24158121",
+      "status": "PASS",
+      "files": [
+        {
+          "path": "case.json",
+          "bytes": 3983
+        },
+        {
+          "path": "hardware/nid005078/110599_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110578_counter_collection.csv",
+          "bytes": 43872
+        },
+        {
+          "path": "hardware/nid005078/110629_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110636_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110587_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110578_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110642_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110591_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110578_marker_api_trace.csv",
+          "bytes": 59271469
+        },
+        {
+          "path": "hardware/nid005078/110595_agent_info.csv",
+          "bytes": 1968
+        },
+        {
+          "path": "hardware/nid005078/110623_agent_info.csv",
+          "bytes": 1968
+        }
+      ]
+    }
+  ],
+  "budget_s": 180,
+  "profiling_timers": false,
+  "metric_listing": {
+    "command": [
+      "/opt/rocm-6.3.4/bin/rocprofv3",
+      "--list-metrics"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "wall_s": 1.8223888790234923
+  },
+  "metrics_list_bytes": 112789,
+  "workload_wall_s": 133.16945632407442,
+  "counter_capture_pass": true
+}

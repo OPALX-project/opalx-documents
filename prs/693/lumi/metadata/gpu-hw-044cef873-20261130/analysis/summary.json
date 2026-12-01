@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "profile_job": "24158121",
+  "memory_job": "24158222",
+  "occupancy_job": "24158269",
+  "source_fingerprint": "5230a6bb062f47363fc9d02cd191a6e0e00a010ee13c37f06b3d1f06eca1c328",
+  "binary_sha256": "127a5171566a519dffd6addbdcd6999e911d981b2a5f7e05967a299234568569",
+  "sample_steps": 512,
+  "counter_occupancy_steps": 128,
+  "macroparticles": 131072,
+  "first_profile_workload_s": 133.16945632407442,
+  "extra_memory_workload_s": 19.270059217931703,
+  "extra_occupancy_workload_s": 18.802393049933016,
+  "steady_window_s": 9.020630541,
+  "steady_dispatches": 165948,
+  "steady_kernel_busy_s": 5.153654436,
+  "steady_kernel_busy_percent": 57.13186470253865,
+  "GPU_capacity_bytes": 68702699520,
+  "observed_peak_used_bytes": 1777315840,
+  "telemetry_phase_summary": "{\"('used_bytes', 'min')\":{\"idle_after\":11055104,\"idle_before\":11055104,\"tracking\":11055104},\"('used_bytes', 'median')\":{\"idle_after\":11055104.0,\"idle_before\":11055104.0,\"tracking\":1423843328.0},\"('used_bytes', 'max')\":{\"idle_after\":11055104,\"idle_before\":11055104,\"tracking\":1777315840},\"('gpu_use_percent', 'min')\":{\"idle_after\":0.0,\"idle_before\":0.0,\"tracking\":0.0},\"('gpu_use_percent', 'median')\":{\"idle_after\":0.0,\"idle_before\":0.0,\"tracking\":0.0},\"('gpu_use_percent', 'max')\":{\"idle_after\":0.0,\"idle_before\":0.0,\"tracking\":99.0}}",
+  "beam_validation": [
+    {
+      "phase": "clean",
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 0.0,
+      "max_RMS_delta_over_spread": 0.0
+    },
+    {
+      "phase": "trace",
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 2.9753977059954195e-13,
+      "max_RMS_delta_over_spread": 1.9568962275088918e-10
+    },
+    {
+      "phase": "counter-wave",
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 1.3078427230084344e-13,
+      "max_RMS_delta_over_spread": 8.506626278841275e-11
+    },
+    {
+      "phase": "counter-active",
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 1.8340884366807586e-13,
+      "max_RMS_delta_over_spread": 1.8603031237900568e-10
+    },
+    {
+      "phase": "counter-memory",
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 3.157474282033945e-13,
+      "max_RMS_delta_over_spread": 1.2879660712917257e-10
+    },
+    {
+      "phase": "memory-clean",
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 6.417089082333405e-14,
+      "max_RMS_delta_over_spread": 8.056376075681483e-11
+    }
+  ],
+  "device_selection": {
+    "status": "PASS",
+    "hip_device": 0,
+    "pci_bus": "0000:d1:00.0",
+    "smi_device": "0",
+    "environment": {
+      "ROCR_VISIBLE_DEVICES": "0",
+      "HIP_VISIBLE_DEVICES": null,
+      "SLURM_STEP_GPUS": "0",
+      "SLURM_JOB_GPUS": "0"
+    }
+  },
+  "caveats": [
+    "Kernel busy fraction is measured in an instrumented trace after 100 steps; it is not unprofiled GPU utilization.",
+    "Profiler counter samples serialize/replay selected dispatches; compare metadata and ratios, not raw end-to-end speedup.",
+    "Private scratch can hold addressable local arrays and spills; size alone does not prove register spilling.",
+    "Coarse owned-GPU telemetry includes the sampler context and may miss short allocation peaks.",
+    "Very short samples do not validate full-turn RF/tunes; preceding 10-turn run provides that validation."
+  ]
+}

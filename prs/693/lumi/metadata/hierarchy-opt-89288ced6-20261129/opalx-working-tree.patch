@@ -1,0 +1,931 @@
+diff --git a/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp b/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp
+index f2e69ecd9..f648b6f11 100644
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp
+@@ -70,8 +70,10 @@ namespace opalx::spacecharge {
+             // common aligned solve frame, then map both the path and every container into it.
+             const auto labToSolve = context.stepState().frames.trackerToSolve
+                                     * particles_m.front()->getToLabTrafo().inverted();
+-            Kokkos::deep_copy(solveReferencePath_m, referencePath_m->deviceView());
+-            labToSolve.transformBunchTo(solveReferencePath_m, solveReferencePath_m.extent(0));
++            fft2d5_detail::timed("2D5 Path Transform", [&] {
++                Kokkos::deep_copy(solveReferencePath_m, referencePath_m->deviceView());
++                labToSolve.transformBunchTo(solveReferencePath_m, solveReferencePath_m.extent(0));
++            });
+ 
+             enterParticleSolveFrames(context, labToSolve);
+             try {
+@@ -237,17 +239,21 @@ namespace opalx::spacecharge {
+             if (solveReferencePath_m.extent(0) < 2) return;
+             const size_t leaves = resizePathGeometry();
+             if (rebuildGeometry) {
+-                buildPathSegments(leaves);
+-                buildPathHierarchy(leaves);
+-                Kokkos::fence();
++                fft2d5_detail::timed("2D5 Segments", [&] { buildPathSegments(leaves); });
++                fft2d5_detail::timed("2D5 Hierarchy", [&] { buildPathHierarchy(leaves); });
+             }
+             projectedPositions_m.resize(particles_m.size());
+             projectedSegments_m.resize(particles_m.size());
+             const T periodicLength =
+                     !rebuildGeometry && config_m.closedRing ? referencePath_m->length() : 0.;
+-            for (size_t c = 0; c < particles_m.size(); ++c)
+-                if (context.trackingActive()[c]) projectContainer(c, leaves, periodicLength);
+-            Kokkos::fence();
++            // Both timers are registered on every rank, including empty slabs.
++            // Projection includes any per-container view resize and its device work.
++            fft2d5_detail::timed(
++                    rebuildGeometry ? "2D5 Project First" : "2D5 Project Post", [&] {
++                        for (size_t c = 0; c < particles_m.size(); ++c)
++                            if (context.trackingActive()[c])
++                                projectContainer(c, leaves, periodicLength);
++                    });
+         });
+     }
+ 
+@@ -255,6 +261,11 @@ namespace opalx::spacecharge {
+         const size_t segments = solveReferencePath_m.extent(0) - 1;
+         if (segmentGeometry_m.extent(0) != segments)
+             segmentGeometry_m = SegmentGeometryView_t("FFT2D5SegmentGeometry", segments);
++        if (segmentPrefix_m.extent(0) != segments) {
++            segmentPrefix_m = decltype(segmentPrefix_m)("FFT2D5SegmentPrefix", segments);
++            hostSegmentPrefix_m =
++                    decltype(hostSegmentPrefix_m)("FFT2D5HostSegmentPrefix", segments);
++        }
+         size_t leaves = 1;
+         while (leaves < segments) {
+             if (leaves > std::numeric_limits<size_t>::max() / 4)
+@@ -271,6 +282,7 @@ namespace opalx::spacecharge {
+     void FFT2D5Algorithm::buildPathSegments(size_t leaves) {
+         const auto ref      = solveReferencePath_m;
+         const auto geometry = segmentGeometry_m, bounds = segmentBounds_m;
++        const auto prefix     = segmentPrefix_m;
+         const size_t segments = ref.extent(0) - 1;
+         Kokkos::parallel_for(
+                 "FFT2D5::preparePathSegments", leaves, KOKKOS_LAMBDA(const size_t i) {
+@@ -281,6 +293,7 @@ namespace opalx::spacecharge {
+                             geometry(i, d) = direction[d];
+                         geometry(i, 3) = direction.dot(direction);
+                         geometry(i, 4) = length;
++                        prefix(i)      = length;
+                     }
+                     for (unsigned d = 0; d < 3; ++d) {
+                         bounds(leaves + i, d) = i < segments
+@@ -296,30 +309,40 @@ namespace opalx::spacecharge {
+     void FFT2D5Algorithm::buildPathHierarchy(size_t leaves) {
+         const auto geometry = segmentGeometry_m, bounds = segmentBounds_m;
+         const size_t segments = solveReferencePath_m.extent(0) - 1;
++        // Keep the original increasing-index addition order. A parallel scan
++        // reassociates these sums, changing exact Frenet arc-length coordinates.
++        // Reuse contiguous buffers so only one scalar per segment crosses each way.
++        Kokkos::deep_copy(hostSegmentPrefix_m, segmentPrefix_m);
++        T sum = 0.0;
++        for (size_t i = 0; i < segments; ++i) {
++            const T length         = hostSegmentPrefix_m(i);
++            hostSegmentPrefix_m(i) = sum;
++            sum += length;
++        }
++        Kokkos::deep_copy(segmentPrefix_m, hostSegmentPrefix_m);
++
++        const auto prefix = segmentPrefix_m;
++        const Kokkos::DefaultExecutionSpace execution;
++        using Policy =
++                Kokkos::RangePolicy<Kokkos::DefaultExecutionSpace, Kokkos::IndexType<size_t>>;
+         Kokkos::parallel_for(
+-                "FFT2D5::preparePathHierarchy", Kokkos::TeamPolicy<>(1, Kokkos::AUTO),
+-                KOKKOS_LAMBDA(const Kokkos::TeamPolicy<>::member_type& team) {
+-                    Kokkos::single(Kokkos::PerTeam(team), [&] {
+-                        T prefix = 0.0;
+-                        for (size_t i = 0; i < segments; ++i) {
+-                            geometry(i, 5) = prefix;
+-                            prefix += geometry(i, 4);
++                "FFT2D5::storePathPrefix", Policy(execution, 0, segments),
++                KOKKOS_LAMBDA(const size_t i) { geometry(i, 5) = prefix(i); });
++        // Different blocks may own a parent and its children. Separate launches
++        // on this execution instance order complete levels without a device-side
++        // inter-block barrier. Each node retains its original two-child operation.
++        for (size_t first = leaves / 2; first > 0; first /= 2) {
++            Kokkos::parallel_for(
++                    "FFT2D5::preparePathHierarchyLevel", Policy(execution, 0, first),
++                    KOKKOS_LAMBDA(const size_t j) {
++                        const size_t i = first + j;
++                        for (unsigned d = 0; d < 3; ++d) {
++                            bounds(i, d) = Kokkos::min(bounds(2 * i, d), bounds(2 * i + 1, d));
++                            bounds(i, d + 3) =
++                                    Kokkos::max(bounds(2 * i, d + 3), bounds(2 * i + 1, d + 3));
+                         }
+                     });
+-                    for (size_t first = leaves / 2; first > 0; first /= 2) {
+-                        Kokkos::parallel_for(
+-                                Kokkos::TeamThreadRange(team, first), [&](const size_t j) {
+-                                    const size_t i = first + j;
+-                                    for (unsigned d = 0; d < 3; ++d) {
+-                                        bounds(i, d) =
+-                                                Kokkos::min(bounds(2 * i, d), bounds(2 * i + 1, d));
+-                                        bounds(i, d + 3) = Kokkos::max(
+-                                                bounds(2 * i, d + 3), bounds(2 * i + 1, d + 3));
+-                                    }
+-                                });
+-                        team.team_barrier();
+-                    }
+-                });
++        }
+     }
+ 
+     void FFT2D5Algorithm::projectContainer(size_t container, size_t leaves, T periodicLength) {
+diff --git a/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.h b/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.h
+index 980593a27..188699769 100644
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.h
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.h
+@@ -596,10 +596,9 @@ namespace opalx::spacecharge {
+          * second nearest-segment search during gather. It is called by doRunSolver after
+          * solve() has put the reference path and every active particle container into the
+          * same Cartesian solve frame, and before coverage checking or charge deposition.
+-         * Two ordered preparation kernels precede the projection kernel for each active
+-         * container: independent segments/leaves, then one team for prefix and hierarchy. Geometry
+-         * must be complete before particles search it; no global inter-block barrier is assumed
+-         * inside a kernel.
++         * Independent segments/leaves precede an ordered host prefix pass and one device
++         * kernel per bounds-tree level. Geometry must be complete before particles search it;
++         * no global inter-block barrier is assumed inside a kernel.
+          *
+          * For path points R_i, segment i stores six doubles:
+          * - columns 0..2: d_i = R_(i+1) - R_i;
+@@ -607,9 +606,10 @@ namespace opalx::spacecharge {
+          * - column 4: l_i = |d_i|;
+          * - column 5: S_i = sum_(j<i) l_j, the arc length at the segment start.
+          * The squared length, rather than its reciprocal, retains the original division
+-         * in the closest-point calculation. One team thread
+-         * accumulates S_i in increasing segment order from the stored lengths; zero-length segments
+-         * contribute zero length and remain excluded from the nearest-segment search.
++         * in the closest-point calculation. Reusable contiguous device/host buffers carry the
++         * stored lengths to an increasing-index host sum and the prefixes back to the device.
++         * This preserves the original floating-point addition order, without a parallel scan.
++         * Zero-length segments contribute zero and remain excluded from the nearest search.
+          *
+          * For each non-invalid particle x, the unchanged segment projection is:
+          * @f[
+@@ -618,8 +618,8 @@ namespace opalx::spacecharge {
+          * @f]
+          * A balanced implicit binary hierarchy encloses contiguous segments in
+          * axis-aligned endpoint boxes. Its power-of-two leaves retain segment indices;
+-         * padded leaves are empty. Team threads merge one level at a time, with a team
+-         * barrier between levels. No inter-block barrier or parallel prefix scan is used.
++         * padded leaves are empty. Independent nodes merge in parallel, one kernel per level
++         * on the same execution-space instance, so parent kernels follow their children.
+          * Rebuild all boxes each solve, so frame
+          * or path changes cannot leave stale bounds. Search nearer boxes first, using
+          * the previous segment only as an initial upper bound (or segment zero for a
+@@ -702,8 +702,10 @@ namespace opalx::spacecharge {
+         /** @internal @brief Compute independent segment data and endpoint boxes in one kernel.
+          * @param leaves Complete heap leaf count; padded leaves receive empty boxes. */
+         void buildPathSegments(size_t leaves);
+-        /** @internal @brief Preserve ordered arc lengths and merge bounds level by level.
+-         * @param leaves Complete heap leaf count; preceding segment kernel shares the stream. */
++        /** @internal @brief Sum stored lengths in order on the host, then merge device levels.
++         * @param leaves Complete heap leaf count; completed segments supply lengths and leaves.
++         * Two scalar-array transfers retain exact prefix addition order; device levels use one
++         * ordered execution-space instance, followed by the caller's completed-work fence. */
+         void buildPathHierarchy(size_t leaves);
+         /** @internal @brief Refresh projections for one active container without moving particles.
+          * @param container Container index. @param leaves Heap leaf count.
+@@ -857,6 +859,8 @@ namespace opalx::spacecharge {
+         ReferenceView_t solveReferencePath_m;
+         SegmentGeometryView_t segmentGeometry_m;
+         SegmentGeometryView_t segmentBounds_m;
++        Kokkos::View<T*> segmentPrefix_m;
++        Kokkos::View<T*, Kokkos::HostSpace> hostSegmentPrefix_m;
+         std::vector<VectorView_t> projectedPositions_m;
+         std::vector<SegmentIndexView_t> projectedSegments_m;
+         std::unique_ptr<FFT2D5FieldStorage> fieldStorage_m;
+diff --git a/src/SpaceCharge/FFT2D5/FFT2D5Poisson.h b/src/SpaceCharge/FFT2D5/FFT2D5Poisson.h
+index fb401cb6d..221173727 100644
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Poisson.h
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Poisson.h
+@@ -48,7 +48,9 @@ namespace opalx::spacecharge::fft2d5_detail {
+               "2D5 First Solve", "2D5 Solve",    "2D5 Geometry", "2D5 Migration",
+               "2D5 Scatter",     "2D5 Rho Halo", "2D5 Poisson",  "2D5 Line density",
+               "2D5 E Halo",      "2D5 Gather",   "2D5 Pack",     "2D5 FFT Rho",
+-              "2D5 Convolution", "2D5 FFT Back", "2D5 Extract",  "2D5 Field"})
++              "2D5 Convolution", "2D5 FFT Back", "2D5 Extract",  "2D5 Field",
++              "2D5 Path Transform", "2D5 Segments", "2D5 Hierarchy",
++              "2D5 Project First", "2D5 Project Post"})
+             IpplTimings::getTimer(name);
+     }
+ 
+diff --git a/src/SpaceCharge/SpaceChargeFactory.cpp b/src/SpaceCharge/SpaceChargeFactory.cpp
+index 41b20ee4c..472630b70 100644
+--- a/src/SpaceCharge/SpaceChargeFactory.cpp
++++ b/src/SpaceCharge/SpaceChargeFactory.cpp
+@@ -34,6 +34,7 @@ namespace opalx::spacecharge {
+         static_assert(
+                 std::variant_size_v<SpaceChargeConfig> == 2, "Add construction for this algorithm");
+         std::unique_ptr<SpaceChargeAlgorithm> algorithm;
++        const bool fft2d5 = std::holds_alternative<FFT2D5Config>(config);
+         if (auto* selected = std::get_if<CartesianPIC3DConfig>(&config)) {
+             if (selected->backend == PoissonSolverType::ConjugateGradient) {
+                 throw OpalException(
+@@ -49,6 +50,12 @@ namespace opalx::spacecharge {
+             algorithm = std::make_unique<FFT2D5Algorithm>(
+                     std::get<FFT2D5Config>(std::move(config)), particles, bunchState);
+         }
++        for (auto* container : particles) {
++            // FFT2D5 avoids the host RMA count path. Other solvers keep the
++            // default exchange, including when reconfiguring a container.
++            container->getPL().setCountExchangeMode(
++                    fft2d5 ? ippl::CountExchange::Alltoall : ippl::CountExchange::RMA);
++        }
+         return std::make_unique<SpaceChargeSolver>(std::move(algorithm), particles.size());
+     }
+ 
+diff --git a/tools/BandRF/ascii2h5block.cpp b/tools/BandRF/ascii2h5block.cpp
+index 42fd11528..5ff3354b1 100644
+--- a/tools/BandRF/ascii2h5block.cpp
++++ b/tools/BandRF/ascii2h5block.cpp
+@@ -23,7 +23,6 @@
+ 
+ */
+ 
+-
+ #include <cmath>
+ #include <cstdlib>
+ #include <fstream>
+@@ -32,10 +31,11 @@
+ 
+ #include "H5hut.h"
+ 
+-int main(int argc,char *argv[]) {
+-
++int main(int argc, char* argv[]) {
+     if (argc != 4) {
+-        std::cout << "Wrong number of arguments: ascii2h5block efield.txt (or \"\") hfield.txt (or \"\")  ehfout" << std::endl;
++        std::cout << "Wrong number of arguments: ascii2h5block efield.txt (or \"\") hfield.txt (or "
++                     "\"\")  ehfout"
++                  << std::endl;
+         //--commlib mpi" << std::endl;
+         std::exit(1);
+     }
+@@ -80,8 +80,7 @@ int main(int argc,char *argv[]) {
+     }
+ 
+     if (efield == false && hfield == false) {
+-        std::cerr << "Neither E-field \"" << efin
+-                  << "\" nor H-field \""  << hfin
++        std::cerr << "Neither E-field \"" << efin << "\" nor H-field \"" << hfin
+                   << "\" could be opened" << std::endl;
+         std::exit(1);
+     }
+@@ -91,21 +90,21 @@ int main(int argc,char *argv[]) {
+     /* Header and grid info */
+     /* Deletes the first two rows in finE and finH to get rid of header info*/
+     if (efield) {
+-        finE.getline(temp,256);
++        finE.getline(temp, 256);
+         finE >> gridPx >> gridPy >> gridPz;
+-        finE.getline(temp,256);
+-        finE.getline(temp,256);
++        finE.getline(temp, 256);
++        finE.getline(temp, 256);
+     }
+ 
+     int HgridPx = 0, HgridPy = 0, HgridPz = 0;
+     if (hfield) {
+-        finH.getline(temp,256);
++        finH.getline(temp, 256);
+         finH >> HgridPx >> HgridPy >> HgridPz;
+-        finH.getline(temp,256);
+-        finH.getline(temp,256);
++        finH.getline(temp, 256);
++        finH.getline(temp, 256);
+     }
+ 
+-    int n =  gridPx *  gridPy *  gridPz; /* number of rows in a column */
++    int n = gridPx * gridPy * gridPz; /* number of rows in a column */
+     int m = HgridPx * HgridPy * HgridPz;
+ 
+     int H5gridPx = std::max(gridPx, HgridPx);
+@@ -124,10 +123,7 @@ int main(int argc,char *argv[]) {
+     }
+ 
+     H5SetStep(file, 0);
+-    H5Block3dSetView(file,
+-                     0, H5gridPx - 1,
+-                     0, H5gridPy - 1,
+-                     0, H5gridPz - 1);
++    H5Block3dSetView(file, 0, H5gridPx - 1, 0, H5gridPy - 1, 0, H5gridPz - 1);
+ 
+     std::cout << "number Edata " << n << std::endl;
+     if (efield) {
+@@ -135,7 +131,8 @@ int main(int argc,char *argv[]) {
+         h5_float64_t* sEy = new h5_float64_t[n];
+         h5_float64_t* sEz = new h5_float64_t[n];
+ 
+-        h5_float64_t* FieldstrengthEz = new h5_float64_t[n]; /* redefines the fieldstrength variables as arrays */
++        h5_float64_t* FieldstrengthEz =
++                new h5_float64_t[n]; /* redefines the fieldstrength variables as arrays */
+         h5_float64_t* FieldstrengthEx = new h5_float64_t[n];
+         h5_float64_t* FieldstrengthEy = new h5_float64_t[n];
+ 
+@@ -148,9 +145,11 @@ int main(int argc,char *argv[]) {
+         }
+         finE.close();
+ 
+-        h5_float64_t stepEx = (sEx[n-1] - sEx[0]) / (gridPx - 1); /* calculates the stepsizes of the x,y,z of the efield and hfield*/
+-        h5_float64_t stepEy = (sEy[n-1] - sEy[0]) / (gridPy - 1);
+-        h5_float64_t stepEz = (sEz[n-1] - sEz[0]) / (gridPz - 1);
++        h5_float64_t stepEx =
++                (sEx[n - 1] - sEx[0])
++                / (gridPx - 1); /* calculates the stepsizes of the x,y,z of the efield and hfield*/
++        h5_float64_t stepEy = (sEy[n - 1] - sEy[0]) / (gridPy - 1);
++        h5_float64_t stepEz = (sEz[n - 1] - sEz[0]) / (gridPz - 1);
+ 
+         std::cout << "gridPx " << gridPx << " stepEx " << stepEx << std::endl;
+         std::cout << "gridPy " << gridPy << " stepEy " << stepEy << std::endl;
+@@ -159,28 +158,30 @@ int main(int argc,char *argv[]) {
+         for (int i = 0; i < gridPz; i++) {
+             for (int j = 0; j < gridPy; j++) {
+                 for (int k = 0; k < gridPx; k++) {
+-                    FieldstrengthEx[k + j * gridPx + i * gridPx * gridPy] = static_cast<h5_float64_t>(Ex[i + j * gridPz + k * gridPz * gridPy]);
+-                    FieldstrengthEy[k + j * gridPx + i * gridPx * gridPy] = static_cast<h5_float64_t>(Ey[i + j * gridPz + k * gridPz * gridPy]);
+-                    FieldstrengthEz[k + j * gridPx + i * gridPx * gridPy] = static_cast<h5_float64_t>(Ez[i + j * gridPz + k * gridPz * gridPy]);
++                    FieldstrengthEx[k + j * gridPx + i * gridPx * gridPy] =
++                            static_cast<h5_float64_t>(Ex[i + j * gridPz + k * gridPz * gridPy]);
++                    FieldstrengthEy[k + j * gridPx + i * gridPx * gridPy] =
++                            static_cast<h5_float64_t>(Ey[i + j * gridPz + k * gridPz * gridPy]);
++                    FieldstrengthEz[k + j * gridPx + i * gridPx * gridPy] =
++                            static_cast<h5_float64_t>(Ez[i + j * gridPz + k * gridPz * gridPy]);
+                 }
+             }
+         }
+ 
+-        H5Block3dWriteVector3dFieldFloat64 (
+-                                            file,            /*!< IN: file handle */
+-                                            "Efield",        /*!< IN: name of dataset to write */
+-                                            FieldstrengthEx, /*!< IN: X axis data */
+-                                            FieldstrengthEy, /*!< IN: Y axis data */
+-                                            FieldstrengthEz  /*!< IN: Z axis data */
+-                                            );
++        H5Block3dWriteVector3dFieldFloat64(
++                file,            /*!< IN: file handle */
++                "Efield",        /*!< IN: name of dataset to write */
++                FieldstrengthEx, /*!< IN: X axis data */
++                FieldstrengthEy, /*!< IN: Y axis data */
++                FieldstrengthEz  /*!< IN: Z axis data */
++        );
+         H5Block3dSetFieldSpacing(file, "Efield", stepEx, stepEy, stepEz);
+-        H5Block3dSetFieldOrigin (file, "Efield", sEx[0], sEy[0], sEz[0]);
++        H5Block3dSetFieldOrigin(file, "Efield", sEx[0], sEy[0], sEz[0]);
+     }
+ 
+     std::cout << "number Bdata " << m << std::endl;
+ 
+     if (hfield) {
+-
+         h5_float64_t* sHx = new h5_float64_t[m];
+         h5_float64_t* sHy = new h5_float64_t[m];
+         h5_float64_t* sHz = new h5_float64_t[m];
+@@ -198,9 +199,9 @@ int main(int argc,char *argv[]) {
+         }
+         finH.close();
+ 
+-        h5_float64_t stepHx = (sHx[m-1] - sHx[0]) / (HgridPx - 1);
+-        h5_float64_t stepHy = (sHy[m-1] - sHy[0]) / (HgridPy - 1);
+-        h5_float64_t stepHz = (sHz[m-1] - sHz[0]) / (HgridPz - 1);
++        h5_float64_t stepHx = (sHx[m - 1] - sHx[0]) / (HgridPx - 1);
++        h5_float64_t stepHy = (sHy[m - 1] - sHy[0]) / (HgridPy - 1);
++        h5_float64_t stepHz = (sHz[m - 1] - sHz[0]) / (HgridPz - 1);
+ 
+         std::cout << "HgridPx " << HgridPx << " stepHx " << stepHx << std::endl;
+         std::cout << "HgridPy " << HgridPy << " stepHy " << stepHy << std::endl;
+@@ -209,29 +210,35 @@ int main(int argc,char *argv[]) {
+         for (int i = 0; i < HgridPz; i++) {
+             for (int j = 0; j < HgridPy; j++) {
+                 for (int k = 0; k < HgridPx; k++) {
+-                    FieldstrengthHx[k + j * HgridPx + i * HgridPx * HgridPy] = static_cast<h5_float64_t>((Hx[i + j * HgridPz + k * HgridPz * HgridPy]));
+-                    FieldstrengthHy[k + j * HgridPx + i * HgridPx * HgridPy] = static_cast<h5_float64_t>((Hy[i + j * HgridPz + k * HgridPz * HgridPy]));
+-                    FieldstrengthHz[k + j * HgridPx + i * HgridPx * HgridPy] = static_cast<h5_float64_t>((Hz[i + j * HgridPz + k * HgridPz * HgridPy]));
++                    FieldstrengthHx[k + j * HgridPx + i * HgridPx * HgridPy] =
++                            static_cast<h5_float64_t>(
++                                    (Hx[i + j * HgridPz + k * HgridPz * HgridPy]));
++                    FieldstrengthHy[k + j * HgridPx + i * HgridPx * HgridPy] =
++                            static_cast<h5_float64_t>(
++                                    (Hy[i + j * HgridPz + k * HgridPz * HgridPy]));
++                    FieldstrengthHz[k + j * HgridPx + i * HgridPx * HgridPy] =
++                            static_cast<h5_float64_t>(
++                                    (Hz[i + j * HgridPz + k * HgridPz * HgridPy]));
+                 }
+             }
+         }
+-        H5Block3dWriteVector3dFieldFloat64 (
+-                                            file,            /*!< IN: file handle */
+-                                            "Hfield",        /*!< IN: name of dataset to write */
+-                                            FieldstrengthHx, /*!< IN: X axis data */
+-                                            FieldstrengthHy, /*!< IN: Y axis data */
+-                                            FieldstrengthHz  /*!< IN: Z axis data */
+-                                            );
++        H5Block3dWriteVector3dFieldFloat64(
++                file,            /*!< IN: file handle */
++                "Hfield",        /*!< IN: name of dataset to write */
++                FieldstrengthHx, /*!< IN: X axis data */
++                FieldstrengthHy, /*!< IN: Y axis data */
++                FieldstrengthHz  /*!< IN: Z axis data */
++        );
+         H5Block3dSetFieldSpacing(file, "Hfield", stepHx, stepHy, stepHz);
+-        H5Block3dSetFieldOrigin (file, "Hfield", sHx[0], sHy[0], sHz[0]);
++        H5Block3dSetFieldOrigin(file, "Hfield", sHx[0], sHy[0], sHz[0]);
+     }
+ 
+-    H5WriteFileAttribFloat64 (
+-                              file,                      /*!< [in] Handle to open file */
+-                              "Resonance Frequency(Hz)", /*!< [in] Name of attribute */
+-                              &freq,                     /*!< [in] Array of attribute values */
+-                              1                          /*!< [in] Number of array elements */
+-                              );
++    H5WriteFileAttribFloat64(
++            file,                      /*!< [in] Handle to open file */
++            "Resonance Frequency(Hz)", /*!< [in] Name of attribute */
++            &freq,                     /*!< [in] Array of attribute values */
++            1                          /*!< [in] Number of array elements */
++    );
+     H5CloseFile(file);
+ 
+     std::cout << "Done bye ..." << std::endl;
+diff --git a/unit_tests/AbsBeamline/CMakeLists.txt b/unit_tests/AbsBeamline/CMakeLists.txt
+index 93223020e..fdc17591e 100644
+--- a/unit_tests/AbsBeamline/CMakeLists.txt
++++ b/unit_tests/AbsBeamline/CMakeLists.txt
+@@ -18,6 +18,7 @@ add_opalx_test(TestMultipoleTBase USE_GTEST_MAIN)
+ add_opalx_test(TestMultipoleTStraight USE_GTEST_MAIN)
+ add_opalx_test(TestMultipoleTCurvedConstRadius USE_GTEST_MAIN)
+ add_opalx_test(TestScalingFFAMagnet USE_GTEST_MAIN)
++add_opalx_test(TestScalingFFAMagnetMPI SOURCES TestScalingFFAMagnet.cpp NUM_PROCS 2 USE_GTEST_MAIN)
+ add_opalx_test(TestSolenoid USE_GTEST_MAIN)
+ add_opalx_test(TestVariableRFCavity USE_GTEST_MAIN)
+ add_opalx_test(TestRFCavity USE_GTEST_MAIN)
+diff --git a/unit_tests/AbsBeamline/TestScalingFFAMagnet.cpp b/unit_tests/AbsBeamline/TestScalingFFAMagnet.cpp
+index c1896cab4..290217e15 100644
+--- a/unit_tests/AbsBeamline/TestScalingFFAMagnet.cpp
++++ b/unit_tests/AbsBeamline/TestScalingFFAMagnet.cpp
+@@ -762,6 +762,65 @@ TEST_F(ScalingFFAMagnetTest, ReferenceParticleReportsNativeApertureLossWithoutFi
+     EXPECT_DOUBLE_EQ(euclidean_norm(magnetic), 0.);
+ }
+ 
++TEST_F(ScalingFFAMagnetTest, SignedApertureBoundariesAgreeOnDeviceAndInCylindricalChart) {
++    // Exactly representable radii/heights separate inclusive boundaries from
++    // nearby losses. Both overloads must also reject the undefined ring centre.
++    for (double sign : {1., -1.}) {
++        sector_m->setR0(sign * 24.);
++        sector_m->setRMin(16.);
++        sector_m->setRMax(32.);
++        sector_m->setVerticalExtent(.125);
++        sector_m->setTanDelta(0.);
++        sector_m->setPhiStart(0.);
++        sector_m->setAzimuthalExtent(.25);
++        const auto config = sector_m->getConfig();
++        const std::array<double, 8> radii{16., 32., 24., 24., 15.999, 32.001, 24., 0.};
++        const std::array<double, 8> heights{0., 0., -.125, .125, 0., 0., .126, 0.};
++        Kokkos::View<Vector_t<double, 3>*> positions("aperture boundaries", radii.size());
++        auto host = Kokkos::create_mirror_view(positions);
++        for (size_t i = 0; i < radii.size(); ++i)
++            host(i) = Vector_t<double, 3>(sign * (radii[i] - 24.), heights[i], 0.);
++        Kokkos::deep_copy(positions, host);
++        Kokkos::View<int* [4]> results("aperture decisions", radii.size());
++        Kokkos::parallel_for(
++                "signed aperture boundaries", radii.size(), KOKKOS_LAMBDA(size_t i) {
++                    Vector_t<double, 5> chart;
++                    config.getCylindricalCoordinates(positions(i), chart);
++                    results(i, 0) = config.contains(positions(i));
++                    results(i, 1) = config.outsideAperture(positions(i));
++                    results(i, 2) = config.contains(chart);
++                    results(i, 3) = config.outsideAperture(chart);
++                });
++        const auto actual = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), results);
++        for (size_t i = 0; i < radii.size(); ++i) {
++            SCOPED_TRACE(::testing::Message() << "sign=" << sign << " case=" << i);
++            const bool inside = i < 4;
++            EXPECT_EQ(actual(i, 0), inside);
++            EXPECT_EQ(actual(i, 1), !inside);
++            EXPECT_EQ(actual(i, 2), inside);
++            EXPECT_EQ(actual(i, 3), !inside);
++        }
++    }
++}
++
++TEST_F(ScalingFFAMagnetTest, SpiralWindowOwnsApertureLossAtBothAngularBoundaries) {
++    const auto config = sector_m->getConfig();
++    // These are chart coordinates, so the exact angular boundary is not blurred
++    // by an atan2/log round trip. Field selection excludes the radial violation;
++    // aperture ownership still includes both ends of the spiral window.
++    for (double edge : {-config.azimuthalExtent_m, config.azimuthalExtent_m}) {
++        Vector_t<double, 5> chart(0.);
++        chart(0) = config.rMax_m + 1.;
++        chart(4) = edge;
++        EXPECT_FALSE(config.contains(chart));
++        EXPECT_TRUE(config.outsideAperture(chart));
++        chart(4) = std::nextafter(edge, 0.);
++        EXPECT_TRUE(config.outsideAperture(chart));
++        chart(4) = std::nextafter(edge, 2 * edge);
++        EXPECT_FALSE(config.outsideAperture(chart));
++    }
++}
++
+ TEST_F(ScalingFFAMagnetTest, ScalarAndParticleFieldsAgreeInSpiralFringes) {
+     for (int model : {0, 1, 2}) {
+         if (model == 1) {
+diff --git a/unit_tests/Algorithms/TestCyclotronProbe.cpp b/unit_tests/Algorithms/TestCyclotronProbe.cpp
+index 600874368..69957f79b 100644
+--- a/unit_tests/Algorithms/TestCyclotronProbe.cpp
++++ b/unit_tests/Algorithms/TestCyclotronProbe.cpp
+@@ -223,6 +223,53 @@ TEST_F(CyclotronProbeTest, StationaryRefreshPreservesArmingAndResumedCrossingTim
+     EXPECT_NEAR(sample.crossing.time, 11e-9, 1e-23);
+ }
+ 
++TEST_F(CyclotronProbeTest, ClippedCrossingsAdvanceHistoryWithoutConsumingPassages) {
++    // A particle first crosses the infinite plane outside the finite segment,
++    // then returns through the segment. Clipping must retain endpoint history
++    // without publishing a sample or leaving a gap in the passage numbers.
++    for (bool reversed : {false, true}) {
++        const Segment segment = reversed ? Segment{Vector(0, 0, 1), Vector(0, 0, -1)}
++                                         : Segment{Vector(0, 0, -1), Vector(0, 0, 1)};
++        State state;
++        Sample sample;
++        sample.turn          = 91;
++        sample.crossing.time = -1;
++        ASSERT_EQ(update(segment, state, 42, point(-1, 2, 1, 0, 0), sample), Status::Initialized);
++        ASSERT_EQ(update(segment, state, 42, point(1, 2, 1, 0, 2), sample), Status::Advanced);
++        EXPECT_EQ(state.passages, 0);
++        EXPECT_EQ(sample.turn, 91u);
++        EXPECT_DOUBLE_EQ(sample.crossing.time, -1);
++        EXPECT_DOUBLE_EQ(state.forward.previous.time, 2);
++        EXPECT_DOUBLE_EQ(state.reverse.previous.time, 2);
++        ASSERT_EQ(update(segment, state, 42, point(1, 0, -1, 0, 3), sample), Status::Advanced);
++        ASSERT_EQ(update(segment, state, 42, point(-1, 0, -1, 0, 5), sample), Status::Crossing);
++        EXPECT_EQ(sample.turn, 1u);
++        EXPECT_DOUBLE_EQ(sample.crossing.time, 4);
++        EXPECT_DOUBLE_EQ(sample.crossing.position(2), 0);
++        ASSERT_EQ(update(segment, state, 42, point(1, 0, 1, 0, 7), sample), Status::Crossing);
++        EXPECT_EQ(sample.turn, 2u);
++        EXPECT_DOUBLE_EQ(sample.crossing.time, 6);
++    }
++}
++
++TEST_F(CyclotronProbeTest, RejectedCrossingCanBeRetriedWithoutLosingArmedHistory) {
++    const Segment segment{Vector(0, 0, -1), Vector(0, 0, 1)};
++    State state;
++    Sample sample;
++    ASSERT_EQ(update(segment, state, 42, point(-1, 0, 1, 0, 1), sample), Status::Initialized);
++    auto bad        = point(1, 0, 1, 0, 3);
++    bad.momentum(1) = std::numeric_limits<double>::infinity();
++    EXPECT_EQ(update(segment, state, 42, bad, sample), Status::InvalidInput);
++    EXPECT_EQ(update(segment, state, 42, point(1, 0, 1, 0, 0), sample), Status::DecreasingTime);
++    EXPECT_EQ(state.passages, 0);
++    EXPECT_DOUBLE_EQ(state.forward.previous.time, 1);
++    EXPECT_DOUBLE_EQ(state.reverse.previous.time, 1);
++    ASSERT_EQ(update(segment, state, 42, point(1, 0, 1, 0, 3), sample), Status::Crossing);
++    EXPECT_EQ(sample.turn, 1u);
++    EXPECT_DOUBLE_EQ(sample.crossing.time, 2);
++    EXPECT_DOUBLE_EQ(sample.crossing.position(0), 0);
++}
++
+ TEST_F(CyclotronProbeTest, ConfigurationValidationAndLegacyMapping) {
+     ProbeRep probe("mapping");
+     probe.setDimensions(.1, .2, .3, .4);
+diff --git a/unit_tests/PartBunch/TestMultiContainerPartBunch.cpp b/unit_tests/PartBunch/TestMultiContainerPartBunch.cpp
+index 207f1dd58..db6346f12 100644
+--- a/unit_tests/PartBunch/TestMultiContainerPartBunch.cpp
++++ b/unit_tests/PartBunch/TestMultiContainerPartBunch.cpp
+@@ -277,11 +277,16 @@ namespace {
+         createParticlesInContainer(0, n0, 0.1, 0.5);
+         createParticlesInContainer(1, n1, 0.2, 0.6);
+ 
+-        EXPECT_EQ(bunch->getTotalNumAllContainers(), n0 + n1);
++        const size_t globalCount = (n0 + n1) * static_cast<size_t>(ippl::Comm->size());
++        EXPECT_EQ(bunch->getTotalNumAllContainers(), globalCount);
+     }
+ 
+     TEST_F(MultiContainerPartBunchTest, SpaceChargeFactoryConstructsConfiguredCartesianAlgorithm) {
+         using namespace opalx::spacecharge;
++        // Reconfiguring a different solver must restore its default count exchange.
++        for (const auto& pc : bunch->getParticleContainers()) {
++            pc->getPL().setCountExchangeMode(ippl::CountExchange::Alltoall);
++        }
+         CartesianPIC3DConfig values;
+         values.backend                         = PoissonSolverType::PeriodicFFT;
+         values.grid.meshSize                   = storageConfig.meshSize;
+@@ -294,6 +299,9 @@ namespace {
+ 
+         auto solver = makeSpaceChargeSolver(std::move(config), *bunch, dataSink.get());
+         EXPECT_NE(solver, nullptr);
++        for (const auto& pc : bunch->getParticleContainers()) {
++            EXPECT_EQ(pc->getPL().getCountExchangeMode(), ippl::CountExchange::RMA);
++        }
+     }
+ 
+     TEST_F(MultiContainerPartBunchTest, SpaceChargeFactoryDefersFFT2D5Initialization) {
+@@ -303,6 +311,9 @@ namespace {
+         auto solver = makeSpaceChargeSolver(SpaceChargeConfig(values), *bunch, nullptr);
+ 
+         ASSERT_NE(solver, nullptr);
++        for (const auto& pc : bunch->getParticleContainers()) {
++            EXPECT_EQ(pc->getPL().getCountExchangeMode(), ippl::CountExchange::Alltoall);
++        }
+         EXPECT_EQ(solver->backendSolveCount(), 0u);
+         EXPECT_EQ(solver->redistributionCount(), 0u);
+     }
+diff --git a/unit_tests/SpaceCharge/README.md b/unit_tests/SpaceCharge/README.md
+index 8867f9c1f..f4f01a762 100644
+--- a/unit_tests/SpaceCharge/README.md
++++ b/unit_tests/SpaceCharge/README.md
+@@ -55,9 +55,19 @@ OMP_NUM_THREADS=4 OMP_PROC_BIND=false ctest --test-dir build-omp -R '^(TestSpace
+ FFT2D5 supports MPI decomposition along the reference-path coordinate with
+ `PARFFTX=FALSE, PARFFTY=FALSE, PARFFTZ=TRUE`. Each rank owns complete transverse
+ planes and uses private heFFTe plans. Particle migration and field halo exchange
+-reuse the same IPPL infrastructure as OPEN; IPPL is unchanged. The small global
++reuse the same IPPL particle packing and field halo infrastructure as OPEN.
++The solver factory selects IPPL's Alltoall particle-count exchange for FFT2D5;
++other solvers retain the default RMA count exchange. IPPL must provide
++`ParticleSpatialLayout::setCountExchangeMode` and complete metadata copies before
++host consumption, independently of timer fences. The small global
+ line-density profile is reduced separately for the longitudinal derivative.
+ 
++`TestFFT2D5Parallel` checks both count modes with timer fences disabled, empty
++and uneven ranks, particle ID and momentum preservation, and more than 5,000
++updates per mode to exercise tag wrap. Run it with one, two and four MPI ranks.
++`TestMultiContainerPartBunch` checks solver-factory count-mode selection and
++restoration of the RMA default when selecting the Cartesian solver.
++
+ `TestFFT2D5Parallel` compares the distributed fields with direct discrete Coulomb
+ convolution using the cell-integrated logarithmic Green function, independently
+ of FFT execution. It checks open/closed paths, the periodic seam, slab boundaries,
+@@ -124,6 +134,19 @@ With `PIPEMODE=NONE`, the line-density timer measures only clearing disabled
+ longitudinal-field buffers. The batch path has no separate `2D5 Extract` work;
+ its field extraction is included in `2D5 Field`.
+ 
++Finer geometry timers separate `2D5 Path Transform` (reference-path copy and
++lab-to-solve transform, outside `2D5 Geometry`), `2D5 Segments` (directions,
++lengths and leaf bounds), `2D5 Hierarchy` (arc-length prefix and bounds tree),
++`2D5 Project First` (before migration), and `2D5 Project Post` (after migration;
++zero on a single rank). Both projection timers include per-container projection
++view allocation/resizing. Segments, hierarchy and projections are children of
++`2D5 Geometry`; the post-migration projection is also inside `2D5 Migration`.
++All names are registered in the same order on every rank, including empty slabs.
++The distributed direct-convolution regression checks their per-solve sample
++counts while retaining its field/particle oracles. The added completed-device
++timing boundaries introduce synchronization overhead; they do not change the
++geometry algorithm, numerical tolerances, discretization or MPI operation order.
++
+ For comparison with OPEN, `2D5 Poisson` is the backend timer; `2D5 Solve` has the
+ broader complete-space-charge scope described above. The warmup/timer regression
+ also checks that warming a second solver does not erase earlier measurements.
+@@ -163,6 +186,30 @@ convolution. Numerical tolerances are unchanged.
+ 
+ ## Native solver cleanup and stage boundaries
+ 
++### Ordered prefix and parallel bounds levels
++
++Geometry preparation stores each device-computed segment length in a reusable
++contiguous scalar buffer. It copies those lengths to a reusable host buffer,
++computes the exclusive prefix in the original increasing-index addition order,
++and copies the prefixes back. The 32768-segment PRAB path transfers 256 KiB each
++way per solve. This replaces a long serial GPU-thread loop without reassociating
++the floating-point sum. Two buffers add 16 bytes per segment (host plus device);
++there are no per-step allocations after geometry storage is sized.
++
++Independent bounds nodes run across the device in one kernel per tree level.
++All levels use the same execution-space instance, so children complete before
++their parent kernels; the existing phase fence completes the whole hierarchy
++before projection. Each node retains the original left/right min/max operation,
++including padded empty leaves and exact tie handling. All boxes and prefixes are
++rebuilt from the current transformed path each solve. MPI operations, units,
++boundary conditions and numerical tolerances are unchanged.
++
++The original exact serial-device geometry and exhaustive projection oracles are
++retained. `LargeHierarchyAndRepeatedPrefixMatchSerialDeviceExactly` additionally
++checks every geometry entry and bounds node for 32768/32769 segments, repeated
++zero-length segments and reused prefix buffers. The existing distributed field
++and migration tests cover the completed hierarchy on 1, 2 and 4 MPI ranks.
++
+ FFT2D5 now has one transverse backend: the native cell-integrated free-space
+ solver. The compile-time IPPL comparison switch and its unused parameter wiring
+ are removed. Row batching still uses the existing heFFTe executors; MPI Green
+diff --git a/unit_tests/SpaceCharge/TestFFT2D5Algorithm.cpp b/unit_tests/SpaceCharge/TestFFT2D5Algorithm.cpp
+index 85fc8ae29..500f3d3f3 100644
+--- a/unit_tests/SpaceCharge/TestFFT2D5Algorithm.cpp
++++ b/unit_tests/SpaceCharge/TestFFT2D5Algorithm.cpp
+@@ -738,6 +738,65 @@ namespace opalx::spacecharge {
+             }
+         }
+ 
++        TEST_F(FFT2D5AlgorithmTest, LargeHierarchyAndRepeatedPrefixMatchSerialDeviceExactly) {
++            // PRAB has 32768 segments; the adjacent count also checks padded leaves.
++            particles_m->createParticles(4);
++            Kokkos::deep_copy(particles_m->R.getView(), Vector(0., 0., .2));
++            Kokkos::deep_copy(particles_m->InvalidMask.getView(), false);
++            const std::array<std::uint8_t, 1> activity{1};
++            SpaceChargeStepState step;
++            step.timeStep = 1e-12;
++            SpaceChargeSolveContext context(activity, step);
++            for (size_t segments : {32768u, 32769u}) {
++                {
++                    std::ofstream path(pathFile_m);
++                    path << std::setprecision(17) << "s rx ry rz px py pz ex ey ez bx by bz ke t\n";
++                    Vector previous(0.);
++                    for (size_t i = 0; i <= segments; ++i) {
++                        const double angle = 2 * Physics::pi * i / segments;
++                        const Vector point =
++                                i > 0 && i % 101 == 0
++                                        ? previous
++                                        : Vector(.25 * std::sin(angle), 0., .25 * std::cos(angle));
++                        path << "0 " << point[0] << " " << point[1] << " " << point[2]
++                             << " 0 0 1 0 0 0 0 0 0 0 0\n";
++                        previous = point;
++                    }
++                }
++                std::array containers{particles_m.get()};
++                FFT2D5Algorithm solver(
++                        config(FFT2D5LongitudinalFieldMode::None), containers, bunchState_m);
++                solver.ensureInitialized();
++                FFT2D5Algorithm::SegmentGeometryView_t expectedGeometry("serialGeometry", segments);
++                solver.preparePathGeometryAndProjections(context);
++                FFT2D5Algorithm::SegmentGeometryView_t expectedBounds(
++                        "serialBounds", solver.getSegmentBounds().extent(0));
++                launchSerialGeometryOracle(
++                        solver.getReferencePath(), expectedGeometry, expectedBounds);
++                const auto geometry =
++                        Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), expectedGeometry);
++                const auto bounds =
++                        Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), expectedBounds);
++                for (unsigned repeat = 0; repeat < 3; ++repeat) {
++                    // The reused prefix buffer must be refilled from lengths each time.
++                    solver.preparePathGeometryAndProjections(context);
++                    const auto actualGeometry = Kokkos::create_mirror_view_and_copy(
++                            Kokkos::HostSpace(), solver.getSegmentGeometry());
++                    const auto actualBounds = Kokkos::create_mirror_view_and_copy(
++                            Kokkos::HostSpace(), solver.getSegmentBounds());
++                    for (size_t i = 0; i < segments; ++i)
++                        for (unsigned d = 0; d < 6; ++d)
++                            ASSERT_EQ(actualGeometry(i, d), geometry(i, d))
++                                    << segments << " " << repeat << " segment=" << i
++                                    << " col=" << d;
++                    for (size_t i = 1; i < bounds.extent(0); ++i)
++                        for (unsigned d = 0; d < 6; ++d)
++                            ASSERT_EQ(actualBounds(i, d), bounds(i, d))
++                                    << segments << " " << repeat << " node=" << i << " col=" << d;
++                }
++            }
++        }
++
+         TEST_F(FFT2D5AlgorithmTest, PreparedProjectionsMatchUncachedStagesAfterSourceChanges) {
+             // Nonuniform segments, a repeated vertex and a closed seam exercise geometry
+             // and first-nearest selection. Both boundary modes use this same spatial path.
+diff --git a/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp b/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp
+index 83e431a69..55c5938a8 100644
+--- a/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp
++++ b/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp
+@@ -13,6 +13,7 @@
+ #include "Physics/Physics.h"
+ #include "SpaceCharge/FFT2D5/FFT2D5Algorithm.h"
+ #include "Utilities/Options.h"
++#include "Utility/Timer.h"
+ 
+ namespace opalx::spacecharge {
+     namespace {
+@@ -92,6 +93,7 @@ namespace opalx::spacecharge {
+                         cfg.referencePathFile         = path.string();
+                         std::array containers{&pc};
+                         FFT2D5Algorithm solver(cfg, containers, state);
++                        pc.getPL().setCountExchangeMode(ippl::CountExchange::Alltoall);
+                         SpaceChargeStepState step;
+                         step.timeStep = dt;
+                         step.mpiSize  = ippl::Comm->size();
+@@ -143,7 +145,23 @@ namespace opalx::spacecharge {
+                                     << "closed=" << closed << " cic=" << cicZ
+                                     << " sparse=" << sparse << " repeat=" << repeat
+                                     << " rank=" << ippl::Comm->rank());
++                            const std::array geometryTimers{
++                                    "2D5 Path Transform", "2D5 Segments", "2D5 Hierarchy",
++                                    "2D5 Project First", "2D5 Project Post"};
++                            std::array<size_t, geometryTimers.size()> before{};
++                            for (size_t t = 0; t < geometryTimers.size(); ++t)
++                                before[t] = IpplTimings::getMeasurementCount(
++                                        IpplTimings::getTimer(geometryTimers[t]));
+                             ASSERT_NO_THROW(static_cast<void>(solver.solve({activity, step})));
++                            for (size_t t = 0; t < geometryTimers.size(); ++t) {
++                                const size_t calls =
++                                        t == geometryTimers.size() - 1 && ippl::Comm->size() == 1
++                                                ? 0 : 1;
++                                EXPECT_EQ(
++                                        IpplTimings::getMeasurementCount(
++                                                IpplTimings::getTimer(geometryTimers[t])),
++                                        before[t] + calls) << geometryTimers[t];
++                            }
+                             const auto local   = solver.getRho()->getLayout().getLocalNDIndex();
+                             const auto density = Kokkos::create_mirror_view_and_copy(
+                                     Kokkos::HostSpace(), solver.getRho()->getView());
+@@ -266,6 +284,7 @@ namespace opalx::spacecharge {
+                         cfg.referencePathFile         = path.string();
+                         std::array containers{&pc};
+                         FFT2D5Algorithm solver(cfg, containers, state);
++                        pc.getPL().setCountExchangeMode(ippl::CountExchange::Alltoall);
+                         // Initialize without full-solve halo exchange: IPPL's halo
+                         // exchange does not support one-plane local slabs. This test
+                         // fills the density directly and checks only its reduction.
+@@ -354,5 +373,98 @@ namespace opalx::spacecharge {
+             }
+         }
+ 
++        TEST_F(FFT2D5ParallelTest, MigrationCountsAndAttributesSurviveTagWrapWithoutTimerFences) {
++            struct TimerFenceRestore {
++                bool previous = Timer::enableFences;
++                ~TimerFenceRestore() { Timer::enableFences = previous; }
++            } restore;
++            Timer::enableFences = false;
++            constexpr int count = 37, iterations = 5205;
++            const int rank = ippl::Comm->rank(), ranks = ippl::Comm->size();
++            ippl::NDIndex<3> domain{8, 8, 16};
++            Mesh_t<3> mesh(domain, V(.125, .125, .0625), V(-.5, -.5, 0.));
++            FieldLayout_t<3> layout(MPI_COMM_WORLD, domain, {false, false, true}, false);
++            ::ParticleContainer<double> pc(mesh, layout);
++            pc.setBunchStateHandler(std::make_shared<BunchStateHandler>());
++            pc.setQ(q);
++            pc.setM(Physics::m_e);
++            EXPECT_EQ(pc.getPL().getCountExchangeMode(), ippl::CountExchange::RMA);
++            pc.createParticles(rank == 0 ? count : 0);
++            auto id = pc.ID.getView();
++            auto p  = pc.P.getView();
++            Kokkos::parallel_for(
++                    "migration test initialize", pc.getLocalNum(), KOKKOS_LAMBDA(int i) {
++                        id(i) = i;
++                        p(i)  = V(.001 * i, -.002 * i, .4 + 1.e-6 * i);
++                    });
++            Kokkos::deep_copy(pc.dt.getView(), dt);
++            Kokkos::deep_copy(pc.E.getView(), V(0.));
++            Kokkos::deep_copy(pc.B.getView(), V(0.));
++            Kokkos::deep_copy(pc.Phi.getView(), 0.);
++            Kokkos::deep_copy(pc.Bin.getView(), 0);
++            Kokkos::deep_copy(pc.InvalidMask.getView(), false);
++            Kokkos::deep_copy(pc.migrationPositions().getView(), V(0.));
++            for (auto mode : {ippl::CountExchange::RMA, ippl::CountExchange::Alltoall}) {
++                pc.getPL().setCountExchangeMode(mode);
++                for (int iteration = 0; iteration < iterations; ++iteration) {
++                    const int phase = iteration % 9;
++                    const int shift = iteration / 9;
++                    auto ids        = pc.ID.getView();
++                    auto positions  = pc.R.getView();
++                    Kokkos::parallel_for(
++                            "migration test ownership", pc.getLocalNum(), KOKKOS_LAMBDA(int i) {
++                                const int n     = ids(i);
++                                const int owner = n % 8 < phase ? (n + shift) % ranks : 0;
++                                positions(i)    = V(0., 0., (owner + .5) / ranks);
++                            });
++                    // No explicit producer fence: update and its metadata handoff must suffice.
++                    pc.updateLayout(layout, mesh);
++                    pc.update();
++                    size_t expected = 0;
++                    for (int n = 0; n < count; ++n) {
++                        const int owner = n % 8 < phase ? (n + shift) % ranks : 0;
++                        expected += owner == rank;
++                    }
++                    // All ranks take the same exit path if the independent count oracle fails.
++                    int bad = pc.getLocalNum() != expected, anyBad = 0;
++                    MPI_Allreduce(&bad, &anyBad, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
++                    ASSERT_EQ(anyBad, 0) << "iteration=" << iteration << " rank=" << rank;
++                    auto momentum = pc.P.getView();
++                    double local = 0., global = 0.;
++                    Kokkos::parallel_reduce(
++                            "migration test mean pz", pc.getLocalNum(),
++                            KOKKOS_LAMBDA(int i, double& sum) { sum += momentum(i)[2]; }, local);
++                    MPI_Allreduce(&local, &global, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
++                    EXPECT_NEAR(global, count * .4 + 1.e-6 * count * (count - 1) / 2., 1.e-12);
++                    if (iteration % 257 == 0 || iteration + 1 == iterations) {
++                        std::array<int, count> localIds{}, globalIds{};
++                        auto hostIds = Kokkos::create_mirror_view_and_copy(
++                                Kokkos::HostSpace(), pc.ID.getView());
++                        auto hostP = Kokkos::create_mirror_view_and_copy(
++                                Kokkos::HostSpace(), pc.P.getView());
++                        auto hostR = Kokkos::create_mirror_view_and_copy(
++                                Kokkos::HostSpace(), pc.R.getView());
++                        for (size_t i = 0; i < pc.getLocalNum(); ++i) {
++                            const int n = hostIds(i);
++                            EXPECT_GE(n, 0);
++                            EXPECT_LT(n, count);
++                            if (n < 0 || n >= count) continue;
++                            ++localIds[n];
++                            EXPECT_EQ(n % 8 < phase ? (n + shift) % ranks : 0, rank);
++                            EXPECT_DOUBLE_EQ(hostR(i)[2], (rank + .5) / ranks);
++                            EXPECT_DOUBLE_EQ(hostP(i)[0], .001 * n);
++                            EXPECT_DOUBLE_EQ(hostP(i)[1], -.002 * n);
++                            EXPECT_DOUBLE_EQ(hostP(i)[2], .4 + 1.e-6 * n);
++                        }
++                        MPI_Allreduce(
++                                localIds.data(), globalIds.data(), count, MPI_INT, MPI_SUM,
++                                MPI_COMM_WORLD);
++                        for (int occurrences : globalIds)
++                            EXPECT_EQ(occurrences, 1);
++                    }
++                }
++            }
++        }
++
+     }  // namespace
+ }  // namespace opalx::spacecharge

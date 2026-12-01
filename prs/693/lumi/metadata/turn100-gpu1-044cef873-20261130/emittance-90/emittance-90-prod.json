@@ -1,0 +1,121 @@
+{
+  "macroparticles": 131072,
+  "physical_protons": 20800000000000.0,
+  "energy_MeV": 300,
+  "emittance_m_rad": 9e-05,
+  "twiss_at_theta0": [
+    {
+      "beta": 2.6124187777514143,
+      "alpha": -0.09637995486538106,
+      "epsilon": 9e-05
+    },
+    {
+      "beta": 5.777173149317279,
+      "alpha": -0.7040533296315983,
+      "epsilon": 9e-05
+    }
+  ],
+  "source": "4D KV shell; energy-dependent zero-current periodic optics; Gaussian longitudinal position and kinetic-energy spread",
+  "longitudinal_sigma_m": 1.5,
+  "longitudinal_cut_sigma": 4,
+  "relative_energy_spread": 0.002,
+  "mesh": [
+    128,
+    128,
+    763
+  ],
+  "transverse_width_m": 0.4,
+  "dt_s": 2e-11,
+  "max_steps": 1828250,
+  "reference_period_s": 3.65649914548571e-07,
+  "reference_length_m": 71.53432229993774,
+  "path_polyline_length_m": 71.53432169776511,
+  "path_points": 32769,
+  "nominal_turns": 100.00002336973854,
+  "occupied_bunch_longitudinal_cells": 127.99450365496446,
+  "longitudinal_field": "NONE: controlled transverse KV tune benchmark",
+  "boundp_destroy": 0,
+  "statistical_tail_deletion": "disabled for fixed-count timing",
+  "sobol_seed": 20261117,
+  "normalized_KV_covariance": [
+    [
+      1.0000076285214106,
+      1.0179163676176891e-14,
+      1.736263650895851e-08,
+      -2.0434983207673142e-07
+    ],
+    [
+      1.0179163676176891e-14,
+      1.0000076285214041,
+      -6.619845091028427e-07,
+      5.90267581453874e-07
+    ],
+    [
+      1.736263650895851e-08,
+      -6.619845091028427e-07,
+      1.0000076303840673,
+      4.832823812195886e-13
+    ],
+    [
+      -2.0434983207673142e-07,
+      5.90267581453874e-07,
+      4.832823812195886e-13,
+      1.0000076303837764
+    ]
+  ],
+  "case": "space-charge",
+  "solver": "FFT2D5",
+  "station_count": 8,
+  "samples_per_particle_turn": 8,
+  "bulk_snapshot": "benchmark.h5; end-of-run snapshot",
+  "charge_scale": 1.0,
+  "self_fields_enabled": true,
+  "control_note": "Negligible charge control uses same FFT2D5 integration path; self fields scaled 1e-12",
+  "longitudinal_setting_assumption": "User-requested finite energy spread and RF confinement; approximately RF-only matched at sigma_s1.5m. Longitudinal self-fields remain disabled; not a claim of full Zhou reproduction.",
+  "probe_output": "all-particle HDF5, interpolated crossings at 8 radial stations",
+  "longitudinal_resolution_note": "127.9945 cells over nominal 12m: nearest full-ring integer grid to 128 bunch cells",
+  "organized_case": "production",
+  "original_case": "space-charge",
+  "study": "rf-60kv-0p6MeV-20261127",
+  "relative_energy_spread_definition": "rms kinetic-energy spread divided by mean kinetic energy",
+  "rms_kinetic_energy_spread_MeV": 0.6,
+  "relative_momentum_spread_rms": 0.0011378345618124738,
+  "energy_spread_cut_sigma": 4,
+  "energy_seed": 20261127,
+  "energy_permutation_seed": 20261128,
+  "particle_file_sha256": "6b23e473c55e3301707dfca7db2795ae05837892b30509f6aebb1df67674ef49",
+  "rf": {
+    "gap_count": 2,
+    "voltage_per_gap_V": 60000,
+    "total_voltage_per_turn_V": 120000,
+    "frequency_Hz": 2734856.3451441447,
+    "harmonic": 1,
+    "synchronous_phase_rad": 0,
+    "gap_length_m": 0.05,
+    "field_amplitude_MV_per_m": 1.2,
+    "azimuths_deg": [
+      25,
+      205
+    ],
+    "phase_offsets_rad": [
+      -0.4367393864502058,
+      -3.578332123606322
+    ],
+    "model": "VARIABLE_RF_CAVITY; locally validated hard-edge prototype",
+    "local_calibration": {
+      "T0_s": 3.6564991860561274e-07,
+      "RF_Hz": 2734856.3451441447,
+      "gap_center_times_s": [
+        2.541604509497855e-08,
+        2.0824100926092643e-07
+      ],
+      "analytic_T0_s": 3.656499145485678e-07,
+      "relative_T_difference": 1.109543523725165e-08,
+      "max_reference_E_error_MeV": 1.6156553783730487e-07,
+      "method": "Zero-RF native reference particle; difference of successive station0 crossings; first gap center arrival times"
+    }
+  },
+  "magnetic_MAX_Y_POWER": 5,
+  "rf_diagnostic_station_count": 2,
+  "smoke_purpose": null
+}

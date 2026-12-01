@@ -1,0 +1,169 @@
+{
+  "status": "PASS",
+  "job": "24159204",
+  "phases": [
+    {
+      "name": "clean-baseline-1",
+      "which": "baseline",
+      "steps": 512,
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/emittance-50/outputs/clean-baseline-1-24159204",
+      "command": [
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/bin/baseline",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "wall_s": 17.65420930297114,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "clean-candidate-1",
+      "which": "candidate",
+      "steps": 512,
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/emittance-50/outputs/clean-candidate-1-24159204",
+      "command": [
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/bin/candidate",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "wall_s": 16.203781200107187,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "clean-candidate-2",
+      "which": "candidate",
+      "steps": 512,
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/emittance-50/outputs/clean-candidate-2-24159204",
+      "command": [
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/bin/candidate",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "wall_s": 16.25318549084477,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "clean-baseline-2",
+      "which": "baseline",
+      "steps": 512,
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/emittance-50/outputs/clean-baseline-2-24159204",
+      "command": [
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/bin/baseline",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "wall_s": 17.40521703287959,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "trace-candidate",
+      "which": "candidate",
+      "steps": 512,
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/emittance-50/outputs/trace-candidate-24159204",
+      "command": [
+        "/opt/rocm-6.3.4/bin/rocprofv3",
+        "--runtime-trace",
+        "--kokkos-trace",
+        "--stats",
+        "--output-format",
+        "csv",
+        "--output-directory",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/emittance-50/outputs/trace-candidate-24159204/hardware",
+        "--",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/bin/candidate",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "wall_s": 28.43485255492851,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "counter-baseline",
+      "which": "baseline",
+      "steps": 128,
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/emittance-50/outputs/counter-baseline-24159204",
+      "command": [
+        "/opt/rocm-6.3.4/bin/rocprofv3",
+        "--kokkos-trace",
+        "--pmc",
+        "OccupancyPercent",
+        "FetchSize",
+        "WriteSize",
+        "--kernel-include-regex",
+        "Enge|ScalingFFAMagnet|ParallelTracker::forEachElementInBunchFrame|transformBunchTo|rotateBunchTo",
+        "--kernel-iteration-range",
+        "5-10",
+        "--output-format",
+        "csv",
+        "--output-directory",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/emittance-50/outputs/counter-baseline-24159204/hardware",
+        "--",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/bin/baseline",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "wall_s": 16.85886034904979,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "counter-candidate",
+      "which": "candidate",
+      "steps": 128,
+      "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/emittance-50/outputs/counter-candidate-24159204",
+      "command": [
+        "/opt/rocm-6.3.4/bin/rocprofv3",
+        "--kokkos-trace",
+        "--pmc",
+        "OccupancyPercent",
+        "FetchSize",
+        "WriteSize",
+        "--kernel-include-regex",
+        "Enge|ScalingFFAMagnet|ParallelTracker::forEachElementInBunchFrame|transformBunchTo|rotateBunchTo",
+        "--kernel-iteration-range",
+        "5-10",
+        "--output-format",
+        "csv",
+        "--output-directory",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/emittance-50/outputs/counter-candidate-24159204/hardware",
+        "--",
+        "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/enge-workspace-044cef873-20261130/bin/candidate",
+        "--info",
+        "1",
+        "--2D5BatchSize",
+        "128",
+        "benchmark.in"
+      ],
+      "wall_s": 16.65302891493775,
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ],
+  "steps": 512,
+  "counter_steps": 128,
+  "macroparticles": 131072,
+  "profiling_timers": false,
+  "workload_wall_s": 129.50621234695427
+}

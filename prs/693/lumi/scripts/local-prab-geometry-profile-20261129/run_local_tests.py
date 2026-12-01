@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Run existing physics tests on the intended MPI matrix; retain commands/logs."""
+from pathlib import Path
+import os,subprocess,time,json,re,hashlib,signal
+import pandas as pd
+
+ROOT=Path('/Users/adelmann/git/opalx');OUT=Path(__file__).resolve().parent
+SINGLE=['TestFFT2D5Algorithm','TestFFT2D5Numerics','TestFFT2D5Parallel']
+MULTI=['TestFFT2D5Parallel']
+
+
+def main():
+    env=os.environ.copy();env.update(OMP_NUM_THREADS='1',OMP_PROC_BIND='false',OPENBLAS_NUM_THREADS='1',VECLIB_MAXIMUM_THREADS='1')
+    rows=[]
+    for ranks,targets in [(1,SINGLE),(2,MULTI),(4,MULTI)]:
+        for target in targets:
+            folder=OUT/'tests'/('%s-n%s'%(target,ranks));folder.mkdir(parents=True,exist_ok=True)
+            binary=ROOT/'build_openmp/bin'/target
+            command=['/opt/homebrew/bin/mpiexec','--host','localhost:4','--map-by','slot','--bind-to','none','-n',str(ranks),str(binary)]
+            start=time.monotonic();timeout=False
+            print('RUN %s ranks=%s'%(target,ranks),flush=True)
+            with(folder/'run.log').open('w')as log:
+                process=subprocess.Popen(command,cwd=folder,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+                try:code=process.wait(timeout=600)
+                except subprocess.TimeoutExpired:
+                    timeout=True;os.killpg(process.pid,signal.SIGTERM)
+                    try:process.wait(timeout=10)
+                    except subprocess.TimeoutExpired:os.killpg(process.pid,signal.SIGKILL);process.wait()
+                    code=-1
+            text=(folder/'run.log').read_text();counts=[int(n)for n in re.findall(r'\[=+\]\s+(\d+) tests? from .*? ran\.',text)]
+            row=dict(test=target,ranks=ranks,exit_code=code,status='PASS'if code==0 and counts else'FAIL',
+                tests_per_rank=max(counts)if counts else 0,completed_rank_summaries=len(counts),timeout=timeout,
+                wall_s=time.monotonic()-start,command=command,log=str(folder/'run.log'),binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest())
+            rows.append(row);print(json.dumps(row),flush=True)
+            (OUT/'local-test-results.json').write_text(json.dumps(dict(status='RUNNING',results=rows),indent=2)+'\n')
+            pd.DataFrame(rows).drop(columns=['command']).to_csv(OUT/'local-test-results.csv',index=False)
+    status='PASS'if all(r['status']=='PASS'for r in rows)else'FAIL'
+    (OUT/'local-test-results.json').write_text(json.dumps(dict(status=status,results=rows),indent=2)+'\n')
+    raise SystemExit(0 if status=='PASS'else 1)
+
+
+if __name__=='__main__':main()

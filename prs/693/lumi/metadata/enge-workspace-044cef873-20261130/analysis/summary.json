@@ -1,0 +1,182 @@
+{
+  "status": "PASS",
+  "job": "24159204",
+  "workload_wall_s": 129.50621234695427,
+  "request": {
+    "inputs": {
+      "lattice.in": "bd6c011b59e88426f78337f3a64f574f310aa1a797de926ea89b2a27b852ecc1",
+      "emittance-50-particles.dat": "a322ef3d277c97bedbad1d8f689bca17addddc4857cc6bbbac025dec71fc9c82",
+      "emittance-50/reference-path.dat": "8646df11e0469cfd386dfcac72ace7f5758f9a21595d4d5feb969aeea13f8a2a",
+      "emittance-50/profile.in": "e8da773b08ffc4064ad64adfeac3310e4990926c8eaeef4b9555b8caac0f2f0f",
+      "emittance-50/profile.json": "7c14d236ef7ce476c7d38cec6b571b6d85d0f6b482cb4320c451e0b45cc2dfd1"
+    },
+    "parent_binary_sha256": "127a5171566a519dffd6addbdcd6999e911d981b2a5f7e05967a299234568569",
+    "binaries": {
+      "baseline": "127a5171566a519dffd6addbdcd6999e911d981b2a5f7e05967a299234568569",
+      "candidate": "c3643db2c4abd39ea53753968a81ee2859e99005efbfd68e25ed450e2823fb2c"
+    },
+    "source_fingerprint": "38fece9faf9df05c9574e91ee935d3f4087bf5151fa7f672d3826a67922192e9",
+    "baseline_root": "/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130",
+    "steps": 512,
+    "counter_steps": 128
+  },
+  "build": {
+    "status": "PASS",
+    "job": "24159203",
+    "tests": [
+      {
+        "test": "TestAsymmetricEnge-n1",
+        "ranks": 1,
+        "tests_per_rank": 4
+      },
+      {
+        "test": "TestAsymmetricEnge-n2",
+        "ranks": 2,
+        "tests_per_rank": 4
+      },
+      {
+        "test": "TestAsymmetricEnge-n4",
+        "ranks": 4,
+        "tests_per_rank": 4
+      },
+      {
+        "test": "TestDeviceExternalField-n1",
+        "ranks": 1,
+        "tests_per_rank": 11
+      },
+      {
+        "test": "TestEnge-n1",
+        "ranks": 1,
+        "tests_per_rank": 13
+      },
+      {
+        "test": "TestEnge-n2",
+        "ranks": 2,
+        "tests_per_rank": 13
+      },
+      {
+        "test": "TestEnge-n4",
+        "ranks": 4,
+        "tests_per_rank": 13
+      },
+      {
+        "test": "TestFFT2D5Parallel-n1",
+        "ranks": 1,
+        "tests_per_rank": 3
+      },
+      {
+        "test": "TestFFT2D5Parallel-n2",
+        "ranks": 2,
+        "tests_per_rank": 3
+      },
+      {
+        "test": "TestFFT2D5Parallel-n4",
+        "ranks": 4,
+        "tests_per_rank": 3
+      },
+      {
+        "test": "TestScalingFFAMagnet-n1",
+        "ranks": 1,
+        "tests_per_rank": 29
+      },
+      {
+        "test": "TestScalingFFAMagnet-n2",
+        "ranks": 2,
+        "tests_per_rank": 29
+      },
+      {
+        "test": "TestScalingFFAMagnet-n4",
+        "ranks": 4,
+        "tests_per_rank": 29
+      }
+    ],
+    "binary_sha256": "c3643db2c4abd39ea53753968a81ee2859e99005efbfd68e25ed450e2823fb2c",
+    "source_fingerprint": "38fece9faf9df05c9574e91ee935d3f4087bf5151fa7f672d3826a67922192e9"
+  },
+  "beam_validation": [
+    {
+      "phase": "clean-baseline-1",
+      "reference": "clean-baseline-1",
+      "steps": 512,
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 0.0,
+      "max_RMS_delta_over_spread": 0.0
+    },
+    {
+      "phase": "clean-candidate-1",
+      "reference": "clean-baseline-1",
+      "steps": 512,
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 1.425526363618701e-13,
+      "max_RMS_delta_over_spread": 1.8636130802188148e-10
+    },
+    {
+      "phase": "clean-candidate-2",
+      "reference": "clean-baseline-1",
+      "steps": 512,
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 1.5365486660812167e-13,
+      "max_RMS_delta_over_spread": 2.1173994071990739e-10
+    },
+    {
+      "phase": "clean-baseline-2",
+      "reference": "clean-baseline-1",
+      "steps": 512,
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 1.9539925233402755e-14,
+      "max_RMS_delta_over_spread": 1.9122154632225503e-10
+    },
+    {
+      "phase": "trace-candidate",
+      "reference": "clean-baseline-1",
+      "steps": 512,
+      "particles": 131072,
+      "time_s": 1.0239999999999988e-08,
+      "max_spread_relative_change": 5.1736392947532295e-14,
+      "max_RMS_delta_over_spread": 1.9603986078742605e-10
+    },
+    {
+      "phase": "counter-baseline",
+      "reference": "counter-baseline",
+      "steps": 128,
+      "particles": 131072,
+      "time_s": 2.5599999999999953e-09,
+      "max_spread_relative_change": 0.0,
+      "max_RMS_delta_over_spread": 0.0
+    },
+    {
+      "phase": "counter-candidate",
+      "reference": "counter-baseline",
+      "steps": 128,
+      "particles": 131072,
+      "time_s": 2.5599999999999953e-09,
+      "max_spread_relative_change": 7.638334409421077e-13,
+      "max_RMS_delta_over_spread": 1.5192025220360986e-10
+    }
+  ],
+  "clean_wall_summary": {
+    "baseline": {
+      "min": 17.40521703287959,
+      "median": 17.529713167925365,
+      "max": 17.65420930297114
+    },
+    "candidate": {
+      "min": 16.203781200107187,
+      "median": 16.22848334547598,
+      "max": 16.25318549084477
+    }
+  },
+  "counter_sample_note": "Selected dispatches 5\u201310 per compiled kernel, matching prior capture; these can occur before tracking warmup. Same-GPU comparisons use identical selection. Counter runtimes include replay/serialization.",
+  "trace_warmup_steps": 100,
+  "trace_window_s": 8.125440756,
+  "limitations": [
+    "Short captures cannot validate new full-turn RF/tune behavior.",
+    "Historical trace timing spans different allocations; use same-GPU paired clean timings for speedup.",
+    "Private scratch allocation does not establish register spilling; video-memory counters include cache/interface effects.",
+    "Two timings per executable characterize this short sample, not production uncertainty."
+  ]
+}
