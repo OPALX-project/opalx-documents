@@ -1,0 +1,12 @@
+import fs from 'node:fs';import crypto from 'node:crypto';
+const source='/Users/adelmann/git/rings/match-test/injector2-870kev',target='/Users/adelmann/git/rings/match-test/injector2-2mev';
+if(fs.existsSync(target))throw Error('Refusing to overwrite existing example');fs.mkdirSync(target,{recursive:true});
+const hashes=[];for(const name of fs.readdirSync(source).filter(s=>s.endsWith('.in')))hashes.push({file:`${source}/${name}`,sha256:crypto.createHash('sha256').update(fs.readFileSync(`${source}/${name}`)).digest('hex')});fs.writeFileSync('original-input-hashes.json',JSON.stringify(hashes,null,2)+'\n');
+let orbit=fs.readFileSync(`${source}/orbit.in`,'utf8').replace('870 keV','2 MeV').replace('REAL EKIN_MEV=0.87;','REAL EKIN_MEV=2;').replace('// A native low-energy COF solve found this branch; it is not a matched orbit.\n// This branch is unstable at 870 keV; MATCH must reject it.','// Seed from the native energy continuation; COF verifies the 2 MeV orbit.').replace('X=-0.08538602897941228, PX=-0.0022481098356587383, Y=0, PY=0,','X=0.15694658713309814, PX=-0.012637342780657158, Y=0, PY=0,');
+fs.writeFileSync(`${target}/orbit.in`,orbit);fs.copyFileSync(`${source}/lattice.in`,`${target}/lattice.in`);
+fs.writeFileSync(`${target}/setup.in`,'// Injector 2, 2 MeV: zero-current transverse matching.\nCALL, FILE="orbit.in";\n\nMATCHED: MATCH, ORBIT=ORBIT,\n    MODEEMITTANCES_N={2e-6, 7e-6}, OUTPUT="matched.json";\n');
+fs.writeFileSync(`${target}/cof-only.in`,'// Compute the fixed-energy closed orbit and its linear optics.\nCALL, FILE="orbit.in";\nQUIT;\n');
+fs.copyFileSync('/Users/adelmann/git/rings/match-test/injector2-5mev/cof-match.in',`${target}/cof-match.in`);
+fs.copyFileSync('/Users/adelmann/git/rings/match-test/injector2-5mev/one-turn.in',`${target}/one-turn.in`);
+let ref=fs.readFileSync(`${source}/one-turn-reference.in`,'utf8').replace('// This bypasses the rejected MATCH and must not be described as a matched bunch.','// Independent orbit-transport check; this is not a finite-emittance matched bunch.');fs.writeFileSync(`${target}/one-turn-reference.in`,ref);
+console.log(target);

@@ -1,0 +1,5 @@
+Freeze aliased TPS scalar multiplication factors
+
+Copy the scalar factor before copy-on-write detachment or coefficient updates so a reference into the same series cannot change the multiplier mid-operation.
+
+Add real and complex coefficient regressions for aliased factors, copy-on-write states and ordinary scalar multiplication.

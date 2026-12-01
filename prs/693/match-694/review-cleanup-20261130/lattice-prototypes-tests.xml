@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Darwin-clang++"
+	tests="12"
+	failures="2"
+	disabled="0"
+	skipped="0"
+	hostname="MacBook-Pro.local"
+	time="5"
+	timestamp="2026-11-30T18:50:31"
+	>
+	<testcase name="TestCyclotronMapCells" classname="TestCyclotronMapCells" time="1.21316" status="run">
+		<properties>
+			<property name="cmake_labels" value="unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from CyclotronMapCellsTest
+[ RUN      ] CyclotronMapCellsTest.CellIndicesUseTheInterpolationUpperEndpointConvention
+[       OK ] CyclotronMapCellsTest.CellIndicesUseTheInterpolationUpperEndpointConvention (0 ms)
+[ RUN      ] CyclotronMapCellsTest.GridCrossingsRecoverAccurateRkTransportWithoutChangingFieldSupport
+[       OK ] CyclotronMapCellsTest.GridCrossingsRecoverAccurateRkTransportWithoutChangingFieldSupport (130 ms)
+[ RUN      ] CyclotronMapCellsTest.SmoothCellAndBorisStepsRemainBitwiseUnchanged
+[       OK ] CyclotronMapCellsTest.SmoothCellAndBorisStepsRemainBitwiseUnchanged (0 ms)
+[ RUN      ] CyclotronMapCellsTest.FiniteDifferenceRaysResolveInternalGridCrossings
+[       OK ] CyclotronMapCellsTest.FiniteDifferenceRaysResolveInternalGridCrossings (44 ms)
+[ RUN      ] CyclotronMapCellsTest.R...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestCyclotronMapCellsMPI" classname="TestCyclotronMapCellsMPI" time="0.818027" status="run">
+		<properties>
+			<property name="cmake_labels" value="unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 6 tests from 1 test suite.
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] Global test environment set-up.
+[----------] 6 tests from CyclotronMapCellsTest
+[----------] 6 tests from CyclotronMapCellsTest
+[ RUN      ] CyclotronMapCellsTest.CellIndicesUseTheInterpolationUpperEndpointConvention
+[ RUN      ] CyclotronMapCellsTest.CellIndicesUseTheInterpolationUpperEndpointConvention
+[       OK ] CyclotronMapCellsTest.CellIndicesUseTheInterpolationUpperEndpointConvention (4 ms)
+[ RUN      ] CyclotronMapCellsTest.GridCrossingsRecoverAccurateRkTransportWithoutChangingFieldSupport
+[       OK ] CyclotronMapCellsTest.CellIndicesUseTheInterpolationUpperEndpointConvention (4 ms)
+[ RUN      ] CyclotronMapCellsTest.GridCrossingsRecoverAccurat...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestSpaceChargeTransport" classname="TestSpaceChargeTransport" time="1.70395" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 11 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 11 tests from StrangTransportTest
+[ RUN      ] StrangTransportTest.NsControlsActualHalfMapsAndPhysicalPathCoverage
+[       OK ] StrangTransportTest.NsControlsActualHalfMapsAndPhysicalPathCoverage (72 ms)
+[ RUN      ] StrangTransportTest.VaryingExternalFieldHasDistinctActualHalves
+[       OK ] StrangTransportTest.VaryingExternalFieldHasDistinctActualHalves (6 ms)
+[ RUN      ] StrangTransportTest.MidpointDensityIsTransportedAndRecomputedAcrossSlicesAndRuns
+[       OK ] StrangTransportTest.MidpointDensityIsTransportedAndRecomputedAcrossSlicesAndRuns (8 ms)
+[ RUN      ] StrangTransportTest.BothProfilesConvergeAtSecondOrderAgainstIndependentMomentOde
+STRANG profile=0 NS=1 scaled_error=6.0788787923148715e-06
+STRANG profile=0 NS=2 scaled_error=1.5194975478284907e-06
+STRANG profile=0 NS=4 scaled_error=3.798611...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestSpaceChargeTransportMPI" classname="TestSpaceChargeTransportMPI" time="1.70245" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 11 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 11 tests from StrangTransportTest
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 11 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 11 tests from StrangTransportTest
+[ RUN      ] StrangTransportTest.NsControlsActualHalfMapsAndPhysicalPathCoverage
+[ RUN      ] StrangTransportTest.NsControlsActualHalfMapsAndPhysicalPathCoverage
+[       OK ] StrangTransportTest.NsControlsActualHalfMapsAndPhysicalPathCoverage (63 ms)
+[ RUN      ] StrangTransportTest.VaryingExternalFieldHasDistinctActualHalves
+[       OK ] StrangTransportTest.NsControlsActualHalfMapsAndPhysicalPathCoverage (63 ms)
+[ RUN      ] StrangTransportTest.VaryingExternalFieldHasDistinctActualHalves
+[       OK ] StrangTransportTest.Varying...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestCanonicalModes6D" classname="TestCanonicalModes6D" time="1.2905" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 17 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 17 tests from CanonicalModes6DTest
+[ RUN      ] CanonicalModes6DTest.IndependentRotationsBothKreinSignsAndCovariance
+[       OK ] CanonicalModes6DTest.IndependentRotationsBothKreinSignsAndCovariance (0 ms)
+[ RUN      ] CanonicalModes6DTest.CoupledSymplecticSimilarityHasKnownInvariantCovariance
+[       OK ] CanonicalModes6DTest.CoupledSymplecticSimilarityHasKnownInvariantCovariance (0 ms)
+[ RUN      ] CanonicalModes6DTest.NumericalScalesCarryCanonicalFormAndExtremeCommonScale
+[       OK ] CanonicalModes6DTest.NumericalScalesCarryCanonicalFormAndExtremeCommonScale (0 ms)
+[ RUN      ] CanonicalModes6DTest.HyperbolicAndComplexQuartetInstability
+[       OK ] CanonicalModes6DTest.HyperbolicAndComplexQuartetInstability (0 ms)
+[ RUN      ] CanonicalModes6DTest.RejectsUnitCircleNonCanonicalSimilarityAndDamping
+...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestCanonicalModes6DMPI" classname="TestCanonicalModes6DMPI" time="1.5823" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 17 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 17 tests from CanonicalModes6DTest
+[==========] Running 17 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 17 tests from CanonicalModes6DTest
+[ RUN      ] CanonicalModes6DTest.IndependentRotationsBothKreinSignsAndCovariance
+[ RUN      ] CanonicalModes6DTest.IndependentRotationsBothKreinSignsAndCovariance
+[       OK ] CanonicalModes6DTest.IndependentRotationsBothKreinSignsAndCovariance (0 ms)
+[ RUN      ] CanonicalModes6DTest.CoupledSymplecticSimilarityHasKnownInvariantCovariance
+[       OK ] CanonicalModes6DTest.IndependentRotationsBothKreinSignsAndCovariance (0 ms)
+[ RUN      ] CanonicalModes6DTest.CoupledSymplecticSimilarityHasKnownInvariantCovariance
+[       OK ]...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmd" classname="TestMatchCmd" time="0.813573" status="fail">
+		<failure message="Failed"/>
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 11 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 11 tests from MatchCommandTest
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[       OK ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones (0 ms)
+[ RUN      ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults
+[       OK ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults (0 ms)
+[ RUN      ] MatchCommandTest.JsonEscapingAndFiniteNumbers
+[       OK ] MatchCommandTest.JsonEscapingAndFiniteNumbers (0 ms)
+[ RUN      ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile
+[       OK ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile (1 ms)
+[ RUN      ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking
+[       OK ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking (3 ms)
+[ RUN      ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases
+[       OK ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases (71 ms)
+[ RUN      ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs
+[       OK ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs (0 ms)
+[ RUN      ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes
+[       OK ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes (0 ms)
+[ RUN      ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating
+[       OK ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating (140 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder
+[       OK ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder (0 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges
+unit_tests/Track/TestMatchCmd.cpp:647: Failure
+Expected: snapshot.validateLattice(line) throws an exception of type OpalException.
+  Actual: it throws nothing.
+
+[  FAILED  ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges (0 ms)
+[----------] 11 tests from MatchCommandTest (221 ms total)
+
+[----------] Global test environment tear-down
+[==========] 11 tests from 1 test suite ran. (228 ms total)
+[  PASSED  ] 10 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges
+
+ 1 FAILED TEST
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdMPI" classname="TestMatchCmdMPI" time="1.84353" status="fail">
+		<failure message="Failed"/>
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 11 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 11 tests from MatchCommandTest
+[==========] Running 11 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 11 tests from MatchCommandTest
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[       OK ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones (0 ms)
+[ RUN      ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults
+[       OK ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones (0 ms)
+[ RUN      ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults
+[       OK ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults (0 ms)
+[ RUN      ] MatchCommandTest.JsonEscapingAndFiniteNumbers
+[       OK ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults (0 ms)
+[ RUN      ] MatchCommandTest.JsonEscapingAndFiniteNumbers
+[       OK ] MatchCommandTest.JsonEscapingAndFiniteNumbers (0 ms)
+[ RUN      ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile
+[       OK ] MatchCommandTest.JsonEscapingAndFiniteNumbers (0 ms)
+[ RUN      ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile
+[       OK ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile (1 ms)
+[ RUN      ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking
+[       OK ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile (2 ms)
+[ RUN      ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking
+[       OK ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking (7 ms)
+[ RUN      ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases
+[       OK ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking (7 ms)
+[ RUN      ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases
+[       OK ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases (73 ms)
+[ RUN      ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs
+[       OK ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases (73 ms)
+[ RUN      ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs
+[       OK ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs (0 ms)
+[ RUN      ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes
+[       OK ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs (0 ms)
+[ RUN      ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes
+[       OK ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes (0 ms)
+[ RUN      ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating
+[       OK ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes (0 ms)
+[ RUN      ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating
+[       OK ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating (143 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder
+[       OK ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating (143 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder
+[       OK ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder (0 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges
+[       OK ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder (0 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges
+unit_tests/Track/TestMatchCmd.cpp:647: Failure
+Expected: snapshot.validateLattice(line) throws an exception of type OpalException.
+  Actual: it throws nothing.
+
+unit_tests/Track/TestMatchCmd.cpp:647: Failure
+Expected: snapshot.validateLattice(line) throws an exception of type OpalException.
+  Actual: it throws nothing.
+
+[  FAILED  ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges (0 ms)
+[  FAILED  ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges (0 ms)
+[----------] 11 tests from MatchCommandTest (231 ms total)
+
+[----------] Global test environment tear-down
+[==========] 11 tests from 1 test suite ran. (239 ms total)
+[  PASSED  ] 10 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges
+
+ 1 FAILED TEST
+[----------] 11 tests from MatchCommandTest (231 ms total)
+
+[----------] Global test environment tear-down
+[==========] 11 tests from 1 test suite ran. (239 ms total)
+[  PASSED  ] 10 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges
+
+ 1 FAILED TEST
+--------------------------------------------------------------------------
+prterun detected that one or more processes exited with non-zero status,
+thus causing the job to be terminated. The first process to do so was:
+
+   Process name: [prterun-MacBook-Pro-47434@1,1]
+   Exit code:    1
+--------------------------------------------------------------------------
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_PreservesRetainedCofSnapshot" classname="TestMatchCmdKv_PreservesRetainedCofSnapshot" time="2.9616" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[       OK ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot (1308 ms)
+[----------] 1 test from MatchCommandTest (1308 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1315 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_PreservesRetainedCofSnapshotMPI" classname="TestMatchCmdKv_PreservesRetainedCofSnapshotMPI" time="2.50486" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[==========] Running 1 test from 1 test suite.
+Note: Google Test filter = MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[ RUN      ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[       OK ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot (1366 ms)
+[       OK ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot (1366 ms)
+[----------] 1 test from MatchCommandTest (1366 ms total)
+
+[----------] Global test en...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_FailedRerunsInvalidateResults" classname="TestMatchCmdKv_FailedRerunsInvalidateResults" time="1.66912" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[       OK ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults (1002 ms)
+[----------] 1 test from MatchCommandTest (1002 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1009 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_FailedRerunsInvalidateResultsMPI" classname="TestMatchCmdKv_FailedRerunsInvalidateResultsMPI" time="2.1988" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[ RUN      ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[       OK ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults (1052 ms)
+[       OK ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults (1053 ms)
+[----------] 1 test from MatchCommandTest (1053 ms total)
+
+[----------] Global t...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+</testsuite>

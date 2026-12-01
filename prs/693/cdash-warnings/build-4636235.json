@@ -1,0 +1,36 @@
+{
+  "data": {
+    "build": {
+      "id": "4636235",
+      "name": "master-gpu-cuda-gh200-Debug-1-rank",
+      "sourceDirectory": "/capstor/scratch/cscs/biddisco/gitlab-runner/f7t/0/694321096757981",
+      "compilerName": "",
+      "compilerVersion": "",
+      "buildWarningsCount": 2,
+      "buildWarnings": {
+        "edges": [
+          {
+            "node": {
+              "id": "28876956",
+              "sourceFile": "unit_tests/SpaceCharge/TestFFT2D5Numerics.cpp",
+              "sourceLine": 629,
+              "stdOutput": "[3163/3330] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestParticleBinTraversal.dir/TestParticleBinTraversal.cpp.o\n[3164/3330] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalDrift.dir/TestOpalDrift.cpp.o\n[3165/3330] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalEnge.dir/TestOpalEnge.cpp.o\n[3166/3330] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestCartesianDomainLoadBalancing.dir/TestCartesianDomainLoadBalancing.cpp.o\n[3167/3330] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalMultipole.dir/TestOpalMultipole.cpp.o\n[3168/3330] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestFFT2D5Algorithm.dir/TestFFT2D5Algorithm.cpp.o\n[3169/3330] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestCartesianDomainUpdaterORB.dir/TestCartesianDomainUpdaterORB.cpp.o\n[3170/3330] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalMultipoleT.dir/TestOpalMultipoleT.cpp.o\n[3171/3330] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalBeamlinePlacement.dir/TestOpalBeamlinePlacement.cpp.o\n[3172/3330] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestFFT2D5Numerics.dir/TestFFT2D5Numerics.cpp.o\n/.../694321096757981/unit_tests/SpaceCharge/TestFFT2D5Numerics.cpp(629): warning #177-D: function \"<unnamed>::TestSolve2d5::expectPotential\" was declared but never referenced\n          static void expectPotential(\n                      ^\n\nRemark: The warnings can be suppressed with \"-diag-suppress <warning-number>\"\n\n[3173/3330] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestFFT2D5Parallel.dir/TestFFT2D5Parallel.cpp.o\n/.../694321096757981/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp: In member function 'virtual void opalx::spacecharge::_GLOBAL__N__41bfbf36_22_TestFFT2D5Parallel_cpp_14938c3a_158829::FFT2D5ParallelTest_MigrationHalosAndFieldsMatchDirectConvolution_Test::TestBody()':\n",
+              "stdError": "/.../694321096757981/unit_tests/SpaceCharge/TestFFT2D5Numerics.cpp(629): warning #177-D: function \"<unnamed>::TestSolve2d5::expectPotential\" was declared but never referenced",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876957",
+              "sourceFile": "unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp",
+              "sourceLine": 152,
+              "stdOutput": "/.../694321096757981/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp:152:19: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]\n  152 |                             for (int k = 0; k < local[2].length(); ++k)\n      |                   ^         ~~~~~~~~~\n[3174/3330] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestPoissonSolver.dir/TestPoissonSolver.cpp.o\n[3175/3330] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestCartesianPIC3DComponents.dir/TestCartesianPIC3DComponents.cpp.o\n[3176/3330] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalPolynomialTimeDependence.dir/TestOpalPolynomialTimeDependence.cpp.o\n[3177/3330] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestCartesianPIC3DAlgorithms.dir/TestCartesianPIC3DAlgorithms.cpp.o\n[3178/3330] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestCartesianPIC3DFields.dir/TestCartesianPIC3DFields.cpp.o\n[3179/3330] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestP3MShortRangeParallel.dir/TestP3MShortRangeParallel.cpp.o\n[3180/3330] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalScalingFFAMagnet.dir/TestOpalScalingFFAMagnet.cpp.o\n[3181/3330] Linking CXX shared library lib/libopalx.so",
+              "stdError": "/.../694321096757981/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp:152:19: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]",
+              "command": null
+            }
+          }
+        ]
+      }
+    }
+  }
+}

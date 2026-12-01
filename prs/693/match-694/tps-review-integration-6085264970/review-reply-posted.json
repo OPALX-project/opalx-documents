@@ -1,0 +1,73 @@
+{
+  "url": "https://api.github.com/repos/OPALX-project/OPALX/pulls/comments/4719134040",
+  "pull_request_review_id": 6087830914,
+  "id": 4719134040,
+  "node_id": "PRRC_kwDOQBpa7c8AAAABGUhFWA",
+  "diff_hunk": "@@ -0,0 +1,987 @@\n+#ifndef TPS_Tps_CC\n+#define TPS_Tps_CC 1\n+#include \"Utilities/CLRangeError.h\"\n+#include \"Utilities/DivideError.h\"\n+#include \"Utilities/FormatError.h\"\n+#include \"Utilities/LogicalError.h\"\n+// Copyright: see LICENSE\n+\n+// Template Class: Tps<class T>\n+//   Truncated power series in n variables of type T.\n+//   This file contains the template implementation only.\n+\n+#include <algorithm>\n+#include <cstring>\n+#include <functional>\n+#include <iomanip>\n+#include <iostream>\n+#include <memory>\n+#include <new>\n+#include \"tps/Algebra/Array1D.h\"\n+#include \"tps/Algebra/Matrix.h\"\n+#include \"tps/Algebra/Tps.h\"\n+#include \"tps/Algebra/TpsData.h\"\n+#include \"tps/Algebra/TpsMonomial.h\"\n+#include \"tps/Algebra/TpsSubstitution.h\"\n+#include \"tps/Algebra/VpsMap.h\"\n+\n+namespace tps {\n+\n+    // Helper functions.\n+\n+    template <class T>\n+    inline void Tps<T>::unique() {\n+        if (rep->ref > 1) {\n+            auto* copy = rep->clone();\n+            rep->ref--;\n+            rep = copy;\n+        }\n+    }\n+\n+    // Template class TpsRep<T>.\n+\n+    // Coefficients own their storage and construct/destruct each T correctly.\n+    // Reference-counted copy-on-write avoids coefficient copies on reads.\n+\n+    template <class T>\n+    class TpsRep {\n+        friend class Tps<T>;\n+\n+        // Memory management.\n+        explicit TpsRep(int size) : coefficients(size, T(0)) {}\n+        Array1D<T> coefficients;\n+        static TpsRep<T>* create(int maxOrder, int trcOrder, int variables);\n+        static TpsRep<T>* zero();\n+        static void release(TpsRep<T>*);\n+\n+        // Make a copy of the representation.\n+        TpsRep<T>* clone();\n+\n+        // Grab a new reference.\n+        TpsRep<T>* grab();\n+\n+        // Return the monomial array.\n+        T* data();\n+\n+        // The reference count.\n+        int ref;\n+\n+        // Order and size of this object.\n+        int maxOrd;\n+        int trcOrd;\n+\n+        // The length of the monomial table.\n+        int len;\n+\n+        // The data structure for bookkeeping.\n+        TpsData* help;\n+\n+        // Assignment/copy is deliberately disabled.\n+        TpsRep<T>& operator=(const TpsRep<T>&) = delete;\n+    };\n+\n+    template <class T>\n+    inline T* TpsRep<T>::data() {\n+        return coefficients.begin();\n+    }\n+\n+    template <class T>\n+    inline TpsRep<T>* TpsRep<T>::create(int maxOrder, int trcOrder, int variables) {\n+        TpsData::validateVariables(variables);\n+        if (maxOrder < 0 || maxOrder > INT_MAX - 2 || trcOrder < 0)\n+            throw ::CLRangeError(\"TpsRep::create()\", \"Invalid order.\");\n+        // Construct descriptor and size.\n+        TpsData* d = 0;\n+        int s      = 1;\n+        if (variables) {\n+            d = TpsData::getTpsData(maxOrder, variables);\n+            s = d->getSize(maxOrder);\n+        }\n+\n+        // Allocate representation and fill in data.\n+        auto owned = std::unique_ptr<TpsRep<T>>(new TpsRep<T>(s));\n+        auto* p    = owned.get();\n+        p->ref     = 1;\n+        p->maxOrd  = maxOrder;\n+        p->trcOrd  = trcOrder;\n+        p->len     = s;\n+        p->help    = d;\n+\n+        return owned.release();\n+    }\n+\n+    template <class T>\n+    inline TpsRep<T>* TpsRep<T>::zero() {\n+        // Allocate representation and fill in data.\n+        auto owned = std::unique_ptr<TpsRep<T>>(new TpsRep<T>(1));\n+        auto* p    = owned.get();\n+        p->ref     = 1;\n+        p->maxOrd  = 0;\n+        p->trcOrd  = Tps<T>::EXACT;\n+        p->len     = 1;\n+        p->help    = 0;\n+\n+        return owned.release();\n+    }\n+\n+    template <class T>\n+    inline TpsRep<T>* TpsRep<T>::clone() {\n+        // Allocate copy and copy monomial coefficients.\n+        auto owned      = std::unique_ptr<TpsRep<T>>(new TpsRep<T>(len));\n+        auto* p         = owned.get();\n+        p->coefficients = coefficients;\n+\n+        // Copy limits and descriptor.\n+        p->ref    = 1;\n+        p->maxOrd = maxOrd;\n+        p->trcOrd = trcOrd;\n+        p->len    = len;\n+        p->help   = help;\n+        return owned.release();\n+    }\n+\n+    template <class T>\n+    inline TpsRep<T>* TpsRep<T>::grab() {\n+        ++ref;\n+        return this;\n+    }\n+\n+    template <class T>\n+    inline void TpsRep<T>::release(TpsRep<T>* p) {\n+        if (--(p->ref) <= 0) delete p;\n+    }\n+\n+    // Template class Tps<T>.\n+\n+    template <class T>\n+    Tps<T>::Tps() : rep(TpsRep<T>::zero()) {}\n+\n+    template <class T>\n+    Tps<T>::Tps(int maxOrder, int nVar) : rep(TpsRep<T>::create(maxOrder, EXACT, nVar)) {}\n+\n+    template <class T>\n+    Tps<T>::Tps(const Tps<T>& rhs) : rep(rhs.rep->grab()) {}\n+\n+    template <class T>\n+    Tps<T>::Tps(const T& rhs) : Tps() {\n+        rep->data()[0] = rhs;\n+    }\n+\n+    template <class T>\n+    Tps<T>::Tps(int rhs) : Tps(T(rhs)) {}\n+\n+    template <class T>\n+    Tps<T>::~Tps() {\n+        TpsRep<T>::release(rep);\n+    }\n+\n+    template <class T>\n+    Tps<T>& Tps<T>::operator=(const Tps<T>& rhs) {\n+        if (rep != rhs.rep) {\n+            TpsRep<T>::release(rep);\n+            rep = rhs.rep->grab();\n+        }\n+\n+        return *this;\n+    }\n+\n+    template <class T>\n+    Tps<T>& Tps<T>::operator=(const T& rhs) {\n+        auto replacement       = std::unique_ptr<TpsRep<T>>(TpsRep<T>::zero());\n+        replacement->data()[0] = rhs;\n+        TpsRep<T>::release(rep);\n+        rep = replacement.release();\n+        return *this;\n+    }\n+\n+    template <class T>\n+    Tps<T> Tps<T>::filter(int minOrder, int maxOrder) const {\n+        if (minOrder < 0 || maxOrder < minOrder)\n+            throw ::CLRangeError(\"Tps::filter()\", \"Requires 0 <= lowOrder <= highOrder.\");\n+        const int storedTop = std::min(maxOrder, getMaxOrder());\n+        // The owning series releases its representation if coefficient copying throws.\n+        Tps<T> result(TpsRep<T>::create(storedTop, getTruncOrder(), getVariables()));",
+  "path": "src/tps/Algebra/Tps.hpp",
+  "commit_id": "7f4e13f18620d30761448483a409f66a5998e82b",
+  "original_commit_id": "7f4e13f18620d30761448483a409f66a5998e82b",
+  "user": {
+    "login": "aaadelmann",
+    "id": 11887267,
+    "node_id": "MDQ6VXNlcjExODg3MjY3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/11887267?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/aaadelmann",
+    "html_url": "https://github.com/aaadelmann",
+    "followers_url": "https://api.github.com/users/aaadelmann/followers",
+    "following_url": "https://api.github.com/users/aaadelmann/following{/other_user}",
+    "gists_url": "https://api.github.com/users/aaadelmann/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/aaadelmann/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/aaadelmann/subscriptions",
+    "organizations_url": "https://api.github.com/users/aaadelmann/orgs",
+    "repos_url": "https://api.github.com/users/aaadelmann/repos",
+    "events_url": "https://api.github.com/users/aaadelmann/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/aaadelmann/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "body": "Yes\u2014`filter()` now preserves the source representation's stored precision (`rep->trcOrd`). The global cap still limits active arithmetic, but restoring it no longer leaves the filtered series permanently precision-limited. The existing `MapContext` order limits are unchanged; the regression checks retained coefficients after cap restoration and subsequent arithmetic.\n\nThe fix in [2da27abd1](https://github.com/OPALX-project/OPALX/commit/2da27abd168c9f01e23ab6044e39d4dd47ffd5a3), together with the other three review fixes, is now also merged into the MATCH branch in [eabe36ea9](https://github.com/OPALX-project/OPALX/commit/eabe36ea9865d013c0e569e796b1b8d5b41eb960) (PR #699). All four original commits are retained in the merge history.\n\nLocal combined-working-tree validation: **191/191 CTest targets passed**, including all **16 multi-rank targets**, in **76.72 s** with Clang 21.1.8 Release/OpenMP. Full build and TPS Doxygen reported zero warnings; seven existing conditional GTest cases skipped and no new regression skipped. This run included the existing uncommitted MATCH field-grid changes. Those local changes were preserved and excluded from the pushed TPS integration merge. The committed TPS implementation matches the validated source snapshot.\n",
+  "created_at": "2026-11-27T12:03:09Z",
+  "updated_at": "2026-11-27T12:03:09Z",
+  "html_url": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4719134040",
+  "pull_request_url": "https://api.github.com/repos/OPALX-project/OPALX/pulls/693",
+  "_links": {
+    "self": {
+      "href": "https://api.github.com/repos/OPALX-project/OPALX/pulls/comments/4719134040"
+    },
+    "html": {
+      "href": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4719134040"
+    },
+    "pull_request": {
+      "href": "https://api.github.com/repos/OPALX-project/OPALX/pulls/693"
+    }
+  },
+  "reactions": {
+    "url": "https://api.github.com/repos/OPALX-project/OPALX/pulls/comments/4719134040/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "start_line": null,
+  "original_start_line": null,
+  "start_side": null,
+  "line": null,
+  "original_line": 203,
+  "side": "RIGHT",
+  "in_reply_to_id": 4717080958,
+  "author_association": "MEMBER",
+  "original_position": 203,
+  "position": 1,
+  "subject_type": "line",
+  "is_copilot_code_review": false,
+  "copilot_code_review_severity": null,
+  "copilot_code_review_sources": []
+}

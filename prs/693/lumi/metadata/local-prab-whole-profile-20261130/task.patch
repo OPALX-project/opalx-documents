@@ -1,0 +1,833 @@
+--- a/src/Algorithms/ParallelTracker.cpp
++++ b/src/Algorithms/ParallelTracker.cpp
+@@ -65,6 +65,7 @@
+ #include "Utilities/OpalException.h"
+ #include "Utilities/Options.h"
+ #include "Utilities/Timer.h"
++#include "Utilities/TrackingTiming.h"
+ #include "Utilities/Util.h"
+ 
+ #include "AbsBeamline/PluginElement.h"
+@@ -223,11 +224,19 @@
+  * @copybrief ParallelTracker::execute
+  */
+ void ParallelTracker::execute() {
++    using tracking_timing::Region;
++    using tracking_timing::Stage;
++    tracking_timing::initialize();
++    Region setupProfile(Stage::Setup);
+     Inform m("ParallelTracker::execute");
+     if (external_field_timing::enabled())
+         m << level1
+           << "External-field profiling enabled: completed-device stage timers with "
+              "Kokkos fences (OPALX_PROFILE_EXTERNAL_FIELDS=1)."
++          << endl;
++    if (tracking_timing::enabled())
++        m << level1
++          << "Tracking profiling enabled: completed-device scopes (OPALX_PROFILE_TRACKING=1)."
+           << endl;
+     terminalStepDt_m = 0;
+     cyclotronBunchLattice_m.reset();
+@@ -672,6 +681,8 @@
+ 
+     // Main tracking loop over step size configurations
+     m << level5 << ">>>>>>>>>>>>>>>>>> Starting Tracking Loop >>>>>>>>>>>>>>>>>>" << endl;
++    setupProfile.stop();
++    Region loopProfile(Stage::Loop);
+     bool firstSegment = true;
+     while (!stepSizes_m.reachedEnd()) {
+         step                                    = itsBunch_m->getGlobalTrackStep();
+@@ -707,6 +718,8 @@
+         std::optional<boris_step::Control> boundarySchedule;
+         double boundaryNominalStart = 0;
+         while (stepsCompletedInSegment < stepsInSegment) {
++            Region stepProfile(Stage::Step);
++            Region phaseProfile(Stage::Control);
+             if (boundaryControlled_m) {
+                 if (!boundarySchedule || boundarySchedule->done()) {
+                     const auto refR = particleContainers.front()->getRefPartR();
+@@ -817,12 +830,14 @@
+             }
+ 
+             if (boundaryControlled_m) {
++                phaseProfile.switchTo(Stage::Boundary);
+                 prepareBoundaryStep(pusher, oths, *boundarySchedule);
+             } else {
+                 // Historical OPAL evaluated the self-field at R_n and carried the gathered
+                 // per-particle field through the first half drift. Keep this as an explicit
+                 // compatibility mode; the default evaluates the field at R_{n+1/2} below.
+                 if (spaceChargeFieldUpdate_m == SpaceChargeFieldUpdate::PRESTEP) {
++                    phaseProfile.switchTo(Stage::SpaceCharge);
+                     resetFields();
+                     m << level4 << "E and B fields reset before the first half drift at step "
+                       << step << "." << endl;
+@@ -832,10 +847,12 @@
+                 }
+ 
+                 // First half of the time integration
++                phaseProfile.switchTo(Stage::Transport1);
+                 timeIntegration1(pusher);
+                 m << level4 << "timeIntegration1 done at step " << step << "." << endl;
+ 
+                 if (spaceChargeFieldUpdate_m == SpaceChargeFieldUpdate::MIDPOINT) {
++                    phaseProfile.switchTo(Stage::SpaceCharge);
+                     resetFields();
+                     m << level4 << "E and B fields reset at step " << step << "." << endl;
+                     computeSpaceChargeFields();
+@@ -843,6 +860,7 @@
+                       << "." << endl;
+                 }
+ 
++                phaseProfile.switchTo(Stage::Control);
+                 // Emit particles in the reference frame with their own fractional timesteps.
+                 // They experience external fields in their creation step.
+                 emitFromEmissionSources(itsBunch_m->getT(), itsBunch_m->getdT());
+@@ -850,10 +868,12 @@
+                   << endl;
+ 
+                 // External field computation
++                phaseProfile.switchTo(Stage::External);
+                 computeExternalFields(oths);
+                 m << level4 << "External field computation done at step " << step << "." << endl;
+             }
+ 
++            phaseProfile.switchTo(Stage::Spin);
+             // First half of the Thomas-BMT spin rotation (momentum before the kick);
+             // timeIntegration2 does the second half after the kick.
+             // No-op for containers that have not registered the Pol attribute.
+@@ -861,6 +881,7 @@
+             m << level5 << "Spin T-BMT update done at step " << step << "." << endl;
+ 
+             // Second half of the time integration
++            phaseProfile.switchTo(Stage::Transport2);
+             try {
+                 timeIntegration2(pusher);
+             } catch (const OpalException&) {
+@@ -872,6 +893,7 @@
+             }
+             m << level4 << "timeIntegration2 done at step " << step << "." << endl;
+ 
++            phaseProfile.switchTo(Stage::Processes);
+             // Apply global processes (e.g. decay) and mark afftected particles for deletion
+             const size_t nProcessMarked = applyGlobalProcesses(itsBunch_m->getdT());
+             m << level5 << "Applied global processes at step " << step << "." << endl;
+@@ -882,6 +904,7 @@
+                 deleteInvalidParticles(false, m, "global processes");
+             }
+ 
++            phaseProfile.switchTo(Stage::Control);
+             // Small sanity check
+             if (itsBunch_m->getTotalNumAllContainers() == 0) {
+                 m << level5 << "WARNING: No particles in the bunch at step " << step << " on rank "
+@@ -898,6 +921,7 @@
+             m << level5 << "Incremented bunch time to " << Util::getTimeString(itsBunch_m->getT())
+               << "." << endl;
+ 
++            phaseProfile.switchTo(Stage::Reference);
+             // Update reference particle
+             if (itsBunch_m->getT() > 0.0) {
+                 updateReference(pusher);
+@@ -914,6 +938,7 @@
+                   << "." << endl;
+             }
+ 
++            phaseProfile.switchTo(Stage::Apertures);
+             // Enforce the transverse aperture of every nearby element (collective call).
+             size_t nStepMarked = applyElementApertures(oths);
+             if (nStepMarked > 0) {
+@@ -921,6 +946,7 @@
+                   << " particles outside a transverse aperture for deletion." << endl;
+             }
+ 
++            phaseProfile.switchTo(Stage::Losses);
+             bool const psDump = Options::psDumpFreq > 0
+                                 && ((itsBunch_m->getGlobalTrackStep() % Options::psDumpFreq) + 1
+                                     == Options::psDumpFreq);
+@@ -960,6 +986,7 @@
+ 
+             // if (hasEndOfLineReached(globalBoundingBox)) break;
+ 
++            phaseProfile.switchTo(Stage::Probes);
+             // Observe after acceptance and loss processing. These endpoint
+             // records cannot feed back into fields, the pusher or its schedule.
+             if (passiveProbes)
+@@ -980,13 +1007,16 @@
+                                 particleContainers[i]->getRefPartP());
+                     }
+ 
++            phaseProfile.switchTo(Stage::ProbeSave);
+             // Bound buffered probe data and retain accepted crossings on disk
+             // even if a later step aborts. Every rank reaches this common cadence.
+             if (probeRecorder && itsBunch_m->getGlobalTrackStep() % 100 == 0) probeRecorder->save();
+ 
++            phaseProfile.switchTo(Stage::Output);
+             // Dump phase space and statistics at configured intervals
+             dumpStats(step, psDump, statDump, stepMoments);
+ 
++            phaseProfile.switchTo(Stage::EndStep);
+             if (Options::printRankDistrFreq > 0
+                 && (itsBunch_m->getGlobalTrackStep() % Options::printRankDistrFreq) + 1
+                            == Options::printRankDistrFreq) {
+@@ -1074,6 +1104,10 @@
+         ++segmentIndex;
+         stepsCompletedInSegment = 0;
+     }
++    loopProfile.stop();
++    Region finalProfile(Stage::Final);
++    if (tracking_timing::enabled() && ippl::Comm->rank() == 0)
++        tracking_timing::printBatchCounts(std::cout);
+     if (kineticEnergyStop_m > 0 && !energyTargetReached_m)
+         throw OpalException(
+                 "ParallelTracker::execute",
+@@ -1557,6 +1591,7 @@
+         return;
+     }
+ 
++    tracking_timing::Region prepareProfile(tracking_timing::Stage::SCPrepare);
+     const auto frames   = makeSpaceChargeFrameTransforms();
+     const auto emission = spaceChargeEmissionProgress();
+ 
+@@ -1577,6 +1612,7 @@
+             ippl::Comm->size(),
+             frames};
+     SpaceChargeSolveContext context(spaceChargeContainerActivity_m, std::move(stepState));
++    prepareProfile.stop();
+     spaceChargeSolver_m->solve(context);
+     m << level3 << "Compute space-charge fields done." << endl;
+ }
+@@ -1677,6 +1713,8 @@
+             continue;
+         }
+ 
++        tracking_timing::Region apertureQuery(
++                tracking_timing::Stage::ApertureQuery, tracking_timing::inApertures);
+         // Bunch bounds for this container; an empty container queries the path length itself.
+         // The spatial candidate search reads them only to select cyclotron sectors.
+         Vector_t<double, 3> rmin(0.0), rmax(0.0);
+@@ -1754,6 +1792,7 @@
+                         : std::vector<std::shared_ptr<ElementBase>>(
+                                   elements.begin(), elements.end());
+         orderTimer.stop();
++        apertureQuery.stop();
+         for (const auto& element : ordered) {
+             Region setupTimer(Stage::FrameSetup);
+             CoordinateSystemTrafo refToLocalCSTrafo =
+@@ -1765,16 +1804,22 @@
+ 
+             {
+                 const Region timer(Stage::ToLocal);
++                const tracking_timing::Region apertureFrame(
++                        tracking_timing::Stage::ApertureFrames, tracking_timing::inApertures);
+                 pc->transformBunch(refToLocalCSTrafo);
+             }
+ 
+             {
+                 const Region timer(Stage::ElementApply);
++                const tracking_timing::Region apertureMark(
++                        tracking_timing::Stage::ApertureMark, tracking_timing::inApertures);
+                 func(element, pc);
+             }
+ 
+             {
+                 const Region timer(Stage::ToBunch);
++                const tracking_timing::Region apertureFrame(
++                        tracking_timing::Stage::ApertureFrames, tracking_timing::inApertures);
+                 pc->transformBunch(localToRefCSTrafo);
+             }
+         }
+@@ -1788,6 +1833,7 @@
+         const std::vector<std::shared_ptr<OrbitThreader>>& oths) {
+     // The restricted sector/gap path checks its own field support during stepping.
+     if (hasCyclotronGaps()) return 0;
++    const tracking_timing::ApertureContext apertureContext;
+     size_t localMarked = 0;
+     forEachElementInBunchFrame(
+             oths, [&localMarked](
+@@ -2372,8 +2418,12 @@
+  */
+ void ParallelTracker::updateReference(const BorisPusher& pusher) {
+     Inform m("ParallelTracker::updateReference");
+-    updateReferenceParticles(pusher);
+-    updateRefToLabCSTrafo();
++    tracking_timing::timed(tracking_timing::Stage::RefAdvance, [&] {
++        updateReferenceParticles(pusher);
++    });
++    tracking_timing::timed(tracking_timing::Stage::RefFrame, [&] {
++        updateRefToLabCSTrafo();
++    });
+     m << level5 << "Updated reference particles." << endl;
+ }
+ 
+@@ -2620,7 +2670,9 @@
+     }
+ 
+     // One request per container covers the step log and every output due now.
++    tracking_timing::Region outputProfile(tracking_timing::Stage::OutputMoments);
+     const auto moments = momentsOfContainers(psDump, statDump, printStepInfo, computed);
++    outputProfile.switchTo(tracking_timing::Stage::OutputLog);
+ 
+     bool anyLogged         = false;
+     const auto& containers = itsBunch_m->getParticleContainers();
+@@ -2651,6 +2703,7 @@
+         anyLogged = true;
+     }
+ 
++    outputProfile.stop();
+     if (anyLogged || statDump) {
+         writePhaseSpace(step, psDump, statDump, moments);
+     }
+@@ -2692,7 +2745,9 @@
+ 
+     const size_t nContainers = itsBunch_m->getNumParticleContainers();
+     std::vector<std::array<Vector_t<double, 3>, 2>> fdByContainer(nContainers);
++    tracking_timing::Region outputProfile(tracking_timing::Stage::OutputMoments);
+     const auto moments = momentsOfContainers(psDump, statDump, false, computed);
++    outputProfile.switchTo(tracking_timing::Stage::OutputFields);
+ 
+     if (psDump || statDump) {
+         for (size_t i = 0; i < nContainers; ++i) {
+@@ -2714,6 +2769,7 @@
+         }
+     }
+ 
++    outputProfile.switchTo(tracking_timing::Stage::OutputWrite);
+     if (statDump) {
+         const int reportedBinCount =
+                 spaceChargeSolver_m == nullptr ? 1 : spaceChargeSolver_m->reportedBinCount();
+--- a/src/Algorithms/CyclotronProbeRecorder.cpp
++++ b/src/Algorithms/CyclotronProbeRecorder.cpp
+@@ -13,6 +13,7 @@
+ #include "PartBunch/ParticleContainer.hpp"
+ #include "Structure/LossDataSink.h"
+ #include "Utilities/Options.h"
++#include "Utilities/TrackingTiming.h"
+ 
+ namespace {
+     void validateGeometry(const CyclotronProbeRecorder::Config& config) {
+@@ -133,7 +134,9 @@
+         const auto states  = pc->probeHistory(j).getView();
+         const auto hits    = hits_m;
+         const auto count   = count_m;
++        tracking_timing::Region profile(tracking_timing::Stage::ProbeReset);
+         Kokkos::deep_copy(count, std::size_t(0));
++        profile.switchTo(tracking_timing::Stage::ProbeKernel);
+         int invalid = 0;
+         Kokkos::parallel_reduce(
+                 "PROBE accepted endpoints", pc->getLocalNum(),
+@@ -156,12 +159,15 @@
+                         ++errors;
+                 },
+                 invalid);
++        profile.switchTo(tracking_timing::Stage::ProbeValidate);
+         MPI_Allreduce(MPI_IN_PLACE, &invalid, 1, MPI_INT, MPI_MAX, ippl::Comm->getCommunicator());
+         if (invalid)
+             throw std::runtime_error("PROBE encountered invalid or decreasing-time endpoint");
++        profile.switchTo(tracking_timing::Stage::ProbeCopy);
+         const auto n    = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), count)();
+         const auto host = Kokkos::create_mirror_view_and_copy(
+                 Kokkos::HostSpace(), Kokkos::subview(hits, std::make_pair(std::size_t(0), n)));
++        profile.switchTo(tracking_timing::Stage::ProbeRecords);
+         for (std::size_t i = 0; i < n; ++i) {
+             const auto& hit = host(i);
+             const auto& e   = hit.sample.crossing;
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Poisson.cpp
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Poisson.cpp
+@@ -31,6 +31,7 @@
+ 
+ FFT2D5Poisson::FFT2D5Poisson() {
+     opalx::spacecharge::fft2d5_detail::registerTimers();
++    tracking_timing::initialize();
+     params_m.add("use_heffte_defaults", false);
+     params_m.add("use_pencils", true);
+     params_m.add("use_gpu_aware", true);
+@@ -57,6 +58,7 @@
+     const auto ny2     = ny * 2;
+     if (nx2_ != nx2 || ny2_ != ny2 || dr_[X] != dr[X] || dr_[Y] != dr[Y]) {
+         opalx::spacecharge::fft2d5_detail::timed("2D5 Plan", [&] {
++            const tracking_timing::Region profile(tracking_timing::Stage::PlanInitial);
+             const bool resizeFields = nx2_ != 0 && (nx2_ != nx2 || ny2_ != ny2);
+             nx2_                    = nx2;
+             ny2_                    = ny2;
+@@ -225,8 +227,10 @@
+         const ScalarField3_t& density, VectorField3_t& electric, std::span<const size_t> occupied,
+         int batchSize, double coupling, ScalarField3_t* potential) {
+     const int capacity = validateBatchGeometry(density, occupied, batchSize);
++    tracking_timing::Region resetProfile(tracking_timing::Stage::PoissonBatchReset);
+     Kokkos::deep_copy(electric.getView(), Vector3_t(0.));
+     if (potential) Kokkos::deep_copy(potential->getView(), 0.);
++    resetProfile.stop();
+     if (occupied.empty()) return;
+     prepareBatchBuffers(capacity);
+     copyOccupiedSlices(occupied);
+@@ -272,6 +276,7 @@
+     if (batchReal_m.extent(0) == 0 || batchNx_m != nx2_ || batchNy_m != ny2_
+         || batchCapacity_m != capacity) {
+         opalx::spacecharge::fft2d5_detail::timed("2D5 Plan", [&] {
++            const tracking_timing::Region profile(tracking_timing::Stage::PlanBuffers);
+             const heffte::box3d<long long> inbox(
+                     {0, 0, 0},
+                     {static_cast<long long>(nx2_ - 1), static_cast<long long>(ny2_ - 1), 0});
+@@ -301,6 +306,7 @@
+ }
+ 
+ void FFT2D5Poisson::copyOccupiedSlices(std::span<const size_t> occupied) {
++    const tracking_timing::Region profile(tracking_timing::Stage::PoissonSlices);
+     if (batchSlices_m.extent(0) < occupied.size())
+         batchSlices_m = decltype(batchSlices_m)("FFT2D5BatchSlices", occupied.size());
+     auto hostSlices = Kokkos::create_mirror_view(batchSlices_m);
+@@ -334,6 +340,7 @@
+             localGreenReady_m = true;
+         });
+     } else if (!localMPI) {
++        const tracking_timing::Region profile(tracking_timing::Stage::PoissonGreen);
+         const auto originalGreen = greensFnTr_m.getView();
+         const auto ng            = greensFnTr_m.getNghost();
+         Kokkos::parallel_for(
+@@ -345,8 +352,12 @@
+ void FFT2D5Poisson::prepareRowExecutors(int count) {
+     const auto nx2 = nx2_, ny2 = ny2_;
+     const size_t ncx = nx2 / 2 + 1;
++    tracking_timing::recordBatch(count, batchXRows_m.contains(count));
+     if (!batchXRows_m.contains(count)) {
+         opalx::spacecharge::fft2d5_detail::timed("2D5 Plan", [&] {
++            const tracking_timing::Region profile(
++                    count == batchCapacity_m ? tracking_timing::Stage::PlanFull
++                                             : tracking_timing::Stage::PlanTail);
+             // Keep only the full batch and the current final remainder: changing
+             // occupied counts must not accumulate backend workspaces over tracking.
+             for (auto it = batchXRows_m.begin(); it != batchXRows_m.end();) {
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Poisson.h
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Poisson.h
+@@ -30,6 +30,7 @@
+ 
+ // clang-format off
+ #include "Ippl.h"
++#include "Utilities/TrackingTiming.h"
+ #include "FFT/FFT.h"
+ #include <span>
+ #include <map>
+@@ -44,13 +45,13 @@
+      * IPPL prints timers with collectives; rank-dependent registration can deadlock printing. */
+     inline void registerTimers() {
+         for (const char* name :
+-             {"2D5 Initialize",  "2D5 Warmup",   "2D5 Plan",     "2D5 Green Init",
+-              "2D5 First Solve", "2D5 Solve",    "2D5 Geometry", "2D5 Migration",
+-              "2D5 Scatter",     "2D5 Rho Halo", "2D5 Poisson",  "2D5 Line density",
+-              "2D5 E Halo",      "2D5 Gather",   "2D5 Pack",     "2D5 FFT Rho",
+-              "2D5 Convolution", "2D5 FFT Back", "2D5 Extract",  "2D5 Field",
+-              "2D5 Path Transform", "2D5 Segments", "2D5 Hierarchy",
+-              "2D5 Project First", "2D5 Project Post"})
++             {"2D5 Initialize",     "2D5 Warmup",   "2D5 Plan",      "2D5 Green Init",
++              "2D5 First Solve",    "2D5 Solve",    "2D5 Geometry",  "2D5 Migration",
++              "2D5 Scatter",        "2D5 Rho Halo", "2D5 Poisson",   "2D5 Line density",
++              "2D5 E Halo",         "2D5 Gather",   "2D5 Pack",      "2D5 FFT Rho",
++              "2D5 Convolution",    "2D5 FFT Back", "2D5 Extract",   "2D5 Field",
++              "2D5 Path Transform", "2D5 Segments", "2D5 Hierarchy", "2D5 Project First",
++              "2D5 Project Post"})
+             IpplTimings::getTimer(name);
+     }
+ 
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.hpp
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.hpp
+@@ -610,21 +610,28 @@
+             const auto nGhost    = fieldStorage_m->electricField().getNghost();
+             const auto numSlices = fieldStorage_m->layout().getLocalNDIndex()[2].length();
+             fieldStorage_m->resetBackendSolves();
++            tracking_timing::Region profile(tracking_timing::Stage::PoissonReset);
+             Kokkos::deep_copy(e3d, Vector3D_t(0.));
++            profile.switchTo(tracking_timing::Stage::PoissonFlags);
+             Kokkos::View<int*> occupiedSlices("FFT2D5OccupiedSlices", numSlices);
+             Kokkos::deep_copy(occupiedSlices, 0);
++            profile.switchTo(tracking_timing::Stage::PoissonOccupancy);
+             Kokkos::parallel_for(
+                     "Solve2d5::solvePoissons::occupancy",
+                     Policy({0, 0}, {numSlices, rho3d.extent(0)}),
+                     fft2d5_detail::OccupiedSlicesFunctor{rho3d, occupiedSlices, nGhost});
++            profile.switchTo(tracking_timing::Stage::PoissonHost);
+             auto occupiedHost =
+                     Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), occupiedSlices);
++            profile.stop();
+             bool batched = false;
+             if constexpr (std::is_same_v<DiagnosticPolicy, NullDiagnostic>) {
+                 if (fieldStorage_m->batchSize() > 0) {
++                    tracking_timing::Region selectProfile(tracking_timing::Stage::PoissonSelect);
+                     std::vector<size_t> occupied;
+                     for (size_t z = 0; z < size_t(numSlices); ++z)
+                         if (occupiedHost(z)) occupied.push_back(z);
++                    selectProfile.stop();
+                     fieldStorage_m->solveBatchedSlices(occupied);
+                     batched = true;
+                 }
+@@ -634,7 +641,9 @@
+                 batched = true;
+             }
+             if (!batched) solveSerialSlices(occupiedHost, diagnostic);
+-            setTransverseFieldGhosts();
++            tracking_timing::timed(tracking_timing::Stage::PoissonGhost, [&] {
++                setTransverseFieldGhosts();
++            });
+             diagnostic.eField(e3d);
+         });
+     }
+--- a/unit_tests/Algorithms/CMakeLists.txt
++++ b/unit_tests/Algorithms/CMakeLists.txt
+@@ -18,6 +18,7 @@
+ add_opalx_test(TestRFEventStepMPI SOURCES TestRFEventStep.cpp NUM_PROCS 2 USE_GTEST_MAIN)
+ add_opalx_test(TestDeviceExternalField USE_GTEST_MAIN)
+ add_opalx_test(TestExternalFieldTiming USE_GTEST_MAIN)
++add_opalx_test(TestTrackingTiming USE_GTEST_MAIN)
+ add_opalx_test(TestBorisStepControl USE_GTEST_MAIN)
+ add_opalx_test(TestExperimentalBoundarySample USE_GTEST_MAIN)
+ add_opalx_test(TestPassiveProbe USE_GTEST_MAIN)
+--- a/src/Utilities/TrackingTiming.h
++++ b/src/Utilities/TrackingTiming.h
+@@ -0,0 +1,169 @@
++// Copyright (c) 2026, Paul Scherrer Institut, Villigen PSI, Switzerland
++#ifndef OPALX_TRACKING_TIMING_H
++#define OPALX_TRACKING_TIMING_H
++
++#include <Kokkos_Core.hpp>
++#include <array>
++#include <cstdlib>
++#include <cstring>
++#include <map>
++#include <ostream>
++#include "Utility/IpplTimings.h"
++
++/** Opt-in completed-device wall scopes. Fixed registration on every rank;
++ * no MPI barriers. The environment is sampled once, before any scopes run. */
++namespace tracking_timing {
++    enum class Stage {
++        Setup,
++        Loop,
++        Step,
++        Control,
++        SpaceCharge,
++        External,
++        Spin,
++        Transport1,
++        Transport2,
++        Processes,
++        Reference,
++        Apertures,
++        Losses,
++        Probes,
++        ProbeSave,
++        Output,
++        EndStep,
++        Final,
++        SCPrepare,
++        RefAdvance,
++        RefFrame,
++        ApertureQuery,
++        ApertureFrames,
++        ApertureMark,
++        OutputMoments,
++        OutputFields,
++        OutputWrite,
++        OutputLog,
++        ProbeReset,
++        ProbeKernel,
++        ProbeValidate,
++        ProbeCopy,
++        ProbeRecords,
++        PoissonReset,
++        PoissonFlags,
++        PoissonOccupancy,
++        PoissonHost,
++        PoissonSelect,
++        PoissonBatchReset,
++        PoissonSlices,
++        PoissonGreen,
++        PoissonGhost,
++        PlanInitial,
++        PlanBuffers,
++        PlanFull,
++        PlanTail,
++        Boundary,
++        Count
++    };
++    inline constexpr std::array<const char*, static_cast<size_t>(Stage::Count)> names = {
++            "Trk setup",        "Trk loop",      "Trk step",        "Trk control",
++            "Trk space charge", "Trk external",  "Trk spin",        "Trk transport 1",
++            "Trk transport 2",  "Trk processes", "Trk reference",   "Trk apertures",
++            "Trk losses",       "Trk probes",    "Trk probe save",  "Trk output",
++            "Trk end step",     "Trk final",     "Trk SC prepare",  "Ref advance",
++            "Ref frame",        "Apt query",     "Apt frames",      "Apt mark",
++            "Out moments",      "Out fields",    "Out write",       "Out log",
++            "Probe reset",      "Probe kernel",  "Probe validate",  "Probe copy",
++            "Probe records",    "Psn reset",     "Psn flags",       "Psn occupancy",
++            "Psn host copy",    "Psn select",    "Psn batch reset", "Psn slice upload",
++            "Psn Green copy",   "Psn ghosts",    "Plan initial",    "Plan buffers",
++            "Plan full",        "Plan tail",     "Trk boundary"};
++
++    inline bool enabled() {
++        static const bool value = [] {
++            const char* option = std::getenv("OPALX_PROFILE_TRACKING");
++            return option && std::strcmp(option, "1") == 0;
++        }();
++        return value;
++    }
++    inline const auto& timers() {
++        static const auto refs = [] {
++            std::array<IpplTimings::TimerRef, names.size()> result{};
++            for (size_t i = 0; i < names.size(); ++i)
++                result[i] = IpplTimings::getTimer(names[i]);
++            return result;
++        }();
++        return refs;
++    }
++    inline void initialize() {
++        if (enabled()) (void)timers();
++    }
++
++    class Region {
++    public:
++        explicit Region(Stage stage, bool active = true) : active_m(active) { switchTo(stage); }
++        ~Region() { stop(); }
++        Region(const Region&)            = delete;
++        Region& operator=(const Region&) = delete;
++        void stop() {
++            if (running_m) {
++                Kokkos::fence("tracking profile end");
++                IpplTimings::stopTimer(timer_m);
++                running_m = false;
++            }
++        }
++        /** Adjacent phases share a lifetime; stopped regions can be restarted. */
++        void switchTo(Stage stage) {
++            stop();
++            if (active_m && enabled()) {
++                timer_m = timers()[static_cast<size_t>(stage)];
++                Kokkos::fence("tracking profile begin");
++                IpplTimings::startTimer(timer_m);
++                running_m = true;
++            }
++        }
++
++    private:
++        IpplTimings::TimerRef timer_m{};
++        bool running_m = false;
++        bool active_m;
++    };
++
++    template <class Work>
++    void timed(Stage stage, Work&& work) {
++        Region timer(stage);
++        work();
++    }
++
++    inline thread_local bool inApertures = false;
++    class ApertureContext {
++    public:
++        ApertureContext() : previous_m(inApertures) { inApertures = enabled(); }
++        ~ApertureContext() { inApertures = previous_m; }
++        ApertureContext(const ApertureContext&)            = delete;
++        ApertureContext& operator=(const ApertureContext&) = delete;
++
++    private:
++        bool previous_m;
++    };
++
++    struct BatchCounts {
++        size_t calls = 0, misses = 0;
++    };
++    inline std::map<int, BatchCounts>& batchCounts() {
++        static std::map<int, BatchCounts> counts;
++        return counts;
++    }
++    inline void recordBatch(int count, bool cached) {
++        if (!enabled()) return;
++        auto& entry = batchCounts()[count];
++        ++entry.calls;
++        if (!cached) ++entry.misses;
++    }
++    /** Rank-local; includes initialization warmup. Caller chooses the printing rank. */
++    inline void printBatchCounts(std::ostream& out) {
++        if (!enabled()) return;
++        for (const auto& [count, entry] : batchCounts())
++            out << "Tracking profile batch count=" << count << " calls=" << entry.calls
++                << " plan_misses=" << entry.misses << '\n';
++    }
++}  // namespace tracking_timing
++#endif
+--- a/unit_tests/Algorithms/TestTrackingTiming.cpp
++++ b/unit_tests/Algorithms/TestTrackingTiming.cpp
+@@ -0,0 +1,116 @@
++#include <algorithm>
++#include <fstream>
++#include <set>
++#include <sstream>
++#include <stdexcept>
++#include "Ippl.h"
++#include "Utilities/TrackingTiming.h"
++#include "gtest/gtest.h"
++
++class TrackingTimingTest : public ::testing::Test {
++protected:
++    static void SetUpTestSuite() {
++        int argc    = 0;
++        char** argv = nullptr;
++        ippl::initialize(argc, argv);
++        ippl::Info->setOutputLevel(1);
++    }
++    static void TearDownTestSuite() {
++        if (tracking_timing::enabled()) {
++            IpplTimings::print(ippl::Comm->rank() == 0 ? "tracking-timing.dat" : "/dev/null");
++            if (ippl::Comm->rank() == 0) {
++                std::ifstream input("tracking-timing.dat");
++                std::ostringstream text;
++                text << input.rdbuf();
++                for (const char* name : tracking_timing::names)
++                    EXPECT_NE(text.str().find(name), std::string::npos) << name;
++            }
++        }
++        ippl::finalize();
++    }
++};
++
++TEST_F(TrackingTimingTest, DisabledModeDoesNotRegisterAndNamesAreUnique) {
++    const auto before = IpplTimings::getTimerNames();
++    tracking_timing::initialize();
++    {
++        tracking_timing::Region region(tracking_timing::Stage::Step);
++        region.switchTo(tracking_timing::Stage::Control);
++        region.stop();
++        region.stop();
++    }
++    if (!tracking_timing::enabled()) EXPECT_EQ(before, IpplTimings::getTimerNames());
++    std::set<std::string> names;
++    for (const char* name : tracking_timing::names) {
++        EXPECT_LE(std::string(name).size(), 20);
++        EXPECT_TRUE(names.insert(name).second);
++    }
++}
++
++TEST_F(TrackingTimingTest, AdjacentPhasesCompleteWorkAndExceptionsStopScopes) {
++    using namespace tracking_timing;
++    initialize();
++    Kokkos::View<int*> values("tracking profile test", 1024);
++    const auto before = enabled() ? IpplTimings::getMeasurements("Trk control").size() : 0;
++    {
++        Region parent(Stage::Step);
++        Region phase(Stage::Control);
++        Kokkos::parallel_for(
++                "first phase", values.extent(0), KOKKOS_LAMBDA(size_t i) { values(i) = int(i); });
++        phase.switchTo(Stage::Transport1);
++        Kokkos::parallel_for(
++                "second phase", values.extent(0), KOKKOS_LAMBDA(size_t i) { values(i) *= 3; });
++        phase.stop();
++        phase.stop();
++    }
++    EXPECT_THROW(
++            timed(Stage::Reference,
++                  [] {
++                      throw std::runtime_error("expected");
++                  }),
++            std::runtime_error);
++    if (enabled()) {
++        EXPECT_EQ(IpplTimings::getMeasurements("Trk control").size(), before + 1);
++        EXPECT_FALSE(IpplTimings::infoTimer("Trk reference")->running);
++        EXPECT_FALSE(IpplTimings::infoTimer("Trk step")->running);
++    }
++    const auto host = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), values);
++    for (size_t i = 0; i < values.extent(0); ++i)
++        EXPECT_EQ(host(i), 3 * int(i));
++}
++
++TEST_F(TrackingTimingTest, ApertureContextAndInactiveScopesRestoreState) {
++    using namespace tracking_timing;
++    EXPECT_FALSE(inApertures);
++    const auto before = enabled() ? IpplTimings::getMeasurements("Apt mark").size() : 0;
++    {
++        Region inactive(Stage::ApertureMark, false);
++        ApertureContext outer;
++        EXPECT_EQ(inApertures, enabled());
++        {
++            ApertureContext inner;
++            EXPECT_EQ(inApertures, enabled());
++        }
++        EXPECT_EQ(inApertures, enabled());
++    }
++    EXPECT_FALSE(inApertures);
++    if (enabled()) EXPECT_EQ(IpplTimings::getMeasurements("Apt mark").size(), before);
++}
++
++TEST_F(TrackingTimingTest, BatchHistogramSeparatesExecutionsFromMisses) {
++    using namespace tracking_timing;
++    batchCounts().clear();
++    recordBatch(128, false);
++    recordBatch(128, true);
++    recordBatch(7, false);
++    std::ostringstream out;
++    printBatchCounts(out);
++    if (enabled()) {
++        EXPECT_EQ(batchCounts().at(128).calls, 2);
++        EXPECT_EQ(batchCounts().at(128).misses, 1);
++        EXPECT_NE(out.str().find("count=7 calls=1 plan_misses=1"), std::string::npos);
++    } else {
++        EXPECT_TRUE(batchCounts().empty());
++        EXPECT_TRUE(out.str().empty());
++    }
++}
+--- a/unit_tests/Algorithms/TrackingProfiling.md
++++ b/unit_tests/Algorithms/TrackingProfiling.md
+@@ -0,0 +1,58 @@
++# Whole-tracker and Poisson profiling
++
++Set `OPALX_PROFILE_TRACKING=1` identically on every MPI rank before starting
++OPALX. This adds fixed-name native `timing.dat` scopes with Kokkos completion
++fences, no profiling MPI barriers, and a rank-zero batch-size/cache-miss histogram
++in the run log. The default is off: no new timer registration, profiling fences
++or histogram updates. Combine with `OPALX_PROFILE_EXTERNAL_FIELDS=1` for the
++existing external-field details. Neither mode is an uninstrumented speed test.
++
++`Trk setup`, `Trk loop` and `Trk final` cover execute's setup, tracking and final
++output. `Trk step` is an inclusive inner-loop iteration. Its adjacent phase scopes
++are `Trk control`, `Trk space charge`, `Trk external`, `Trk spin`,
++`Trk transport 1/2`, `Trk processes`, `Trk reference`, `Trk apertures`,
++`Trk losses`, `Trk probes`, `Trk probe save`, `Trk output` and `Trk end step`.
++For boundary-controlled tracking, `Trk boundary` replaces ordinary preparation
++and includes its drift, self-field/external evaluations and boundary trials;
++it is not a standalone self-field timer. Transport 2 includes the second spin
++half-step when enabled. Control may have several occurrences per iteration.
++These timings include small adjacent host bookkeeping; transitions/fences and
++code outside the inner loop leave a small parent-minus-child residual.
++
++Children separate `Trk SC prepare` (frame/context preparation), `Ref advance`,
++`Ref frame`, `Apt query`, `Apt frames`, `Apt mark`, `Out moments`, `Out log`,
++`Out fields` and `Out write`. Aperture children are enabled only in the aperture
++traversal, not in shared external-field traversal. A query includes bounds,
++lookup and ordering; frame setup and final collective remain in its parent.
++Probe children are `Probe reset`, `Probe kernel`, `Probe validate`, `Probe copy`
++and `Probe records`; their totals also include the initial endpoint in setup.
++`Trk probe save` measures buffered files saved inside the loop; final saving is
++inside `Trk final`. These are the native PROBEs used for particle tune output.
++
++Poisson children are `Psn reset`, `Psn flags` (allocation and clearing),
++`Psn occupancy`, `Psn host copy`, `Psn select`, `Psn batch reset`,
++`Psn slice upload`, `Psn Green copy` and `Psn ghosts`. Existing FFT/packing/field
++phase timers remain unchanged. The select timer covers the NullDiagnostic batch
++selection path; alternative diagnostic/slab paths retain the parent timer.
++`Plan initial`, `Plan buffers`, `Plan full` and `Plan tail` are children of the
++existing `2D5 Plan`, which itself overlaps startup warmup and physical solves.
++Do not add all Plan time to a physical-solve partition. The histogram counts
++calls to row-executor preparation and misses by actual batch count, including
++warmup, locally on rank zero. It is not an MPI-global histogram. Repeated runs
++within one process accumulate counts.
++
++Never add inclusive parents and children together. `computeMoments` crosses
++multiple callers and is not a disjoint top-level phase. Ordinary HDF5 timers do
++not cover native PROBE loss-sink writes. A full `Trk output` scope captures
++statistics preparation, reference field sampling and writing. A zero timer
++means a scope was not used or its time rounds to zero, not that a feature has
++no cost in other cases.
++
++Run `TestTrackingTiming`, the field/aperture/probe and FFT2D5 suites with the
++new variable both off and on at 1, 2 and 4 MPI ranks. The helper test checks fixed
++registration, disabled behavior, completed kernels across adjacent phases,
++exception cleanup, inactive aperture scopes and histogram hits/misses. Real
++tracker runs must verify timer wiring and unchanged particle/diagnostic output.
++For elapsed runtime, use an otherwise identical companion with both profiling
++variables unset. No physics, field support, observation cadence or tolerance is
++changed by this instrumentation.

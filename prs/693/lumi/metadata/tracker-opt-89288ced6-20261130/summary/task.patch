@@ -1,0 +1,793 @@
+--- a/src/AbsBeamline/ElementBase.cpp
++++ b/src/AbsBeamline/ElementBase.cpp
+@@ -256,6 +256,11 @@
+ }
+ 
+ size_t ElementBase::markOutsideAperture(const std::shared_ptr<ParticleContainer_t>& pc) {
++    return markOutsideAperture(pc, nullptr);
++}
++
++size_t ElementBase::markOutsideAperture(
++        const std::shared_ptr<ParticleContainer_t>& pc, const CoordinateSystemTrafo* toLocal) {
+     if (!pc || !getFlagDeleteOnTransverseExit()) {
+         return 0;
+     }
+@@ -278,19 +283,30 @@
+     const double xLimit     = aperture_m.second[0];
+     const double yLimit     = aperture_m.second[1];
+ 
+-    auto Rview   = pc->R.getView();
+-    auto invalid = pc->InvalidMask.getView();
++    // Capture values, never the host transform pointer, in the device kernel.
++    const CoordinateSystemTrafo identity;
++    const auto& frame    = toLocal ? *toLocal : identity;
++    const bool transform = toLocal != nullptr;
++    const auto origin    = frame.getOrigin();
++    const auto rotation  = frame.getRotationMatrix();
++    auto Rview           = pc->R.getView();
++    auto invalid         = pc->InvalidMask.getView();
+ 
+     size_t localMarked = 0;
+     Kokkos::parallel_reduce(
+             "ElementBase::markOutsideAperture", nLocal,
+             KOKKOS_LAMBDA(const size_t i, size_t& count) {
++                Vector_t<double, 3> position = Rview(i);
++                if (transform) {
++                    const Vector_t<double, 3> delta = position - origin;
++                    position                        = prod_vector(rotation, delta);
++                }
+                 // z-window [zBegin, zEnd), matching isInside; z is measured in
+                 // the element-local frame.
+-                const bool inZ = Rview(i)[2] >= zBegin && Rview(i)[2] < zEnd;
++                const bool inZ = position[2] >= zBegin && position[2] < zEnd;
+                 const bool hit = inZ
+                                  && !ApertureHelper::isInsideAperture(
+-                                         Rview(i)[0], Rview(i)[1], type, xLimit, yLimit);
++                                         position[0], position[1], type, xLimit, yLimit);
+                 const bool newlyMarked = hit && !invalid(i);
+                 invalid(i)             = invalid(i) || hit;
+                 count += newlyMarked ? 1 : 0;
+--- a/src/AbsBeamline/ElementBase.h
++++ b/src/AbsBeamline/ElementBase.h
+@@ -446,6 +446,13 @@
+      */
+     virtual size_t markOutsideAperture(const std::shared_ptr<ParticleContainer_t>& pc);
+ 
++    /** Mark using element-local positions computed in registers from the source frame.
++     * Null transform means positions are already local. Particle R/P/E/B and spin are
++     * read-only; only InvalidMask is updated. Specialized apertures override this overload
++     * as well as retaining the legacy one-argument entry point. */
++    virtual size_t markOutsideAperture(
++            const std::shared_ptr<ParticleContainer_t>& pc, const CoordinateSystemTrafo* toLocal);
++
+     // Design energy for elements such as RF-cavities
+     virtual double getDesignEnergy() const;
+     virtual void setDesignEnergy(const double& energy, bool changeable = true);
+--- a/src/AbsBeamline/Box.cpp
++++ b/src/AbsBeamline/Box.cpp
+@@ -44,6 +44,11 @@
+ ElementType Box::getType() const { return ElementType::BOX; }
+ 
+ size_t Box::markOutsideAperture(const std::shared_ptr<ParticleContainer_t>& pc) {
++    return markOutsideAperture(pc, nullptr);
++}
++
++size_t Box::markOutsideAperture(
++        const std::shared_ptr<ParticleContainer_t>& pc, const CoordinateSystemTrafo* toLocal) {
+     if (!pc || !getFlagDeleteOnTransverseExit()) {
+         return 0;
+     }
+@@ -60,16 +65,27 @@
+     const double xLimit = halfWidth_m;
+     const double yLimit = halfHeight_m;
+ 
+-    auto Rview   = pc->R.getView();
+-    auto invalid = pc->InvalidMask.getView();
++    // Capture values, never the host transform pointer, in the device kernel.
++    const CoordinateSystemTrafo identity;
++    const auto& frame    = toLocal ? *toLocal : identity;
++    const bool transform = toLocal != nullptr;
++    const auto origin    = frame.getOrigin();
++    const auto rotation  = frame.getRotationMatrix();
++    auto Rview           = pc->R.getView();
++    auto invalid         = pc->InvalidMask.getView();
+ 
+     size_t localMarked = 0;
+     Kokkos::parallel_reduce(
+             "Box::markOutsideAperture", nLocal,
+             KOKKOS_LAMBDA(const size_t i, size_t& count) {
+-                const bool hit = Rview(i)[2] >= zBegin && Rview(i)[2] < zEnd
+-                                 && Kokkos::fabs(Rview(i)[0]) < xLimit
+-                                 && Kokkos::fabs(Rview(i)[1]) < yLimit;
++                Vector_t<double, 3> position = Rview(i);
++                if (transform) {
++                    const Vector_t<double, 3> delta = position - origin;
++                    position                        = prod_vector(rotation, delta);
++                }
++                const bool hit = position[2] >= zBegin && position[2] < zEnd
++                                 && Kokkos::fabs(position[0]) < xLimit
++                                 && Kokkos::fabs(position[1]) < yLimit;
+                 const bool newlyMarked = hit && !invalid(i);
+                 invalid(i)             = invalid(i) || hit;
+                 count += newlyMarked ? 1 : 0;
+--- a/src/AbsBeamline/Box.h
++++ b/src/AbsBeamline/Box.h
+@@ -70,6 +70,14 @@
+      */
+     virtual size_t markOutsideAperture(const std::shared_ptr<ParticleContainer_t>& pc) override;
+ 
++    /** Mark using element-local positions computed in registers from the source frame.
++     * Null transform means positions are already local. Particle R/P/E/B and spin are
++     * read-only; only InvalidMask is updated. Specialized apertures override this overload
++     * as well as retaining the legacy one-argument entry point. */
++    virtual size_t markOutsideAperture(
++            const std::shared_ptr<ParticleContainer_t>& pc,
++            const CoordinateSystemTrafo* toLocal) override;
++
+     /**
+      * @brief Set the transverse size of the block.
+      * @param halfWidth  Half of the full width along local x [m].
+--- a/src/AbsBeamline/SBend.cpp
++++ b/src/AbsBeamline/SBend.cpp
+@@ -116,6 +116,11 @@
+ }
+ 
+ size_t SBend::markOutsideAperture(const std::shared_ptr<ParticleContainer_t>& pc) {
++    return markOutsideAperture(pc, nullptr);
++}
++
++size_t SBend::markOutsideAperture(
++        const std::shared_ptr<ParticleContainer_t>& pc, const CoordinateSystemTrafo* toLocal) {
+     if (!pc || !getFlagDeleteOnTransverseExit()) {
+         return 0;
+     }
+@@ -135,17 +140,28 @@
+     const double zBegin = 0.0;
+     const double zEnd   = bodyLength;
+ 
+-    auto Rview   = pc->R.getView();
+-    auto invalid = pc->InvalidMask.getView();
++    // Capture values, never the host transform pointer, in the device kernel.
++    const CoordinateSystemTrafo identity;
++    const auto& frame    = toLocal ? *toLocal : identity;
++    const bool transform = toLocal != nullptr;
++    const auto origin    = frame.getOrigin();
++    const auto rotation  = frame.getRotationMatrix();
++    auto Rview           = pc->R.getView();
++    auto invalid         = pc->InvalidMask.getView();
+ 
+     size_t localMarked = 0;
+     Kokkos::parallel_reduce(
+             "SBend::markOutsideAperture", nLocal,
+             KOKKOS_LAMBDA(const size_t i, size_t& count) {
++                Vector_t<double, 3> position = Rview(i);
++                if (transform) {
++                    const Vector_t<double, 3> delta = position - origin;
++                    position                        = prod_vector(rotation, delta);
++                }
+                 // Convert (x,y,z) -> (x,y,arc s): the z-window and the aperture
+                 // are measured relative to the design orbit, matching isInside.
+                 const Vector_t<double, 3> arc =
+-                        GeometryHelper::toBendArcCoords(Rview(i), curvature, bodyLength);
++                        GeometryHelper::toBendArcCoords(position, curvature, bodyLength);
+ 
+                 const bool inZ = arc(2) >= zBegin && arc(2) < zEnd;
+                 const bool hit =
+--- a/src/AbsBeamline/SBend.h
++++ b/src/AbsBeamline/SBend.h
+@@ -83,6 +83,14 @@
+     ///       in arc-length coordinates, matching isInside().
+     size_t markOutsideAperture(const std::shared_ptr<ParticleContainer_t>& pc) override;
+ 
++    /** Mark using element-local positions computed in registers from the source frame.
++     * Null transform means positions are already local. Particle R/P/E/B and spin are
++     * read-only; only InvalidMask is updated. Specialized apertures override this overload
++     * as well as retaining the legacy one-argument entry point. */
++    virtual size_t markOutsideAperture(
++            const std::shared_ptr<ParticleContainer_t>& pc,
++            const CoordinateSystemTrafo* toLocal) override;
++
+     /// @brief Calculate the SBend field extent in the element's coordinatesystem
+     /// @param zBegin Where the field begins (negative for fringe fields)
+     /// @param zEnd Where the field ends (larger than element length for fringe fields)
+--- a/src/AbsBeamline/MultipoleT.cpp
++++ b/src/AbsBeamline/MultipoleT.cpp
+@@ -180,6 +180,11 @@
+ }
+ 
+ size_t MultipoleT::markOutsideAperture(const std::shared_ptr<ParticleContainer_t>& pc) {
++    return markOutsideAperture(pc, nullptr);
++}
++
++size_t MultipoleT::markOutsideAperture(
++        const std::shared_ptr<ParticleContainer_t>& pc, const CoordinateSystemTrafo* toLocal) {
+     if (!pc || !getFlagDeleteOnTransverseExit()) {
+         return 0;
+     }
+@@ -195,17 +200,28 @@
+     const double curvature  = getGeometry().getCurvature();
+     const double bodyLength = getGeometry().getElementLength();
+ 
+-    auto Rview   = pc->R.getView();
+-    auto invalid = pc->InvalidMask.getView();
++    // Capture values, never the host transform pointer, in the device kernel.
++    const CoordinateSystemTrafo identity;
++    const auto& frame    = toLocal ? *toLocal : identity;
++    const bool transform = toLocal != nullptr;
++    const auto origin    = frame.getOrigin();
++    const auto rotation  = frame.getRotationMatrix();
++    auto Rview           = pc->R.getView();
++    auto invalid         = pc->InvalidMask.getView();
+ 
+     size_t localMarked = 0;
+     Kokkos::parallel_reduce(
+             "MultipoleT::markOutsideAperture", nLocal,
+             KOKKOS_LAMBDA(const size_t i, size_t& count) {
++                Vector_t<double, 3> position = Rview(i);
++                if (transform) {
++                    const Vector_t<double, 3> delta = position - origin;
++                    position                        = prod_vector(rotation, delta);
++                }
+                 // The aperture belongs to the body, so the window is the geometric body
+                 // [0, L) in arc coordinates, not the wider field extent used by isInside().
+                 const Vector_t<double, 3> arc =
+-                        GeometryHelper::toBendArcCoords(Rview(i), curvature, bodyLength);
++                        GeometryHelper::toBendArcCoords(position, curvature, bodyLength);
+ 
+                 const bool inZ = arc(2) >= 0.0 && arc(2) < bodyLength;
+                 const bool hit =
+--- a/src/AbsBeamline/MultipoleT.h
++++ b/src/AbsBeamline/MultipoleT.h
+@@ -223,6 +223,14 @@
+     bool isInside(const Vector_t<double, 3>& r) const override;
+     /** Mark every particle that leaves the aperture inside the body, in arc coordinates */
+     size_t markOutsideAperture(const std::shared_ptr<ParticleContainer_t>& pc) override;
++
++    /** Mark using element-local positions computed in registers from the source frame.
++     * Null transform means positions are already local. Particle R/P/E/B and spin are
++     * read-only; only InvalidMask is updated. Specialized apertures override this overload
++     * as well as retaining the legacy one-argument entry point. */
++    virtual size_t markOutsideAperture(
++            const std::shared_ptr<ParticleContainer_t>& pc,
++            const CoordinateSystemTrafo* toLocal) override;
+     /** Apply the field to the reference particle.
+      *
+      *  @return true if the particle is outside the aperture inside the field extent.
+--- a/src/Algorithms/ParallelTracker.cpp
++++ b/src/Algorithms/ParallelTracker.cpp
+@@ -1693,7 +1693,10 @@
+         const std::function<void(
+                 const std::shared_ptr<ElementBase>&, const std::shared_ptr<ParticleContainer_t>&)>&
+                 func,
+-        bool spatialCandidates) {
++        bool spatialCandidates,
++        const std::function<void(
++                const std::shared_ptr<ElementBase>&, const std::shared_ptr<ParticleContainer_t>&,
++                const CoordinateSystemTrafo&)>& apertureFunc) {
+     using external_field_timing::Region;
+     using external_field_timing::Stage;
+     const auto cyclotronSectors =
+@@ -1794,13 +1797,19 @@
+         orderTimer.stop();
+         apertureQuery.stop();
+         for (const auto& element : ordered) {
++            if (apertureFunc && !element->getFlagDeleteOnTransverseExit()) continue;
+             Region setupTimer(Stage::FrameSetup);
+             CoordinateSystemTrafo refToLocalCSTrafo =
+                     (itsOpalBeamline_m.getMisalignment(element)
+                      * (itsOpalBeamline_m.getCSTrafoLab2Local(element) * pc->getToLabTrafo()));
+ 
++            setupTimer.stop();
++            if (apertureFunc) {
++                const tracking_timing::Region apertureMark(tracking_timing::Stage::ApertureMark);
++                apertureFunc(element, pc, refToLocalCSTrafo);
++                continue;
++            }
+             CoordinateSystemTrafo localToRefCSTrafo = refToLocalCSTrafo.inverted();
+-            setupTimer.stop();
+ 
+             {
+                 const Region timer(Stage::ToLocal);
+@@ -1836,11 +1845,13 @@
+     const tracking_timing::ApertureContext apertureContext;
+     size_t localMarked = 0;
+     forEachElementInBunchFrame(
+-            oths, [&localMarked](
+-                          const std::shared_ptr<ElementBase>& element,
+-                          const std::shared_ptr<ParticleContainer_t>& pc) {
+-                // Marks are flushed by the single end-of-step deletion in execute().
+-                localMarked += element->markOutsideAperture(pc);
++            oths, {}, false,
++            [&localMarked](
++                    const std::shared_ptr<ElementBase>& element,
++                    const std::shared_ptr<ParticleContainer_t>& pc,
++                    const CoordinateSystemTrafo& toLocal) {
++                // Keep the same element-specific virtual aperture predicate.
++                localMarked += element->markOutsideAperture(pc, &toLocal);
+             });
+ 
+     size_t globalMarked = 0;
+--- a/src/Algorithms/ParallelTracker.h
++++ b/src/Algorithms/ParallelTracker.h
+@@ -423,7 +423,11 @@
+             const std::function<
+                     void(const std::shared_ptr<ElementBase>&,
+                          const std::shared_ptr<ParticleContainer_t>&)>& func,
+-            bool spatialCandidates);
++            bool spatialCandidates,
++            const std::function<void(
++                    const std::shared_ptr<ElementBase>&,
++                    const std::shared_ptr<ParticleContainer_t>&, const CoordinateSystemTrafo&)>&
++                    apertureFunc = {});
+ 
+     /// @brief Mark particles outside the transverse aperture of each nearby element.
+     /// @param oths Per-container orbit threaders used for element queries.
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Poisson.cpp
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Poisson.cpp
+@@ -291,8 +291,9 @@
+                         ippl::fft::makeHeffteOptions<BatchBackend::backend_t>(params_m));
+                 batchWorkspace_m = BatchWorkspace(batchPlan_m->size_workspace());
+             }
+-            batchXRows_m.clear();
+-            batchYRows_m.clear();
++            batchRows_m.clear();
++            batchRowLRU_m.clear();
++            batchRowScratch_m = {};
+             batchColumns_m    = decltype(batchColumns_m)("FFT2D5BatchColumns", nc * capacity);
+             batchReal_m       = decltype(batchReal_m)("FFT2D5BatchReal", nr * capacity);
+             batchSpectrum_m   = decltype(batchSpectrum_m)("FFT2D5BatchSpectrum", nc * capacity);
+@@ -352,20 +353,23 @@
+ void FFT2D5Poisson::prepareRowExecutors(int count) {
+     const auto nx2 = nx2_, ny2 = ny2_;
+     const size_t ncx = nx2 / 2 + 1;
+-    tracking_timing::recordBatch(count, batchXRows_m.contains(count));
+-    if (!batchXRows_m.contains(count)) {
++    if (count <= 0 || count > batchCapacity_m)
++        throw OpalException("FFT2D5Poisson::prepareRowExecutors", "Invalid active batch count.");
++    tracking_timing::recordBatch(count, batchRows_m.contains(count));
++    if (!batchRows_m.contains(count)) {
+         opalx::spacecharge::fft2d5_detail::timed("2D5 Plan", [&] {
+             const tracking_timing::Region profile(
+                     count == batchCapacity_m ? tracking_timing::Stage::PlanFull
+                                              : tracking_timing::Stage::PlanTail);
+-            // Keep only the full batch and the current final remainder: changing
+-            // occupied counts must not accumulate backend workspaces over tracking.
+-            for (auto it = batchXRows_m.begin(); it != batchXRows_m.end();) {
+-                if (it->first != batchCapacity_m) {
+-                    batchYRows_m.erase(it->first);
+-                    it = batchXRows_m.erase(it);
+-                } else
+-                    ++it;
++            if (batchRows_m.size() == MaxCachedRowPlans) {
++                auto victim = batchRowLRU_m.end();
++                do {
++                    --victim;
++                } while (*victim == batchCapacity_m);
++                // Native executors must outlive all queued transforms that use them.
++                Kokkos::fence("FFT2D5 row-plan eviction");
++                batchRows_m.erase(*victim);
++                batchRowLRU_m.erase(victim);
+             }
+             using Backend = BatchBackend::backend_t;
+             using Stream  = typename heffte::backend::device_instance<
+@@ -387,10 +391,11 @@
+                     std::max({size_t(1), x->workspace_size(), y->workspace_size()});
+             if (batchRowScratch_m.extent(0) < workspace)
+                 batchRowScratch_m = decltype(batchRowScratch_m)("FFT2D5RowScratch", workspace);
+-            batchXRows_m.emplace(count, std::move(x));
+-            batchYRows_m.emplace(count, std::move(y));
++            batchRows_m.emplace(count, RowPlans{std::move(x), std::move(y)});
+         });
+     }
++    batchRowLRU_m.remove(count);
++    batchRowLRU_m.push_front(count);
+ }
+ 
+ void FFT2D5Poisson::packBatch(
+@@ -426,8 +431,8 @@
+     const auto columns  = batchColumns_m;
+     const auto nx2 = nx2_, ny2 = ny2_;
+     const size_t ncx = nx2 / 2 + 1, nc = ncx * ny2;
+-    auto& xRows = *batchXRows_m.at(count);
+-    auto& yRows = *batchYRows_m.at(count);
++    auto& xRows = *batchRows_m.at(count).x;
++    auto& yRows = *batchRows_m.at(count).y;
+     static_assert(sizeof(Complex) == sizeof(std::complex<double>));
+     auto* rowData    = reinterpret_cast<std::complex<double>*>(spectrum.data());
+     auto* columnData = reinterpret_cast<std::complex<double>*>(columns.data());
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Poisson.h
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Poisson.h
+@@ -34,6 +34,7 @@
+ #include "FFT/FFT.h"
+ #include <span>
+ #include <map>
++#include <list>
+ #include <complex>
+ #include "FFT/Backend/Heffte.h"
+ #include <Kokkos_MathematicalConstants.hpp>
+@@ -188,6 +189,11 @@
+     /// Return the doubled convolution workspace for verification.
+     const ScalarField2_t& getDoubledRho() const { return doubledRho_m; }
+ 
++    /// Bound persistent backend objects independently of tracking length/count changes.
++    static constexpr size_t MaxCachedRowPlans = 4;
++    size_t cachedRowPlanCount() const { return batchRows_m.size(); }
++    bool hasCachedRowPlan(int count) const { return batchRows_m.contains(count); }
++
+     // Constants
+     static constexpr size_t X = 0;
+     static constexpr size_t Y = 1;
+@@ -224,7 +230,8 @@
+      * MPI uses one private 2D transform; one rank copies the existing serial spectrum. */
+     void prepareBatchGreen();
+     /** @internal @brief Cache native x/y row executors for the actual full/remainder size.
+-     * @param count Positive planes in this batch; retains at most full and final-size plans. */
++     * @param count Positive planes in this batch; retains the full plan and at most three arbitrary
++     * LRU remainders. */
+     void prepareRowExecutors(int count);
+     /** @internal @brief Pack source cells into zero-padded batch planes, applying coupling.
+      * @param density Unmodified source. @param first Offset in the occupied list.
+@@ -281,9 +288,14 @@
+     BatchWorkspace batchWorkspace_m;
+     using RowExecutor     = heffte::one_dim_backend<BatchBackend::backend_t>::executor;
+     using RealRowExecutor = heffte::one_dim_backend<BatchBackend::backend_t>::executor_r2c;
+-    // A full batch and its final remainder each have a native backend plan.
+-    std::map<int, std::unique_ptr<RealRowExecutor>> batchXRows_m;
+-    std::map<int, std::unique_ptr<RowExecutor>> batchYRows_m;
++    struct RowPlans {
++        std::unique_ptr<RealRowExecutor> x;
++        std::unique_ptr<RowExecutor> y;
++    };
++    // A bounded number of native plan pairs, with one shared high-water workspace.
++    // Full capacity is pinned; arbitrary remainders use least-recently-used eviction.
++    std::map<int, RowPlans> batchRows_m;
++    std::list<int> batchRowLRU_m;
+     Kokkos::View<Complex*, MemSpace> batchColumns_m, batchRowScratch_m;
+     Kokkos::View<double*, MemSpace> batchReal_m;
+     Kokkos::View<Complex*, MemSpace> batchSpectrum_m, batchGreen_m;
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.hpp
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.hpp
+@@ -610,9 +610,14 @@
+             const auto nGhost    = fieldStorage_m->electricField().getNghost();
+             const auto numSlices = fieldStorage_m->layout().getLocalNDIndex()[2].length();
+             fieldStorage_m->resetBackendSolves();
+-            tracking_timing::Region profile(tracking_timing::Stage::PoissonReset);
+-            Kokkos::deep_copy(e3d, Vector3D_t(0.));
+-            profile.switchTo(tracking_timing::Stage::PoissonFlags);
++            bool batchOwnsReset = ippl::Comm->size() > 1;
++            if constexpr (std::is_same_v<DiagnosticPolicy, NullDiagnostic>)
++                batchOwnsReset = batchOwnsReset || fieldStorage_m->batchSize() > 0;
++            if (!batchOwnsReset) {
++                const tracking_timing::Region resetProfile(tracking_timing::Stage::PoissonReset);
++                Kokkos::deep_copy(e3d, Vector3D_t(0.));
++            }
++            tracking_timing::Region profile(tracking_timing::Stage::PoissonFlags);
+             Kokkos::View<int*> occupiedSlices("FFT2D5OccupiedSlices", numSlices);
+             Kokkos::deep_copy(occupiedSlices, 0);
+             profile.switchTo(tracking_timing::Stage::PoissonOccupancy);
+--- a/unit_tests/AbsBeamline/TestMarkOutsideAperture.cpp
++++ b/unit_tests/AbsBeamline/TestMarkOutsideAperture.cpp
+@@ -36,6 +36,7 @@
+ 
+ #include "Ippl.h"
+ 
++#include "BeamlineCore/BoxRep.h"
+ #include "BeamlineCore/DriftRep.h"
+ #include "BeamlineCore/MonitorRep.h"
+ #include "BeamlineCore/MultipoleTRep.h"
+@@ -65,7 +66,7 @@
+         }
+ 
+         /// Build a minimal ParticleContainer on an 8^3 periodic mesh over [-4, 4]^3.
+-        std::shared_ptr<PC_t> makeContainer() {
++        std::shared_ptr<PC_t> makeContainer(bool spinEnabled = false) {
+             ippl::Vector<int, 3> nr        = 8;
+             ippl::Vector<double, 3> rmin   = -4.0;
+             ippl::Vector<double, 3> rmax   = 4.0;
+@@ -81,7 +82,7 @@
+             Mesh_t<3> mesh(domain, hr, origin);
+             FieldLayout_t<3> fl(MPI_COMM_WORLD, domain, decomp, true);
+ 
+-            std::shared_ptr<PC_t> pc = std::make_shared<PC_t>(mesh, fl);
++            std::shared_ptr<PC_t> pc = std::make_shared<PC_t>(mesh, fl, spinEnabled);
+             pc->setBunchStateHandler(std::make_shared<BunchStateHandler>());
+             return pc;
+         }
+@@ -371,4 +372,83 @@
+         EXPECT_EQ(invalidMaskOnHost(pc), std::vector<bool>({false, false}));
+     }
+ 
++    TEST_F(MarkOutsideApertureTest, FrameAwarePredicatesMatchLocalDispatchAndPreserveAttributes) {
++        const double a = 0.37;
++        const CoordinateSystemTrafo frame(
++                {0.7, -0.3, 1.1}, Quaternion(std::cos(a / 2), 0., std::sin(a / 2), 0.));
++        DriftRep drift = makeDrift(1., .05);
++        BoxRep box("transformed_box");
++        box.getGeometry().setElementLength(1.);
++        box.setHalfSize(.05, .04);
++        SBendRep bend("transformed_bend");
++        bend.getGeometry().setElementLength(1.);
++        bend.getGeometry().setCurvature(.7);
++        bend.setAperture(ApertureType::ELLIPTICAL, {.05, .04});
++        MultipoleTRep multipole("transformed_multipole");
++        multipole.getGeometry().setElementLength(1.);
++        multipole.getGeometry().setCurvature(-.6);
++        multipole.setAperture(ApertureType::RECTANGULAR, {.05, .04});
++        for (ElementBase* element : std::vector<ElementBase*>{&drift, &box, &bend, &multipole}) {
++            for (bool enabled : {false, true}) {
++                element->setFlagDeleteOnTransverseExit(enabled);
++                auto actual = makeContainer(true), reference = makeContainer(true);
++                std::vector<std::array<double, 3>> source;
++                for (const Vector_t<double, 3>& local : std::vector<Vector_t<double, 3>>{
++                             {0., 0., .5},
++                             {.1, 0., .5},
++                             {0., .1, .5},
++                             {.1, 0., -.1},
++                             {.1, 0., 1.2},
++                             {-.15, .03, .4},
++                             {.05, .04, 0.},
++                             {-.05, -.04, 1.}}) {
++                    const auto point = frame.transformFrom(local);
++                    source.push_back({point[0], point[1], point[2]});
++                }
++                createParticlesAt(actual, source);
++                createParticlesAt(reference, source);
++                auto mask = actual->InvalidMask.getHostMirror();
++                Kokkos::deep_copy(mask, false);
++                mask(0) = true;
++                Kokkos::deep_copy(actual->InvalidMask.getView(), mask);
++                Kokkos::deep_copy(reference->InvalidMask.getView(), mask);
++                actual->P         = Vector_t<double, 3>(.123, .456, .789);
++                actual->E         = Vector_t<double, 3>(3., 4., 5.);
++                actual->B         = Vector_t<double, 3>(-3., -4., -5.);
++                actual->Pol       = Vector_t<double, 3>(.2, .3, .4);
++                reference->P      = Vector_t<double, 3>(.123, .456, .789);
++                reference->E      = Vector_t<double, 3>(3., 4., 5.);
++                reference->B      = Vector_t<double, 3>(-3., -4., -5.);
++                reference->Pol    = Vector_t<double, 3>(.2, .3, .4);
++                const auto before = Kokkos::create_mirror_view_and_copy(
++                        Kokkos::HostSpace(), actual->R.getView());
++                reference->transformBunch(frame);
++                const auto expected = element->markOutsideAperture(reference);
++                EXPECT_EQ(element->markOutsideAperture(actual, &frame), expected);
++                EXPECT_EQ(invalidMaskOnHost(actual), invalidMaskOnHost(reference));
++                EXPECT_EQ(element->markOutsideAperture(actual, &frame), 0u);
++                const auto after = Kokkos::create_mirror_view_and_copy(
++                        Kokkos::HostSpace(), actual->R.getView());
++                const auto momentum = Kokkos::create_mirror_view_and_copy(
++                        Kokkos::HostSpace(), actual->P.getView());
++                const auto electric = Kokkos::create_mirror_view_and_copy(
++                        Kokkos::HostSpace(), actual->E.getView());
++                const auto magnetic = Kokkos::create_mirror_view_and_copy(
++                        Kokkos::HostSpace(), actual->B.getView());
++                const auto spin = Kokkos::create_mirror_view_and_copy(
++                        Kokkos::HostSpace(), actual->Pol.getView());
++                for (size_t i = 0; i < actual->getLocalNum(); ++i)
++                    for (unsigned d = 0; d < 3; ++d) {
++                        EXPECT_EQ(after(i)[d], before(i)[d]);
++                        EXPECT_EQ(momentum(i)[d], (Vector_t<double, 3>(.123, .456, .789)[d]));
++                        EXPECT_EQ(spin(i)[d], (Vector_t<double, 3>(.2, .3, .4)[d]));
++                        EXPECT_EQ(electric(i)[d], 3. + d);
++                        EXPECT_EQ(magnetic(i)[d], -3. - d);
++                    }
++                EXPECT_EQ(element->markOutsideAperture(nullptr, &frame), 0u);
++                EXPECT_EQ(element->markOutsideAperture(makeContainer(), &frame), 0u);
++            }
++        }
++    }
++
+ }  // namespace
+--- a/unit_tests/SpaceCharge/README.md
++++ b/unit_tests/SpaceCharge/README.md
+@@ -231,3 +231,14 @@
+ For opt-in completed-device timers around external fields, including zero-field
+ FFA arithmetic and monitor passes, see
+ [external-field profiling](../Algorithms/ExternalFieldProfiling.md).
++
++## Bounded row-plan cache and reset ownership
++
++`TestFFT2D5PlanCache` checks arbitrary remainder reuse, fixed-size LRU eviction,
++full-plan pinning, capacity/shape invalidation and fresh-versus-cached fields and
++potential. Seeded inactive/empty slices must be reset by `solveBatched()`. Run on
++1, 2 and 4 MPI ranks; each rank uses independent complete planes for these
++backend checks. Existing `TestFFT2D5Numerics` verifies the serial fallback and
++independent physical references on one rank; `TestFFT2D5Parallel` covers slab
++ownership and halo behavior. See `../Algorithms/ApertureAndFFTCacheOptimization.md`
++for reset ownership, memory/lifetime bounds and unchanged physics contracts.
+--- a/unit_tests/SpaceCharge/CMakeLists.txt
++++ b/unit_tests/SpaceCharge/CMakeLists.txt
+@@ -14,6 +14,7 @@
+ add_opalx_test(TestPoissonSolver USE_GTEST_MAIN RUN_SERIAL)
+ add_opalx_test(TestP3MShortRangeParallel USE_GTEST_MAIN RUN_SERIAL)
+ add_opalx_test(TestFFT2D5Parallel USE_GTEST_MAIN RUN_SERIAL)
++add_opalx_test(TestFFT2D5PlanCache USE_GTEST_MAIN RUN_SERIAL)
+ 
+ # Explicit, non-CTest microbenchmark: production opalx executable is not relinked.
+ add_executable(BenchmarkFFT2D5Batch EXCLUDE_FROM_ALL BenchmarkFFT2D5Batch.cpp)
+--- a/unit_tests/SpaceCharge/TestFFT2D5PlanCache.cpp
++++ b/unit_tests/SpaceCharge/TestFFT2D5PlanCache.cpp
+@@ -0,0 +1,123 @@
++#include <algorithm>
++#include <array>
++#include <numeric>
++#include <vector>
++#include "Ippl.h"
++#include "SpaceCharge/FFT2D5/FFT2D5Poisson.h"
++#include "Utilities/OpalException.h"
++#include "gtest/gtest.h"
++
++class FFT2D5PlanCacheTest : public ::testing::Test {
++protected:
++    static void SetUpTestSuite() {
++        int argc    = 0;
++        char** argv = nullptr;
++        ippl::initialize(argc, argv);
++    }
++    static void TearDownTestSuite() { ippl::finalize(); }
++};
++
++TEST_F(FFT2D5PlanCacheTest, ArbitraryRemaindersUseBoundedLRUAndInvalidateOnResize) {
++    const FFT2D5Poisson::NDIndex2_t domain{8, 10};
++    FFT2D5Poisson::Mesh2_t mesh(domain, {.2, .3}, {0., 0.});
++    FFT2D5Poisson::Layout2_t layout(MPI_COMM_SELF, domain, {false, false});
++    FFT2D5Poisson::ScalarField2_t slice(mesh, layout);
++    FFT2D5Poisson solver;
++    const ippl::NDIndex<3> domain3{8, 10, 19};
++    FFT2D5Poisson::Mesh3_t mesh3(domain3, {.2, .3, .4}, {0., 0., 0.});
++    ippl::FieldLayout<3> layout3(MPI_COMM_SELF, domain3, {false, false, false});
++    FFT2D5Poisson::ScalarField3_t density(mesh3, layout3);
++    if (ippl::Comm->size() == 1)
++        solver.initialiseViews(slice);
++    else
++        solver.validateBatchGeometry(density, {}, 16);
++    solver.prepareBatchBuffers(16);
++    for (int n : {16, 1, 2, 3, 1, 4})
++        solver.prepareRowExecutors(n);
++    EXPECT_EQ(solver.cachedRowPlanCount(), 4u);
++    EXPECT_TRUE(solver.hasCachedRowPlan(16));
++    EXPECT_TRUE(solver.hasCachedRowPlan(1));
++    EXPECT_FALSE(solver.hasCachedRowPlan(2));
++    for (int n = 1; n < 16; ++n) {
++        solver.prepareRowExecutors(n);
++        EXPECT_LE(solver.cachedRowPlanCount(), FFT2D5Poisson::MaxCachedRowPlans);
++        EXPECT_TRUE(solver.hasCachedRowPlan(16));
++    }
++    EXPECT_THROW(solver.prepareRowExecutors(0), OpalException);
++    EXPECT_THROW(solver.prepareRowExecutors(17), OpalException);
++    solver.prepareBatchBuffers(8);
++    EXPECT_EQ(solver.cachedRowPlanCount(), 0u);
++    solver.prepareRowExecutors(8);
++    solver.prepareRowExecutors(7);
++    const FFT2D5Poisson::NDIndex2_t nextDomain{10, 6};
++    FFT2D5Poisson::Mesh2_t nextMesh(nextDomain, {.17, .29}, {0., 0.});
++    FFT2D5Poisson::Layout2_t nextLayout(MPI_COMM_SELF, nextDomain, {false, false});
++    FFT2D5Poisson::ScalarField2_t nextSlice(nextMesh, nextLayout);
++    const ippl::NDIndex<3> next3{10, 6, 19};
++    FFT2D5Poisson::Mesh3_t nextMesh3(next3, {.17, .29, .4}, {0., 0., 0.});
++    ippl::FieldLayout<3> nextLayout3(MPI_COMM_SELF, next3, {false, false, false});
++    FFT2D5Poisson::ScalarField3_t nextDensity(nextMesh3, nextLayout3);
++    if (ippl::Comm->size() == 1)
++        solver.initialiseViews(nextSlice);
++    else
++        solver.validateBatchGeometry(nextDensity, {}, 8);
++    solver.prepareBatchBuffers(8);
++    EXPECT_EQ(solver.cachedRowPlanCount(), 0u);
++    solver.prepareRowExecutors(8);
++    EXPECT_TRUE(solver.hasCachedRowPlan(8));
++}
++
++TEST_F(FFT2D5PlanCacheTest, WarmAndEvictedPlansMatchFreshFieldsAndResetEmptySlices) {
++    const ippl::NDIndex<3> domain{8, 10, 19};
++    FFT2D5Poisson::Mesh3_t mesh(domain, {.2, .3, .4}, {0., 0., 0.});
++    ippl::FieldLayout<3> layout(MPI_COMM_SELF, domain, {false, false, false});
++    FFT2D5Poisson::ScalarField3_t rho(mesh, layout), phi(mesh, layout), freshPhi(mesh, layout);
++    FFT2D5Poisson::VectorField3_t field(mesh, layout), freshField(mesh, layout);
++    const FFT2D5Poisson::NDIndex2_t d2{8, 10};
++    FFT2D5Poisson::Mesh2_t m2(d2, {.2, .3}, {0., 0.});
++    FFT2D5Poisson::Layout2_t l2(MPI_COMM_SELF, d2, {false, false});
++    FFT2D5Poisson::ScalarField2_t slice(m2, l2);
++    auto source = rho.getHostMirror();
++    Kokkos::deep_copy(source, 0.);
++    const auto ghost = rho.getNghost();
++    for (size_t z = 0; z < 19; ++z)
++        for (size_t i = 0; i < 8; ++i)
++            for (size_t j = 0; j < 10; ++j)
++                source(i + ghost, j + ghost, z + ghost) = .03 * (1. + z) * (int(i) - int(j) + .4);
++    Kokkos::deep_copy(rho.getView(), source);
++    FFT2D5Poisson cached;
++    if (ippl::Comm->size() == 1)
++        cached.initialiseViews(slice);
++    else
++        cached.validateBatchGeometry(rho, {}, 16);
++    for (int count : {17, 18, 17, 18, 3, 4, 5, 6, 17, 18, 0}) {
++        std::vector<size_t> active(count);
++        std::iota(active.begin(), active.end(), 0);
++        FFT2D5Poisson fresh;
++        if (ippl::Comm->size() == 1)
++            fresh.initialiseViews(slice);
++        else
++            fresh.validateBatchGeometry(rho, {}, 16);
++        Kokkos::deep_copy(field.getView(), FFT2D5Poisson::Vector3_t(123.));
++        Kokkos::deep_copy(phi.getView(), 123.);
++        cached.solveBatched(rho, field, active, 16, 1.7, &phi);
++        fresh.solveBatched(rho, freshField, active, 16, 1.7, &freshPhi);
++        auto a  = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), field.getView());
++        auto b  = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), freshField.getView());
++        auto pa = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), phi.getView());
++        auto pb = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), freshPhi.getView());
++        for (size_t i = 0; i < a.extent(0); ++i)
++            for (size_t j = 0; j < a.extent(1); ++j)
++                for (size_t k = 0; k < a.extent(2); ++k) {
++                    for (unsigned d = 0; d < 3; ++d)
++                        EXPECT_DOUBLE_EQ(a(i, j, k)[d], b(i, j, k)[d]);
++                    EXPECT_DOUBLE_EQ(pa(i, j, k), pb(i, j, k));
++                }
++        EXPECT_LE(cached.cachedRowPlanCount(), FFT2D5Poisson::MaxCachedRowPlans);
++    }
++    auto after = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), rho.getView());
++    for (size_t i = 0; i < after.extent(0); ++i)
++        for (size_t j = 0; j < after.extent(1); ++j)
++            for (size_t k = 0; k < after.extent(2); ++k)
++                EXPECT_DOUBLE_EQ(after(i, j, k), source(i, j, k));
++}
+--- a/unit_tests/Algorithms/ApertureAndFFTCacheOptimization.md
++++ b/unit_tests/Algorithms/ApertureAndFFTCacheOptimization.md
+@@ -0,0 +1,58 @@
++# Register-local apertures and bounded FFT plan reuse
++
++`ParallelTracker` retains the existing candidate query, element order and
++misalignment composition for aperture enforcement. It passes the composed
++source-to-element transform to the frame-aware virtual
++`markOutsideAperture(pc, toLocal)` overload. Kernels calculate local positions
++in registers, update `InvalidMask`, and leave R/P/E/B/polarization untouched.
++Disabled deletion flags are skipped before frame construction. The same global
++newly-marked count and end-of-step deletion remain in place.
++
++The old one-argument virtual entry point remains available for already-local
++particles and delegates with a null transform. A null transform performs no
++identity arithmetic, preserving that entry point's original position reads.
++ElementBase, Box, SBend and MultipoleT implement both entries; box interception,
++arc geometry, geometric body windows and strict aperture boundaries are
++unchanged. Custom elements with specialized aperture predicates must implement
++the frame-aware overload too; otherwise the base geometric predicate is used.
++The existing repository overrides have all been migrated. This C++ interface
++change does not change OPAL input syntax or physical apertures.
++
++The former transform/inverse round trips were only approximate identities in
++floating point. Removing them can change the accumulated rounding of particle
++coordinates, momenta and fields. Regression runs must compare particle IDs,
++retention, moments, RF/longitudinal diagnostics and quantitative particle
++differences, rather than require identical full tracking output. No physical
++cutoff, field order or numerical tolerance is changed.
++
++For batched Poisson evaluation the public `solveBatched()` owns the electric
++grid reset, including empty occupancy and optional potential output. The outer
++algorithm omits its duplicate reset only for paths that call that solver.
++The one-rank serial slice fallback keeps its original reset. MPI diagnostic
++slab solves also use the batch-owned reset. There is still exactly one complete
++reset before writing any occupied slice, so stale fields in unoccupied slices
++cannot survive.
++
++Native x/y row executors are cached in at most four plan pairs. The full-capacity
++entry, when present, is pinned; arbitrary remainder sizes use LRU eviction.
++The bound limits backend objects independently of tracking duration or the
++sequence of occupancies. A single shared scratch allocation grows to the largest
++workspace required by retained/requested plans. Transverse shape or batch-capacity
++changes invalidate all entries and release that workspace. Spacing changes do
++not require different FFT executors. Eviction drains queued users before native
++plan destruction. The same kernels, FFT sizes and normalization are used on hits
++and misses; no remainder is padded to a lattice-specific size.
++
++`Apt frames` and the batched physical `Psn reset` timer should become zero in
++the profiled PRAB case. `Apt mark` now includes the register coordinate transform.
++The plan histogram records executions and misses without changing its semantics;
++repeated remainders should reuse plans. Existing serial and diagnostic paths can
++still enter their own reset scopes. Do not add inclusive parents and children.
++
++Tests compare transformed masks against legacy local-frame dispatch for all four
++predicate families, check pre-existing marks/disabled/empty inputs and exact
++preservation of R/P/E/B/spin. Cache tests exercise arbitrary counts, LRU eviction,
++full-plan retention, capacity/shape invalidation and fresh-versus-cached fields
++and potential, including empty slices. Run on 1, 2 and 4 MPI ranks and both CPU
++and GPU backends, followed by the unchanged PRAB short profile and a companion
++with opt-in profiling disabled.

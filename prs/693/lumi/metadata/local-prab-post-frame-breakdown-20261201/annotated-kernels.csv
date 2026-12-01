@@ -1,0 +1,42 @@
+Kernel_Name,calls,gpu_ns,mean_ns,private_bytes,gpu_share_percent,attribution,category
+PROBE accepted endpoints,4110,526534569,128110.600729927,84,13.291185697409436,Original explicit kernel label,Particle-probe diagnostics
+Enge::functionHost(),4025,480334427,119337.74583850932,448,12.124966606163625,Original explicit kernel label,Enge fringe derivatives
+Boris::spatialCandidates,412,476888451,1157496.240291262,0,12.03798066141967,Original explicit kernel label,External-field candidate scan / flags
+FFT2D5::prepareParticleProjections,411,357893377,870786.8053527981,528,9.03421658071602,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+ElementBase::markOutsideAperture,14784,228170350,15433.600514069263,0,5.759649358355624,Original explicit kernel label,Aperture marking
+ScalingFFAMagnet::getFieldValue(),4025,182975102,45459.65267080745,0,4.6187965650635805,Original explicit kernel label,Other magnet and RF field kernels
+FFT2D5Batch::pack,822,144987544,176383.87347931875,0,3.6598857597806105,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+FFT2D5Batch::field,822,109314650,132986.1922141119,0,2.7594034620684487,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+opalx::moments::firstOrder,1644,98029250,59628.49756690997,0,2.4745288196410407,Original explicit kernel label,Particle moments
+Solve2d5::solvePoissons::occupancy,411,96253070,234192.38442822383,0,2.42969313438516,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+FFT2D5Batch::columns,822,84378543,102650.29562043796,0,2.1299473005538734,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+FFT2D5Batch::rows,822,78423575,95405.80900243307,0,1.9796274731958128,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+ScalingFFAMagnet::getCylindricalCoordinates(),4025,75430920,18740.601242236025,0,1.9040846016065385,Original explicit kernel label,Other magnet and RF field kernels
+FFT2D5Batch::applyGreen,822,67781679,82459.46350364963,0,1.710996647726652,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+Solve2d5::scatterToGrid::scale,411,67439927,164087.41362530415,0,1.7023698840497907,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+Solve2d5::scatterToGrid::scatter,411,63483270,154460.5109489051,0,1.6024929414440432,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+rotateBunchTo,5343,48648380,9105.068313681451,0,1.2280193752257496,Original explicit kernel label,Frame transforms (all callers)
+Solver2d5::GatherFromGrid,411,39085234,95097.89294403892,0,0.986619176984562,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+ScalingFFAMagnet::phiSpiral,4025,34732853,8629.280248447205,0,0.8767530684653384,Original explicit kernel label,Other magnet and RF field kernels
+transformBunchTo,2466,22536565,9138.915247364152,0,0.5688850989700889,Original explicit kernel label,Frame transforms (all callers)
+ParticleAttrib::operator=(),2466,18007423,7302.280210867802,48,0.4545570549705003,Original explicit kernel label,Other kernels
+FFT2D5::preparePathHierarchyLevel,6165,17756020,2880.13300892133,0,0.4482109494066588,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+pushParticles,822,10249706,12469.228710462286,0,0.2587308674691246,Original explicit kernel label,Other kernels
+ParticleContainer::switchToUnitlessPositions,822,8737351,10629.380778588808,0,0.2205548533404006,Original explicit kernel label,Other kernels
+kickParticles,411,7435759,18091.87104622871,0,0.1876990790137152,Original explicit kernel label,Other kernels
+VariableRFCavity::computeField(),411,7115617,17312.936739659366,0,0.1796178113780093,Original explicit kernel label,Other magnet and RF field kernels
+ParticleContainer::switchOffUnitlessPositions,822,6181982,7520.659367396594,0,0.156050287251021,Original explicit kernel label,Other kernels
+FFT2D5::preparePathSegments,411,3739881,9099.467153284671,0,0.0944049180885088,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+Solve2d5::solvePoissons::ghostClosed,411,2796353,6803.778588807786,0,0.0705876673379596,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+Kokkos::View::initialization [Boris::activeElements] via memset,822,2666430,3243.832116788321,0,0.0673080522451764,Original explicit kernel label,External-field candidate scan / flags
+FFT2D5Batch::green,411,2639859,6423.014598540146,0,0.0666373268722221,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+ParticleContainer::scaleDtByCharge(single),411,2565797,6242.815085158151,0,0.0647677975894799,Original explicit kernel label,Other kernels
+Solve2d5::scatterToGrid::boundaries,411,2500190,6083.187347931874,0,0.0631116958415813,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+ParticleContainer::unscaleDtByCharge(single),411,2450748,5962.890510948905,0,0.0618636433072541,Original explicit kernel label,Other kernels
+FFT2D5::storePathPrefix,411,1984982,4829.639902676399,0,0.050106424005781,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+Kokkos::View::initialization [FFT2D5OccupiedSlices] via memset,822,1904348,2316.7250608272507,0,0.0480709993050622,Original explicit kernel label,2D5 solver (including attributed FFT / clear)
+FFT2D5 backend module kernels (attributed),3288,258460744,78607.28223844283,,6.524262500976649,"HIP launch correlation, FFT neighbours and transformBatch source",2D5 solver (including attributed FFT / clear)
+FFT2D5 electric-grid clear (attributed),411,156267659,380213.2822384428,,3.9446269942220167,All 411 launches between occupancy and batch green; solveBatched reset,2D5 solver (including attributed FFT / clear)
+Unattributed GPU copy kernels,2055,91291098,44423.89197080292,,2.3044392666237328,HIP API correlation; subsystem not assigned,Unattributed GPU copy / memset kernels
+Unattributed GPU memset kernels,11012,71847534,6524.476389393389,,1.813630049226527,HIP API correlation; mixed caller contexts,Unattributed GPU copy / memset kernels
+Scalar charge / mass view updates,822,1610741,1959.5389294403892,,0.040659548302954776,Two single-scalar fills per step; emission mass/charge refresh source,Other kernels

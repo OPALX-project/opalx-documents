@@ -1,0 +1,25 @@
+Add NS-controlled Strang transport with midpoint RMS space charge
+
+Build reusable external-field plans with NS slices per retained isolated
+body or ownerless interval. Locate actual reference path stations and
+calculate each external half-map through the existing finite-difference
+and Richardson ray builder, with explicit canonical chart bridges.
+
+Transport the full 6D covariance to every midpoint, recompute the uniform-
+ellipsoid or Gaussian RMS tensor, apply a full slice kick, and finish the
+external transport. Retain covariance, tensor and composed-map diagnostics.
+
+Keep actual localized path values and compensated slice lengths. Reject
+sampled overlaps and RF in the new transport path while preserving legacy
+field summation. Overlap handling, periodic matching, MATCH command wiring
+and particle tracking integration remain deferred.
+
+Add 10 regression cases on one and two ranks, including independent RK4
+moment-ODE comparisons for drift and varying external fields. NS refinement
+shows second-order convergence for both analytic models.
+
+Validation: all 184 CTest entries pass, including 14 multi-rank tests;
+Clang 21 Release/OpenMP build and TPS Doxygen have zero warnings;
+formatting and diff checks pass. Existing tracker tolerances are unchanged.
+
+Refs #694

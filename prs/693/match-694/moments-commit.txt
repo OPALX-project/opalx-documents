@@ -1,0 +1,9 @@
+Initialize distributions from named MATCH moments
+
+Resolve MULTIVARIATEGAUSS MOMENTS references at actual beam/source setup, retain explicit SIGMAZ/SIGMAPZ, and override transverse widths and all supplied correlations. Convert the fixed-section matched covariance to local common-time coordinates using the reference frame, section arrival and magnetic force. Keep resolved covariance and launch snapshots outside shared Distribution state.
+
+Reuse the source-aware sampler, preserving the count/charge/polarization pipeline. Keep covariance-derived bounds coherent and opt into latent-normal cutoff variance compensation for target population moments. Ordinary Gaussian sampling retains its cutoff convention.
+
+Validate the initial one-bunch static-RING restrictions before allocation, inherit the MATCH launch, check explicit INITIALORBIT consistency, and reject repeat RUN, emission, offsets, restart, unsupported processes and spectral-ray initialization. Document the numerical conventions and add numerical, parser, sampler and MPI regression coverage.
+
+Validation: full Clang/OpenMP build and all 179 CTest entries pass, including 12 multi-rank entries; TPS Doxygen has zero warnings. Standalone DBA studies cover native one-turn tracking on one/two ranks and moment sampling convergence through a TPS turn. No longitudinal or space-charge equilibrium is claimed.

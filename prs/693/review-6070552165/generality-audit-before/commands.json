@@ -1,0 +1,30 @@
+[
+  {
+    "target": "TestOrbitThreader",
+    "command": [
+      "/opt/homebrew/bin/mpiexec",
+      "-n",
+      "1",
+      "--oversubscribe",
+      "--bind-to",
+      "none",
+      "/Users/adelmann/git/opalx-documents/prs/693/review-6070552165/generality-audit/generality-probe",
+      "--gtest_filter=OrbitThreaderTest.GeneralityAudit*"
+    ],
+    "returncode": 1
+  },
+  {
+    "target": "TestTransferMapStorageMPI",
+    "command": [
+      "/opt/homebrew/bin/mpiexec",
+      "-n",
+      "2",
+      "--oversubscribe",
+      "--bind-to",
+      "none",
+      "/Users/adelmann/git/opalx-documents/prs/693/review-6070552165/generality-audit/generality-probe",
+      "--gtest_filter=OrbitThreaderTest.GeneralityAudit*"
+    ],
+    "returncode": 1
+  }
+]

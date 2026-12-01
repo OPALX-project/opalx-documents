@@ -1,0 +1,814 @@
+diff --git a/cmake/Doxyfile.tps.in b/cmake/Doxyfile.tps.in
+index cf4aca059..06cd8db2b 100644
+--- a/cmake/Doxyfile.tps.in
++++ b/cmake/Doxyfile.tps.in
+@@ -14,6 +14,7 @@ INPUT = @PROJECT_SOURCE_DIR@/src/tps \
+         @PROJECT_SOURCE_DIR@/src/Algorithms/ClosedOrbitSolver.h \
+         @PROJECT_SOURCE_DIR@/src/Algorithms/ClosedOrbitOptics.h \
+         @PROJECT_SOURCE_DIR@/src/Algorithms/MatchedCovariance.h \
++        @PROJECT_SOURCE_DIR@/src/Algorithms/MatchedDistributionCovariance.h \
+         @PROJECT_SOURCE_DIR@/src/Track/MatchCmd.h
+ RECURSIVE = YES
+ FILE_PATTERNS = *.h *.hpp *.cpp *.dox *.md
+diff --git a/src/Algorithms/CMakeLists.txt b/src/Algorithms/CMakeLists.txt
+index 5002b8bf3..2618c839c 100644
+--- a/src/Algorithms/CMakeLists.txt
++++ b/src/Algorithms/CMakeLists.txt
+@@ -12,6 +12,7 @@ set (_SRCS
+     OneTurnMap.cpp
+     ClosedOrbitSolver.cpp
+     MatchedCovariance.cpp
++    MatchedDistributionCovariance.cpp
+     LinearMapEigenAnalysis.cpp
+     TpsClosedOrbitMap.cpp
+     TpsLinearMapAlgebra.cpp
+@@ -60,6 +61,7 @@ set (HDRS
+     ClosedOrbitInitialState.h
+     ClosedOrbitOptics.h
+     MatchedCovariance.h
++    MatchedDistributionCovariance.h
+     TrackReferenceStep.h
+     PartData.h
+     PolynomialTimeDependence.h
+diff --git a/src/Algorithms/ClosedOrbitOptics.h b/src/Algorithms/ClosedOrbitOptics.h
+index bf362e26a..d363bd426 100644
+--- a/src/Algorithms/ClosedOrbitOptics.h
++++ b/src/Algorithms/ClosedOrbitOptics.h
+@@ -18,6 +18,8 @@ struct ClosedOrbitOptics {
+     OneTurnMap::Coordinates coordinates{}, residual{};
+     OneTurnMap::Matrix matrix{};
+     OneTurnMap::Coordinates scales{1, 1, 1, 1};
++    /// Section Bx, By [T], retained for section/common-time sampling conversion.
++    std::array<double, 2> transverseMagneticField{};
+     double normalMagneticField = 0;
+     double relativeEnergyDrift = 0;
+     std::string command;
+diff --git a/src/Distribution/Distribution.cpp b/src/Distribution/Distribution.cpp
+index c00f34b79..f59d2dafb 100644
+--- a/src/Distribution/Distribution.cpp
++++ b/src/Distribution/Distribution.cpp
+@@ -19,15 +19,18 @@
+ #include "AbstractObjects/BeamSequence.h"
+ #include "AbstractObjects/Expressions.h"
+ #include "AbstractObjects/OpalData.h"
++#include "Attributes/OpalString.h"
+ #include "BasicActions/Option.h"
+ #include "Distribution/LaserProfile.h"
+ #include "Elements/OpalBeamline.h"
+ #include "OPALTypes.h"
++#include "OpalParser/Statement.h"
+ #include "Physics/Physics.h"
+ #include "Physics/Units.h"
+ #include "Structure/H5PartWrapper.h"
+ #include "Utilities/OpalException.h"
+ #include "Utilities/Options.h"
++#include "Utilities/ParseError.h"
+ #include "Utilities/Util.h"
+ #include "Utility/IpplTimings.h"
+ 
+@@ -86,10 +89,30 @@ namespace DISTRIBUTION {
+         /// If <= 0, this distribution does not specify its own N and
+         /// TrackRun/BEAM logic is used instead.
+         NPARTDIST,
++        MOMENTS,
+         SIZE
+     };
+ }
+ 
++namespace {
++    // A distribution may precede its MATCH (COF itself can refer to the beam's
++    // source list). Parse the object name without evaluating/looking it up here.
++    class MomentsName : public Attributes::String {
++    public:
++        MomentsName()
++            : Attributes::String(
++                      "MOMENTS",
++                      "Named MATCH population moments; overrides transverse sigmas and all "
++                      "correlations.") {}
++        void parse(Attribute& attribute, Statement& statement, bool) const override {
++            std::string name;
++            if ((!statement.word(name) && !statement.str(name)) || name.empty())
++                throw ParseError("MOMENTS", "A nonempty MATCH object name is required.");
++            Attributes::setString(attribute, Util::toUpper(name));
++        }
++    };
++}  // namespace
++
+ Distribution::Distribution()
+     : Definition(
+               DISTRIBUTION::SIZE, "DISTRIBUTION",
+@@ -179,6 +202,7 @@ Distribution::Distribution()
+             "If 0 or negative, this distribution does not specify its own count.",
+             0.0);
+ 
++    itsAttr[DISTRIBUTION::MOMENTS] = Attribute(new MomentsName(), nullptr);
+     registerOwnership(AttributeHandler::STATEMENT);
+ }
+ 
+@@ -351,7 +375,10 @@ void Distribution::setDistParametersMultiVariateGauss() {
+     setSigmaR_m();
+     setSigmaP_m();
+ 
+-    std::vector<double> cr = Attributes::getRealArray(itsAttr[DISTRIBUTION::CORR]);
++    // MOMENTS resolves covariance per source. User correlations are deliberately
++    // not evaluated, so even an obsolete CORR shape cannot override that result.
++    const auto cr = getMomentsName().empty() ? Attributes::getRealArray(itsAttr[DISTRIBUTION::CORR])
++                                             : std::vector<double>{};
+ 
+     if (!cr.empty()) {
+         // read off-diagonal correlation coefficients from input file
+@@ -466,6 +493,13 @@ void Distribution::printDistUniform(Inform& os) const {
+ 
+ void Distribution::printDistMultiVariateGauss(Inform& os) const {
+     os << "* Distribution type: MULTIVARIATEGAUSS" << endl;
++    if (!getMomentsName().empty()) {
++        os << "* MOMENTS = " << getMomentsName() << "; covariance resolved per source.\n"
++           << "* Transverse SIGMA and all correlation inputs are overwritten.\n"
++           << "* SIGMAZ = " << sigmaR_m[2] << " [m], SIGMAPZ = " << sigmaP_m[2]
++           << " [p/(mc)]; population widths after cutoff compensation." << endl;
++        return;
++    }
+     os << "* " << endl;
+     os << "* SIGMAX     = " << sigmaR_m[0] << " [m]" << endl;
+     os << "* SIGMAY     = " << sigmaR_m[1] << " [m]" << endl;
+@@ -521,6 +555,10 @@ std::string Distribution::getFilename() const {
+     return Attributes::getString(itsAttr[DISTRIBUTION::FNAME]);
+ }
+ 
++std::string Distribution::getMomentsName() const {
++    return Attributes::getString(itsAttr[DISTRIBUTION::MOMENTS]);
++}
++
+ void Distribution::setAttributes() {
+     // Set distribution type and shape-related parameters.
+     setDist();
+@@ -528,6 +566,10 @@ void Distribution::setAttributes() {
+     // Cache per-distribution particle count, if provided.
+     // A value <= 0 means \"unspecified\" and will be handled by TrackRun/BEAM.
+     const double npartDist = Attributes::getReal(itsAttr[DISTRIBUTION::NPARTDIST]);
++    if (!getMomentsName().empty()
++        && (!std::isfinite(npartDist) || npartDist <= 0 || std::floor(npartDist) != npartDist
++            || npartDist >= static_cast<double>(std::numeric_limits<size_t>::max())))
++        throw OpalException("MOMENTS", "NPARTDIST must be an explicit positive integer.");
+     totalNumberParticles_m =
+             npartDist > 0.0 ? static_cast<size_t>(npartDist) : static_cast<size_t>(0);
+ }
+@@ -540,7 +582,20 @@ void Distribution::setDist() {
+     // validation. Initialize it from the input before dispatching to the
+     // type-specific setup; otherwise non-flat-top distributions leave it
+     // indeterminate.
+-    emitting_m = Attributes::getBool(itsAttr[DISTRIBUTION::EMITTED]);
++    emitting_m         = Attributes::getBool(itsAttr[DISTRIBUTION::EMITTED]);
++    const auto moments = getMomentsName();
++    if (!itsAttr[DISTRIBUTION::MOMENTS].defaultUsed() && moments.empty())
++        throw OpalException("MOMENTS", "Explicit MOMENTS must not be empty.");
++    if (!moments.empty()) {
++        if (distrTypeT_m != DistributionType::MULTIVARIATEGAUSS || emitting_m)
++            throw OpalException("MOMENTS", "Requires TYPE=MULTIVARIATEGAUSS and EMITTED=FALSE.");
++        for (const auto attribute : {DISTRIBUTION::SIGMAZ, DISTRIBUTION::SIGMAPZ}) {
++            const double value = Attributes::getReal(itsAttr[attribute]);
++            if (itsAttr[attribute].defaultUsed() || !std::isfinite(value) || value <= 0)
++                throw OpalException(
++                        "MOMENTS", "Explicit positive finite SIGMAZ and SIGMAPZ are required.");
++        }
++    }
+ 
+     // set distribution parameters
+     switch (distrTypeT_m) {
+diff --git a/src/Distribution/Distribution.h b/src/Distribution/Distribution.h
+index 8eac6d8f4..59c3edd80 100644
+--- a/src/Distribution/Distribution.h
++++ b/src/Distribution/Distribution.h
+@@ -90,6 +90,11 @@ public:
+     /// If 0, the distribution did not specify its own NPARTDIST.
+     size_t getNumParticles() const;
+ 
++    /// Optional MATCH reference, resolved for the actual source/beam at TRACK setup.
++    /// Transverse sigma and all correlation inputs are overridden; longitudinal
++    /// widths remain explicit. The registry-owned Distribution stores no result.
++    std::string getMomentsName() const;
++
+     Inform& printInfo(Inform& os) const;
+ 
+     ippl::Vector<double, 3> get_pmean() const;
+diff --git a/src/Distribution/MultiVariateGaussian.cpp b/src/Distribution/MultiVariateGaussian.cpp
+index b9187ac80..bc4a17543 100644
+--- a/src/Distribution/MultiVariateGaussian.cpp
++++ b/src/Distribution/MultiVariateGaussian.cpp
+@@ -211,6 +211,24 @@ void MultiVariateGaussian::generateParticles(
+ 
+     // compute boundaries of normal random numbers
+     ComputeCenteredBounds();
++    if (compensateCutoff_m) {
++        // E[Z^2] for Z~N(0,1) conditioned on |Z|<=a. Correct each independent
++        // latent coordinate, not the correlated physical coordinate marginals.
++        for (unsigned j = 0; j < 6; ++j) {
++            const double a = j % 2 ? cutoffP_m[j / 2] : cutoffR_m[j / 2];
++            if (!std::isfinite(a) || a <= 0)
++                throw OpalException(
++                        "MOMENTS", "Gaussian latent cutoffs must be positive and finite.");
++            const double variance =
++                    1
++                    - 2 * a * std::exp(-0.5 * a * a)
++                              / (std::sqrt(2 * std::acos(-1.0)) * std::erf(a / std::sqrt(2.0)));
++            if (!std::isfinite(variance) || variance <= 0)
++                throw OpalException("MOMENTS", "Invalid Gaussian cutoff variance.");
++            for (unsigned i = j; i < 6; ++i)
++                L_m[i][j] /= std::sqrt(variance);
++        }
++    }
+ 
+     const double par[6] = {0.0, 1.0, 0.0, 1.0, 0.0, 1.0};
+     using Dist_t        = ippl::random::NormalDistribution<double, 3>;
+@@ -416,3 +434,25 @@ void MultiVariateGaussian::emitParticles(double t, double dt) {
+         Kokkos::fence();
+     }
+ }
++
++void MultiVariateGaussian::setCovarianceMatrix(const Matrix_t& cov) {
++    for (unsigned i = 0; i < 6; ++i) {
++        if (!std::isfinite(cov[i][i]) || cov[i][i] <= 0)
++            throw OpalException(
++                    "MultiVariateGaussian", "Covariance diagonal must be positive and finite.");
++        for (unsigned j = 0; j < 6; ++j)
++            if (!std::isfinite(cov[i][j]) || cov[i][j] != cov[j][i])
++                throw OpalException(
++                        "MultiVariateGaussian", "Covariance must be finite and symmetric.");
++    }
++    cov_m              = cov;
++    compensateCutoff_m = false;
++    for (unsigned i = 0; i < 3; ++i) {
++        sigmaR_m[i] = std::sqrt(cov[2 * i][2 * i]);
++        sigmaP_m[i] = std::sqrt(cov[2 * i + 1][2 * i + 1]);
++    }
++}
++void MultiVariateGaussian::setPopulationCovariance(const Matrix_t& cov) {
++    setCovarianceMatrix(cov);
++    compensateCutoff_m = true;
++}
+diff --git a/src/Distribution/MultiVariateGaussian.h b/src/Distribution/MultiVariateGaussian.h
+index b17ea4164..c424c91c6 100644
+--- a/src/Distribution/MultiVariateGaussian.h
++++ b/src/Distribution/MultiVariateGaussian.h
+@@ -118,7 +118,20 @@ public:
+     void setSigmaR(const Vector_t<double, 3>& sigmaR) { sigmaR_m = sigmaR; }
+     void setSigmaP(const Vector_t<double, 3>& sigmaP) { sigmaP_m = sigmaP; }
+ 
+-    void setCovarianceMatrix(const Matrix_t& cov) { cov_m = cov; }
++    /// Replace covariance and keep the sigma-derived sampling bounds consistent.
++    void setCovarianceMatrix(const Matrix_t& cov);
++    /** Target population covariance after latent-normal cutoff. This source-aware
++     * sampler still borrows its Distribution; no emission/reference state is lost.
++     * All latent coordinates use their existing symmetric cutoffs. Only this opt-in
++     * path compensates their variance; ordinary sampling retains legacy semantics.
++     * For a standard normal conditioned on |Z|<=a, the variance is
++     * \f$v(a)=1-2a\exp(-a^2/2)/(\sqrt{2\pi}\,\mathrm{erf}(a/\sqrt{2}))\f$.
++     * Column j of the Cholesky factor is divided by sqrt(v(a_j)); therefore
++     * the bounded population has covariance cov. This does not impose an exact
++     * finite-sample covariance or restore Gaussian tails. Coordinates are
++     * interleaved (x,ux,y,uy,z,uz), in metres and p/(mc).
++     */
++    void setPopulationCovariance(const Matrix_t& cov);
+ 
+     void setL(const Matrix_t& L) { L_m = L; }
+ 
+@@ -178,8 +191,9 @@ private:
+     /**
+      * @brief Flag to exactly fix the mean R and P of particles after sampling.
+      */
+-    bool fixMeanR_m = true;
+-    bool fixMeanP_m = true;
++    bool compensateCutoff_m = false;
++    bool fixMeanR_m         = true;
++    bool fixMeanP_m         = true;
+ };
+ 
+ #endif  // IPPL_MULTI_VARIATE_GAUSSIAN_H
+diff --git a/src/Track/CMakeLists.txt b/src/Track/CMakeLists.txt
+index 86b343c6c..a585bc33c 100644
+--- a/src/Track/CMakeLists.txt
++++ b/src/Track/CMakeLists.txt
+@@ -12,6 +12,7 @@ set (_SRCS
+ set (HDRS
+     CofCmd.h
+     MatchCmd.h
++    MatchedSource.h
+     DecayChain.h
+     TrackCmd.h
+     TrackEnd.h
+diff --git a/src/Track/CofCmd.cpp b/src/Track/CofCmd.cpp
+index ff9691b71..05b4072ac 100644
+--- a/src/Track/CofCmd.cpp
++++ b/src/Track/CofCmd.cpp
+@@ -509,7 +509,9 @@ namespace {
+         setLaunchState(state, c, result.coordinates);
+         Vector_t<double, 3> electric(0.0), magnetic(0.0);
+         lattice.getFieldAt(state.position, state.momentum, state.time, electric, magnetic);
+-        snapshot.normalMagneticField = c.section.rotateTo(magnetic)[2];
++        const auto sectionField          = c.section.rotateTo(magnetic);
++        snapshot.transverseMagneticField = {sectionField[0], sectionField[1]};
++        snapshot.normalMagneticField     = sectionField[2];
+         require(std::isfinite(snapshot.normalMagneticField),
+                 "Nonfinite section-normal magnetic field.");
+         snapshot.coordinates         = result.coordinates;
+@@ -583,7 +585,7 @@ namespace {
+             *gmsg << level4 << report.optics << endl;
+         }
+         // Broadcast typed optics directly; MATCH never reconstructs data from JSON.
+-        std::array<double, 26> optics{};
++        std::array<double, 28> optics{};
+         if (rank == 0) {
+             for (unsigned i = 0; i < 4; ++i) {
+                 optics[i]     = snapshot.coordinates[i];
+@@ -593,6 +595,8 @@ namespace {
+             }
+             optics[24] = snapshot.normalMagneticField;
+             optics[25] = snapshot.relativeEnergyDrift;
++            optics[26] = snapshot.transverseMagneticField[0];
++            optics[27] = snapshot.transverseMagneticField[1];
+         }
+         MPI_Bcast(optics.data(), optics.size(), MPI_DOUBLE, 0, MPI_COMM_WORLD);
+         for (unsigned i = 0; i < 4; ++i) {
+@@ -601,8 +605,9 @@ namespace {
+             for (unsigned j = 0; j < 4; ++j)
+                 snapshot.matrix[i][j] = optics[8 + 4 * i + j];
+         }
+-        snapshot.normalMagneticField = optics[24];
+-        snapshot.relativeEnergyDrift = optics[25];
++        snapshot.normalMagneticField     = optics[24];
++        snapshot.relativeEnergyDrift     = optics[25];
++        snapshot.transverseMagneticField = {optics[26], optics[27]};
+         return snapshot;
+     }
+ }  // namespace
+diff --git a/src/Track/MatchCmd.cpp b/src/Track/MatchCmd.cpp
+index 219427859..a5e0cd9ef 100644
+--- a/src/Track/MatchCmd.cpp
++++ b/src/Track/MatchCmd.cpp
+@@ -55,6 +55,11 @@ namespace {
+                 });
+                 json.numbers("coordinate_scales", source.scales);
+                 json.number("normal_magnetic_field_T", source.normalMagneticField);
++                json.numbers(
++                        "section_magnetic_field_T",
++                        std::array{
++                                source.transverseMagneticField[0],
++                                source.transverseMagneticField[1], source.normalMagneticField});
+                 json.number("relative_energy_drift", source.relativeEnergyDrift);
+             });
+             json.text("coordinate_order", "x,px,y,py");
+diff --git a/src/Track/Track.h b/src/Track/Track.h
+index 297a3646a..79363c93e 100644
+--- a/src/Track/Track.h
++++ b/src/Track/Track.h
+@@ -24,6 +24,7 @@
+ #include "Algorithms/PartData.h"
+ #include "PartBunch/PartBunch.h"
+ #include "Steppers/Steppers.h"
++#include "Track/MatchCmd.h"
+ #include "Track/TrackCmd.h"
+ #include "Track/TrackParser.h"
+ 
+@@ -81,6 +82,12 @@ public:
+     /// Independent snapshot selected by TRACK INITIALORBIT.
+     std::optional<ClosedOrbitInitialState> initialOrbit;
+ 
++    /// Independent MATCH selected through the single source's MOMENTS at TRACK setup.
++    std::optional<MatchCmd::Result> matchedMoments;
++    std::string matchedMomentsName;
++    /// A MOMENTS TRACK permits one RUN; the legacy allocation flag is not reliable here.
++    bool matchedMomentsConsumed = false;
++
+     /// Maximal number of timesteps
+     std::vector<unsigned long long> localTimeSteps;
+ 
+diff --git a/src/Track/TrackCmd.cpp b/src/Track/TrackCmd.cpp
+index f36b04496..dad973605 100644
+--- a/src/Track/TrackCmd.cpp
++++ b/src/Track/TrackCmd.cpp
+@@ -22,8 +22,11 @@
+ #include "AbstractObjects/BeamSequence.h"
+ #include "AbstractObjects/OpalData.h"
+ #include "Attributes/Attributes.h"
++#include "Beamlines/Beamline.h"
++#include "Distribution/Distribution.h"
+ #include "Lines/EmissionSourceList.h"
+ #include "Structure/Beam.h"
++#include "Track/MatchedSource.h"
+ #include "Track/Track.h"
+ #include "Track/TrackParser.h"
+ #include "Utilities/OpalException.h"
+@@ -204,6 +207,44 @@ void TrackCmd::execute() {
+         beams.push_back(Beam::find(name));  // fail fast
+     }
+ 
++    // Resolve MOMENTS for the actual source, not while a reusable Distribution is
++    // defined. Keep a value snapshot; a later MATCH rerun must not alter this TRACK.
++    std::optional<MatchCmd::Result> matchedMoments;
++    std::string matchedMomentsName;
++    for (auto* selectedBeam : beams) {
++        if (!selectedBeam->hasEmissionSources()) continue;
++        auto* list = dynamic_cast<EmissionSourceList*>(
++                OpalData::getInstance()->find(selectedBeam->getEmissionSourceListName()));
++        if (!list) continue;  // Ordinary source lookup keeps its existing RUN validation.
++        const auto& sources = list->fetchSources();
++        for (auto* source : sources) {
++            auto* distribution = dynamic_cast<Distribution*>(
++                    OpalData::getInstance()->find(source->getDistributionName()));
++            if (!distribution || distribution->getMomentsName().empty()) continue;
++            if (beams.size() != 1 || sources.size() != 1 || matchedMoments.has_value()
++                || OpalData::getInstance()->inRestartRun()
++                || OpalData::getInstance()->hasBunchAllocated()
++                || theLineToTrack->fetchLine()->getBeamlineTopology() != BeamlineTopology::RING)
++                throw OpalException(
++                        "MOMENTS",
++                        "Requires exactly one fresh beam and source in a RING; no restart or "
++                        "populated bunch.");
++            if (!selectedBeam->getGlobalProcessNames().empty()
++                || !selectedBeam->getDaughterBeamName().empty())
++                throw OpalException(
++                        "MOMENTS", "Global processes and decay chains are unsupported.");
++            distribution->execute();
++            validateMatchedSource(*source);
++            matchedMomentsName = distribution->getMomentsName();
++            matchedMoments     = MatchCmd::findResult(matchedMomentsName);
++            if (!selectedBeam->hasExplicitEnergy())
++                throw OpalException("MOMENTS", "BEAM requires explicit energy.");
++            matchedMoments->source.launch.validate(
++                    theLineToTrack->getOpalName(), selectedBeam->getParticleName(),
++                    selectedBeam->getReference());
++        }
++    }
++
+     // Current tracker supports only a single beam; use the first one for now.
+     Beam* beam = beams.front();
+ 
+@@ -241,11 +282,27 @@ void TrackCmd::execute() {
+     if (!itsAttr[EKINSTOP].defaultUsed() && (!std::isfinite(kineticStop) || kineticStop <= 0))
+         throw OpalException("TrackCmd::execute", "EKINSTOP must be finite and positive [GeV].");
+     std::optional<ClosedOrbitInitialState> initialOrbit;
++    if (matchedMoments) {
++        const auto& launch = matchedMoments->source.launch;
++        if (zstart != 0 || (!itsAttr[T0].defaultUsed() && t0 != launch.time))
++            throw OpalException(
++                    "MOMENTS", "ZSTART must be zero and TRACK T0 must agree with MATCH.");
++        initialOrbit = launch;
++        t0           = launch.time;
++    }
+     if (!itsAttr[INITIALORBIT].defaultUsed()) {
+         if (beams.size() != 1 || OpalData::getInstance()->inRestartRun() || zstart != 0)
+             throw OpalException("INITIALORBIT", "Requires one beam, a fresh run and ZSTART=0.");
+         const std::string initialOrbitName = Attributes::getString(itsAttr[INITIALORBIT]);
+         const auto& initial                = CofCmd::findResult(initialOrbitName);
++        if (matchedMoments) {
++            const auto& explicitOrbit = CofCmd::findOptics(initialOrbitName);
++            const auto& selected      = matchedMoments->source;
++            if (explicitOrbit.command != selected.command
++                || explicitOrbit.generation != selected.generation)
++                throw OpalException(
++                        "MOMENTS", "INITIALORBIT must reference the COF execution used by MATCH.");
++        }
+         if (!beam->hasExplicitEnergy())
+             throw OpalException("INITIALORBIT", "BEAM must specify the same energy as COF.");
+         initial.validate(
+@@ -260,6 +317,8 @@ void TrackCmd::execute() {
+             timeintegrator, t0, dtScInit, deltaTau, emissionSourcesList, beamNames);
+     Track::block->kineticEnergyStopGeV = kineticStop;
+     Track::block->initialOrbit         = std::move(initialOrbit);
++    Track::block->matchedMoments       = std::move(matchedMoments);
++    Track::block->matchedMomentsName   = std::move(matchedMomentsName);
+ 
+     Track::block->parser.run();
+ 
+diff --git a/src/Track/TrackRun.cpp b/src/Track/TrackRun.cpp
+index c6964d6b8..5e3d11be6 100644
+--- a/src/Track/TrackRun.cpp
++++ b/src/Track/TrackRun.cpp
+@@ -15,6 +15,7 @@
+ // along with OPAL. If not, see <https://www.gnu.org/licenses/>.
+ //
+ #include "Track/TrackRun.h"
++#include "Track/MatchedSource.h"
+ 
+ #include "AbsBeamline/RFCavity.h"
+ #include "Algorithms/DefaultVisitor.h"
+@@ -457,6 +458,37 @@ void TrackRun::execute() {
+         globalProcessesLists[i] = makeGlobalProcessesForBeam(*b, i);
+     }
+ 
++    // MOMENTS validation precedes output/container allocation and all sampling.
++    matchedCovariance_m.reset();
++    for (const auto& sources : emissionSourcesLists)
++        for (const auto* source : sources) {
++            auto* distribution = Distribution::find(source->getDistributionName());
++            if (distribution->getMomentsName().empty()) continue;
++            if (!Track::block->matchedMoments
++                || Track::block->matchedMomentsName != distribution->getMomentsName())
++                throw OpalException(
++                        "MOMENTS", "The source MATCH must be resolved by a fresh TRACK command.");
++            if (beams.size() != 1 || sources.size() != 1 || isFollowupTrack_m
++                || Track::block->matchedMomentsConsumed || opal_m->inRestartRun()
++                || Attributes::getBool(itsAttr[TRACKRUN::SPECTRALTUNES]))
++                throw OpalException(
++                        "MOMENTS",
++                        "Requires one fresh beam/source and ordinary tracking; no restart, reuse "
++                        "or SPECTRALTUNES.");
++            distribution->execute();
++            validateMatchedSource(*source);
++            const auto& selected = *Track::block->matchedMoments;
++            selected.source.launch.validate(
++                    Track::block->use->getOpalName(), beams.front()->getParticleName(),
++                    beams.front()->getReference());
++            matchedCovariance_m = MatchedDistributionCovariance::compute(
++                    selected.source, selected.transverse.covariance, distribution->getSigmaR()[2],
++                    distribution->getSigmaP()[2]);
++        }
++
++    if (Track::block->matchedMoments && !matchedCovariance_m)
++        throw OpalException("MOMENTS", "The selected MOMENTS source changed after TRACK setup.");
++
+     const bool isRestart = opal_m->inRestartRun();
+     if (isRestart) {
+         opal_m->setOpenMode(OpalData::OpenMode::APPEND);
+@@ -778,6 +810,7 @@ void TrackRun::execute() {
+         static_cast<ParallelTracker*>(itsTracker_m.get())->setSpectralTunes(initial, settings);
+     }
+     itsTracker_m->execute();
++    if (Track::block->matchedMoments) Track::block->matchedMomentsConsumed = true;
+ 
+     /*
+     opal_m->setRestartRun(false);
+@@ -1031,6 +1064,20 @@ std::optional<Vector_t<double, 3>> TrackRun::setupDistributionsAndSamplers(
+                 break;
+             case DistributionType::MULTIVARIATEGAUSS:
+                 sampler = std::make_shared<MultiVariateGaussian>(pc, opalDist);
++                if (!opalDist->getMomentsName().empty()) {
++                    if (!matchedCovariance_m || index != 0 || sources.size() != 1)
++                        throw OpalException("MOMENTS", "Missing validated per-source covariance.");
++                    Distribution::Matrix_t covariance;
++                    for (unsigned i = 0; i < 6; ++i)
++                        for (unsigned j = 0; j < 6; ++j)
++                            covariance[i][j] = (*matchedCovariance_m)[i][j];
++                    static_cast<MultiVariateGaussian&>(*sampler).setPopulationCovariance(
++                            covariance);
++                    *gmsg << level2 << "* MOMENTS=" << opalDist->getMomentsName()
++                          << ": target population covariance; transverse inputs/all correlations "
++                             "overwritten, longitudinal widths retained."
++                          << endl;
++                }
+                 break;
+             case DistributionType::FLATTOP:
+                 sampler = std::make_shared<FlatTop>(pc, opalDist);
+diff --git a/src/Track/TrackRun.h b/src/Track/TrackRun.h
+index 4f635d44b..f84fe5c80 100644
+--- a/src/Track/TrackRun.h
++++ b/src/Track/TrackRun.h
+@@ -32,6 +32,7 @@
+ #include <optional>
+ #include <string>
+ #include <vector>
++#include "Algorithms/MatchedDistributionCovariance.h"
+ 
+ class Beam;
+ class OpalData;
+@@ -68,6 +69,7 @@ public:
+     Inform& print(Inform& os) const;
+ 
+ private:
++    std::optional<MatchedDistributionCovariance::Matrix> matchedCovariance_m;
+     enum class RunMethod : unsigned short { NONE, PARALLEL };
+ 
+     // Not implemented.
+diff --git a/unit_tests/Algorithms/TestMatchedCovariance.cpp b/unit_tests/Algorithms/TestMatchedCovariance.cpp
+index d53984621..69098162b 100644
+--- a/unit_tests/Algorithms/TestMatchedCovariance.cpp
++++ b/unit_tests/Algorithms/TestMatchedCovariance.cpp
+@@ -5,6 +5,7 @@
+ #include <sstream>
+ #include <stdexcept>
+ #include "Algorithms/MatchedCovariance.h"
++#include "Algorithms/MatchedDistributionCovariance.h"
+ #include "Ippl.h"
+ #include "gtest/gtest.h"
+ 
+@@ -224,3 +225,60 @@ TEST_F(MatchedCovarianceTest, CovarianceDisplayUsesSixSignificantDigitsAndZeroes
+         EXPECT_EQ(value, "0.00000e+00");
+     }
+ }
++
++TEST_F(MatchedCovarianceTest, SamplingCovariancePreservesLongitudinalWidthsAndSectionMoments) {
++    auto source           = optics(rotations());
++    source.launch.section = CoordinateSystemTrafo(
++            ippl::Vector<double, 3>(1, 2, 3), Quaternion(std::cos(.2), 0, std::sin(.2), 0));
++    source.launch.momentum =
++            source.launch.section.rotateFrom(ippl::Vector<double, 3>(.3, -.2, 1.9));
++    source.transverseMagneticField = {.7, -.4};
++    source.normalMagneticField     = .8;
++    Matrix transverse{};
++    transverse[0][0] = 2e-6;
++    transverse[1][1] = 3e-6;
++    transverse[2][2] = 5e-6;
++    transverse[3][3] = 7e-6;
++    transverse[0][1] = transverse[1][0] = 1e-6;
++    const double sz = .001, spz = .0002;
++    const auto covariance = MatchedDistributionCovariance::compute(source, transverse, sz, spz);
++    const auto g          = MatchedDistributionCovariance::sectionProjection(source);
++    EXPECT_NEAR(covariance[4][4], sz * sz, sz * sz * 2e-13);
++    EXPECT_NEAR(covariance[5][5], spz * spz, spz * spz * 2e-13);
++    for (unsigned i = 0; i < 6; ++i)
++        for (unsigned j = 0; j < 6; ++j) {
++            double actual = 0;
++            for (unsigned k = 0; k < 6; ++k)
++                for (unsigned l = 0; l < 6; ++l)
++                    actual += g[i][k] * covariance[k][l] * g[j][l];
++            const double expected = i < 4 && j < 4 ? transverse[i][j]
++                                    : i == j       ? (i == 4 ? sz * sz : spz * spz)
++                                                   : 0;
++            EXPECT_NEAR(actual, expected, 1e-17) << i << ',' << j;
++        }
++}
++
++TEST_F(MatchedCovarianceTest, SamplingProjectionIncludesReferenceForceAndRejectsInvalidWidths) {
++    auto source                    = optics(rotations());
++    source.launch.massEV           = 2.99792458e8;  // q*c/m =1 in the selected OPAL units.
++    source.transverseMagneticField = {0, 2};
++    const auto g                   = MatchedDistributionCovariance::sectionProjection(source);
++    EXPECT_DOUBLE_EQ(g[0][0], 1);
++    EXPECT_NEAR(g[1][4], 2., 1e-15);  // u_x at section =u_x(common time)+2*z.
++    EXPECT_DOUBLE_EQ(g[1][1], 1);
++    const auto transverse = matched(optics(rotations()), {2e-6, 7e-6}).covariance;
++    const auto covariance = MatchedDistributionCovariance::compute(source, transverse, .001, .0002);
++    EXPECT_NEAR(covariance[1][4], -2e-6, 1e-20);
++    EXPECT_NEAR(covariance[1][1], transverse[1][1] + 4e-6, 1e-20);
++    for (double invalid : {0., -1., std::numeric_limits<double>::infinity()}) {
++        EXPECT_THROW(
++                MatchedDistributionCovariance::compute(source, transverse, invalid, .001),
++                OpalException);
++        EXPECT_THROW(
++                MatchedDistributionCovariance::compute(source, transverse, .001, invalid),
++                OpalException);
++    }
++    auto bad  = transverse;
++    bad[0][0] = -1;
++    EXPECT_THROW(MatchedDistributionCovariance::compute(source, bad, .001, .001), OpalException);
++}
+diff --git a/unit_tests/Distribution/CMakeLists.txt b/unit_tests/Distribution/CMakeLists.txt
+index 8e1b04ec2..5159d5a37 100644
+--- a/unit_tests/Distribution/CMakeLists.txt
++++ b/unit_tests/Distribution/CMakeLists.txt
+@@ -3,6 +3,7 @@ message(STATUS "Adding unit tests found in ${_relPath}")
+ 
+ add_opalx_test(TestGaussian USE_GTEST_MAIN)
+ add_opalx_test(TestMultiVariateGaussian USE_GTEST_MAIN)
++add_opalx_test(TestMultiVariateGaussianMPI SOURCES TestMultiVariateGaussian.cpp NUM_PROCS 2 USE_GTEST_MAIN LABELS tps)
+ add_opalx_test(TestFlatTop USE_GTEST_MAIN)
+ add_opalx_test(TestOpalFlatTop USE_GTEST_MAIN)
+ add_opalx_test(TestFromFile USE_GTEST_MAIN)
+diff --git a/unit_tests/Distribution/TestMultiVariateGaussian.cpp b/unit_tests/Distribution/TestMultiVariateGaussian.cpp
+index b46c0350d..1c9697445 100644
+--- a/unit_tests/Distribution/TestMultiVariateGaussian.cpp
++++ b/unit_tests/Distribution/TestMultiVariateGaussian.cpp
+@@ -420,3 +420,55 @@ TEST_F(MultiVariateGaussianTest, FullCovarianceTest) {
+         }
+     }
+ }
++
++TEST_F(MultiVariateGaussianTest, PopulationCovarianceCompensatesThreeSigmaLatentCutoff) {
++    const Vector_t<double, 3> meanR(0.0), meanP(0, 0, 2), oldSigma(1.0), cutoff(3.0);
++    const auto savedSeed = Options::seed;
++    Options::seed        = 20261126;  // Independent rank seeds, reproducible across MPI tests.
++    MultiVariateGaussian sampler(pc, meanR, meanP, oldSigma, oldSigma, cutoff, cutoff);
++    Options::seed = savedSeed;
++    Matrix_t covariance;
++    const double sigma[6] = {.002, .2, .003, .1, .005, .0001};
++    for (unsigned i = 0; i < 6; ++i)
++        for (unsigned j = 0; j < 6; ++j)
++            covariance[i][j] = i == j ? sigma[i] * sigma[i] : 0;
++    covariance[0][1] = covariance[1][0] = -.6 * sigma[0] * sigma[1];
++    covariance[2][3] = covariance[3][2] = .4 * sigma[2] * sigma[3];
++    sampler.setPopulationCovariance(covariance);
++    size_t total = 400000;
++    preallocateParticleCapacity(pc, total);
++    sampler.generateParticles(total, nr);
++    double mean[6], actual[6][6];
++    computeMeanRAndP(pc, total, mean);
++    computeCovariance6x6(pc, mean, total, actual);
++    // >=6 normal standard errors for all entries at N=400k. This is below
++    // the 2.6663% systematic diagonal bias if cutoff compensation is absent.
++    for (unsigned i = 0; i < 6; ++i)
++        for (unsigned j = 0; j < 6; ++j)
++            EXPECT_NEAR(actual[i][j], covariance[i][j], .015 * sigma[i] * sigma[j])
++                    << i << ',' << j;
++    EXPECT_NEAR(mean[5], 2., 1e-12);
++}
++
++TEST_F(MultiVariateGaussianTest, OrdinaryCovarianceRetainsThreeSigmaCutoffConvention) {
++    const Vector_t<double, 3> zero(0.0), sigma(1.0), cutoff(3.0);
++    const auto savedSeed = Options::seed;
++    Options::seed        = 20261126;
++    MultiVariateGaussian sampler(pc, zero, zero, sigma, sigma, cutoff, cutoff);
++    Options::seed = savedSeed;
++    Matrix_t covariance;
++    for (unsigned i = 0; i < 6; ++i)
++        for (unsigned j = 0; j < 6; ++j)
++            covariance[i][j] = i == j ? 1.0 : 0.0;
++    sampler.setPopulationCovariance(covariance);
++    sampler.setCovarianceMatrix(covariance);  // Explicitly return to the ordinary convention.
++    size_t total = 400000;
++    preallocateParticleCapacity(pc, total);
++    sampler.generateParticles(total, nr);
++    double mean[6], actual[6][6];
++    computeMeanRAndP(pc, total, mean);
++    computeCovariance6x6(pc, mean, total, actual);
++    // Same statistical margin as the population test; distinguish 0.973337 from 1.
++    for (unsigned i = 0; i < 6; ++i)
++        EXPECT_NEAR(actual[i][i], .9733369246625415, .015);
++}
+diff --git a/unit_tests/Track/TestMatchCmd.cpp b/unit_tests/Track/TestMatchCmd.cpp
+index a0644ade3..13a74ba07 100644
+--- a/unit_tests/Track/TestMatchCmd.cpp
++++ b/unit_tests/Track/TestMatchCmd.cpp
+@@ -5,10 +5,14 @@
+ #include "AbsBeamline/EndFieldModel/EndFieldModelManager.h"
+ #include "AbstractObjects/OpalData.h"
+ #include "Attributes/Attributes.h"
++#include "Distribution/Distribution.h"
+ #include "Ippl.h"
+ #include "OpalConfigure/Configure.h"
++#include "OpalParser/SimpleStatement.h"
++#include "OpalParser/StringStream.h"
+ #include "Track/CofCmd.h"
+ #include "Track/MatchCmd.h"
++#include "Track/MatchedSource.h"
+ #include "Utilities/ResultJson.h"
+ #include "gtest/gtest.h"
+ 
+@@ -116,3 +120,68 @@ TEST_F(MatchCommandTest, AtomicReplacementAndFailureKeepPreviousFile) {
+     for (const auto& entry : std::filesystem::directory_iterator(directory))
+         EXPECT_EQ(entry.path().filename(), "old.json");
+ }
++
++TEST_F(MatchCommandTest, MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs) {
++    auto* model = dynamic_cast<Distribution*>(OpalData::getInstance()->find("DISTRIBUTION"));
++    ASSERT_NE(model, nullptr);
++    std::unique_ptr<Distribution> distribution(model->clone("SHAPE"));
++    auto* attribute = distribution->findAttribute("MOMENTS");
++    ASSERT_NE(attribute, nullptr);
++    StringStream stream("future_match");
++    SimpleStatement statement("TestMatchCmd", 1);
++    for (Token token = stream.readToken(); !token.isEOF(); token = stream.readToken())
++        statement.append(token);
++    statement.start();
++    EXPECT_NO_THROW(attribute->parse(statement, true));
++    EXPECT_EQ(distribution->getMomentsName(), "FUTURE_MATCH");
++    EXPECT_EQ(OpalData::getInstance()->find("FUTURE_MATCH"), nullptr);
++    Attributes::setPredefinedString(*distribution->findAttribute("TYPE"), "MULTIVARIATEGAUSS");
++    Attributes::setReal(*distribution->findAttribute("NPARTDIST"), 256);
++    Attributes::setReal(*distribution->findAttribute("SIGMAZ"), .001);
++    Attributes::setReal(*distribution->findAttribute("SIGMAPZ"), .002);
++    Attributes::setRealArray(
++            *distribution->findAttribute("CORR"),
++            {99.});  // Ignored, not a malformed active covariance.
++    Attributes::setReal(*distribution->findAttribute("CORRX"), 99.);
++    EXPECT_NO_THROW(distribution->execute());
++    EXPECT_EQ(distribution->getNumParticles(), 256u);
++    EXPECT_DOUBLE_EQ(distribution->getSigmaR()[2], .001);
++    EXPECT_DOUBLE_EQ(distribution->getSigmaP()[2], .002);
++    Attributes::setReal(*distribution->findAttribute("NPARTDIST"), 256.5);
++    EXPECT_THROW(distribution->execute(), OpalException);
++    Attributes::setReal(*distribution->findAttribute("NPARTDIST"), 256);
++    Attributes::setReal(*distribution->findAttribute("SIGMAZ"), 0);
++    EXPECT_THROW(distribution->execute(), OpalException);
++    Attributes::setReal(*distribution->findAttribute("SIGMAZ"), .001);
++    Attributes::setReal(*distribution->findAttribute("SIGMAPZ"), 0);
++    EXPECT_THROW(distribution->execute(), OpalException);
++    Attributes::setReal(*distribution->findAttribute("SIGMAPZ"), .002);
++    Attributes::setBool(*distribution->findAttribute("EMITTED"), true);
++    EXPECT_THROW(distribution->execute(), OpalException);
++    Attributes::setBool(*distribution->findAttribute("EMITTED"), false);
++    Attributes::setReal(*distribution->findAttribute("NPARTDIST"), 0);
++    EXPECT_THROW(distribution->execute(), OpalException);
++    Attributes::setReal(*distribution->findAttribute("NPARTDIST"), 256);
++    Attributes::setPredefinedString(*distribution->findAttribute("TYPE"), "GAUSS");
++    EXPECT_THROW(distribution->execute(), OpalException);
++}
++
++TEST_F(MatchCommandTest, MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes) {
++    auto* model = dynamic_cast<EmissionSource*>(OpalData::getInstance()->find("EMISSIONSOURCE"));
++    ASSERT_NE(model, nullptr);
++    std::unique_ptr<EmissionSource> source(model->clone("S"));
++    EXPECT_NO_THROW(validateMatchedSource(*source));
++    for (const char* name : {"T0", "EKIN", "R0X", "R0Y", "R0Z", "P0X", "P0Y", "P0Z"}) {
++        Attributes::setReal(*source->findAttribute(name), 1.);
++        EXPECT_THROW(validateMatchedSource(*source), OpalException) << name;
++        Attributes::setReal(*source->findAttribute(name), 0.);
++    }
++    Attributes::setPredefinedString(*source->findAttribute("EMISSIONMODEL"), "ASTRA");
++    EXPECT_THROW(validateMatchedSource(*source), OpalException);
++    Attributes::setPredefinedString(*source->findAttribute("EMISSIONMODEL"), "NONE");
++    for (const char* name : {"ZEROFACE_R0Z", "SHIFTED_GREENS_FUNCTION"}) {
++        Attributes::setBool(*source->findAttribute(name), true);
++        EXPECT_THROW(validateMatchedSource(*source), OpalException);
++        Attributes::setBool(*source->findAttribute(name), false);
++    }
++}

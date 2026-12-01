@@ -1,0 +1,89 @@
+{
+  "before": 195,
+  "after": 199,
+  "mpiTargets": 20,
+  "mpi": [
+    "TestCyclotronSectorMPI",
+    "TestMultiVariateGaussianMPI",
+    "TestKvMPI",
+    "TestLossDataSinkMPI",
+    "TestCyclotronMapCellsMPI",
+    "TestSpaceChargeTransportMPI",
+    "TestDbaKvSpaceChargeMPI",
+    "TestSpaceChargeMapMPI",
+    "TestTpsLinearTransferMapMPI",
+    "TestRFEventStepMPI",
+    "TestMatchedCovarianceMPI",
+    "TestCanonicalModes6DMPI",
+    "TestTpsClosedOrbitMapMPI",
+    "TestCyclotronProbeMPI",
+    "TestTransferMapStorageMPI",
+    "TestTpsLinearMapAlgebraMPI",
+    "TestMatchCmdMPI",
+    "TestMatchCmdKv_PreservesRetainedCofSnapshotMPI",
+    "TestMatchCmdKv_FailedRerunsInvalidateResultsMPI",
+    "TestTPSIntegrationMPI"
+  ],
+  "unchangedExistingTimeouts": true,
+  "unchangedExistingLaunchers": true,
+  "coverage": [
+    {
+      "target": "TestMatchCmd",
+      "rank": 1,
+      "timeout": 300,
+      "matches": [
+        "MatchCommandTest.RegistrationAttributesAndUnexecutedClones",
+        "MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults",
+        "MatchCommandTest.JsonEscapingAndFiniteNumbers",
+        "MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile",
+        "MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs",
+        "MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes"
+      ]
+    },
+    {
+      "target": "TestMatchCmdKv_PreservesRetainedCofSnapshot",
+      "rank": 1,
+      "timeout": 300,
+      "matches": [
+        "MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot"
+      ]
+    },
+    {
+      "target": "TestMatchCmdKv_FailedRerunsInvalidateResults",
+      "rank": 1,
+      "timeout": 300,
+      "matches": [
+        "MatchCommandTest.CoastingKvFailedRerunsInvalidateResults"
+      ]
+    },
+    {
+      "target": "TestMatchCmdMPI",
+      "rank": 2,
+      "timeout": 300,
+      "matches": [
+        "MatchCommandTest.RegistrationAttributesAndUnexecutedClones",
+        "MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults",
+        "MatchCommandTest.JsonEscapingAndFiniteNumbers",
+        "MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile",
+        "MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs",
+        "MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes"
+      ]
+    },
+    {
+      "target": "TestMatchCmdKv_PreservesRetainedCofSnapshotMPI",
+      "rank": 2,
+      "timeout": 300,
+      "matches": [
+        "MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot"
+      ]
+    },
+    {
+      "target": "TestMatchCmdKv_FailedRerunsInvalidateResultsMPI",
+      "rank": 2,
+      "timeout": 300,
+      "matches": [
+        "MatchCommandTest.CoastingKvFailedRerunsInvalidateResults"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,545 @@
+diff --git a/src/AbsBeamline/ScalingFFAMagnet.h b/src/AbsBeamline/ScalingFFAMagnet.h
+index 326d0d127..c5a62eb61 100644
+--- a/src/AbsBeamline/ScalingFFAMagnet.h
++++ b/src/AbsBeamline/ScalingFFAMagnet.h
+@@ -399,8 +399,11 @@ private:
+ 
+ namespace scaling_ffa_detail {
+     /** Internal shared launcher for raw lookup and element superposition.
+-     * The uniform flag changes only the final Cartesian field store [T]. No
+-     * additional view, kernel launch, transformation or support test is needed.
++     * The accumulate flag changes only the final Cartesian field store [T].
++     * An optional parent-to-element transform is fused into the chart and field
++     * kernels: r_local=R(r-o), B_parent+=R^T B_local. Particle state and existing
++     * field contributions remain in their parent frame. No extra view, launch,
++     * support approximation or fringe-model restriction is introduced.
+      * The launcher is namespace scoped because NVCC extended device lambdas
+      * cannot be enclosed by a private class member function.
+      */
+@@ -410,7 +413,8 @@ namespace scaling_ffa_detail {
+                 const std::shared_ptr<endfieldmodel::EndFieldModel> endField,
+                 const Kokkos::View<Vector_t<double, 3>*> R,
+                 const Kokkos::View<Vector_t<double, 3>*> B, bool accumulate,
+-                ExternalFieldScratch* reusable = nullptr);
++                ExternalFieldScratch* reusable       = nullptr,
++                const CoordinateSystemTrafo* toLocal = nullptr);
+     };
+ }  // namespace scaling_ffa_detail
+ 
+@@ -425,12 +429,15 @@ inline void scaling_ffa_detail::FieldEvaluator::evaluate(
+         const ScalingFFAMagnetConfig& config,
+         const std::shared_ptr<endfieldmodel::EndFieldModel> endField,
+         const Kokkos::View<Vector_t<double, 3>*> R, const Kokkos::View<Vector_t<double, 3>*> B,
+-        bool accumulate, ExternalFieldScratch* reusable) {
++        bool accumulate, ExternalFieldScratch* reusable, const CoordinateSystemTrafo* toLocal) {
+     using external_field_timing::Region;
+     using external_field_timing::Stage;
+     // Inclusive classes quantify zero-field work without removing it from the baseline.
+     const Region totalTimer(config.Bz_m == 0 ? Stage::FFAZero : Stage::FFANonzero);
+     const size_t count = R.size();
++    const bool framed   = toLocal != nullptr;
++    const auto origin   = framed ? toLocal->getOrigin() : Vector_t<double, 3>(0.);
++    const auto rotation = framed ? toLocal->getRotationMatrix() : matrix3x3_t{};
+     ExternalFieldScratch temporary;
+     auto& workspace = reusable ? *reusable : temporary;
+     Kokkos::View<Vector_t<double, 5>*> Rcyl;
+@@ -452,7 +459,9 @@ inline void scaling_ffa_detail::FieldEvaluator::evaluate(
+     Region coordinateTimer(Stage::FFACoordinates);
+     Kokkos::parallel_for(
+             "ScalingFFAMagnet::getCylindricalCoordinates()", count, KOKKOS_LAMBDA(const size_t i) {
+-                ScalingFFAMagnet::getCylindricalCoordinates(config, R(i), Rcyl(i));
++                const Vector_t<double, 3> local =
++                        framed ? prod_vector(rotation, Vector_t<double, 3>(R(i) - origin)) : R(i);
++                ScalingFFAMagnet::getCylindricalCoordinates(config, local, Rcyl(i));
+             });
+     coordinateTimer.stop();
+     Region phiTimer(Stage::FFAPhi);
+@@ -473,6 +482,7 @@ inline void scaling_ffa_detail::FieldEvaluator::evaluate(
+                 ScalingFFAMagnet::getFieldValueCylindrical(config, derivatives_i, Rcyl(i), Bcyl(i));
+                 Vector_t<double, 3> contribution;
+                 ScalingFFAMagnet::rotateBfield(config, Rcyl(i), Bcyl(i), contribution);
++                if (framed) contribution = prod_vector_transpose(rotation, contribution);
+                 if (accumulate) {
+                     B(i) += contribution;
+                 } else {
+diff --git a/src/AbsBeamline/VariableRFCavity.cpp b/src/AbsBeamline/VariableRFCavity.cpp
+index 0e02a2770..2f2c1beb3 100644
+--- a/src/AbsBeamline/VariableRFCavity.cpp
++++ b/src/AbsBeamline/VariableRFCavity.cpp
+@@ -112,22 +112,41 @@ void VariableRFCavity::apply(
+ }
+ 
+ void VariableRFCavity::apply(const std::shared_ptr<ParticleContainer_t>& pc) {
++    variable_rf_detail::FieldEvaluator::apply(*this, pc);
++}
++
++void variable_rf_detail::FieldEvaluator::apply(
++        const VariableRFCavity& cavity, const std::shared_ptr<ParticleContainer_t>& pc,
++        const CoordinateSystemTrafo* toLocal) {
+     const auto R = pc->R.getView();
+     const auto E = pc->E.getView();
+     // The ordinary Boris kick and host reference field both sample this
+     // physical midpoint. Match RFCavity's common-time convention.
+-    const auto t           = RefPartBunch_m->getT() + 0.5 * RefPartBunch_m->getdT();
+-    const double E0        = amplitudeTD_m->getValue(t) * Units::MVpm2Vpm;
+-    const double integralF = frequencyTD_m->getIntegral(t) * Units::MHz2Hz;
+-    const double phi       = phaseTD_m->getValue(t);
++    const auto t           = cavity.RefPartBunch_m->getT() + 0.5 * cavity.RefPartBunch_m->getdT();
++    const double E0        = cavity.amplitudeTD_m->getValue(t) * Units::MVpm2Vpm;
++    const double integralF = cavity.frequencyTD_m->getIntegral(t) * Units::MHz2Hz;
++    const double phi       = cavity.phaseTD_m->getValue(t);
+     const auto count       = pc->getLocalNum();
+-    const auto halfWidth   = halfWidth_m;
+-    const auto halfHeight  = halfHeight_m;
+-    const auto length      = getGeometry().getElementLength();
++    const auto halfWidth   = cavity.halfWidth_m;
++    const auto halfHeight  = cavity.halfHeight_m;
++    const auto length      = cavity.getGeometry().getElementLength();
++    const bool framed      = toLocal != nullptr;
++    const auto origin      = framed ? toLocal->getOrigin() : Vector_t<double, 3>(0.);
++    const auto rotation    = framed ? toLocal->getRotationMatrix() : matrix3x3_t{};
+     // Kernel launch over all particles
+     Kokkos::parallel_for(
+             "VariableRFCavity::computeField()", count, KOKKOS_LAMBDA(const size_t i) {
+-                computeField(R(i), E(i), E0, integralF, phi, halfWidth, halfHeight, length);
++                if (framed) {
++                    const Vector_t<double, 3> local =
++                            prod_vector(rotation, Vector_t<double, 3>(R(i) - origin));
++                    Vector_t<double, 3> contribution(0.);
++                    VariableRFCavity::computeField(
++                            local, contribution, E0, integralF, phi, halfWidth, halfHeight, length);
++                    E(i) += prod_vector_transpose(rotation, contribution);
++                } else {
++                    VariableRFCavity::computeField(
++                            R(i), E(i), E0, integralF, phi, halfWidth, halfHeight, length);
++                }
+             });
+ }
+ 
+diff --git a/src/AbsBeamline/VariableRFCavity.h b/src/AbsBeamline/VariableRFCavity.h
+index 016979fac..5143f3a87 100644
+--- a/src/AbsBeamline/VariableRFCavity.h
++++ b/src/AbsBeamline/VariableRFCavity.h
+@@ -24,6 +24,10 @@
+ #include "BeamlineGeometry/Geometry.h"
+ #include "Physics/Physics.h"
+ 
++namespace variable_rf_detail {
++    struct FieldEvaluator;
++}
++
+ /** @class VariableRFCavity
+  *
+  *  Generates a field like
+@@ -204,6 +208,7 @@ public:
+     void initialiseTimeDependencies() const;
+ 
+ protected:
++    friend struct variable_rf_detail::FieldEvaluator;
+     void initNull();
+     mutable std::shared_ptr<AbstractTimeDependence> phaseTD_m;
+     mutable std::shared_ptr<AbstractTimeDependence> amplitudeTD_m;
+@@ -224,6 +229,18 @@ protected:
+             double phi, double halfWidth, double halfHeight, double length);
+ };
+ 
++namespace variable_rf_detail {
++    /** Internal shared launcher. Optional parent-to-element transform changes
++     * only the input point and the new E contribution; the ordinary local apply
++     * and the framed path share host time models and the exact support formula.
++     */
++    struct FieldEvaluator {
++        static void apply(
++                const VariableRFCavity&, const std::shared_ptr<ParticleContainer_t>&,
++                const CoordinateSystemTrafo* toLocal = nullptr);
++    };
++}  // namespace variable_rf_detail
++
+ KOKKOS_INLINE_FUNCTION bool VariableRFCavity::computeField(
+         const Vector_t<double, 3>& R, Vector_t<double, 3>& E, const double E0,
+         const double integralF, const double phi, const double halfWidth, const double halfHeight,
+diff --git a/src/Algorithms/DeviceExternalField.cpp b/src/Algorithms/DeviceExternalField.cpp
+index 79c885335..d61a0af50 100644
+--- a/src/Algorithms/DeviceExternalField.cpp
++++ b/src/Algorithms/DeviceExternalField.cpp
+@@ -2,6 +2,7 @@
+ #include "Algorithms/DeviceExternalField.h"
+ #include <algorithm>
+ #include <cmath>
++#include <typeinfo>
+ #include "AbsBeamline/Multipole.h"
+ #include "AbsBeamline/RBend.h"
+ #include "AbsBeamline/SBend.h"
+@@ -10,6 +11,27 @@
+ #include "Elements/OpalBeamline.h"
+ #include "Utilities/OpalException.h"
+ 
++bool device_external::applyInBunchFrame(
++        ElementBase& element, const std::shared_ptr<ParticleContainer_t>& pc,
++        const CoordinateSystemTrafo& toLocal) {
++    // Exact dynamic types prevent bypassing a subclass's virtual apply contract.
++    if (typeid(element) == typeid(ScalingFFAMagnet)) {
++        const auto& magnet = static_cast<const ScalingFFAMagnet&>(element);
++        const auto config  = magnet.getConfig();
++        if (config.Bz_m != 0.)
++            scaling_ffa_detail::FieldEvaluator::evaluate(
++                    config, magnet.getEndField(), pc->R.getView(), pc->B.getView(), true,
++                    &pc->externalFieldScratch(), &toLocal);
++        return true;
++    }
++    if (typeid(element) == typeid(VariableRFCavity)) {
++        variable_rf_detail::FieldEvaluator::apply(
++                static_cast<const VariableRFCavity&>(element), pc, &toLocal);
++        return true;
++    }
++    return false;
++}
++
+ std::vector<std::shared_ptr<ElementBase>> device_external::orderedCandidates(
+         OpalBeamline& beamline, const std::set<std::shared_ptr<ElementBase>>& candidates) {
+     auto remaining = candidates;
+diff --git a/src/Algorithms/DeviceExternalField.h b/src/Algorithms/DeviceExternalField.h
+index be0eb1d16..0a9346506 100644
+--- a/src/Algorithms/DeviceExternalField.h
++++ b/src/Algorithms/DeviceExternalField.h
+@@ -33,6 +33,18 @@ class OpalBeamline;
+ namespace device_external {
+     using Vector = Vector_t<double, 3>;
+ 
++    /** Internal accumulating field capability: B += R^T B_local(R(r-o)), likewise E.
++     * Supports ordinary ScalingFFAMagnet and VariableRFCavity instances, using
++     * their existing kernels and arbitrary rigid placement/misalignment. Only
++     * E/B change; positions [m], momenta and spin remain in the bunch frame.
++     * Returns false without mutation for unsupported models or subclasses, so
++     * callers retain virtual apply with container frame round trips. Aperture
++     * and monitor callbacks must not use this field-only capability.
++     */
++    bool applyInBunchFrame(
++            ElementBase&, const std::shared_ptr<ParticleContainer_t>&,
++            const CoordinateSystemTrafo& toLocal);
++
+     /** Return selected occurrences in the beamline's prepared order.
+      * Host-only ordering for spatial analytic-ring and mapped cyclotron callbacks:
+      * repeated frame transformations must not depend on allocated element
+diff --git a/src/Algorithms/ParallelTracker.cpp b/src/Algorithms/ParallelTracker.cpp
+index fc24e985e..6157a8d89 100644
+--- a/src/Algorithms/ParallelTracker.cpp
++++ b/src/Algorithms/ParallelTracker.cpp
+@@ -1661,7 +1661,7 @@ void ParallelTracker::computeExternalFields(
+                     if (!spatialRing_m || element->getType() != ElementType::MONITOR)
+                         element->apply(pc);
+                 },
+-                spatialRing_m);
++                spatialRing_m, {}, true);
+     }
+ 
+     if (spatialRing_m && !boundaryControlled_m && hasMonitors_m) {
+@@ -1696,7 +1696,8 @@ void ParallelTracker::forEachElementInBunchFrame(
+         bool spatialCandidates,
+         const std::function<void(
+                 const std::shared_ptr<ElementBase>&, const std::shared_ptr<ParticleContainer_t>&,
+-                const CoordinateSystemTrafo&)>& apertureFunc) {
++                const CoordinateSystemTrafo&)>& apertureFunc,
++        bool frameAwareFields) {
+     using external_field_timing::Region;
+     using external_field_timing::Stage;
+     const auto cyclotronSectors =
+@@ -1809,6 +1810,10 @@ void ParallelTracker::forEachElementInBunchFrame(
+                 apertureFunc(element, pc, refToLocalCSTrafo);
+                 continue;
+             }
++            if (frameAwareFields) {
++                const Region timer(Stage::ElementApply);
++                if (device_external::applyInBunchFrame(*element, pc, refToLocalCSTrafo)) continue;
++            }
+             CoordinateSystemTrafo localToRefCSTrafo = refToLocalCSTrafo.inverted();
+ 
+             {
+diff --git a/src/Algorithms/ParallelTracker.h b/src/Algorithms/ParallelTracker.h
+index 4f4fb07ad..70bd23c4b 100644
+--- a/src/Algorithms/ParallelTracker.h
++++ b/src/Algorithms/ParallelTracker.h
+@@ -427,7 +427,8 @@ public:
+             const std::function<void(
+                     const std::shared_ptr<ElementBase>&,
+                     const std::shared_ptr<ParticleContainer_t>&, const CoordinateSystemTrafo&)>&
+-                    apertureFunc = {});
++                    apertureFunc  = {},
++            bool frameAwareFields = false);
+ 
+     /// @brief Mark particles outside the transverse aperture of each nearby element.
+     /// @param oths Per-container orbit threaders used for element queries.
+diff --git a/unit_tests/Algorithms/ExternalFieldProfiling.md b/unit_tests/Algorithms/ExternalFieldProfiling.md
+index e5ce2a6c8..195c6dba2 100644
+--- a/unit_tests/Algorithms/ExternalFieldProfiling.md
++++ b/unit_tests/Algorithms/ExternalFieldProfiling.md
+@@ -78,6 +78,35 @@ and skipped particle applications do not enter `Ext FFA zero`. Explicit raw batc
+ lookups can still enter that timer. Measure optimization speedups with profiling
+ disabled, using unchanged inputs and the clean pre-skip baseline.
+ 
++## Frame-aware field accumulation
++
++The ordinary external-field pass can now accumulate ScalingFFAMagnet and
++VariableRFCavity contributions directly in the bunch frame. Each element remains
++an individual object, applied once in the existing candidate order with its own
++placement and misalignment. For parent-to-element transform `(R,o)`, evaluate at
++`r_local = R(r-o)` and add `R^T B_local` (or `R^T E_local`) to the existing parent
++field. The position transform is fused into that element's coordinate kernel;
++the new-contribution rotation is fused into its final field kernel. Separate
++elements, candidate selection and fringe kernels are not fused.
++
++This eliminates whole-container position, momentum, accumulated-field and spin
++round trips for those field applications. Arbitrary supported fringe coefficients
++and orders, exact native support, SI units, and RF midpoint time are unchanged.
++No extra particle buffers, host particle transfers, MPI calls or steady-state
++kernel launches are introduced. The internal capability rejects unimplemented
++models and subclasses without mutation; their virtual applications retain the
++existing frame path. Aperture and monitor callbacks remain independent.
++
++Removing redundant round trips changes floating-point rounding and reduces
++spurious drift in the stored particle state. Boundary points use the native
++support formula at the transformed input position; repeated old round trips can
++move a point across a support face. Tests compare scalar fields, ordered additive
++fields and legacy round trips on interior points, with exact preservation of
++positions, momentum and spin. New frame tests cover composed three-dimensional
++placement/misalignment/bunch transforms, both FFA radius signs, Tanh/Enge/
++AsymmetricEnge models, orders 0–12, RF time models, zero fields, empty local ranks
++and unsupported subclasses. No existing numerical tolerances are changed.
++
+ ## Verification
+ 
+ Run `TestExternalFieldTiming` and `TestScalingFFAMagnet` with the variable both
+diff --git a/unit_tests/Algorithms/TestDeviceExternalField.cpp b/unit_tests/Algorithms/TestDeviceExternalField.cpp
+index 79e5ad849..e276e4bed 100644
+--- a/unit_tests/Algorithms/TestDeviceExternalField.cpp
++++ b/unit_tests/Algorithms/TestDeviceExternalField.cpp
+@@ -9,6 +9,8 @@
+ #include "Algorithms/DeviceExternalField.h"
+ #include "Algorithms/ExternalFieldRayTracker.h"
+ #include "Algorithms/PartData.h"
++#include "Algorithms/PolynomialTimeDependence.h"
++#include "Attributes/Attributes.h"
+ #include "BeamlineCore/ConstantFocusingRep.h"
+ #include "BeamlineCore/DriftRep.h"
+ #include "BeamlineCore/MarkerRep.h"
+@@ -61,6 +63,220 @@ protected:
+     }
+ };
+ 
++namespace {
++    // Non-axis-aligned placement, misalignment and moving bunch frame. The
++    // evaluator receives their ordinary composition, with no lattice assumptions.
++    CoordinateSystemTrafo fieldTestFrame() {
++        const double s = std::sin(.31) / std::sqrt(14.);
++        const CoordinateSystemTrafo placed(
++                Vector(.7, -.4, 1.2), Quaternion(std::cos(.31), s, 2 * s, 3 * s));
++        const CoordinateSystemTrafo misaligned(
++                Vector(.001, -.002, .003), Quaternion(std::cos(.07), std::sin(.07), 0., 0.));
++        const CoordinateSystemTrafo bunch(
++                Vector(-.2, .1, .5), Quaternion(std::cos(.13), 0., 0., std::sin(.13)));
++        return misaligned * placed * bunch;
++    }
++
++    void setFieldTestParticles(
++            const std::shared_ptr<ParticleContainer_t>& pc, const std::vector<Vector>& points) {
++        auto r = pc->R.getHostMirror();
++        for (size_t i = 0; i < points.size(); ++i)
++            r(i) = points[i];
++        Kokkos::deep_copy(pc->R.getView(), r);
++        Kokkos::deep_copy(pc->P.getView(), Vector(.2, -.3, 1.1));
++        Kokkos::deep_copy(pc->E.getView(), Vector(.3, -.4, .5));
++        Kokkos::deep_copy(pc->B.getView(), Vector(-.7, .2, .6));
++        if (pc->hasSpin()) Kokkos::deep_copy(pc->Pol.getView(), Vector(.3, .4, .2));
++    }
++
++    void expectUnmoved(
++            const std::shared_ptr<ParticleContainer_t>& pc, const std::vector<Vector>& points) {
++        const auto r = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->R.getView());
++        const auto p = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->P.getView());
++        const auto pol =
++                Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->Pol.getView());
++        for (size_t i = 0; i < points.size(); ++i)
++            for (unsigned d = 0; d < 3; ++d) {
++                EXPECT_EQ(r(i)(d), points[i](d));
++                EXPECT_EQ(p(i)(d), Vector(.2, -.3, 1.1)(d));
++                if (pc->hasSpin()) EXPECT_EQ(pol(i)(d), Vector(.3, .4, .2)(d));
++            }
++    }
++
++    struct OverriddenFFA : ScalingFFAMagnet {
++        OverriddenFFA() : ScalingFFAMagnet("overridden") {}
++        void apply(const std::shared_ptr<ParticleContainer_t>&) override {}
++    };
++    struct OverriddenRF : VariableRFCavity {
++        OverriddenRF() : VariableRFCavity("overridden") {}
++        void apply(const std::shared_ptr<ParticleContainer_t>&) override {}
++    };
++}  // namespace
++
++TEST_F(DeviceExternalFieldTest, FramedFFAMatchesRoundTripsForGeneralModelsOrdersAndEmptyRanks) {
++    Beam beam;
++    Attributes::setRealArray(*beam.findAttribute("POLARIZATION"), {.3, .4, .2});
++    PartBunch_t bunch(
++            {1.}, {1.}, {&beam}, {0}, 1., "LF2", opalx::spacecharge::CartesianDomainConfig3D{});
++    const auto pc = bunch.getParticleContainer();
++    ASSERT_TRUE(pc->hasSpin());
++    const auto frame    = fieldTestFrame();
++    const double radius = 3.7;
++    std::vector<Vector> points;
++    // Empty odd ranks exercise local ownership without skipping collective setup.
++    if (ippl::Comm->rank() % 2 == 0)
++        for (double phi : {-.26, -.1, .04, .2, .31})
++            for (double y : {-.16, -.002, 0., .003, .16})
++                points.push_back(frame.transformFrom(
++                        Vector(radius * (std::cos(phi) - 1), y, radius * std::sin(phi))));
++    pc->createParticles(points.size());
++    const std::vector<std::shared_ptr<endfieldmodel::EndFieldModel>> models{
++            std::make_shared<endfieldmodel::Tanh>(.08, .035, 20),
++            std::make_shared<endfieldmodel::Enge>(
++                    std::vector<double>{.23, .87, -.12, .041}, .08, .035),
++            std::make_shared<endfieldmodel::AsymmetricEnge>(
++                    std::vector<double>{-.19, .67, .08}, .09, .04,
++                    std::vector<double>{.31, 1.17, -.09, .02}, .07, .03)};
++    for (double sign : {1., -1.}) {
++        ScalingFFAMagnet magnet("general-frame");
++        magnet.setR0(sign * radius);
++        magnet.setRMin(2.9);
++        magnet.setRMax(4.6);
++        magnet.setVerticalExtent(.15);
++        magnet.setAzimuthalExtent(.25);
++        magnet.setPhiStart(.03);
++        magnet.setTanDelta(.47);
++        magnet.setFieldIndex(5.3);
++        magnet.setDipoleConstant(-.61);
++        for (const auto& model : models) {
++            magnet.setEndField(model);
++            for (size_t order = 0; order <= 12; ++order) {
++                SCOPED_TRACE(::testing::Message() << "sign " << sign << " order " << order);
++                magnet.setMaxOrder(order);
++                magnet.initialise();
++                setFieldTestParticles(pc, points);
++                pc->transformBunch(frame);
++                magnet.apply(pc);
++                pc->transformBunch(frame.inverted());
++                const auto legacy =
++                        Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->B.getView());
++                setFieldTestParticles(pc, points);
++                ASSERT_TRUE(device_external::applyInBunchFrame(magnet, pc, frame));
++                expectUnmoved(pc, points);
++                const auto b =
++                        Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->B.getView());
++                const auto e =
++                        Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->E.getView());
++                for (size_t i = 0; i < points.size(); ++i) {
++                    Vector local(0.);
++                    magnet.getFieldValue(frame.transformTo(points[i]), local);
++                    const Vector expected = Vector(-.7, .2, .6) + frame.rotateFrom(local);
++                    for (unsigned d = 0; d < 3; ++d) {
++                        EXPECT_NEAR(
++                                b(i)(d), legacy(i)(d), 2e-13 * std::max(1., std::abs(expected(d))));
++                        EXPECT_NEAR(
++                                b(i)(d), expected(d), 2e-13 * std::max(1., std::abs(expected(d))));
++                        EXPECT_DOUBLE_EQ(e(i)(d), Vector(.3, -.4, .5)(d));
++                    }
++                }
++            }
++        }
++        magnet.setDipoleConstant(0.);
++        setFieldTestParticles(pc, points);
++        ASSERT_TRUE(device_external::applyInBunchFrame(magnet, pc, frame));
++        const auto b = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->B.getView());
++        expectUnmoved(pc, points);
++        for (size_t i = 0; i < points.size(); ++i)
++            for (unsigned d = 0; d < 3; ++d)
++                EXPECT_DOUBLE_EQ(b(i)(d), Vector(-.7, .2, .6)(d));
++    }
++}
++
++TEST_F(DeviceExternalFieldTest, FramedRFAccumulatesInOrderAtMidpointWithExactNativeSupport) {
++    Beam beam;
++    Attributes::setRealArray(*beam.findAttribute("POLARIZATION"), {.3, .4, .2});
++    PartBunch_t bunch(
++            {1.}, {1.}, {&beam}, {0}, 1., "LF2", opalx::spacecharge::CartesianDomainConfig3D{});
++    bunch.setT(2.1e-9);
++    bunch.setdT(1.3e-9);
++    const auto pc = bunch.getParticleContainer();
++    const std::vector<Vector> local{Vector(0., 0., 0.),         Vector(0., 0., .2),
++                                    Vector(.1, .05, .1),        Vector(-.1, -.05, .1),
++                                    Vector(.10000001, 0., .1),  Vector(0., -.05000001, .1),
++                                    Vector(0., 0., -.00000001), Vector(.01, -.02, .04)};
++    const size_t count = ippl::Comm->rank() % 2 == 0 ? local.size() : 0;
++    pc->createParticles(count);
++    VariableRFCavity cavity("framed-rf");
++    cavity.setLength(.2);
++    cavity.setWidth(.2);
++    cavity.setHeight(.1);
++    cavity.setAmplitudeModel(
++            std::make_shared<PolynomialTimeDependence>(std::vector<double>{.7, 1e6}));
++    cavity.setFrequencyModel(
++            std::make_shared<PolynomialTimeDependence>(std::vector<double>{3.1, 2e7}));
++    cavity.setPhaseModel(
++            std::make_shared<PolynomialTimeDependence>(std::vector<double>{.31, -1e7}));
++    cavity.initialise(&bunch);
++    for (const auto& frame : {CoordinateSystemTrafo(), fieldTestFrame()}) {
++        std::vector<Vector> points;
++        for (size_t i = 0; i < count; ++i)
++            points.push_back(frame.transformFrom(local[i]));
++        setFieldTestParticles(pc, points);
++        // Repeated, overlapping occurrences preserve ordered additive fields.
++        for (int occurrence = 0; occurrence < 3; ++occurrence) {
++            pc->transformBunch(frame);
++            cavity.apply(pc);
++            pc->transformBunch(frame.inverted());
++        }
++        const auto legacy =
++                Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->E.getView());
++        setFieldTestParticles(pc, points);
++        for (int occurrence = 0; occurrence < 3; ++occurrence)
++            ASSERT_TRUE(device_external::applyInBunchFrame(cavity, pc, frame));
++        expectUnmoved(pc, points);
++        const auto e = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->E.getView());
++        const auto b = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->B.getView());
++        for (size_t i = 0; i < points.size(); ++i) {
++            Vector contribution(0.), ignored(0.);
++            cavity.apply(
++                    frame.transformTo(points[i]), Vector(0.), bunch.getT() + .5 * bunch.getdT(),
++                    contribution, ignored);
++            const Vector expected = Vector(.3, -.4, .5) + 3. * frame.rotateFrom(contribution);
++            for (unsigned d = 0; d < 3; ++d) {
++                EXPECT_NEAR(e(i)(d), expected(d), 2e-13 * std::max(1., std::abs(expected(d))));
++                // Boundary points are checked against the native scalar formula:
++                // repeated legacy position round trips can move a point across a face.
++                if (i >= 4)
++                    EXPECT_NEAR(e(i)(d), legacy(i)(d), 2e-13 * std::max(1., std::abs(expected(d))));
++                EXPECT_DOUBLE_EQ(b(i)(d), Vector(-.7, .2, .6)(d));
++            }
++        }
++    }
++}
++
++TEST_F(DeviceExternalFieldTest, UnsupportedFieldCapabilityLeavesAllParticleStateUntouched) {
++    Beam beam;
++    Attributes::setRealArray(*beam.findAttribute("POLARIZATION"), {.3, .4, .2});
++    PartBunch_t bunch(
++            {1.}, {1.}, {&beam}, {0}, 1., "LF2", opalx::spacecharge::CartesianDomainConfig3D{});
++    const auto pc = bunch.getParticleContainer();
++    const std::vector<Vector> points{Vector(.1, .2, .3)};
++    pc->createParticles(points.size());
++    setFieldTestParticles(pc, points);
++    OverriddenFFA customFFA;
++    OverriddenRF customRF;
++    MultipoleRep other("other-model");
++    for (auto* element : std::vector<ElementBase*>{&customFFA, &customRF, &other})
++        EXPECT_FALSE(device_external::applyInBunchFrame(*element, pc, fieldTestFrame()));
++    expectUnmoved(pc, points);
++    const auto e = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->E.getView());
++    const auto b = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->B.getView());
++    for (unsigned d = 0; d < 3; ++d) {
++        EXPECT_DOUBLE_EQ(e(0)(d), Vector(.3, -.4, .5)(d));
++        EXPECT_DOUBLE_EQ(b(0)(d), Vector(-.7, .2, .6)(d));
++    }
++}
++
+ TEST_F(DeviceExternalFieldTest, OrderedCandidatesPreserveOccurrencesAndRejectUnknowns) {
+     Beam beam;
+     PartBunch_t bunch(

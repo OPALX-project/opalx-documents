@@ -1,0 +1,66 @@
+{
+  "1": {
+    "exit_code": 0,
+    "current_A": 1000,
+    "NS": 16,
+    "particles": 256,
+    "global_track_step": 1,
+    "time_s": 1.25e-11,
+    "command": [
+      "mpiexec",
+      "-n",
+      "1",
+      "--oversubscribe",
+      "--bind-to",
+      "none",
+      "/Users/adelmann/git/opalx-match/build_openmp/src/opalx",
+      "--input",
+      "1000a.in",
+      "--info",
+      "2"
+    ],
+    "inputs_sha256": {
+      "1000a.in": "88e709ca1f8c41321b1104907c1de8f0f901ce314cbc8674cc890750a5f5a9d4",
+      "100a.in": "d662e9b67ad575a18597121372db0546937332c172127f9b24d15ef4e7c7f5ff",
+      "cof-match.in": "ed196fda1cd74a09c7da26d81905beb28fdb57126b9decca5c54cfb894916e64",
+      "lattice.in": "432092684319000284f4d4c9902170dce0356e3d41551fd039d7a75cffe7f26b",
+      "setup.in": "d5129dcaac08ca47d2242cf005c77b4b02ee4293e0b737371e7b4df5d428acb4",
+      "track.in": "bc7e5d690733d64fb605b06d237eac0d325efd9d555412060980009cc240b3bc",
+      "zero-current.in": "c728e6eaa5821a7e4af2f65faf32045e6b05b147ceca8668a8f0b173f78a800f"
+    },
+    "cof_sha256": "c009d4fa57814d0e82152c01b2db937a88ef6068ab49bd12e34c37c8504a458d",
+    "match_sha256": "230d10f2bd63d1cab8b9c459b1e11febd0e6536221a426b73340068a5cd646e8"
+  },
+  "2": {
+    "exit_code": 0,
+    "current_A": 1000,
+    "NS": 16,
+    "particles": 256,
+    "global_track_step": 1,
+    "time_s": 1.25e-11,
+    "command": [
+      "mpiexec",
+      "-n",
+      "2",
+      "--oversubscribe",
+      "--bind-to",
+      "none",
+      "/Users/adelmann/git/opalx-match/build_openmp/src/opalx",
+      "--input",
+      "1000a.in",
+      "--info",
+      "2"
+    ],
+    "inputs_sha256": {
+      "1000a.in": "88e709ca1f8c41321b1104907c1de8f0f901ce314cbc8674cc890750a5f5a9d4",
+      "100a.in": "d662e9b67ad575a18597121372db0546937332c172127f9b24d15ef4e7c7f5ff",
+      "cof-match.in": "ed196fda1cd74a09c7da26d81905beb28fdb57126b9decca5c54cfb894916e64",
+      "lattice.in": "432092684319000284f4d4c9902170dce0356e3d41551fd039d7a75cffe7f26b",
+      "setup.in": "d5129dcaac08ca47d2242cf005c77b4b02ee4293e0b737371e7b4df5d428acb4",
+      "track.in": "bc7e5d690733d64fb605b06d237eac0d325efd9d555412060980009cc240b3bc",
+      "zero-current.in": "c728e6eaa5821a7e4af2f65faf32045e6b05b147ceca8668a8f0b173f78a800f"
+    },
+    "cof_sha256": "c009d4fa57814d0e82152c01b2db937a88ef6068ab49bd12e34c37c8504a458d",
+    "match_sha256": "230d10f2bd63d1cab8b9c459b1e11febd0e6536221a426b73340068a5cd646e8"
+  }
+}

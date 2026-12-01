@@ -1,0 +1,80 @@
+{
+  "targets": 195,
+  "mpiTargets": 18,
+  "mpi": [
+    "TestCyclotronSectorMPI",
+    "TestMultiVariateGaussianMPI",
+    "TestKvMPI",
+    "TestLossDataSinkMPI",
+    "TestCyclotronMapCellsMPI",
+    "TestSpaceChargeTransportMPI",
+    "TestDbaKvSpaceChargeMPI",
+    "TestSpaceChargeMapMPI",
+    "TestTpsLinearTransferMapMPI",
+    "TestRFEventStepMPI",
+    "TestMatchedCovarianceMPI",
+    "TestCanonicalModes6DMPI",
+    "TestTpsClosedOrbitMapMPI",
+    "TestCyclotronProbeMPI",
+    "TestTransferMapStorageMPI",
+    "TestTpsLinearMapAlgebraMPI",
+    "TestMatchCmdMPI",
+    "TestTPSIntegrationMPI"
+  ],
+  "skips": [
+    "OrbitThreaderTest.Cyclotron72ClosedOrbitBenchmark",
+    "BunchStateHandlerTest.AggressiveSync_UnitlessPositionsConverge",
+    "BunchStateHandlerTest.AggressiveSync_OffDoesNotSynchronize",
+    "TestSolve2d5.Configuration_MultipleRanksRequireZDecomposition",
+    "CartesianDomainLoadBalancingTest.PairWeightEvensOutPairCounts",
+    "CartesianDomainLoadBalancingTest.PairWeightFallsBackWhenTheCutoffDoesNotFit",
+    "P3MShortRangeParallelTest.GhostPartnerUsesItsChargeAndMomentum"
+  ],
+  "samples": [
+    {
+      "n": 256,
+      "trials": 4,
+      "error": 0.09770750198417986
+    },
+    {
+      "n": 4096,
+      "trials": 4,
+      "error": 0.02618173559536884
+    },
+    {
+      "n": 65536,
+      "trials": 4,
+      "error": 0.006251056671988989
+    },
+    {
+      "n": 256,
+      "trials": 4,
+      "error": 0.1374130717685829
+    },
+    {
+      "n": 256,
+      "trials": 4,
+      "error": 0.1374130717685829
+    },
+    {
+      "n": 4096,
+      "trials": 4,
+      "error": 0.02624581056545819
+    },
+    {
+      "n": 4096,
+      "trials": 4,
+      "error": 0.02624581056545819
+    },
+    {
+      "n": 65536,
+      "trials": 4,
+      "error": 0.009321068299822523
+    },
+    {
+      "n": 65536,
+      "trials": 4,
+      "error": 0.009321068299822523
+    }
+  ]
+}

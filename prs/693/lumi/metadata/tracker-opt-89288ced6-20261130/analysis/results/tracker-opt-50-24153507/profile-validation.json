@@ -1,0 +1,2811 @@
+{
+  "status": "PASS",
+  "job": 24153507,
+  "emittance": 50,
+  "ranks": 1,
+  "gpus": 1,
+  "profiling": true,
+  "tolerances": {
+    "phase_mean_abs_rad": 0.05,
+    "phase_sigma_rad": [
+      0.06,
+      0.22
+    ],
+    "sigma_E_MeV": [
+      0.54,
+      0.66
+    ],
+    "sigma_s_m": [
+      1.35,
+      1.65
+    ],
+    "fitted_voltage_kV": [
+      51.0,
+      69.0
+    ],
+    "centroid_E_abs_MeV": 0.03,
+    "centroid_s_abs_m": 0.1,
+    "voltage_standard_error_max_kV": 1.0
+  },
+  "result": {
+    "emittance": 50,
+    "job": 24153507,
+    "run": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/tracker-opt-89288ced6-20261130/emittance-50/outputs/smok-24153507",
+    "status": "PASS",
+    "final_particles": 131072,
+    "lost_particles": 0,
+    "final_time_s": 4.570800000002178e-07,
+    "stats": {
+      "rows": 22854,
+      "minimum_particles": 131072,
+      "maximum_particles": 131072
+    },
+    "station_crossings": {
+      "0": 196608,
+      "1": 262144,
+      "2": 196726,
+      "3": 131072,
+      "4": 131072,
+      "5": 131072,
+      "6": 131072,
+      "7": 131072
+    },
+    "initial_longitudinal": {
+      "n": 131072,
+      "mean_s_m": 5.413541756820503e-08,
+      "sigma_s_m": 1.4991990297527558,
+      "mean_dE_MeV": 5.421010862427522e-19,
+      "sigma_E_MeV": 0.6,
+      "correlation_s_E": 0.0019410483476960236,
+      "max_abs_dE_MeV": 2.376010239171116
+    },
+    "turn1_longitudinal": {
+      "n": 131072,
+      "mean_s_m": 3.087496087436302e-05,
+      "sigma_s_m": 1.4990834615375566,
+      "mean_dE_MeV": 0.00014292156741629435,
+      "sigma_E_MeV": 0.6000791631223755,
+      "correlation_s_E": -0.0009297427025042141,
+      "max_abs_dE_MeV": 2.3836590724213806
+    },
+    "rf_gaps": [
+      {
+        "gap": 0,
+        "crossings": 262088,
+        "particles": 131072,
+        "phase_mean_rad": -1.1738945038792015e-05,
+        "phase_sigma_rad": 0.13166969725694466,
+        "fitted_voltage_kV": 59.33339186576686,
+        "standard_error_kV": 0.07032796926271052,
+        "mean_interval_work_keV": 0.1945877146163317,
+        "fit_R_squared": 0.8444908189508562,
+        "interval_stations": [
+          0,
+          1
+        ],
+        "upstream_reference_turn": 1,
+        "interval_time_order_verified": true
+      },
+      {
+        "gap": 1,
+        "crossings": 131072,
+        "particles": 131072,
+        "phase_mean_rad": -1.7040970475988657e-05,
+        "phase_sigma_rad": 0.13167761855260107,
+        "fitted_voltage_kV": 60.22863378765927,
+        "standard_error_kV": 0.07565518385296557,
+        "mean_interval_work_keV": -0.031947092855338886,
+        "fit_R_squared": 0.8286298320647886,
+        "interval_stations": [
+          4,
+          5
+        ],
+        "upstream_reference_turn": 0,
+        "interval_time_order_verified": true
+      }
+    ],
+    "timing": {
+      "file": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/tracker-opt-89288ced6-20261130/emittance-50/outputs/smok-24153507/timing.dat",
+      "main_wall_s": 436.0,
+      "ranks": 1,
+      "timers": {
+        "mainTimer": {
+          "ranks": 1,
+          "wall_total_s": 436.0,
+          "wall_max_s": 436.0,
+          "wall_min_s": 436.0,
+          "wall_avg_s": 436.0
+        },
+        "H5 open close": {
+          "ranks": 1,
+          "wall_max_s": 0.02602,
+          "wall_min_s": 0.02602,
+          "wall_avg_s": 0.02602
+        },
+        "H5 total step": {
+          "ranks": 1,
+          "wall_max_s": 0.02396,
+          "wall_min_s": 0.02396,
+          "wall_avg_s": 0.02396
+        },
+        "H5 step header": {
+          "ranks": 1,
+          "wall_max_s": 0.0003359,
+          "wall_min_s": 0.0003359,
+          "wall_avg_s": 0.0003359
+        },
+        "H5 device host copy": {
+          "ranks": 1,
+          "wall_max_s": 0.0007419,
+          "wall_min_s": 0.0007419,
+          "wall_avg_s": 0.0007419
+        },
+        "H5 dataset write": {
+          "ranks": 1,
+          "wall_max_s": 0.01153,
+          "wall_min_s": 0.01153,
+          "wall_avg_s": 0.01153
+        },
+        "Write Stat": {
+          "ranks": 1,
+          "wall_max_s": 2.44,
+          "wall_min_s": 2.44,
+          "wall_avg_s": 2.44
+        },
+        "samplingTime": {
+          "ranks": 1,
+          "wall_max_s": 0.1246,
+          "wall_min_s": 0.1246,
+          "wall_avg_s": 0.1246
+        },
+        "2D5 Initialize": {
+          "ranks": 1,
+          "wall_max_s": 0.09159,
+          "wall_min_s": 0.09159,
+          "wall_avg_s": 0.09159
+        },
+        "2D5 Warmup": {
+          "ranks": 1,
+          "wall_max_s": 6.174,
+          "wall_min_s": 6.174,
+          "wall_avg_s": 6.174
+        },
+        "2D5 Plan": {
+          "ranks": 1,
+          "wall_max_s": 6.182,
+          "wall_min_s": 6.182,
+          "wall_avg_s": 6.182
+        },
+        "2D5 Green Init": {
+          "ranks": 1,
+          "wall_max_s": 0.0003526,
+          "wall_min_s": 0.0003526,
+          "wall_avg_s": 0.0003526
+        },
+        "2D5 First Solve": {
+          "ranks": 1,
+          "wall_max_s": 0.024,
+          "wall_min_s": 0.024,
+          "wall_avg_s": 0.024
+        },
+        "2D5 Solve": {
+          "ranks": 1,
+          "wall_max_s": 119.3,
+          "wall_min_s": 119.3,
+          "wall_avg_s": 119.3
+        },
+        "2D5 Geometry": {
+          "ranks": 1,
+          "wall_max_s": 26.05,
+          "wall_min_s": 26.05,
+          "wall_avg_s": 26.05
+        },
+        "2D5 Migration": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "2D5 Scatter": {
+          "ranks": 1,
+          "wall_max_s": 13.48,
+          "wall_min_s": 13.48,
+          "wall_avg_s": 13.48
+        },
+        "2D5 Rho Halo": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "2D5 Poisson": {
+          "ranks": 1,
+          "wall_max_s": 71.0,
+          "wall_min_s": 71.0,
+          "wall_avg_s": 71.0
+        },
+        "2D5 Line density": {
+          "ranks": 1,
+          "wall_max_s": 0.7035,
+          "wall_min_s": 0.7035,
+          "wall_avg_s": 0.7035
+        },
+        "2D5 E Halo": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "2D5 Gather": {
+          "ranks": 1,
+          "wall_max_s": 4.7,
+          "wall_min_s": 4.7,
+          "wall_avg_s": 4.7
+        },
+        "2D5 Pack": {
+          "ranks": 1,
+          "wall_max_s": 8.912,
+          "wall_min_s": 8.912,
+          "wall_avg_s": 8.912
+        },
+        "2D5 FFT Rho": {
+          "ranks": 1,
+          "wall_max_s": 15.96,
+          "wall_min_s": 15.96,
+          "wall_avg_s": 15.96
+        },
+        "2D5 Convolution": {
+          "ranks": 1,
+          "wall_max_s": 4.406,
+          "wall_min_s": 4.406,
+          "wall_avg_s": 4.406
+        },
+        "2D5 FFT Back": {
+          "ranks": 1,
+          "wall_max_s": 16.2,
+          "wall_min_s": 16.2,
+          "wall_avg_s": 16.2
+        },
+        "2D5 Extract": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "2D5 Field": {
+          "ranks": 1,
+          "wall_max_s": 6.724,
+          "wall_min_s": 6.724,
+          "wall_avg_s": 6.724
+        },
+        "2D5 Path Transform": {
+          "ranks": 1,
+          "wall_max_s": 0.9115,
+          "wall_min_s": 0.9115,
+          "wall_avg_s": 0.9115
+        },
+        "2D5 Segments": {
+          "ranks": 1,
+          "wall_max_s": 0.4912,
+          "wall_min_s": 0.4912,
+          "wall_avg_s": 0.4912
+        },
+        "2D5 Hierarchy": {
+          "ranks": 1,
+          "wall_max_s": 3.997,
+          "wall_min_s": 3.997,
+          "wall_avg_s": 3.997
+        },
+        "2D5 Project First": {
+          "ranks": 1,
+          "wall_max_s": 21.42,
+          "wall_min_s": 21.42,
+          "wall_avg_s": 21.42
+        },
+        "2D5 Project Post": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "computeMoments": {
+          "ranks": 1,
+          "wall_max_s": 12.72,
+          "wall_min_s": 12.72,
+          "wall_avg_s": 12.72
+        },
+        "TIntegration1": {
+          "ranks": 1,
+          "wall_max_s": 1.314,
+          "wall_min_s": 1.314,
+          "wall_avg_s": 1.314
+        },
+        "TIntegration2": {
+          "ranks": 1,
+          "wall_max_s": 2.208,
+          "wall_min_s": 2.208,
+          "wall_avg_s": 2.208
+        },
+        "External field eval": {
+          "ranks": 1,
+          "wall_max_s": 196.5,
+          "wall_min_s": 196.5,
+          "wall_avg_s": 196.5
+        },
+        "OrbThreader": {
+          "ranks": 1,
+          "wall_max_s": 0.8166,
+          "wall_min_s": 0.8166,
+          "wall_avg_s": 0.8166
+        },
+        "Ext source loss": {
+          "ranks": 1,
+          "wall_max_s": 0.03232,
+          "wall_min_s": 0.03232,
+          "wall_avg_s": 0.03232
+        },
+        "Ext field pass": {
+          "ranks": 1,
+          "wall_max_s": 196.4,
+          "wall_min_s": 196.4,
+          "wall_avg_s": 196.4
+        },
+        "Ext monitor pass": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "Ext bounds": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "Ext candidates": {
+          "ranks": 1,
+          "wall_max_s": 28.98,
+          "wall_min_s": 28.98,
+          "wall_avg_s": 28.98
+        },
+        "Ext candidate alloc": {
+          "ranks": 1,
+          "wall_max_s": 0.8935,
+          "wall_min_s": 0.8935,
+          "wall_avg_s": 0.8935
+        },
+        "Ext candidate scan": {
+          "ranks": 1,
+          "wall_max_s": 26.9,
+          "wall_min_s": 26.9,
+          "wall_avg_s": 26.9
+        },
+        "Ext candidate copy": {
+          "ranks": 1,
+          "wall_max_s": 0.4439,
+          "wall_min_s": 0.4439,
+          "wall_avg_s": 0.4439
+        },
+        "Ext candidate host": {
+          "ranks": 1,
+          "wall_max_s": 0.1159,
+          "wall_min_s": 0.1159,
+          "wall_avg_s": 0.1159
+        },
+        "Ext path query": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "Ext candidate order": {
+          "ranks": 1,
+          "wall_max_s": 0.04298,
+          "wall_min_s": 0.04298,
+          "wall_avg_s": 0.04298
+        },
+        "Ext frame setup": {
+          "ranks": 1,
+          "wall_max_s": 0.8089,
+          "wall_min_s": 0.8089,
+          "wall_avg_s": 0.8089
+        },
+        "Ext frame to local": {
+          "ranks": 1,
+          "wall_max_s": 26.86,
+          "wall_min_s": 26.86,
+          "wall_avg_s": 26.86
+        },
+        "Ext element apply": {
+          "ranks": 1,
+          "wall_max_s": 109.8,
+          "wall_min_s": 109.8,
+          "wall_avg_s": 109.8
+        },
+        "Ext frame to bunch": {
+          "ranks": 1,
+          "wall_max_s": 26.94,
+          "wall_min_s": 26.94,
+          "wall_avg_s": 26.94
+        },
+        "Ext FFA zero": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "Ext FFA nonzero": {
+          "ranks": 1,
+          "wall_max_s": 108.5,
+          "wall_min_s": 108.5,
+          "wall_avg_s": 108.5
+        },
+        "Ext FFA alloc": {
+          "ranks": 1,
+          "wall_max_s": 3.357,
+          "wall_min_s": 3.357,
+          "wall_avg_s": 3.357
+        },
+        "Ext FFA coordinates": {
+          "ranks": 1,
+          "wall_max_s": 8.085,
+          "wall_min_s": 8.085,
+          "wall_avg_s": 8.085
+        },
+        "Ext FFA phi copy": {
+          "ranks": 1,
+          "wall_max_s": 4.257,
+          "wall_min_s": 4.257,
+          "wall_avg_s": 4.257
+        },
+        "Ext FFA fringe": {
+          "ranks": 1,
+          "wall_max_s": 76.52,
+          "wall_min_s": 76.52,
+          "wall_avg_s": 76.52
+        },
+        "Ext FFA field": {
+          "ranks": 1,
+          "wall_max_s": 14.07,
+          "wall_min_s": 14.07,
+          "wall_avg_s": 14.07
+        },
+        "Ext FFA release": {
+          "ranks": 1,
+          "wall_max_s": 0.2703,
+          "wall_min_s": 0.2703,
+          "wall_avg_s": 0.2703
+        },
+        "Trk setup": {
+          "ranks": 1,
+          "wall_max_s": 1.123,
+          "wall_min_s": 1.123,
+          "wall_avg_s": 1.123
+        },
+        "Trk loop": {
+          "ranks": 1,
+          "wall_max_s": 434.7,
+          "wall_min_s": 434.7,
+          "wall_avg_s": 434.7
+        },
+        "Trk step": {
+          "ranks": 1,
+          "wall_max_s": 434.6,
+          "wall_min_s": 434.6,
+          "wall_avg_s": 434.6
+        },
+        "Trk control": {
+          "ranks": 1,
+          "wall_max_s": 4.077,
+          "wall_min_s": 4.077,
+          "wall_avg_s": 4.077
+        },
+        "Trk space charge": {
+          "ranks": 1,
+          "wall_max_s": 128.5,
+          "wall_min_s": 128.5,
+          "wall_avg_s": 128.5
+        },
+        "Trk external": {
+          "ranks": 1,
+          "wall_max_s": 196.9,
+          "wall_min_s": 196.9,
+          "wall_avg_s": 196.9
+        },
+        "Trk spin": {
+          "ranks": 1,
+          "wall_max_s": 0.04315,
+          "wall_min_s": 0.04315,
+          "wall_avg_s": 0.04315
+        },
+        "Trk transport 1": {
+          "ranks": 1,
+          "wall_max_s": 1.688,
+          "wall_min_s": 1.688,
+          "wall_avg_s": 1.688
+        },
+        "Trk transport 2": {
+          "ranks": 1,
+          "wall_max_s": 2.552,
+          "wall_min_s": 2.552,
+          "wall_avg_s": 2.552
+        },
+        "Trk processes": {
+          "ranks": 1,
+          "wall_max_s": 0.04196,
+          "wall_min_s": 0.04196,
+          "wall_avg_s": 0.04196
+        },
+        "Trk reference": {
+          "ranks": 1,
+          "wall_max_s": 1.815,
+          "wall_min_s": 1.815,
+          "wall_avg_s": 1.815
+        },
+        "Trk apertures": {
+          "ranks": 1,
+          "wall_max_s": 34.9,
+          "wall_min_s": 34.9,
+          "wall_avg_s": 34.9
+        },
+        "Trk losses": {
+          "ranks": 1,
+          "wall_max_s": 0.03324,
+          "wall_min_s": 0.03324,
+          "wall_avg_s": 0.03324
+        },
+        "Trk probes": {
+          "ranks": 1,
+          "wall_max_s": 50.88,
+          "wall_min_s": 50.88,
+          "wall_avg_s": 50.88
+        },
+        "Trk probe save": {
+          "ranks": 1,
+          "wall_max_s": 3.255,
+          "wall_min_s": 3.255,
+          "wall_avg_s": 3.255
+        },
+        "Trk output": {
+          "ranks": 1,
+          "wall_max_s": 9.284,
+          "wall_min_s": 9.284,
+          "wall_avg_s": 9.284
+        },
+        "Trk end step": {
+          "ranks": 1,
+          "wall_max_s": 0.1264,
+          "wall_min_s": 0.1264,
+          "wall_avg_s": 0.1264
+        },
+        "Trk final": {
+          "ranks": 1,
+          "wall_max_s": 0.04433,
+          "wall_min_s": 0.04433,
+          "wall_avg_s": 0.04433
+        },
+        "Trk SC prepare": {
+          "ranks": 1,
+          "wall_max_s": 1.952,
+          "wall_min_s": 1.952,
+          "wall_avg_s": 1.952
+        },
+        "Ref advance": {
+          "ranks": 1,
+          "wall_max_s": 0.4617,
+          "wall_min_s": 0.4617,
+          "wall_avg_s": 0.4617
+        },
+        "Ref frame": {
+          "ranks": 1,
+          "wall_max_s": 1.204,
+          "wall_min_s": 1.204,
+          "wall_avg_s": 1.204
+        },
+        "Apt query": {
+          "ranks": 1,
+          "wall_max_s": 2.36,
+          "wall_min_s": 2.36,
+          "wall_avg_s": 2.36
+        },
+        "Apt frames": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "Apt mark": {
+          "ranks": 1,
+          "wall_max_s": 30.77,
+          "wall_min_s": 30.77,
+          "wall_avg_s": 30.77
+        },
+        "Out moments": {
+          "ranks": 1,
+          "wall_max_s": 5.111,
+          "wall_min_s": 5.111,
+          "wall_avg_s": 5.111
+        },
+        "Out fields": {
+          "ranks": 1,
+          "wall_max_s": 0.3663,
+          "wall_min_s": 0.3663,
+          "wall_avg_s": 0.3663
+        },
+        "Out write": {
+          "ranks": 1,
+          "wall_max_s": 2.653,
+          "wall_min_s": 2.653,
+          "wall_avg_s": 2.653
+        },
+        "Out log": {
+          "ranks": 1,
+          "wall_max_s": 0.9573,
+          "wall_min_s": 0.9573,
+          "wall_avg_s": 0.9573
+        },
+        "Probe reset": {
+          "ranks": 1,
+          "wall_max_s": 3.34,
+          "wall_min_s": 3.34,
+          "wall_avg_s": 3.34
+        },
+        "Probe kernel": {
+          "ranks": 1,
+          "wall_max_s": 39.6,
+          "wall_min_s": 39.6,
+          "wall_avg_s": 39.6
+        },
+        "Probe validate": {
+          "ranks": 1,
+          "wall_max_s": 0.3927,
+          "wall_min_s": 0.3927,
+          "wall_avg_s": 0.3927
+        },
+        "Probe copy": {
+          "ranks": 1,
+          "wall_max_s": 5.268,
+          "wall_min_s": 5.268,
+          "wall_avg_s": 5.268
+        },
+        "Probe records": {
+          "ranks": 1,
+          "wall_max_s": 0.587,
+          "wall_min_s": 0.587,
+          "wall_avg_s": 0.587
+        },
+        "Psn reset": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "Psn flags": {
+          "ranks": 1,
+          "wall_max_s": 1.181,
+          "wall_min_s": 1.181,
+          "wall_avg_s": 1.181
+        },
+        "Psn occupancy": {
+          "ranks": 1,
+          "wall_max_s": 5.657,
+          "wall_min_s": 5.657,
+          "wall_avg_s": 5.657
+        },
+        "Psn host copy": {
+          "ranks": 1,
+          "wall_max_s": 0.5331,
+          "wall_min_s": 0.5331,
+          "wall_avg_s": 0.5331
+        },
+        "Psn select": {
+          "ranks": 1,
+          "wall_max_s": 0.0588,
+          "wall_min_s": 0.0588,
+          "wall_avg_s": 0.0588
+        },
+        "Psn batch reset": {
+          "ranks": 1,
+          "wall_max_s": 8.995,
+          "wall_min_s": 8.995,
+          "wall_avg_s": 8.995
+        },
+        "Psn slice upload": {
+          "ranks": 1,
+          "wall_max_s": 0.4913,
+          "wall_min_s": 0.4913,
+          "wall_avg_s": 0.4913
+        },
+        "Psn Green copy": {
+          "ranks": 1,
+          "wall_max_s": 0.4338,
+          "wall_min_s": 0.4338,
+          "wall_avg_s": 0.4338
+        },
+        "Psn ghosts": {
+          "ranks": 1,
+          "wall_max_s": 0.4305,
+          "wall_min_s": 0.4305,
+          "wall_avg_s": 0.4305
+        },
+        "Plan initial": {
+          "ranks": 1,
+          "wall_max_s": 4.426,
+          "wall_min_s": 4.426,
+          "wall_avg_s": 4.426
+        },
+        "Plan buffers": {
+          "ranks": 1,
+          "wall_max_s": 0.0005052,
+          "wall_min_s": 0.0005052,
+          "wall_avg_s": 0.0005052
+        },
+        "Plan full": {
+          "ranks": 1,
+          "wall_max_s": 1.743,
+          "wall_min_s": 1.743,
+          "wall_avg_s": 1.743
+        },
+        "Plan tail": {
+          "ranks": 1,
+          "wall_max_s": 0.01179,
+          "wall_min_s": 0.01179,
+          "wall_avg_s": 0.01179
+        },
+        "Trk boundary": {
+          "ranks": 1,
+          "wall_max_s": 0.0,
+          "wall_min_s": 0.0,
+          "wall_avg_s": 0.0
+        },
+        "OT reference": {
+          "ranks": 1,
+          "wall_max_s": 0.7996,
+          "wall_min_s": 0.7996,
+          "wall_avg_s": 0.7996
+        },
+        "OT output": {
+          "ranks": 1,
+          "wall_max_s": 0.01476,
+          "wall_min_s": 0.01476,
+          "wall_avg_s": 0.01476
+        }
+      },
+      "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+      "nominal_turns": 1.2500481521083027,
+      "wall_s_per_turn": 348.7865641532707,
+      "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+    }
+  },
+  "binary_sha256": "127a5171566a519dffd6addbdcd6999e911d981b2a5f7e05967a299234568569",
+  "source_fingerprint": "5230a6bb062f47363fc9d02cd191a6e0e00a010ee13c37f06b3d1f06eca1c328",
+  "reference_job": 24150282,
+  "reference_binary_sha256": "30b83334cfa50ad6e0fd11562b6f1e85055c941f024726c5f804233538752373",
+  "reference_timing": {
+    "file": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/whole-profile-89288ced6-20261130/emittance-50/outputs/smok-24150282/timing.dat",
+    "main_wall_s": 580.2,
+    "ranks": 1,
+    "timers": {
+      "mainTimer": {
+        "ranks": 1,
+        "wall_total_s": 580.2,
+        "wall_max_s": 580.2,
+        "wall_min_s": 580.2,
+        "wall_avg_s": 580.2
+      },
+      "H5 open close": {
+        "ranks": 1,
+        "wall_max_s": 0.0346,
+        "wall_min_s": 0.0346,
+        "wall_avg_s": 0.0346
+      },
+      "H5 total step": {
+        "ranks": 1,
+        "wall_max_s": 0.03055,
+        "wall_min_s": 0.03055,
+        "wall_avg_s": 0.03055
+      },
+      "H5 step header": {
+        "ranks": 1,
+        "wall_max_s": 0.001754,
+        "wall_min_s": 0.001754,
+        "wall_avg_s": 0.001754
+      },
+      "H5 device host copy": {
+        "ranks": 1,
+        "wall_max_s": 0.0009902,
+        "wall_min_s": 0.0009902,
+        "wall_avg_s": 0.0009902
+      },
+      "H5 dataset write": {
+        "ranks": 1,
+        "wall_max_s": 0.01246,
+        "wall_min_s": 0.01246,
+        "wall_avg_s": 0.01246
+      },
+      "Write Stat": {
+        "ranks": 1,
+        "wall_max_s": 2.535,
+        "wall_min_s": 2.535,
+        "wall_avg_s": 2.535
+      },
+      "samplingTime": {
+        "ranks": 1,
+        "wall_max_s": 0.1262,
+        "wall_min_s": 0.1262,
+        "wall_avg_s": 0.1262
+      },
+      "2D5 Initialize": {
+        "ranks": 1,
+        "wall_max_s": 0.09204,
+        "wall_min_s": 0.09204,
+        "wall_avg_s": 0.09204
+      },
+      "2D5 Warmup": {
+        "ranks": 1,
+        "wall_max_s": 6.33,
+        "wall_min_s": 6.33,
+        "wall_avg_s": 6.33
+      },
+      "2D5 Plan": {
+        "ranks": 1,
+        "wall_max_s": 20.09,
+        "wall_min_s": 20.09,
+        "wall_avg_s": 20.09
+      },
+      "2D5 Green Init": {
+        "ranks": 1,
+        "wall_max_s": 0.0003406,
+        "wall_min_s": 0.0003406,
+        "wall_avg_s": 0.0003406
+      },
+      "2D5 First Solve": {
+        "ranks": 1,
+        "wall_max_s": 0.02542,
+        "wall_min_s": 0.02542,
+        "wall_avg_s": 0.02542
+      },
+      "2D5 Solve": {
+        "ranks": 1,
+        "wall_max_s": 157.5,
+        "wall_min_s": 157.5,
+        "wall_avg_s": 157.5
+      },
+      "2D5 Geometry": {
+        "ranks": 1,
+        "wall_max_s": 25.48,
+        "wall_min_s": 25.48,
+        "wall_avg_s": 25.48
+      },
+      "2D5 Migration": {
+        "ranks": 1,
+        "wall_max_s": 0.0,
+        "wall_min_s": 0.0,
+        "wall_avg_s": 0.0
+      },
+      "2D5 Scatter": {
+        "ranks": 1,
+        "wall_max_s": 14.96,
+        "wall_min_s": 14.96,
+        "wall_avg_s": 14.96
+      },
+      "2D5 Rho Halo": {
+        "ranks": 1,
+        "wall_max_s": 0.0,
+        "wall_min_s": 0.0,
+        "wall_avg_s": 0.0
+      },
+      "2D5 Poisson": {
+        "ranks": 1,
+        "wall_max_s": 108.0,
+        "wall_min_s": 108.0,
+        "wall_avg_s": 108.0
+      },
+      "2D5 Line density": {
+        "ranks": 1,
+        "wall_max_s": 0.7605,
+        "wall_min_s": 0.7605,
+        "wall_avg_s": 0.7605
+      },
+      "2D5 E Halo": {
+        "ranks": 1,
+        "wall_max_s": 0.0,
+        "wall_min_s": 0.0,
+        "wall_avg_s": 0.0
+      },
+      "2D5 Gather": {
+        "ranks": 1,
+        "wall_max_s": 4.804,
+        "wall_min_s": 4.804,
+        "wall_avg_s": 4.804
+      },
+      "2D5 Pack": {
+        "ranks": 1,
+        "wall_max_s": 8.891,
+        "wall_min_s": 8.891,
+        "wall_avg_s": 8.891
+      },
+      "2D5 FFT Rho": {
+        "ranks": 1,
+        "wall_max_s": 18.21,
+        "wall_min_s": 18.21,
+        "wall_avg_s": 18.21
+      },
+      "2D5 Convolution": {
+        "ranks": 1,
+        "wall_max_s": 4.352,
+        "wall_min_s": 4.352,
+        "wall_avg_s": 4.352
+      },
+      "2D5 FFT Back": {
+        "ranks": 1,
+        "wall_max_s": 18.13,
+        "wall_min_s": 18.13,
+        "wall_avg_s": 18.13
+      },
+      "2D5 Extract": {
+        "ranks": 1,
+        "wall_max_s": 0.0,
+        "wall_min_s": 0.0,
+        "wall_avg_s": 0.0
+      },
+      "2D5 Field": {
+        "ranks": 1,
+        "wall_max_s": 6.78,
+        "wall_min_s": 6.78,
+        "wall_avg_s": 6.78
+      },
+      "2D5 Path Transform": {
+        "ranks": 1,
+        "wall_max_s": 0.8901,
+        "wall_min_s": 0.8901,
+        "wall_avg_s": 0.8901
+      },
+      "2D5 Segments": {
+        "ranks": 1,
+        "wall_max_s": 0.4882,
+        "wall_min_s": 0.4882,
+        "wall_avg_s": 0.4882
+      },
+      "2D5 Hierarchy": {
+        "ranks": 1,
+        "wall_max_s": 4.0,
+        "wall_min_s": 4.0,
+        "wall_avg_s": 4.0
+      },
+      "2D5 Project First": {
+        "ranks": 1,
+        "wall_max_s": 20.85,
+        "wall_min_s": 20.85,
+        "wall_avg_s": 20.85
+      },
+      "2D5 Project Post": {
+        "ranks": 1,
+        "wall_max_s": 0.0,
+        "wall_min_s": 0.0,
+        "wall_avg_s": 0.0
+      },
+      "computeMoments": {
+        "ranks": 1,
+        "wall_max_s": 12.78,
+        "wall_min_s": 12.78,
+        "wall_avg_s": 12.78
+      },
+      "TIntegration1": {
+        "ranks": 1,
+        "wall_max_s": 1.325,
+        "wall_min_s": 1.325,
+        "wall_avg_s": 1.325
+      },
+      "TIntegration2": {
+        "ranks": 1,
+        "wall_max_s": 2.288,
+        "wall_min_s": 2.288,
+        "wall_avg_s": 2.288
+      },
+      "External field eval": {
+        "ranks": 1,
+        "wall_max_s": 205.3,
+        "wall_min_s": 205.3,
+        "wall_avg_s": 205.3
+      },
+      "OrbThreader": {
+        "ranks": 1,
+        "wall_max_s": 0.8237,
+        "wall_min_s": 0.8237,
+        "wall_avg_s": 0.8237
+      },
+      "Ext source loss": {
+        "ranks": 1,
+        "wall_max_s": 0.03212,
+        "wall_min_s": 0.03212,
+        "wall_avg_s": 0.03212
+      },
+      "Ext field pass": {
+        "ranks": 1,
+        "wall_max_s": 205.2,
+        "wall_min_s": 205.2,
+        "wall_avg_s": 205.2
+      },
+      "Ext monitor pass": {
+        "ranks": 1,
+        "wall_max_s": 0.0,
+        "wall_min_s": 0.0,
+        "wall_avg_s": 0.0
+      },
+      "Ext bounds": {
+        "ranks": 1,
+        "wall_max_s": 0.0,
+        "wall_min_s": 0.0,
+        "wall_avg_s": 0.0
+      },
+      "Ext candidates": {
+        "ranks": 1,
+        "wall_max_s": 28.49,
+        "wall_min_s": 28.49,
+        "wall_avg_s": 28.49
+      },
+      "Ext candidate alloc": {
+        "ranks": 1,
+        "wall_max_s": 0.9477,
+        "wall_min_s": 0.9477,
+        "wall_avg_s": 0.9477
+      },
+      "Ext candidate scan": {
+        "ranks": 1,
+        "wall_max_s": 26.32,
+        "wall_min_s": 26.32,
+        "wall_avg_s": 26.32
+      },
+      "Ext candidate copy": {
+        "ranks": 1,
+        "wall_max_s": 0.4631,
+        "wall_min_s": 0.4631,
+        "wall_avg_s": 0.4631
+      },
+      "Ext candidate host": {
+        "ranks": 1,
+        "wall_max_s": 0.112,
+        "wall_min_s": 0.112,
+        "wall_avg_s": 0.112
+      },
+      "Ext path query": {
+        "ranks": 1,
+        "wall_max_s": 0.0,
+        "wall_min_s": 0.0,
+        "wall_avg_s": 0.0
+      },
+      "Ext candidate order": {
+        "ranks": 1,
+        "wall_max_s": 0.04328,
+        "wall_min_s": 0.04328,
+        "wall_avg_s": 0.04328
+      },
+      "Ext frame setup": {
+        "ranks": 1,
+        "wall_max_s": 0.8077,
+        "wall_min_s": 0.8077,
+        "wall_avg_s": 0.8077
+      },
+      "Ext frame to local": {
+        "ranks": 1,
+        "wall_max_s": 29.12,
+        "wall_min_s": 29.12,
+        "wall_avg_s": 29.12
+      },
+      "Ext element apply": {
+        "ranks": 1,
+        "wall_max_s": 114.7,
+        "wall_min_s": 114.7,
+        "wall_avg_s": 114.7
+      },
+      "Ext frame to bunch": {
+        "ranks": 1,
+        "wall_max_s": 29.07,
+        "wall_min_s": 29.07,
+        "wall_avg_s": 29.07
+      },
+      "Ext FFA zero": {
+        "ranks": 1,
+        "wall_max_s": 0.0,
+        "wall_min_s": 0.0,
+        "wall_avg_s": 0.0
+      },
+      "Ext FFA nonzero": {
+        "ranks": 1,
+        "wall_max_s": 113.5,
+        "wall_min_s": 113.5,
+        "wall_avg_s": 113.5
+      },
+      "Ext FFA alloc": {
+        "ranks": 1,
+        "wall_max_s": 3.482,
+        "wall_min_s": 3.482,
+        "wall_avg_s": 3.482
+      },
+      "Ext FFA coordinates": {
+        "ranks": 1,
+        "wall_max_s": 8.423,
+        "wall_min_s": 8.423,
+        "wall_avg_s": 8.423
+      },
+      "Ext FFA phi copy": {
+        "ranks": 1,
+        "wall_max_s": 4.311,
+        "wall_min_s": 4.311,
+        "wall_avg_s": 4.311
+      },
+      "Ext FFA fringe": {
+        "ranks": 1,
+        "wall_max_s": 80.37,
+        "wall_min_s": 80.37,
+        "wall_avg_s": 80.37
+      },
+      "Ext FFA field": {
+        "ranks": 1,
+        "wall_max_s": 14.72,
+        "wall_min_s": 14.72,
+        "wall_avg_s": 14.72
+      },
+      "Ext FFA release": {
+        "ranks": 1,
+        "wall_max_s": 0.2666,
+        "wall_min_s": 0.2666,
+        "wall_avg_s": 0.2666
+      },
+      "Trk setup": {
+        "ranks": 1,
+        "wall_max_s": 1.147,
+        "wall_min_s": 1.147,
+        "wall_avg_s": 1.147
+      },
+      "Trk loop": {
+        "ranks": 1,
+        "wall_max_s": 578.8,
+        "wall_min_s": 578.8,
+        "wall_avg_s": 578.8
+      },
+      "Trk step": {
+        "ranks": 1,
+        "wall_max_s": 578.8,
+        "wall_min_s": 578.8,
+        "wall_avg_s": 578.8
+      },
+      "Trk control": {
+        "ranks": 1,
+        "wall_max_s": 4.364,
+        "wall_min_s": 4.364,
+        "wall_avg_s": 4.364
+      },
+      "Trk space charge": {
+        "ranks": 1,
+        "wall_max_s": 166.9,
+        "wall_min_s": 166.9,
+        "wall_avg_s": 166.9
+      },
+      "Trk external": {
+        "ranks": 1,
+        "wall_max_s": 205.7,
+        "wall_min_s": 205.7,
+        "wall_avg_s": 205.7
+      },
+      "Trk spin": {
+        "ranks": 1,
+        "wall_max_s": 0.03938,
+        "wall_min_s": 0.03938,
+        "wall_avg_s": 0.03938
+      },
+      "Trk transport 1": {
+        "ranks": 1,
+        "wall_max_s": 1.692,
+        "wall_min_s": 1.692,
+        "wall_avg_s": 1.692
+      },
+      "Trk transport 2": {
+        "ranks": 1,
+        "wall_max_s": 2.654,
+        "wall_min_s": 2.654,
+        "wall_avg_s": 2.654
+      },
+      "Trk processes": {
+        "ranks": 1,
+        "wall_max_s": 0.03861,
+        "wall_min_s": 0.03861,
+        "wall_avg_s": 0.03861
+      },
+      "Trk reference": {
+        "ranks": 1,
+        "wall_max_s": 1.9,
+        "wall_min_s": 1.9,
+        "wall_avg_s": 1.9
+      },
+      "Trk apertures": {
+        "ranks": 1,
+        "wall_max_s": 124.8,
+        "wall_min_s": 124.8,
+        "wall_avg_s": 124.8
+      },
+      "Trk losses": {
+        "ranks": 1,
+        "wall_max_s": 0.03226,
+        "wall_min_s": 0.03226,
+        "wall_avg_s": 0.03226
+      },
+      "Trk probes": {
+        "ranks": 1,
+        "wall_max_s": 57.39,
+        "wall_min_s": 57.39,
+        "wall_avg_s": 57.39
+      },
+      "Trk probe save": {
+        "ranks": 1,
+        "wall_max_s": 3.372,
+        "wall_min_s": 3.372,
+        "wall_avg_s": 3.372
+      },
+      "Trk output": {
+        "ranks": 1,
+        "wall_max_s": 9.268,
+        "wall_min_s": 9.268,
+        "wall_avg_s": 9.268
+      },
+      "Trk end step": {
+        "ranks": 1,
+        "wall_max_s": 0.1129,
+        "wall_min_s": 0.1129,
+        "wall_avg_s": 0.1129
+      },
+      "Trk final": {
+        "ranks": 1,
+        "wall_max_s": 0.05184,
+        "wall_min_s": 0.05184,
+        "wall_avg_s": 0.05184
+      },
+      "Trk SC prepare": {
+        "ranks": 1,
+        "wall_max_s": 1.967,
+        "wall_min_s": 1.967,
+        "wall_avg_s": 1.967
+      },
+      "Ref advance": {
+        "ranks": 1,
+        "wall_max_s": 0.459,
+        "wall_min_s": 0.459,
+        "wall_avg_s": 0.459
+      },
+      "Ref frame": {
+        "ranks": 1,
+        "wall_max_s": 1.293,
+        "wall_min_s": 1.293,
+        "wall_avg_s": 1.293
+      },
+      "Apt query": {
+        "ranks": 1,
+        "wall_max_s": 2.44,
+        "wall_min_s": 2.44,
+        "wall_avg_s": 2.44
+      },
+      "Apt frames": {
+        "ranks": 1,
+        "wall_max_s": 87.86,
+        "wall_min_s": 87.86,
+        "wall_avg_s": 87.86
+      },
+      "Apt mark": {
+        "ranks": 1,
+        "wall_max_s": 30.71,
+        "wall_min_s": 30.71,
+        "wall_avg_s": 30.71
+      },
+      "Out moments": {
+        "ranks": 1,
+        "wall_max_s": 5.051,
+        "wall_min_s": 5.051,
+        "wall_avg_s": 5.051
+      },
+      "Out fields": {
+        "ranks": 1,
+        "wall_max_s": 0.3884,
+        "wall_min_s": 0.3884,
+        "wall_avg_s": 0.3884
+      },
+      "Out write": {
+        "ranks": 1,
+        "wall_max_s": 2.708,
+        "wall_min_s": 2.708,
+        "wall_avg_s": 2.708
+      },
+      "Out log": {
+        "ranks": 1,
+        "wall_max_s": 0.9321,
+        "wall_min_s": 0.9321,
+        "wall_avg_s": 0.9321
+      },
+      "Probe reset": {
+        "ranks": 1,
+        "wall_max_s": 3.558,
+        "wall_min_s": 3.558,
+        "wall_avg_s": 3.558
+      },
+      "Probe kernel": {
+        "ranks": 1,
+        "wall_max_s": 45.91,
+        "wall_min_s": 45.91,
+        "wall_avg_s": 45.91
+      },
+      "Probe validate": {
+        "ranks": 1,
+        "wall_max_s": 0.3498,
+        "wall_min_s": 0.3498,
+        "wall_avg_s": 0.3498
+      },
+      "Probe copy": {
+        "ranks": 1,
+        "wall_max_s": 5.43,
+        "wall_min_s": 5.43,
+        "wall_avg_s": 5.43
+      },
+      "Probe records": {
+        "ranks": 1,
+        "wall_max_s": 0.5584,
+        "wall_min_s": 0.5584,
+        "wall_avg_s": 0.5584
+      },
+      "Psn reset": {
+        "ranks": 1,
+        "wall_max_s": 13.98,
+        "wall_min_s": 13.98,
+        "wall_avg_s": 13.98
+      },
+      "Psn flags": {
+        "ranks": 1,
+        "wall_max_s": 1.27,
+        "wall_min_s": 1.27,
+        "wall_avg_s": 1.27
+      },
+      "Psn occupancy": {
+        "ranks": 1,
+        "wall_max_s": 5.629,
+        "wall_min_s": 5.629,
+        "wall_avg_s": 5.629
+      },
+      "Psn host copy": {
+        "ranks": 1,
+        "wall_max_s": 0.5263,
+        "wall_min_s": 0.5263,
+        "wall_avg_s": 0.5263
+      },
+      "Psn select": {
+        "ranks": 1,
+        "wall_max_s": 0.05743,
+        "wall_min_s": 0.05743,
+        "wall_avg_s": 0.05743
+      },
+      "Psn batch reset": {
+        "ranks": 1,
+        "wall_max_s": 13.98,
+        "wall_min_s": 13.98,
+        "wall_avg_s": 13.98
+      },
+      "Psn slice upload": {
+        "ranks": 1,
+        "wall_max_s": 0.5054,
+        "wall_min_s": 0.5054,
+        "wall_avg_s": 0.5054
+      },
+      "Psn Green copy": {
+        "ranks": 1,
+        "wall_max_s": 0.4377,
+        "wall_min_s": 0.4377,
+        "wall_avg_s": 0.4377
+      },
+      "Psn ghosts": {
+        "ranks": 1,
+        "wall_max_s": 0.4391,
+        "wall_min_s": 0.4391,
+        "wall_avg_s": 0.4391
+      },
+      "Plan initial": {
+        "ranks": 1,
+        "wall_max_s": 4.524,
+        "wall_min_s": 4.524,
+        "wall_avg_s": 4.524
+      },
+      "Plan buffers": {
+        "ranks": 1,
+        "wall_max_s": 0.0005911,
+        "wall_min_s": 0.0005911,
+        "wall_avg_s": 0.0005911
+      },
+      "Plan full": {
+        "ranks": 1,
+        "wall_max_s": 1.801,
+        "wall_min_s": 1.801,
+        "wall_avg_s": 1.801
+      },
+      "Plan tail": {
+        "ranks": 1,
+        "wall_max_s": 13.76,
+        "wall_min_s": 13.76,
+        "wall_avg_s": 13.76
+      },
+      "Trk boundary": {
+        "ranks": 1,
+        "wall_max_s": 0.0,
+        "wall_min_s": 0.0,
+        "wall_avg_s": 0.0
+      },
+      "OT reference": {
+        "ranks": 1,
+        "wall_max_s": 0.8063,
+        "wall_min_s": 0.8063,
+        "wall_avg_s": 0.8063
+      },
+      "OT output": {
+        "ranks": 1,
+        "wall_max_s": 0.01523,
+        "wall_min_s": 0.01523,
+        "wall_avg_s": 0.01523
+      }
+    },
+    "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+    "nominal_turns": 1.2500481521083027,
+    "wall_s_per_turn": 464.1421204626782,
+    "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+  },
+  "timing_comparison": [
+    {
+      "timer": "mainTimer",
+      "baseline_profile_s_per_turn": 464.1421204626782,
+      "profile_s_per_turn": 348.7865641532707,
+      "speedup": 1.3307339449541284,
+      "time_change_percent": -24.853498793519478
+    },
+    {
+      "timer": "H5 open close",
+      "baseline_profile_s_per_turn": 0.02767893376078708,
+      "profile_s_per_turn": 0.020815198163458955,
+      "speedup": 1.3297463489623367,
+      "time_change_percent": -24.797687861271665
+    },
+    {
+      "timer": "H5 total step",
+      "baseline_profile_s_per_turn": 0.024439058566244082,
+      "profile_s_per_turn": 0.01916726164475313,
+      "speedup": 1.2750417362270452,
+      "time_change_percent": -21.571194762684133
+    },
+    {
+      "timer": "H5 step header",
+      "baseline_profile_s_per_turn": 0.0014031459484514606,
+      "profile_s_per_turn": 0.00026870964885110924,
+      "speedup": 5.221792200059541,
+      "time_change_percent": -80.84948688711516
+    },
+    {
+      "timer": "H5 device host copy",
+      "baseline_profile_s_per_turn": 0.0007921294858361667,
+      "profile_s_per_turn": 0.0005934971374892467,
+      "speedup": 1.3346812238846206,
+      "time_change_percent": -25.075742274288025
+    },
+    {
+      "timer": "H5 dataset write",
+      "baseline_profile_s_per_turn": 0.0099676160306187,
+      "profile_s_per_turn": 0.009223644689649568,
+      "speedup": 1.080659150043365,
+      "time_change_percent": -7.46388443017657
+    },
+    {
+      "timer": "Write Stat",
+      "baseline_profile_s_per_turn": 2.0279218810287643,
+      "profile_s_per_turn": 1.9519248085641754,
+      "speedup": 1.0389344262295082,
+      "time_change_percent": -3.747534516765294
+    },
+    {
+      "timer": "samplingTime",
+      "baseline_profile_s_per_turn": 0.10095611100032745,
+      "profile_s_per_turn": 0.09967616030618699,
+      "speedup": 1.012841091492777,
+      "time_change_percent": -1.267828843106189
+    },
+    {
+      "timer": "2D5 Initialize",
+      "baseline_profile_s_per_turn": 0.07362916368042897,
+      "profile_s_per_turn": 0.07326917754770199,
+      "speedup": 1.0049132001310186,
+      "time_change_percent": -0.4889178617991985
+    },
+    {
+      "timer": "2D5 Warmup",
+      "baseline_profile_s_per_turn": 5.0638049336931275,
+      "profile_s_per_turn": 4.939009741014434,
+      "speedup": 1.0252672497570456,
+      "time_change_percent": -2.4644549763033208
+    },
+    {
+      "timer": "2D5 Plan",
+      "baseline_profile_s_per_turn": 16.071380903300938,
+      "profile_s_per_turn": 4.945409494485137,
+      "speedup": 3.2497573600776444,
+      "time_change_percent": -69.2284718765555
+    },
+    {
+      "timer": "2D5 Green Init",
+      "baseline_profile_s_per_turn": 0.0002724695040151468,
+      "profile_s_per_turn": 0.0002820691342212001,
+      "speedup": 0.9659671015314805,
+      "time_change_percent": 3.523194362889015
+    },
+    {
+      "timer": "2D5 First Solve",
+      "baseline_profile_s_per_turn": 0.02033521665315629,
+      "profile_s_per_turn": 0.019199260412106643,
+      "speedup": 1.0591666666666668,
+      "time_change_percent": -5.586152635719921
+    },
+    {
+      "timer": "2D5 Solve",
+      "baseline_profile_s_per_turn": 125.99514645444985,
+      "profile_s_per_turn": 95.43632363184678,
+      "speedup": 1.3202011735121542,
+      "time_change_percent": -24.25396825396825
+    },
+    {
+      "timer": "2D5 Geometry",
+      "baseline_profile_s_per_turn": 20.383214804186554,
+      "profile_s_per_turn": 20.839197238974087,
+      "speedup": 0.9781190019193858,
+      "time_change_percent": 2.2370486656200894
+    },
+    {
+      "timer": "2D5 Migration",
+      "baseline_profile_s_per_turn": 0.0,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": null
+    },
+    {
+      "timer": "2D5 Scatter",
+      "baseline_profile_s_per_turn": 11.967538990213143,
+      "profile_s_per_turn": 10.783584598133231,
+      "speedup": 1.109792284866469,
+      "time_change_percent": -9.893048128342263
+    },
+    {
+      "timer": "2D5 Rho Halo",
+      "baseline_profile_s_per_turn": 0.0,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": null
+    },
+    {
+      "timer": "2D5 Poisson",
+      "baseline_profile_s_per_turn": 86.3966718544799,
+      "profile_s_per_turn": 56.79781205248216,
+      "speedup": 1.5211267605633803,
+      "time_change_percent": -34.25925925925927
+    },
+    {
+      "timer": "2D5 Line density",
+      "baseline_profile_s_per_turn": 0.6083765643086293,
+      "profile_s_per_turn": 0.562778320829876,
+      "speedup": 1.0810234541577826,
+      "time_change_percent": -7.4950690335305765
+    },
+    {
+      "timer": "2D5 E Halo",
+      "baseline_profile_s_per_turn": 0.0,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": null
+    },
+    {
+      "timer": "2D5 Gather",
+      "baseline_profile_s_per_turn": 3.8430519591566803,
+      "profile_s_per_turn": 3.7598551640375515,
+      "speedup": 1.0221276595744682,
+      "time_change_percent": -2.164862614487928
+    },
+    {
+      "timer": "2D5 Pack",
+      "baseline_profile_s_per_turn": 7.1125260135016735,
+      "profile_s_per_turn": 7.129325366362268,
+      "speedup": 0.9976436265709154,
+      "time_change_percent": 0.23619390394782336
+    },
+    {
+      "timer": "2D5 FFT Rho",
+      "baseline_profile_s_per_turn": 14.567438837685916,
+      "profile_s_per_turn": 12.767508174050919,
+      "speedup": 1.1409774436090225,
+      "time_change_percent": -12.355848434925864
+    },
+    {
+      "timer": "2D5 Convolution",
+      "baseline_profile_s_per_turn": 3.481465888062005,
+      "profile_s_per_turn": 3.5246642239892445,
+      "speedup": 0.9877439854743533,
+      "time_change_percent": 1.2408088235293935
+    },
+    {
+      "timer": "2D5 FFT Back",
+      "baseline_profile_s_per_turn": 14.503441302978894,
+      "profile_s_per_turn": 12.959500778171984,
+      "speedup": 1.1191358024691358,
+      "time_change_percent": -10.645339216767791
+    },
+    {
+      "timer": "2D5 Extract",
+      "baseline_profile_s_per_turn": 0.0,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": null
+    },
+    {
+      "timer": "2D5 Field",
+      "baseline_profile_s_per_turn": 5.423791066420127,
+      "profile_s_per_turn": 5.378992792125212,
+      "speedup": 1.0083283759666863,
+      "time_change_percent": -0.8259587020648884
+    },
+    {
+      "timer": "2D5 Path Transform",
+      "baseline_profile_s_per_turn": 0.7120525705340052,
+      "profile_s_per_turn": 0.7291719110681336,
+      "speedup": 0.9765222161272628,
+      "time_change_percent": 2.4042242444669126
+    },
+    {
+      "timer": "2D5 Segments",
+      "baseline_profile_s_per_turn": 0.39054495554960267,
+      "profile_s_per_turn": 0.392944863101116,
+      "speedup": 0.9938925081433225,
+      "time_change_percent": 0.61450225317492
+    },
+    {
+      "timer": "2D5 Hierarchy",
+      "baseline_profile_s_per_turn": 3.1998767353511073,
+      "profile_s_per_turn": 3.1974768277995937,
+      "speedup": 1.0007505629221918,
+      "time_change_percent": -0.07500000000000284
+    },
+    {
+      "timer": "2D5 Project First",
+      "baseline_profile_s_per_turn": 16.679357483017647,
+      "profile_s_per_turn": 17.13533991780518,
+      "speedup": 0.9733893557422969,
+      "time_change_percent": 2.7338129496402797
+    },
+    {
+      "timer": "2D5 Project Post",
+      "baseline_profile_s_per_turn": 0.0,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": null
+    },
+    {
+      "timer": "computeMoments",
+      "baseline_profile_s_per_turn": 10.223606169446787,
+      "profile_s_per_turn": 10.175608018416522,
+      "speedup": 1.0047169811320753,
+      "time_change_percent": -0.46948356807510194
+    },
+    {
+      "timer": "TIntegration1",
+      "baseline_profile_s_per_turn": 1.0599591685850542,
+      "profile_s_per_turn": 1.0511595075628388,
+      "speedup": 1.0083713850837137,
+      "time_change_percent": -0.8301886792452695
+    },
+    {
+      "timer": "TIntegration2",
+      "baseline_profile_s_per_turn": 1.8303294926208333,
+      "profile_s_per_turn": 1.7663319579138115,
+      "speedup": 1.036231884057971,
+      "time_change_percent": -3.496503496503478
+    },
+    {
+      "timer": "External field eval",
+      "baseline_profile_s_per_turn": 164.2336734418956,
+      "profile_s_per_turn": 157.19394462412316,
+      "speedup": 1.0447837150127226,
+      "time_change_percent": -4.286410131514861
+    },
+    {
+      "timer": "OrbThreader",
+      "baseline_profile_s_per_turn": 0.6589346167271768,
+      "profile_s_per_turn": 0.6532548355219285,
+      "speedup": 1.0086945873132502,
+      "time_change_percent": -0.8619643073934702
+    },
+    {
+      "timer": "Ext source loss",
+      "baseline_profile_s_per_turn": 0.025695010184869395,
+      "profile_s_per_turn": 0.02585500402163695,
+      "speedup": 0.9938118811881188,
+      "time_change_percent": 0.6226650062266526
+    },
+    {
+      "timer": "Ext field pass",
+      "baseline_profile_s_per_turn": 164.1536765235118,
+      "profile_s_per_turn": 157.11394770573938,
+      "speedup": 1.0448065173116088,
+      "time_change_percent": -4.288499025341119
+    },
+    {
+      "timer": "Ext monitor pass",
+      "baseline_profile_s_per_turn": 0.0,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": null
+    },
+    {
+      "timer": "Ext bounds",
+      "baseline_profile_s_per_turn": 0.0,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": null
+    },
+    {
+      "timer": "Ext candidates",
+      "baseline_profile_s_per_turn": 22.79112204753826,
+      "profile_s_per_turn": 23.18310694761877,
+      "speedup": 0.9830917874396135,
+      "time_change_percent": 1.7199017199017286
+    },
+    {
+      "timer": "Ext candidate alloc",
+      "baseline_profile_s_per_turn": 0.7581307955230611,
+      "profile_s_per_turn": 0.7147724657590536,
+      "speedup": 1.0606603245663122,
+      "time_change_percent": -5.719109422813117
+    },
+    {
+      "timer": "Ext candidate scan",
+      "baseline_profile_s_per_turn": 21.055188918610288,
+      "profile_s_per_turn": 21.519171045236195,
+      "speedup": 0.9784386617100373,
+      "time_change_percent": 2.203647416413368
+    },
+    {
+      "timer": "Ext candidate copy",
+      "baseline_profile_s_per_turn": 0.37046572903527447,
+      "profile_s_per_turn": 0.3551063207055892,
+      "speedup": 1.0432529849065104,
+      "time_change_percent": -4.145972792053543
+    },
+    {
+      "timer": "Ext candidate host",
+      "baseline_profile_s_per_turn": 0.089596548589831,
+      "profile_s_per_turn": 0.09271642840679833,
+      "speedup": 0.9663503019844694,
+      "time_change_percent": 3.482142857142856
+    },
+    {
+      "timer": "Ext path query",
+      "baseline_profile_s_per_turn": 0.0,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": null
+    },
+    {
+      "timer": "Ext candidate order",
+      "baseline_profile_s_per_turn": 0.03462266627649898,
+      "profile_s_per_turn": 0.03438267552134765,
+      "speedup": 1.0069799906933457,
+      "time_change_percent": -0.6931608133086908
+    },
+    {
+      "timer": "Ext frame setup",
+      "baseline_profile_s_per_turn": 0.6461351097857724,
+      "profile_s_per_turn": 0.6470950728063777,
+      "speedup": 0.9985165038941773,
+      "time_change_percent": 0.14857001361892053
+    },
+    {
+      "timer": "Ext frame to local",
+      "baseline_profile_s_per_turn": 23.295102633356063,
+      "profile_s_per_turn": 21.487172277882685,
+      "speedup": 1.0841399851079674,
+      "time_change_percent": -7.760989010989016
+    },
+    {
+      "timer": "Ext element apply",
+      "baseline_profile_s_per_turn": 91.756465386193,
+      "profile_s_per_turn": 87.8366163853879,
+      "speedup": 1.0446265938069217,
+      "time_change_percent": -4.272013949433296
+    },
+    {
+      "timer": "Ext frame to bunch",
+      "baseline_profile_s_per_turn": 23.255104174164174,
+      "profile_s_per_turn": 21.55116981258971,
+      "speedup": 1.0790645879732739,
+      "time_change_percent": -7.32714138286894
+    },
+    {
+      "timer": "Ext FFA zero",
+      "baseline_profile_s_per_turn": 0.0,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": null
+    },
+    {
+      "timer": "Ext FFA nonzero",
+      "baseline_profile_s_per_turn": 90.79650236558767,
+      "profile_s_per_turn": 86.79665644639879,
+      "speedup": 1.0460829493087558,
+      "time_change_percent": -4.405286343612335
+    },
+    {
+      "timer": "Ext FFA alloc",
+      "baseline_profile_s_per_turn": 2.785492698123139,
+      "profile_s_per_turn": 2.685496550143417,
+      "speedup": 1.0372356270479595,
+      "time_change_percent": -3.5898908673176244
+    },
+    {
+      "timer": "Ext FFA coordinates",
+      "baseline_profile_s_per_turn": 6.738140435465595,
+      "profile_s_per_turn": 6.467750851328426,
+      "speedup": 1.0418058132343846,
+      "time_change_percent": -4.012822034904429
+    },
+    {
+      "timer": "Ext FFA phi copy",
+      "baseline_profile_s_per_turn": 3.448667151524656,
+      "profile_s_per_turn": 3.4054688155974158,
+      "speedup": 1.0126849894291756,
+      "time_change_percent": -1.2526096033402934
+    },
+    {
+      "timer": "Ext FFA fringe",
+      "baseline_profile_s_per_turn": 64.29352330504213,
+      "profile_s_per_turn": 61.21364194726668,
+      "speedup": 1.0503136434918976,
+      "time_change_percent": -4.790344655966172
+    },
+    {
+      "timer": "Ext FFA field",
+      "baseline_profile_s_per_turn": 11.775546386092076,
+      "profile_s_per_turn": 11.25556641659752,
+      "speedup": 1.0461975835110164,
+      "time_change_percent": -4.415760869565222
+    },
+    {
+      "timer": "Ext FFA release",
+      "baseline_profile_s_per_turn": 0.2132717844111513,
+      "profile_s_per_turn": 0.21623167039135108,
+      "speedup": 0.9863115057343692,
+      "time_change_percent": 1.3878469617404354
+    },
+    {
+      "timer": "Trk setup",
+      "baseline_profile_s_per_turn": 0.9175646538619301,
+      "profile_s_per_turn": 0.8983653934498234,
+      "speedup": 1.0213713268032059,
+      "time_change_percent": -2.0924149956408122
+    },
+    {
+      "timer": "Trk loop",
+      "baseline_profile_s_per_turn": 463.0221636053052,
+      "profile_s_per_turn": 347.7466042142816,
+      "speedup": 1.3314929836668965,
+      "time_change_percent": -24.896337249481682
+    },
+    {
+      "timer": "Trk step",
+      "baseline_profile_s_per_turn": 463.0221636053052,
+      "profile_s_per_turn": 347.66660729589785,
+      "speedup": 1.331799355729406,
+      "time_change_percent": -24.91361437456806
+    },
+    {
+      "timer": "Trk control",
+      "baseline_profile_s_per_turn": 3.491065518268058,
+      "profile_s_per_turn": 3.261474362506616,
+      "speedup": 1.0703948982094678,
+      "time_change_percent": -6.576535288725937
+    },
+    {
+      "timer": "Trk space charge",
+      "baseline_profile_s_per_turn": 133.51485678252496,
+      "profile_s_per_turn": 102.79604012315433,
+      "speedup": 1.2988326848249028,
+      "time_change_percent": -23.007789095266627
+    },
+    {
+      "timer": "Trk external",
+      "baseline_profile_s_per_turn": 164.55366111543069,
+      "profile_s_per_turn": 157.51393229765827,
+      "speedup": 1.0446927374301676,
+      "time_change_percent": -4.278074866310144
+    },
+    {
+      "timer": "Trk spin",
+      "baseline_profile_s_per_turn": 0.031502786459531654,
+      "profile_s_per_turn": 0.03451867028260007,
+      "speedup": 0.912630359212051,
+      "time_change_percent": 9.573387506348396
+    },
+    {
+      "timer": "Trk transport 1",
+      "baseline_profile_s_per_turn": 1.3535478590535184,
+      "profile_s_per_turn": 1.3503479823181672,
+      "speedup": 1.0023696682464456,
+      "time_change_percent": -0.23640661938534313
+    },
+    {
+      "timer": "Trk transport 2",
+      "baseline_profile_s_per_turn": 2.12311821390546,
+      "profile_s_per_turn": 2.0415213571540067,
+      "speedup": 1.0399686520376175,
+      "time_change_percent": -3.8432554634513894
+    },
+    {
+      "timer": "Trk processes",
+      "baseline_profile_s_per_turn": 0.030886810187976562,
+      "profile_s_per_turn": 0.03356670695383311,
+      "speedup": 0.9201620591039086,
+      "time_change_percent": 8.676508676508664
+    },
+    {
+      "timer": "Trk reference",
+      "baseline_profile_s_per_turn": 1.519941449291776,
+      "profile_s_per_turn": 1.451944068665565,
+      "speedup": 1.0468319559228652,
+      "time_change_percent": -4.473684210526319
+    },
+    {
+      "timer": "Trk apertures",
+      "baseline_profile_s_per_turn": 99.83615414295454,
+      "profile_s_per_turn": 27.91892451593841,
+      "speedup": 3.5759312320916905,
+      "time_change_percent": -72.03525641025641
+    },
+    {
+      "timer": "Trk losses",
+      "baseline_profile_s_per_turn": 0.025807005870606678,
+      "profile_s_per_turn": 0.0265909756707677,
+      "speedup": 0.9705174488567989,
+      "time_change_percent": 3.037817730936143
+    },
+    {
+      "timer": "Trk probes",
+      "baseline_profile_s_per_turn": 45.910231460450014,
+      "profile_s_per_turn": 40.70243207366609,
+      "speedup": 1.127948113207547,
+      "time_change_percent": -11.343439623627805
+    },
+    {
+      "timer": "Trk probe save",
+      "baseline_profile_s_per_turn": 2.6974960879009835,
+      "profile_s_per_turn": 2.6038996933919636,
+      "speedup": 1.0359447004608295,
+      "time_change_percent": -3.4697508896797125
+    },
+    {
+      "timer": "Trk output",
+      "baseline_profile_s_per_turn": 7.414114395808516,
+      "profile_s_per_turn": 7.426913902749921,
+      "speedup": 0.998276604911676,
+      "time_change_percent": 0.17263703064307467
+    },
+    {
+      "timer": "Trk end step",
+      "baseline_profile_s_per_turn": 0.090316520855285,
+      "profile_s_per_turn": 0.101116104837095,
+      "speedup": 0.8931962025316454,
+      "time_change_percent": 11.957484499557136
+    },
+    {
+      "timer": "Trk final",
+      "baseline_profile_s_per_turn": 0.04147040249015035,
+      "profile_s_per_turn": 0.03546263391952865,
+      "speedup": 1.1694112339273628,
+      "time_change_percent": -14.486882716049376
+    },
+    {
+      "timer": "Trk SC prepare",
+      "baseline_profile_s_per_turn": 1.5735393846089072,
+      "profile_s_per_turn": 1.5615398468513404,
+      "speedup": 1.0076844262295084,
+      "time_change_percent": -0.7625826131164248
+    },
+    {
+      "timer": "Ref advance",
+      "baseline_profile_s_per_turn": 0.3671858553815396,
+      "profile_s_per_turn": 0.36934577217790154,
+      "speedup": 0.9941520467836258,
+      "time_change_percent": 0.588235294117645
+    },
+    {
+      "timer": "Ref frame",
+      "baseline_profile_s_per_turn": 1.0343601547022454,
+      "profile_s_per_turn": 0.9631628973406833,
+      "speedup": 1.073920265780731,
+      "time_change_percent": -6.883217324052593
+    },
+    {
+      "timer": "Apt query",
+      "baseline_profile_s_per_turn": 1.9519248085641754,
+      "profile_s_per_turn": 1.8879272738571533,
+      "speedup": 1.0338983050847457,
+      "time_change_percent": -3.2786885245901565
+    },
+    {
+      "timer": "Apt frames",
+      "baseline_profile_s_per_turn": 70.28529249198708,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": -100.0
+    },
+    {
+      "timer": "Apt mark",
+      "baseline_profile_s_per_turn": 24.567053635658127,
+      "profile_s_per_turn": 24.615051786688394,
+      "speedup": 0.9980500487487812,
+      "time_change_percent": 0.19537609899056285
+    },
+    {
+      "timer": "Out moments",
+      "baseline_profile_s_per_turn": 4.040644347564611,
+      "profile_s_per_turn": 4.0886424985948775,
+      "speedup": 0.9882606143611818,
+      "time_change_percent": 1.1878835874084226
+    },
+    {
+      "timer": "Out fields",
+      "baseline_profile_s_per_turn": 0.31070803100259253,
+      "profile_s_per_turn": 0.29302871203977765,
+      "speedup": 1.0603330603330603,
+      "time_change_percent": -5.690010298661175
+    },
+    {
+      "timer": "Out write",
+      "baseline_profile_s_per_turn": 2.1663165498327,
+      "profile_s_per_turn": 2.122318244721622,
+      "speedup": 1.0207312476441766,
+      "time_change_percent": -2.031019202363382
+    },
+    {
+      "timer": "Out log",
+      "baseline_profile_s_per_turn": 0.7456512762551918,
+      "profile_s_per_turn": 0.7658104996879038,
+      "speedup": 0.9736759636477592,
+      "time_change_percent": 2.7035725780495845
+    },
+    {
+      "timer": "Probe reset",
+      "baseline_profile_s_per_turn": 2.84629035609481,
+      "profile_s_per_turn": 2.6718970740181747,
+      "speedup": 1.0652694610778441,
+      "time_change_percent": -6.127037661607638
+    },
+    {
+      "timer": "Probe kernel",
+      "baseline_profile_s_per_turn": 36.72658522999233,
+      "profile_s_per_turn": 31.678779679975964,
+      "speedup": 1.1593434343434341,
+      "time_change_percent": -13.744282291439758
+    },
+    {
+      "timer": "Probe validate",
+      "baseline_profile_s_per_turn": 0.2798292205064543,
+      "profile_s_per_turn": 0.31414789849309493,
+      "speedup": 0.8907563025210085,
+      "time_change_percent": 12.264150943396235
+    },
+    {
+      "timer": "Probe copy",
+      "baseline_profile_s_per_turn": 4.343832668239128,
+      "profile_s_per_turn": 4.2142376604574086,
+      "speedup": 1.0307517084282458,
+      "time_change_percent": -2.9834254143646266
+    },
+    {
+      "timer": "Probe records",
+      "baseline_profile_s_per_turn": 0.4467027922550146,
+      "profile_s_per_turn": 0.46958191091277496,
+      "speedup": 0.9512776831345827,
+      "time_change_percent": 5.121776504297992
+    },
+    {
+      "timer": "Psn reset",
+      "baseline_profile_s_per_turn": 11.18356919005212,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": -100.0
+    },
+    {
+      "timer": "Psn flags",
+      "baseline_profile_s_per_turn": 1.0159608634739765,
+      "profile_s_per_turn": 0.9447636061124145,
+      "speedup": 1.0753598645215918,
+      "time_change_percent": -7.007874015748017
+    },
+    {
+      "timer": "Psn occupancy",
+      "baseline_profile_s_per_turn": 4.503026535822846,
+      "profile_s_per_turn": 4.525425672970304,
+      "speedup": 0.9950503800601025,
+      "time_change_percent": 0.49742405400603484
+    },
+    {
+      "timer": "Psn host copy",
+      "baseline_profile_s_per_turn": 0.42102378145382197,
+      "profile_s_per_turn": 0.42646357190391887,
+      "speedup": 0.9872444194335022,
+      "time_change_percent": 1.2920387611628392
+    },
+    {
+      "timer": "Psn select",
+      "baseline_profile_s_per_turn": 0.04594223022780353,
+      "profile_s_per_turn": 0.04703818800966127,
+      "speedup": 0.976700680272109,
+      "time_change_percent": 2.3855127981890822
+    },
+    {
+      "timer": "Psn batch reset",
+      "baseline_profile_s_per_turn": 11.18356919005212,
+      "profile_s_per_turn": 7.195722808620802,
+      "speedup": 1.5541967759866593,
+      "time_change_percent": -35.65808297567955
+    },
+    {
+      "timer": "Psn slice upload",
+      "baseline_profile_s_per_turn": 0.4043044255116124,
+      "profile_s_per_turn": 0.39302486001949977,
+      "speedup": 1.0286993690209647,
+      "time_change_percent": -2.7898694103680177
+    },
+    {
+      "timer": "Psn Green copy",
+      "baseline_profile_s_per_turn": 0.3501465117657949,
+      "profile_s_per_turn": 0.3470266319488276,
+      "speedup": 1.0089903181189488,
+      "time_change_percent": -0.8910212474297463
+    },
+    {
+      "timer": "Psn ghosts",
+      "baseline_profile_s_per_turn": 0.3512664686231678,
+      "profile_s_per_turn": 0.34438673364216293,
+      "speedup": 1.0199767711962833,
+      "time_change_percent": -1.9585515827829636
+    },
+    {
+      "timer": "Plan initial",
+      "baseline_profile_s_per_turn": 3.6190605876821023,
+      "profile_s_per_turn": 3.5406636076660005,
+      "speedup": 1.0221418888386804,
+      "time_change_percent": -2.1662245800176727
+    },
+    {
+      "timer": "Plan buffers",
+      "baseline_profile_s_per_turn": 0.0004728617845665099,
+      "profile_s_per_turn": 0.0004041444316748449,
+      "speedup": 1.1700316706254947,
+      "time_change_percent": -14.532228049399421
+    },
+    {
+      "timer": "Plan full",
+      "baseline_profile_s_per_turn": 1.440744500091836,
+      "profile_s_per_turn": 1.3943462874292452,
+      "speedup": 1.033275960986804,
+      "time_change_percent": -3.2204330927262492
+    },
+    {
+      "timer": "Plan tail",
+      "baseline_profile_s_per_turn": 11.007575969607808,
+      "profile_s_per_turn": 0.009431636677447388,
+      "speedup": 1167.0907548770144,
+      "time_change_percent": -99.9143168604651
+    },
+    {
+      "timer": "Trk boundary",
+      "baseline_profile_s_per_turn": 0.0,
+      "profile_s_per_turn": 0.0,
+      "speedup": null,
+      "time_change_percent": null
+    },
+    {
+      "timer": "OT reference",
+      "baseline_profile_s_per_turn": 0.6450151529283995,
+      "profile_s_per_turn": 0.6396553593966864,
+      "speedup": 1.0083791895947973,
+      "time_change_percent": -0.8309562197693188
+    },
+    {
+      "timer": "OT output",
+      "baseline_profile_s_per_turn": 0.012183530669849342,
+      "profile_s_per_turn": 0.011807545153445587,
+      "speedup": 1.0318428184281843,
+      "time_change_percent": -3.0860144451740013
+    }
+  ],
+  "beam_comparison": [
+    {
+      "group": "turn1_longitudinal",
+      "metric": "n",
+      "baseline": 131072,
+      "reuse": 131072,
+      "delta": 0
+    },
+    {
+      "group": "turn1_longitudinal",
+      "metric": "mean_s_m",
+      "baseline": 3.087582418168676e-05,
+      "reuse": 3.087496087436302e-05,
+      "delta": -8.633073237337171e-10
+    },
+    {
+      "group": "turn1_longitudinal",
+      "metric": "sigma_s_m",
+      "baseline": 1.4990834616423934,
+      "reuse": 1.4990834615375566,
+      "delta": -1.0483680590311906e-10
+    },
+    {
+      "group": "turn1_longitudinal",
+      "metric": "mean_dE_MeV",
+      "baseline": 0.00014295045662968174,
+      "reuse": 0.00014292156741629435,
+      "delta": -2.8889213387391782e-08
+    },
+    {
+      "group": "turn1_longitudinal",
+      "metric": "sigma_E_MeV",
+      "baseline": 0.6000791630713932,
+      "reuse": 0.6000791631223755,
+      "delta": 5.098232946920689e-11
+    },
+    {
+      "group": "turn1_longitudinal",
+      "metric": "correlation_s_E",
+      "baseline": -0.0009297438974734094,
+      "reuse": -0.0009297427025042141,
+      "delta": 1.19496919531812e-09
+    },
+    {
+      "group": "turn1_longitudinal",
+      "metric": "max_abs_dE_MeV",
+      "baseline": 2.383659101789476,
+      "reuse": 2.3836590724213806,
+      "delta": -2.93680955110176e-08
+    },
+    {
+      "group": "rf_gap_0",
+      "metric": "fitted_voltage_kV",
+      "baseline": 59.33339061774493,
+      "reuse": 59.33339186576686,
+      "delta": 1.2480219311328256e-06
+    },
+    {
+      "group": "rf_gap_0",
+      "metric": "standard_error_kV",
+      "baseline": 0.0703279705461343,
+      "reuse": 0.07032796926271052,
+      "delta": -1.2834237700376505e-09
+    },
+    {
+      "group": "rf_gap_0",
+      "metric": "phase_mean_rad",
+      "baseline": -1.173903334619135e-05,
+      "reuse": -1.1738945038792015e-05,
+      "delta": 8.830739933479053e-11
+    },
+    {
+      "group": "rf_gap_0",
+      "metric": "phase_sigma_rad",
+      "baseline": 0.13166969726687777,
+      "reuse": 0.13166969725694466,
+      "delta": -9.933109890170044e-12
+    },
+    {
+      "group": "rf_gap_0",
+      "metric": "fit_R_squared",
+      "baseline": 0.8444908086330443,
+      "reuse": 0.8444908189508562,
+      "delta": 1.0317811938165278e-08
+    },
+    {
+      "group": "rf_gap_1",
+      "metric": "fitted_voltage_kV",
+      "baseline": 60.228633892930326,
+      "reuse": 60.22863378765927,
+      "delta": -1.0527105587243568e-07
+    },
+    {
+      "group": "rf_gap_1",
+      "metric": "standard_error_kV",
+      "baseline": 0.07565518366454069,
+      "reuse": 0.07565518385296557,
+      "delta": 1.8842488680448355e-10
+    },
+    {
+      "group": "rf_gap_1",
+      "metric": "phase_mean_rad",
+      "baseline": -1.7040995949317385e-05,
+      "reuse": -1.7040970475988657e-05,
+      "delta": 2.5473328727951793e-11
+    },
+    {
+      "group": "rf_gap_1",
+      "metric": "phase_sigma_rad",
+      "baseline": 0.13167761855837812,
+      "reuse": 0.13167761855260107,
+      "delta": -5.777045508637002e-12
+    },
+    {
+      "group": "rf_gap_1",
+      "metric": "fit_R_squared",
+      "baseline": 0.8286298332685239,
+      "reuse": 0.8286298320647886,
+      "delta": -1.203735333632494e-09
+    }
+  ],
+  "matched_particles": [
+    {
+      "coordinate": "x",
+      "matched_particles": 131072,
+      "reference_std_native_units": 0.24948717519804353,
+      "profile_std_native_units": 0.24948717498364545,
+      "std_relative_change": -8.593551426017143e-10,
+      "rms_delta_native_units": 3.9944681497693637e-10,
+      "rms_delta_over_reference_std": 1.601071536682615e-09,
+      "max_abs_delta_native_units": 1.7654105316511348e-08
+    },
+    {
+      "coordinate": "y",
+      "matched_particles": 131072,
+      "reference_std_native_units": 0.016665134584573624,
+      "profile_std_native_units": 0.016665134584089424,
+      "std_relative_change": -2.905464757674281e-11,
+      "rms_delta_native_units": 2.6584040394103795e-11,
+      "rms_delta_over_reference_std": 1.5951890612819762e-09,
+      "max_abs_delta_native_units": 1.5655062038377743e-09
+    },
+    {
+      "coordinate": "z",
+      "matched_particles": 131072,
+      "reference_std_native_units": 1.4634622226523304,
+      "profile_std_native_units": 1.4634622225048852,
+      "std_relative_change": -1.0075096312789356e-10,
+      "rms_delta_native_units": 2.1245605541817617e-09,
+      "rms_delta_over_reference_std": 1.451735836632174e-09,
+      "max_abs_delta_native_units": 1.0664451310926637e-07
+    },
+    {
+      "coordinate": "px",
+      "matched_particles": 131072,
+      "reference_std_native_units": 0.14890603905747626,
+      "profile_std_native_units": 0.14890603900465407,
+      "std_relative_change": -3.547350191368537e-10,
+      "rms_delta_native_units": 3.7622105407812945e-10,
+      "rms_delta_over_reference_std": 2.526566796481047e-09,
+      "max_abs_delta_native_units": 2.9468870704763006e-08
+    },
+    {
+      "coordinate": "py",
+      "matched_particles": 131072,
+      "reference_std_native_units": 0.004033788030555899,
+      "profile_std_native_units": 0.004033788030261805,
+      "std_relative_change": -7.290756887101679e-11,
+      "rms_delta_native_units": 1.5043235306526527e-11,
+      "rms_delta_over_reference_std": 3.7293073390505865e-09,
+      "max_abs_delta_native_units": 1.4087486177594144e-09
+    },
+    {
+      "coordinate": "pz",
+      "matched_particles": 131072,
+      "reference_std_native_units": 0.03365494764224733,
+      "profile_std_native_units": 0.03365494762451993,
+      "std_relative_change": -5.267396518959799e-10,
+      "rms_delta_native_units": 1.1123529265285299e-10,
+      "rms_delta_over_reference_std": 3.305169089409559e-09,
+      "max_abs_delta_native_units": 5.037174455324589e-09
+    }
+  ],
+  "statistics_comparison": [
+    {
+      "metric": "t",
+      "samples": 22854,
+      "baseline_max_abs": 457.0800000002178,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "s",
+      "samples": 22854,
+      "baseline_max_abs": 90.1918633805224,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "numParticles",
+      "samples": 22854,
+      "baseline_max_abs": 131072.0,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "charge",
+      "samples": 22854,
+      "baseline_max_abs": 3.332527398720001e-06,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "energy",
+      "samples": 22854,
+      "baseline_max_abs": 300.000732205036,
+      "max_abs_delta_native_units": 3.587138053262606e-08,
+      "rms_delta_native_units": 2.0857785490062576e-08,
+      "max_abs_delta_over_baseline_max": 1.1957097660718278e-10
+    },
+    {
+      "metric": "rms_x",
+      "samples": 22854,
+      "baseline_max_abs": 0.3422848471852766,
+      "max_abs_delta_native_units": 2.1439819364310608e-10,
+      "rms_delta_native_units": 6.15568626471516e-11,
+      "max_abs_delta_over_baseline_max": 6.263736049263488e-10
+    },
+    {
+      "metric": "rms_y",
+      "samples": 22854,
+      "baseline_max_abs": 0.01671257173529272,
+      "max_abs_delta_native_units": 2.6650799622718324e-12,
+      "rms_delta_native_units": 8.619394728741322e-13,
+      "max_abs_delta_over_baseline_max": 1.5946558102986975e-10
+    },
+    {
+      "metric": "rms_s",
+      "samples": 22854,
+      "baseline_max_abs": 1.484614782458878,
+      "max_abs_delta_native_units": 2.1957391460603048e-10,
+      "rms_delta_native_units": 1.0751242424507119e-10,
+      "max_abs_delta_over_baseline_max": 1.4789958796069876e-10
+    },
+    {
+      "metric": "rms_px",
+      "samples": 22854,
+      "baseline_max_abs": 0.1674002380860924,
+      "max_abs_delta_native_units": 5.954381432360378e-11,
+      "rms_delta_native_units": 1.8076705237108894e-11,
+      "max_abs_delta_over_baseline_max": 3.556973096596252e-10
+    },
+    {
+      "metric": "rms_py",
+      "samples": 22854,
+      "baseline_max_abs": 0.004304302623438423,
+      "max_abs_delta_native_units": 9.554006891177025e-13,
+      "rms_delta_native_units": 2.1303304040772402e-13,
+      "max_abs_delta_over_baseline_max": 2.2196410724357853e-10
+    },
+    {
+      "metric": "rms_ps",
+      "samples": 22854,
+      "baseline_max_abs": 0.0420915677194907,
+      "max_abs_delta_native_units": 1.9551259916594788e-11,
+      "rms_delta_native_units": 5.068555182501661e-12,
+      "max_abs_delta_over_baseline_max": 4.6449350727180173e-10
+    },
+    {
+      "metric": "emit_x",
+      "samples": 22854,
+      "baseline_max_abs": 0.03408759452990465,
+      "max_abs_delta_native_units": 2.8816751068694302e-11,
+      "rms_delta_native_units": 7.886906259289793e-12,
+      "max_abs_delta_over_baseline_max": 8.453735579204248e-10
+    },
+    {
+      "metric": "emit_y",
+      "samples": 22854,
+      "baseline_max_abs": 6.740315661971513e-05,
+      "max_abs_delta_native_units": 1.4858977221386682e-14,
+      "rms_delta_native_units": 3.558199608515438e-15,
+      "max_abs_delta_over_baseline_max": 2.2044927814316186e-10
+    },
+    {
+      "metric": "emit_s",
+      "samples": 22854,
+      "baseline_max_abs": 0.04043388052159935,
+      "max_abs_delta_native_units": 1.840391727903068e-11,
+      "rms_delta_native_units": 6.671679601324358e-12,
+      "max_abs_delta_over_baseline_max": 4.551607968767554e-10
+    },
+    {
+      "metric": "mean_x",
+      "samples": 22854,
+      "baseline_max_abs": 0.353453458270341,
+      "max_abs_delta_native_units": 3.2870699218090493e-10,
+      "rms_delta_native_units": 8.052165141827825e-11,
+      "max_abs_delta_over_baseline_max": 9.299866347028111e-10
+    },
+    {
+      "metric": "mean_y",
+      "samples": 22854,
+      "baseline_max_abs": 6.710675556350914e-07,
+      "max_abs_delta_native_units": 2.9957281166800344e-14,
+      "rms_delta_native_units": 9.759031007178401e-15,
+      "max_abs_delta_over_baseline_max": 4.4641230104544515e-08
+    },
+    {
+      "metric": "mean_s",
+      "samples": 22854,
+      "baseline_max_abs": 0.08898329098203206,
+      "max_abs_delta_native_units": 1.3194563601437448e-09,
+      "rms_delta_native_units": 5.989855276867619e-10,
+      "max_abs_delta_over_baseline_max": 1.4828136221778714e-08
+    },
+    {
+      "metric": "ref_x",
+      "samples": 22854,
+      "baseline_max_abs": 23.4569217384742,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "ref_y",
+      "samples": 22854,
+      "baseline_max_abs": 6.972676691551745e-08,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "ref_z",
+      "samples": 22854,
+      "baseline_max_abs": 11.53991454750788,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "ref_px",
+      "samples": 22854,
+      "baseline_max_abs": 0.8612229609336504,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "ref_py",
+      "samples": 22854,
+      "baseline_max_abs": 2.704023220835545e-08,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "ref_pz",
+      "samples": 22854,
+      "baseline_max_abs": 0.8612227902368454,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "max_x",
+      "samples": 22854,
+      "baseline_max_abs": 0.3637763711763242,
+      "max_abs_delta_native_units": 1.1380383024839347e-09,
+      "rms_delta_native_units": 7.116736237499287e-11,
+      "max_abs_delta_over_baseline_max": 3.1284008326432005e-09
+    },
+    {
+      "metric": "max_y",
+      "samples": 22854,
+      "baseline_max_abs": 0.04126218741449339,
+      "max_abs_delta_native_units": 2.8205007773784985e-11,
+      "rms_delta_native_units": 4.711704509008309e-12,
+      "max_abs_delta_over_baseline_max": 6.835558059599609e-10
+    },
+    {
+      "metric": "max_s",
+      "samples": 22854,
+      "baseline_max_abs": 5.927962409295612,
+      "max_abs_delta_native_units": 1.8281109959161768e-09,
+      "rms_delta_native_units": 8.73487424844948e-10,
+      "max_abs_delta_over_baseline_max": 3.0838775108450824e-10
+    },
+    {
+      "metric": "xpx",
+      "samples": 22854,
+      "baseline_max_abs": 0.8011053936800897,
+      "max_abs_delta_native_units": 1.2969643900517802e-09,
+      "rms_delta_native_units": 2.8452461209025106e-10,
+      "max_abs_delta_over_baseline_max": 1.6189684906424496e-09
+    },
+    {
+      "metric": "ypy",
+      "samples": 22854,
+      "baseline_max_abs": 0.184371205377972,
+      "max_abs_delta_native_units": 2.83365018949322e-10,
+      "rms_delta_native_units": 9.102199162209397e-11,
+      "max_abs_delta_over_baseline_max": 1.5369266495188701e-09
+    },
+    {
+      "metric": "zpz",
+      "samples": 22854,
+      "baseline_max_abs": 0.80491202985478,
+      "max_abs_delta_native_units": 1.0292326019234466e-09,
+      "rms_delta_native_units": 2.442339994055727e-10,
+      "max_abs_delta_over_baseline_max": 1.2786895508433856e-09
+    },
+    {
+      "metric": "Dx",
+      "samples": 22854,
+      "baseline_max_abs": 0.01223304342465142,
+      "max_abs_delta_native_units": 8.584151618695746e-12,
+      "rms_delta_native_units": 2.1287956483867893e-12,
+      "max_abs_delta_over_baseline_max": 7.017183966990087e-10
+    },
+    {
+      "metric": "DDx",
+      "samples": 22854,
+      "baseline_max_abs": 0.005936228849331105,
+      "max_abs_delta_native_units": 4.969513082292432e-12,
+      "rms_delta_native_units": 1.4947372454684758e-12,
+      "max_abs_delta_over_baseline_max": 8.371498485696684e-10
+    },
+    {
+      "metric": "Dy",
+      "samples": 22854,
+      "baseline_max_abs": 1.487151151283157e-07,
+      "max_abs_delta_native_units": 4.3094351923600495e-15,
+      "rms_delta_native_units": 1.2599888784373245e-15,
+      "max_abs_delta_over_baseline_max": 2.897778876506093e-08
+    },
+    {
+      "metric": "DDy",
+      "samples": 22854,
+      "baseline_max_abs": 8.411481684016805e-08,
+      "max_abs_delta_native_units": 2.2496422227684296e-15,
+      "rms_delta_native_units": 4.3410337367013836e-16,
+      "max_abs_delta_over_baseline_max": 2.674489831016477e-08
+    },
+    {
+      "metric": "Bx_ref",
+      "samples": 22854,
+      "baseline_max_abs": 3.191610149570373e-07,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "By_ref",
+      "samples": 22854,
+      "baseline_max_abs": 1.256971015797113,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "Bz_ref",
+      "samples": 22854,
+      "baseline_max_abs": 2.947224798252996e-07,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "Ex_ref",
+      "samples": 22854,
+      "baseline_max_abs": 0.002866983888425477,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "Ey_ref",
+      "samples": 22854,
+      "baseline_max_abs": 0.0,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": null
+    },
+    {
+      "metric": "Ez_ref",
+      "samples": 22854,
+      "baseline_max_abs": 0.006148266789717843,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "dE",
+      "samples": 22854,
+      "baseline_max_abs": 0.6001584463967031,
+      "max_abs_delta_native_units": 1.9320700594960272e-10,
+      "rms_delta_native_units": 5.7929541518551584e-11,
+      "max_abs_delta_over_baseline_max": 3.2192666304973303e-10
+    },
+    {
+      "metric": "dt",
+      "samples": 22854,
+      "baseline_max_abs": 0.02,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    },
+    {
+      "metric": "partsOutside",
+      "samples": 22854,
+      "baseline_max_abs": 0.0,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": null
+    },
+    {
+      "metric": "DebyeLength",
+      "samples": 22854,
+      "baseline_max_abs": 0.0,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": null
+    },
+    {
+      "metric": "plasmaParameter",
+      "samples": 22854,
+      "baseline_max_abs": 0.0,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": null
+    },
+    {
+      "metric": "temperature_x",
+      "samples": 22854,
+      "baseline_max_abs": 299547933291.5334,
+      "max_abs_delta_native_units": 175.44192504882812,
+      "rms_delta_native_units": 53.02762635325388,
+      "max_abs_delta_over_baseline_max": 5.856889851350777e-10
+    },
+    {
+      "metric": "temperature_y",
+      "samples": 22854,
+      "baseline_max_abs": 199554303.8003253,
+      "max_abs_delta_native_units": 0.08094668388366699,
+      "rms_delta_native_units": 0.01809813862850452,
+      "max_abs_delta_over_baseline_max": 4.0563737459986084e-10
+    },
+    {
+      "metric": "temperature_s",
+      "samples": 22854,
+      "baseline_max_abs": 22356229760.29712,
+      "max_abs_delta_native_units": 14.088018417358398,
+      "rms_delta_native_units": 3.434393531726668,
+      "max_abs_delta_over_baseline_max": 6.30160745725453e-10
+    },
+    {
+      "metric": "rmsDensity",
+      "samples": 22854,
+      "baseline_max_abs": 0.0,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": null
+    },
+    {
+      "metric": "nBins",
+      "samples": 22854,
+      "baseline_max_abs": 1.0,
+      "max_abs_delta_native_units": 0.0,
+      "rms_delta_native_units": 0.0,
+      "max_abs_delta_over_baseline_max": 0.0
+    }
+  ],
+  "matching": "Both runs use one rank and identical FROMFILE rows; IDs identify the same physical particles.",
+  "caveats": [
+    "Matched profiling modes and unchanged inputs; single short runs on different nodes do not establish uncertainty.",
+    "Native mainTimer includes startup/warmup; external legacy timer can shift asynchronous attribution after skips.",
+    "Aperture round trips removed; quantitative beam differences are reported with existing engineering gates unchanged."
+  ]
+}

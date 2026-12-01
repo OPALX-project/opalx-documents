@@ -1,0 +1,32 @@
+---
+title: "Known Limitations"
+description: "Visible boundaries of the current OPALX implementation and documentation."
+audience: user
+status: experimental
+last-reviewed: "2026-07-23"
+---
+
+
+
+- OPALX is not documented as a drop-in implementation of every historical
+  OPAL flavor. OPAL-CYCL and OPAL-MAP material is not part of this manual.
+- Registered but regression-untested interfaces are identified as
+  source-supported; that label does not claim regression coverage.
+- Some physics chapters document recently implemented models whose interface
+  may still change; these pages are marked `experimental`.
+- Backend support must be checked for each new algorithm; successful serial
+  execution does not establish GPU support.
+- Hard-edge fields and active elements shorter than a few integration steps can
+  create numerical splitting. Always check time-step convergence.
+- The [COF command](../user-guide/tracking.qmd#opalx-cof-command)
+  solves static, fixed-energy, four-dimensional ring closure. It does not provide
+  RF/6D closure or space-charge matching. [Full ring tunes](../user-guide/tracking.qmd#cof-full-ring-tunes)
+  require stable, uncoupled planar optics. A converged orbit does not establish stability.
+- [COF-to-TRACK handover](../user-guide/tracking.qmd#opalx-initial-orbit)
+  requires a fresh generated beam with completed emission. TRACK closure needs
+  its own timestep study because its integration and return plane can differ
+  from COF's. [Explicit `TURNS` permits space charge for one container with completed
+  emission; `SINGLEGAP` RF remains excluded.](../user-guide/tracking.qmd#turns)
+
+These notes describe the current documentation status; they do not replace the
+issue tracker. Report unexpected behavior in implemented features with a reproducible case.

@@ -1,0 +1,129 @@
+{
+  "schema": "opalx.closed_orbits",
+  "schema_version": 1,
+  "species": [
+    {
+      "id": "proton",
+      "name": "PROTON",
+      "rest_energy_eV": 938272088.15999997,
+      "charge_e": 1
+    }
+  ],
+  "orbits": [
+    {
+      "id": "orbit_beam1",
+      "beam_id": "BEAM1",
+      "cof_id": "ORBIT",
+      "line_id": "INJECTOR2",
+      "reference": {
+        "species_id": "proton",
+        "kinetic_energy_MeV": 5
+      },
+      "section": {
+        "origin_m": [0.74911197427353948, 0, 0.43249999999999994],
+        "lab_to_section_quaternion_wxyz": [0.96592582628906831, -0, 0.25881904510252074, -0],
+        "coordinate_order": [
+          "x",
+          "px",
+          "y",
+          "py"
+        ],
+        "coordinate_units": [
+          "m",
+          "p/(mc)",
+          "m",
+          "p/(mc)"
+        ]
+      },
+      "solution": {
+        "section_coordinates": [-0.00043091267404905619, -0.023824797569000428, -5.3453475762527683e-23, -2.0395673856775404e-24],
+        "closure_residual": [-1.9221592633539286e-13, -6.7237881928861043e-14, 1.1325484475257867e-22, 2.2062971551662086e-24],
+        "launch": {
+          "frame": "laboratory",
+          "time_s": 0,
+          "position_m": [0.74873879295100032, -5.3453475762527683e-23, 0.43228454366297542],
+          "momentum_mc": [-0.070928669816971823, -2.0395673856775404e-24, 0.075202464698271451]
+        }
+      },
+      "solver": {
+        "status": "converged",
+        "method": "NEWTON",
+        "integrator": "DOP853",
+        "dt_s": 5.0000000000000015e-11,
+        "settings": {
+          "position_tolerance_m": 1e-10,
+          "momentum_tolerance_mc": 1e-10,
+          "max_iterations": 30,
+          "max_steps": 50000,
+          "max_path_m": 12,
+          "initial_coordinates": [0, -0.023824797248223523, 0, 0],
+          "finite_difference_steps": [1.0000000000000001e-05, 1.0000000000000002e-06, 1.0000000000000001e-05, 1.0000000000000002e-06],
+          "coordinate_scales": [0.001, 0.0001, 0.001, 0.0001],
+          "damping": true,
+          "rank_tolerance": 9.9999999999999998e-13,
+          "max_backtracks": 20,
+          "geometry_tolerance_m": 1.0000000000000001e-09,
+          "angle_tolerance_rad": 1e-10
+        },
+        "iterations": 2,
+        "map_evaluations": 28,
+        "diagnostic": "Closed orbit verified by a fresh map evaluation."
+      },
+      "optics": {
+        "one_turn_matrix": [
+          [0.61202067752493494, 6.6210624695055094, 0, 0],
+          [-0.20164511573030061, -0.54753854105207822, 0, 0],
+          [-1.0972462534532387e-21, -7.2786359272487952e-22, -1.0937595446047463, -0.65509951975181313],
+          [1.8993871685402527e-22, 9.3986608848507565e-22, 0.031056234559297537, -0.89567682169645935]
+        ],
+        "stability": "STABLE",
+        "near_integer": false,
+        "eigenvalues": [
+          {
+            "real": 0.032241068236428319,
+            "imag": 0.99948012115011831
+          },
+          {
+            "real": 0.032241068236428319,
+            "imag": -0.99948012115011831
+          },
+          {
+            "real": -0.99471818315060256,
+            "imag": 0.10264371907917776
+          },
+          {
+            "real": -0.99471818315060256,
+            "imag": -0.10264371907917776
+          }
+        ],
+        "maximum_relative_eigenpair_residual": 1.1733209522207812e-16,
+        "basis_reciprocal_condition": 0.29701379406734452,
+        "fractional_modes": [
+          {
+            "tune": 0.24486778521052419,
+            "complement": 0.75513221478947579
+          },
+          {
+            "tune": 0.48363492210831732,
+            "complement": 0.51636507789168262
+          }
+        ],
+        "full_tunes": {
+          "status": "available",
+          "method": "uncoupled_planar_phase_winding",
+          "horizontal_radial": 1.2448677852105241,
+          "vertical": 1.5163650778916824,
+          "phase_samples": 634,
+          "maximum_phase_step_rad": 0.038023795353963274,
+          "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+        }
+      },
+      "diagnostics": {
+        "relative_energy_drift": 0,
+        "return_duration_s": 1.9749336056001386e-07,
+        "path_length_m": 6.0880530906283488,
+        "section_residual_m": 6.6318724266798945e-16
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+Stabilize covariance transport and validate DBA KV space charge
+
+Form transported covariances from equilibrated Cholesky factors to avoid
+cancellation-induced asymmetry in strongly correlated coordinate charts.
+Retain the existing symmetry and positive-definiteness checks.
+
+Add input-free native DBA tests for KV RMS density normalization, actual
+external half-maps, second-order NS refinement and MPI agreement. Document
+the coasting-limit normalization and finite-bunch comparison limits.
+Overlapping elements remain deferred; this does not add a periodic 6D solve.
+
+Validation: 193/193 CTest targets, including 17 two-rank MPI targets;
+Release/OpenMP Clang 21.1.8 build, Doxygen, formatting and diff checks pass.

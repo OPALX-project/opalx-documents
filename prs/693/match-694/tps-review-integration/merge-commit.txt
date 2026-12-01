@@ -1,0 +1,5 @@
+Merge TPS review fixes and algebra tests into MATCH
+
+Integrate PR #693 follow-ups through 7f4e13f18620d30761448483a409f66a5998e82b while retaining the MATCH/COF test registrations. Includes sparse-series stream storage, scalar and empty-range projection, vector truncation, Enge mirror invalidation, shared-owner lattice invalidation and analytic coefficient regressions.
+
+Validation on the preserved local MATCH/MOMENTS working tree: all 179 CTest entries pass, including 12 multi-rank entries; full Clang/OpenMP build, formatting/diff checks and TPS Doxygen pass with zero documentation warnings. In-progress MOMENTS changes remain outside this merge commit.

@@ -1,0 +1,62 @@
+{
+  "ctest_targets": 177,
+  "ctest_passed": 177,
+  "ctest_failed": 0,
+  "ctest_seconds": 90.87,
+  "multi_rank_targets": [
+    "TestCyclotronSectorMPI",
+    "TestLossDataSinkMPI",
+    "TestTpsLinearTransferMapMPI",
+    "TestRFEventStepMPI",
+    "TestTpsClosedOrbitMapMPI",
+    "TestCyclotronProbeMPI",
+    "TestTransferMapStorageMPI",
+    "TestTpsLinearMapAlgebraMPI",
+    "TestTPSIntegrationMPI"
+  ],
+  "conditional_skips": [
+    "BunchStateHandlerTest.AggressiveSync_OffDoesNotSynchronize",
+    "BunchStateHandlerTest.AggressiveSync_UnitlessPositionsConverge",
+    "CartesianDomainLoadBalancingTest.PairWeightEvensOutPairCounts",
+    "CartesianDomainLoadBalancingTest.PairWeightFallsBackWhenTheCutoffDoesNotFit",
+    "OrbitThreaderTest.Cyclotron72ClosedOrbitBenchmark",
+    "P3MShortRangeParallelTest.GhostPartnerUsesItsChargeAndMomentum",
+    "TestSolve2d5.Configuration_MultipleRanksRequireZDecomposition"
+  ],
+  "owner_scenarios": 24,
+  "owner_ranks": [
+    1,
+    2
+  ],
+  "filter_cases": 120,
+  "scalar_alias_cases": 54,
+  "scalar_nonalias_cases": 18,
+  "stream_roundtrip_cases": 11,
+  "coefficient_exact_streams_per_case": 3,
+  "all_four_regressions_reject_old_implementation": true,
+  "compiler_warnings": 0,
+  "tps_doxygen_warnings": 0,
+  "match_hashes_unchanged": true,
+  "separate_patches_reconstruct_working_changes": true,
+  "patches": [
+    "01-owner-snapshot.patch",
+    "02-filter-precision.patch",
+    "03-scalar-alias.patch",
+    "04-stream-delimiters.patch"
+  ],
+  "intended_files": [
+    "src/AbsBeamline/ElementBase.h",
+    "src/Elements/OpalBeamline.cpp",
+    "src/Elements/OpalBeamline.h",
+    "src/tps/Algebra/Tps.h",
+    "src/tps/Algebra/Tps.hpp",
+    "unit_tests/Algorithms/CMakeLists.txt",
+    "unit_tests/Algorithms/TestOrbitThreader.cpp",
+    "unit_tests/tps/CMakeLists.txt",
+    "unit_tests/tps/filter_precision.cpp",
+    "unit_tests/tps/scalar_aliasing.cpp",
+    "unit_tests/tps/stream_roundtrip.cpp"
+  ],
+  "committed": false,
+  "pushed": false
+}

@@ -1,0 +1,14 @@
+Independent historical DBA coasting-KV reference, unchanged source.
+Rebuild and run from this reference directory:
+clang++ -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror kv_reference.cpp -o kv_reference
+./kv_reference 0.005 reference-5mm
+./kv_reference 0.0025 reference-2p5mm
+The program checks analytic hard-edge optics, the round-beam closed form,
+weak-current slopes, periodicity, phase integrals and variational symplecticity.
+It uses RMS geometric emittances and does not link OPALX.
+Native scan inputs are in the separate dba-kv-tune-scan.zip archive;
+each input recomputes COF and MATCH, with no particle tracking.
+Use the normal OPALX MPI launcher from a clean directory.
+The 5,000 and 10,000 A native MATCH outer iterations reject in this configuration.
+Full-ring tunes are reconstructed on the branch connected to bare COF for
+converged scan points; general finite-current winding is not implemented here.

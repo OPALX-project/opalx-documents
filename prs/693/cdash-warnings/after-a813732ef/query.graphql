@@ -1,0 +1,1 @@
+query($id: ID) { build(id:$id) {id name startTime endTime sourceDirectory binaryDirectory buildWarningsCount buildErrorsCount passedTestsCount failedTestsCount notRunTestsCount site {name} updateStep {revision} buildWarnings:buildErrors(filters:{eq:{type:WARNING}},first:1000) {edges {node {sourceFile sourceLine stdOutput stdError}}} } }

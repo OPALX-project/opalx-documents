@@ -1,0 +1,5 @@
+Retain scalar constants when filtering TPS
+
+Start a filter including order zero at coefficient zero instead of using the scalar getSize(-1) result. This also restores constant-valued map substitutions.
+
+Regress scalar filtering/truncation and quadratic/linear composition with zero, positive and negative constants at explicit and exact orders.

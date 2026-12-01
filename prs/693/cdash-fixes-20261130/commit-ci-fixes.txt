@@ -1,0 +1,25 @@
+Fix KV portability and reduce Debug regression costs
+
+Move KV device reductions out of private GoogleTest TestBody methods and
+explicitly value-construct nested optional diagnostics for ROCm Clang.
+Replace the attributed fclose pointer deleter and brace the tensor test
+assertion without changing file handling or numerical checks.
+
+Reuse immutable DBA reference passes and half-maps in the test fixture.
+Separate native MATCH ownership and failed-rerun checks through the normal
+test helper, retaining every case on one and two ranks. Use a quarter-size
+similar lattice with consistently scaled fields and emittances, preserving
+the KV tune references. Keep the late COF error-broadcast check with a
+short positive search bound.
+
+Tolerances, per-target timeouts and MPI launch patterns stay unchanged.
+Overlapping elements remain deferred; no production transport algorithm
+or fetched dependency source is changed.
+
+Validation: Release and Debug each pass 199/199 CTest targets, including
+20 two-rank targets. Isolated Debug DBA runtime falls from 95.95 to 62.67 s;
+all 19 printed numerical result lines are identical. Shuffled one/two-rank
+DBA runs, formatting, diff checks and focused Doxygen pass. Local builds
+are warning-free. CUDA/HIP confirmation is pending CI.
+
+Refs #694

@@ -1,0 +1,116 @@
+usage: rocprofv3 [options] -- <application> [application options]
+
+ROCProfilerV3 Run Script
+
+optional arguments:
+  -h, --help            show this help message and exit
+
+I/O options:
+  -i INPUT, --input INPUT
+                        Input file for run configuration (JSON or YAML) or counter collection (TXT)
+  -o OUTPUT_FILE, --output-file OUTPUT_FILE
+                        For the output file name. If nothing specified default path is `%hostname%/%pid%`
+  -d OUTPUT_DIRECTORY, --output-directory OUTPUT_DIRECTORY
+                        For adding output path where the output files will be saved. If nothing specified default path is `%hostname%/%pid%`
+  --output-format {csv,json,pftrace,otf2} [{csv,json,pftrace,otf2} ...]
+                        For adding output format (supported formats: csv, json, pftrace, otf2)
+  --log-level {fatal,error,warning,info,trace,env}
+                        Set the desired log level
+
+Aggregate tracing options:
+  -r [BOOL], --runtime-trace [BOOL]
+                        Collect tracing data for HIP runtime API, Marker (ROCTx) API, RCCL API, Memory operations (copies and scratch), and Kernel dispatches. Similar to --sys-trace but without tracing HIP compiler API and the underlying HSA API.
+  -s [BOOL], --sys-trace [BOOL]
+                        Collect tracing data for HIP API, HSA API, Marker (ROCTx) API, RCCL API, Memory operations (copies and scratch), and Kernel dispatches.
+
+Basic tracing options:
+  --hip-trace [BOOL]    Combination of --hip-runtime-trace and --hip-compiler-trace. This option only enables the tracing of the HIP API. Unlike previous iterations of rocprof, this does not enable kernel tracing, memory copy tracing, etc
+  --marker-trace [BOOL]
+                        For collecting Marker (ROCTx) Traces. Similar to --roctx-trace option in earlier rocprof versions but with improved ROCTx library with more features
+  --kernel-trace [BOOL]
+                        For collecting Kernel Dispatch Traces
+  --memory-copy-trace [BOOL]
+                        For collecting Memory Copy Traces. This was part of HIP and HSA traces in previous rocprof versions but is now a separate option
+  --scratch-memory-trace [BOOL]
+                        For collecting Scratch Memory operations Traces. Helps in determining scratch allocations and manage them efficiently
+  --hsa-trace [BOOL]    For collecting --hsa-core-trace, --hsa-amd-trace,--hsa-image-trace and --hsa-finalizer-trace. This option only enables the tracing of the HSA API. Unlike previous iterations of rocprof, this does not enable kernel tracing, memory copy tracing, etc
+  --rccl-trace [BOOL]   For collecting RCCL(ROCm Communication Collectives Library. Also pronounced as 'Rickle' ) Traces
+  --kokkos-trace [BOOL]
+                        Enable built-in Kokkos Tools support (implies --marker-trace and --kernel-rename)
+
+Granular tracing options:
+  --hip-runtime-trace [BOOL]
+                        For collecting HIP Runtime API Traces, e.g. public HIP API functions starting with 'hip' (i.e. hipSetDevice).
+  --hip-compiler-trace [BOOL]
+                        For collecting HIP Compiler generated code Traces, e.g. HIP API functions starting with '__hip' (i.e. __hipRegisterFatBinary).
+  --hsa-core-trace [BOOL]
+                        For collecting HSA API Traces (core API), e.g. HSA functions prefixed with only 'hsa_' (i.e. hsa_init).
+  --hsa-amd-trace [BOOL]
+                        For collecting HSA API Traces (AMD-extension API), e.g. HSA function prefixed with 'hsa_amd_' (i.e. hsa_amd_coherency_get_type).
+  --hsa-image-trace [BOOL]
+                        For collecting HSA API Traces (Image-extenson API), e.g. HSA functions prefixed with only 'hsa_ext_image_' (i.e. hsa_ext_image_get_capability).
+  --hsa-finalizer-trace [BOOL]
+                        For collecting HSA API Traces (Finalizer-extension API), e.g. HSA functions prefixed with only 'hsa_ext_program_' (i.e. hsa_ext_program_create).
+
+Counter collection options:
+  --pmc [PMC [PMC ...]]
+                        Specify Performance Monitoring Counters to collect(comma OR space separated in case of more than 1 counters). Note: job will fail if entire set of counters cannot be collected in single pass
+
+Post-processing tracing options:
+  --stats [BOOL]        For collecting statistics of enabled tracing types. Must be combined with one or more tracing options. No default kernel stats unlike previous rocprof versions
+  -S [BOOL], --summary [BOOL]
+                        Output single summary of tracing data at the conclusion of the profiling session
+  -D [BOOL], --summary-per-domain [BOOL]
+                        Output summary for each tracing domain at the conclusion of the profiling session
+  --summary-groups REGULAR_EXPRESSION [REGULAR_EXPRESSION ...]
+                        Output a summary for each set of domains matching the regular expression, e.g. 'KERNEL_DISPATCH|MEMORY_COPY' will generate a summary from all the tracing data in the KERNEL_DISPATCH and MEMORY_COPY domains; '*._API' will generate a summary from all the tracing data in the HIP_API, HSA_API, and MARKER_API domains
+
+Summary options:
+  --summary-output-file SUMMARY_OUTPUT_FILE
+                        Output summary to a file, stdout, or stderr (default: stderr)
+  -u {sec,msec,usec,nsec}, --summary-units {sec,msec,usec,nsec}
+                        Timing units for output summary
+
+Kernel naming options:
+  -M [BOOL], --mangled-kernels [BOOL]
+                        Do not demangle the kernel names
+  -T [BOOL], --truncate-kernels [BOOL]
+                        Truncate the demangled kernel names. In earlier rocprof versions, this was known as --basenames [on/off]
+  --kernel-rename [BOOL]
+                        Use region names defined by roctxRangePush/roctxRangePop regions to rename the kernels. Known as --roctx-rename in earlier rocprof versions
+
+Filtering options:
+  --kernel-include-regex REGULAR_EXPRESSION
+                        Include the kernels matching this filter from counter-collection and thread-trace data (non-matching kernels will be excluded)
+  --kernel-exclude-regex REGULAR_EXPRESSION
+                        Exclude the kernels matching this filter from counter-collection and thread-trace data (applied after --kernel-include-regex option)
+  --kernel-iteration-range KERNEL_ITERATION_RANGE [KERNEL_ITERATION_RANGE ...]
+                        Iteration range
+
+Perfetto-specific options:
+  --perfetto-backend {inprocess,system}
+                        Perfetto data collection backend. 'system' mode requires starting traced and perfetto daemons
+  --perfetto-buffer-size KB
+                        Size of buffer for perfetto output in KB. default: 1 GB
+  --perfetto-buffer-fill-policy {discard,ring_buffer}
+                        Policy for handling new records when perfetto has reached the buffer limit
+  --perfetto-shmem-size-hint KB
+                        Perfetto shared memory size hint in KB. default: 64 KB
+
+Display options:
+  -L [BOOL], --list-metrics [BOOL]
+                        List metrics for counter collection. Backed by a valid YAML file. In earlier rocprof versions, this was known as --list-basic, --list-derived and --list-counters
+
+Advanced options:
+  --preload [PRELOAD [PRELOAD ...]]
+                        Libraries to prepend to LD_PRELOAD (useful for sanitizer libraries)
+
+rocprofv3 requires double-hyphen (--) before the application to be executed, e.g.
+
+    $ rocprofv3 [<rocprofv3-option> ...] -- <application> [<application-arg> ...]
+    $ rocprofv3 --hip-trace -- ./myapp -n 1
+
+For MPI applications (or other job launchers such as SLURM), place rocprofv3 inside the job launcher:
+
+    $ mpirun -n 4 rocprofv3 --hip-trace -- ./mympiapp
+

@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "checks": [
+    "All ten native OPALX runs exited successfully",
+    "base-np1: stable spectrum, closed orbit and accepted MATCH",
+    "base-np2: stable spectrum, closed orbit and accepted MATCH",
+    "dt-half: stable spectrum, closed orbit and accepted MATCH",
+    "fd-half: stable spectrum, closed orbit and accepted MATCH",
+    "COF and MATCH JSON are identical on one and two MPI ranks",
+    "tracking-np1: full one-turn particle retention and charge",
+    "tracking-np2: full one-turn particle retention and charge",
+    "reference-np1: full one-turn particle retention and charge",
+    "reference-np2: full one-turn particle retention and charge",
+    "tracking-dt-half: full one-turn particle retention and charge",
+    "reference-dt-half: full one-turn particle retention and charge",
+    "Reference return position improves when particle DT is halved",
+    "Existing 870 keV inputs remain byte-identical",
+    "Original field map remains byte-identical",
+    "Delivered 2 MeV example contains input files only"
+  ],
+  "particle_samples_identical_across_ranks": false,
+  "particle_sampling_note": "Existing MultiVariateGaussian uses seed+100*MPI-rank; sampled clouds differ across MPI sizes. COF/MATCH and reference transport are compared independently.",
+  "reference_return_error_baseline_m": 1.2970915517571724e-7,
+  "reference_return_error_half_dt_m": 7.223679995275257e-9
+}

@@ -1,0 +1,67 @@
+diff --git a/src/AbsBeamline/EndFieldModel/Enge-inl.icc b/src/AbsBeamline/EndFieldModel/Enge-inl.icc
+index 266cd0043..96b626d18 100644
+--- a/src/AbsBeamline/EndFieldModel/Enge-inl.icc
++++ b/src/AbsBeamline/EndFieldModel/Enge-inl.icc
+@@ -47,12 +47,15 @@ namespace endfieldmodel {
+     template <class Config, class C>
+     KOKKOS_INLINE_FUNCTION void Enge::functionPoint(
+             const Config& config, double x, int n, C values) {
+-        EngeWorkspace wsLow;
+-        getEngeImpl(config, x - config.x0_m, n, wsLow);
+-        EngeWorkspace wsHigh;
+-        getEngeImpl(config, -x - config.x0_m, n, wsHigh);
+-        double* engeLow  = wsLow.enge;
+-        double* engeHigh = wsHigh.enge;
++        EngeWorkspace ws;
++        getEngeImpl(config, x - config.x0_m, n, ws);
++        // Only the completed derivatives survive the first edge. Reuse the
++        // polynomial/exponential scratch for the second edge on host and device.
++        double engeLow[EngeWorkspace::max_derivative + 1];
++        for (int i = 0; i <= n; ++i)
++            engeLow[i] = ws.enge[i];
++        getEngeImpl(config, -x - config.x0_m, n, ws);
++        double* engeHigh = ws.enge;
+         values(0)        = -1 + (engeLow[0] + engeHigh[0]);
+         for (int i = 1; i <= n; ++i) {
+             if (i % 2 == 1)
+diff --git a/unit_tests/AbsBeamline/EndFieldModel/EngeRecurrence.md b/unit_tests/AbsBeamline/EndFieldModel/EngeRecurrence.md
+index 7b806e24a..1393beb91 100644
+--- a/unit_tests/AbsBeamline/EndFieldModel/EngeRecurrence.md
++++ b/unit_tests/AbsBeamline/EndFieldModel/EngeRecurrence.md
+@@ -27,6 +27,14 @@ Existing index tables and `setupWorkspace`/`hN`/`gN` helpers remain available.
+ `getEnge` treats its workspace as scratch; its completed derivative prefix is
+ `ws.enge`. Call `setupWorkspace` before using the separate `gN` helper.
+ 
++Symmetric point evaluation retains only the first edge's completed derivative
++prefix, then reuses one recurrence workspace for the second edge. It declares
++one 320-byte workspace and one 104-byte derivative array instead of two
++320-byte workspaces. This changes automatic-storage lifetimes, not recurrence
++arithmetic, edge-combination order, supported orders, coefficients or GPU launch
++geometry. Compiler register/private-memory allocation and runtime must still be
++measured; a smaller declared footprint alone does not establish a speedup.
++
+ The floating-point evaluation order changes. Regression checks use the existing
+ independent product-rule reference and absolute monomial-sum roundoff bound
+ (128 double epsilons); no prior tolerance is relaxed. Tests cover arbitrary
+diff --git a/unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp b/unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp
+index c99841e79..bc6c6d3c2 100644
+--- a/unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp
++++ b/unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp
+@@ -411,8 +411,15 @@ TEST_F(TestEnge, GeneralRecurrenceMatchesIndependentReferencesForEveryRequestedP
+                 model.function(points, n, values);
+                 const auto host = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), values);
+                 for (size_t i = 0; i < positions.size(); ++i) {
+-                    std::array<double, EngeConfig::max_derivative + 1> scalar{};
+-                    model.function(hostPoints(i), n, scalar.data());
++                    // Reusing edge scratch must retain the complete first-edge
++                    // prefix and write exactly the requested output prefix.
++                    std::array<double, EngeConfig::max_derivative + 3> guarded;
++                    guarded.fill(12345.);
++                    double* scalar = guarded.data() + 1;
++                    model.function(hostPoints(i), n, scalar);
++                    EXPECT_DOUBLE_EQ(guarded.front(), 12345.);
++                    for (size_t k = n + 2; k < guarded.size(); ++k)
++                        EXPECT_DOUBLE_EQ(guarded[k], 12345.);
+                     for (int k = 0; k <= n; ++k) {
+                         SCOPED_TRACE(
+                                 ::testing::Message()

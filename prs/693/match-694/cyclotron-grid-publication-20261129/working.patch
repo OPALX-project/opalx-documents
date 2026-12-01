@@ -1,0 +1,197 @@
+diff --git a/src/AbsBeamline/CyclotronSector.cpp b/src/AbsBeamline/CyclotronSector.cpp
+index fc0f6525a..79d8bc7ac 100644
+--- a/src/AbsBeamline/CyclotronSector.cpp
++++ b/src/AbsBeamline/CyclotronSector.cpp
+@@ -41,6 +41,12 @@ bool CyclotronSector::isInside(const Vector_t<double, 3>& p) const {
+     return r >= map->rmin && r <= map->rmin + (map->nr - 1) * map->dr && theta >= 0 && theta < angle
+            && p[1] >= vmin && p[1] <= vmax;
+ }
++Kokkos::Array<int, 2> CyclotronSector::interpolationCell(const Vector_t<double, 3>& p) const {
++    const double x = p[0] + radius, z = p[2];
++    const double r = Kokkos::sqrt(x * x + z * z), theta = Kokkos::atan2(z, x);
++    return CyclotronSectorFieldMap::interpolationCell(
++            (r - map->rmin) / map->dr, theta / map->dtheta, map->nr, map->nt);
++}
+ BoundingBox CyclotronSector::getBoundingBoxInLabCoords() const {
+     // Conservative box of the entire annulus; valid for arbitrary Mode-A rotations.
+     std::vector<Vector_t<double, 3>> corners;
+diff --git a/src/AbsBeamline/CyclotronSector.h b/src/AbsBeamline/CyclotronSector.h
+index 0b41d78f2..79136e736 100644
+--- a/src/AbsBeamline/CyclotronSector.h
++++ b/src/AbsBeamline/CyclotronSector.h
+@@ -118,6 +118,12 @@ public:
+     }
+     /// True if an element-local position [m] lies within the annular field support.
+     bool isInside(const Vector_t<double, 3>& r) const override;
++    /** @brief Cell of the bilinear field interpolation at an element-local supported point.
++     * Host ray integration uses these indices to resolve derivative breaks inside a sector.
++     * This does not change containment or field values. Requires a configured map and a
++     * supported finite point, as in scalar field evaluation.
++     */
++    Kokkos::Array<int, 2> interpolationCell(const Vector_t<double, 3>& r) const;
+     /// Nominal body and field support coincide for this hard-edge sector.
+     bool isInsideBody(const Vector_t<double, 3>& r) const override { return isInside(r); }
+     /// Conservative lab-frame box of the complete annulus, used for orbit threading.
+diff --git a/src/Algorithms/ExternalFieldRayTracker.cpp b/src/Algorithms/ExternalFieldRayTracker.cpp
+index 6b31d1c22..505c58a44 100644
+--- a/src/Algorithms/ExternalFieldRayTracker.cpp
++++ b/src/Algorithms/ExternalFieldRayTracker.cpp
+@@ -2,6 +2,7 @@
+ #include "Algorithms/ExternalFieldRayTracker.h"
+ #include <algorithm>
+ #include <cmath>
++#include "AbsBeamline/CyclotronSector.h"
+ #include "Algorithms/CompensatedSum.h"
+ #include "Algorithms/OrbitThreaderDiagnostics.h"
+ #include "Algorithms/PartData.h"
+@@ -342,18 +343,40 @@ ExternalFieldRayTracker::State ExternalFieldRayTracker::advanceRecursive(
+         count(&Work::membershipReuses);
+     }
+     const auto& initialSet = *initialElements;
+-    bool crossedSupport    = false;
++    bool crossedSupport = false, crossedInterpolation = false;
++    const auto differentCell = [&](const State& ray) {
++        if (integrationMethod_m == IntegrationMethod::BORIS) return false;
++        for (const auto& element : initialSet) {
++            if (const auto* sector = dynamic_cast<const CyclotronSector*>(element.get())) {
++                const auto a = sector->interpolationCell(
++                        beamline_m.transformToLocalCS(element, initial.position));
++                const auto b = sector->interpolationCell(
++                        beamline_m.transformToLocalCS(element, ray.position));
++                if (a[0] != b[0] || a[1] != b[1]) return true;
++            }
++        }
++        return false;
++    };
+     const auto trial = step(initial, dt, [&](const State& ray, auto& electric, auto& magnetic) {
+         const auto stageSet = beamline_m.getElements(ray.position);
+         crossedSupport      = crossedSupport || stageSet != initialSet;
++        // Bilinear maps are smooth only within a grid cell. Resolve derivative breaks
++        // with existing event subdivision so FD rays do not accumulate different
++        // unresolved quadrature errors inside one element. Particle Boris is unchanged.
++        if (!resolved && !crossedSupport && !crossedInterpolation)
++            crossedInterpolation = differentCell(ray);
+         return evaluateFields(ray, stageSet, electric, magnetic);
+     });
+-    // Preserve the original query's short circuit. Only this trial's accepted
+-    // endpoint can become a sibling's start; a rejected trial follows another path.
++    // Preserve the original lookup short circuit and accepted-endpoint cache.
++    // RK4's last stage is not its true endpoint; check the endpoint cell as well.
+     std::optional<ElementSet> endElements;
+-    if (!resolved && !crossedSupport) endElements = beamline_m.getElements(trial.end.position);
+-    if (!resolved && (crossedSupport || initialSet != *endElements)) {
+-        count(&Work::supportSplits);
++    if (!resolved && !crossedSupport && !crossedInterpolation) {
++        endElements    = beamline_m.getElements(trial.end.position);
++        crossedSupport = initialSet != *endElements;
++        if (!crossedSupport) crossedInterpolation = differentCell(trial.end);
++    }
++    if (!resolved && (crossedSupport || crossedInterpolation)) {
++        count(crossedSupport ? &Work::supportSplits : &Work::interpolationSplits);
+         return split(initialElements);
+     }
+     if (trial.hitMaterial) {
+diff --git a/src/Algorithms/ExternalFieldRayTracker.h b/src/Algorithms/ExternalFieldRayTracker.h
+index d8b4d08a7..835646af0 100644
+--- a/src/Algorithms/ExternalFieldRayTracker.h
++++ b/src/Algorithms/ExternalFieldRayTracker.h
+@@ -67,7 +67,12 @@ class ElementBase;
+  *
+  * advance() resolves field-support transitions independently for each ray. A trial
+  * is accepted only when support sets at the start, every field-evaluation stage,
+- * diagnostic midpoint and end agree. Otherwise it is bisected, advancing the first
++ * diagnostic midpoint and end agree. For RK methods, bilinear cyclotron-map
++ * interpolation cells must also agree: their field values are continuous at grid
++ * edges but their derivatives need not be. Unresolved cell crossings otherwise
++ * contaminate finite-difference maps even with tiny single-ray energy drift.
++ * This does not change interpolation, fields, containment or Boris stepping.
++ * A crossing trial is bisected, advancing the first
+  * half before recomputing the second. Transition-containing substeps terminate at
+  * \f[
+  * c|h|\leq\max(10^{-12}c|\Delta t|,
+@@ -138,7 +143,7 @@ public:
+     /// One numerical step with an explicit field evaluator (also supplies path-log data).
+     Step step(const State& initial, double dt, const FieldEvaluator& fields) const;
+ 
+-    /// Advance through support events; optionally record accepted substeps in time order.
++    /// Advance through support events and RK interpolation cells; optionally record substeps.
+     State advance(const State& initial, double dt, std::vector<Step>* accepted = nullptr) const;
+ 
+     /**
+diff --git a/src/Algorithms/OrbitThreaderDiagnostics.h b/src/Algorithms/OrbitThreaderDiagnostics.h
+index 3f3ac8d9f..e443bc349 100644
+--- a/src/Algorithms/OrbitThreaderDiagnostics.h
++++ b/src/Algorithms/OrbitThreaderDiagnostics.h
+@@ -26,7 +26,8 @@ namespace orbit_threader_diagnostics {
+      */
+     struct Work {
+         std::uint64_t nominalSteps{0}, advances{0}, trials{0}, acceptedSteps{0};
+-        std::uint64_t capSplits{0}, supportSplits{0}, fieldSamples{0}, elementFields{0};
++        std::uint64_t capSplits{0}, supportSplits{0}, interpolationSplits{0}, fieldSamples{0},
++                elementFields{0};
+         std::uint64_t supportLookups{0}, bodyLookups{0}, elementTests{0};
+         std::uint64_t membershipReuses{0}, exitIterations{0};
+         std::uint64_t samples{0}, segments{0}, rays{0}, logRows{0};
+@@ -127,7 +128,8 @@ namespace orbit_threader_diagnostics {
+             out << "* " << phaseNames[phase] << ": nominal_steps=" << w.nominalSteps
+                 << " advances=" << w.advances << " trials=" << w.trials
+                 << " accepted_steps=" << w.acceptedSteps << " cap_splits=" << w.capSplits
+-                << " support_splits=" << w.supportSplits << " max_depth=" << w.maxDepth
++                << " support_splits=" << w.supportSplits
++                << " interpolation_splits=" << w.interpolationSplits << " max_depth=" << w.maxDepth
+                 << " min_accepted_dt_s=" << (w.acceptedSteps ? w.minAcceptedDt : 0.0)
+                 << " step_cap_s=" << (w.advances ? w.stepCap : 0.0) << '\n'
+                 << "* " << phaseNames[phase] << ": support_lookups=" << w.supportLookups
+diff --git a/src/Fields/CyclotronSectorFieldMap.h b/src/Fields/CyclotronSectorFieldMap.h
+index ac0344faf..e023d5ecf 100644
+--- a/src/Fields/CyclotronSectorFieldMap.h
++++ b/src/Fields/CyclotronSectorFieldMap.h
+@@ -1,6 +1,7 @@
+ #ifndef OPALX_CYCLOTRON_SECTOR_FIELD_MAP_H
+ #define OPALX_CYCLOTRON_SECTOR_FIELD_MAP_H
+ 
++#include <Kokkos_Array.hpp>
+ #include <Kokkos_Core.hpp>
+ #include <memory>
+ #include <string>
+@@ -41,6 +42,15 @@ public:
+     /// Host mirror for scalar reference tracking; same layout and values as data.
+     decltype(Kokkos::create_mirror_view(std::declval<View>())) host;
+ 
++    /// Bilinear cell indices, including the upper-endpoint convention. Inputs must be valid.
++    KOKKOS_INLINE_FUNCTION static Kokkos::Array<int, 2> interpolationCell(
++            double u, double v, int nr, int nt) {
++        int i = static_cast<int>(u), j = static_cast<int>(v);
++        if (i >= nr - 1) i = nr - 2;
++        if (j >= nt) j = nt - 1;
++        return {i, j};
++    }
++
+     /** @brief Bilinear interpolation of one channel, callable on host or device.
+      * @param grid View with dimensions (nr, nt+1, 3), accessible in the calling space.
+      * @param channel 0=F, 1=dF/dr, 2=dF/dtheta; output units follow the channel.
+@@ -56,9 +66,8 @@ public:
+     template <class V>
+     KOKKOS_INLINE_FUNCTION static double interpolate(
+             const V& grid, int channel, double u, double v, int nr, int nt) {
+-        int i = static_cast<int>(u), j = static_cast<int>(v);
+-        if (i >= nr - 1) i = nr - 2;
+-        if (j >= nt) j = nt - 1;
++        const auto cell = interpolationCell(u, v, nr, nt);
++        const int i = cell[0], j = cell[1];
+         const double a = u - i, b = v - j;
+         return (1 - a) * (1 - b) * grid(i, j, channel) + a * (1 - b) * grid(i + 1, j, channel)
+                + (1 - a) * b * grid(i, j + 1, channel) + a * b * grid(i + 1, j + 1, channel);
+diff --git a/unit_tests/Algorithms/CMakeLists.txt b/unit_tests/Algorithms/CMakeLists.txt
+index 60869a0fd..013d9db30 100644
+--- a/unit_tests/Algorithms/CMakeLists.txt
++++ b/unit_tests/Algorithms/CMakeLists.txt
+@@ -8,6 +8,8 @@ add_opalx_test(TestQuaternion USE_GTEST_MAIN)
+ add_opalx_test(TestCoordinateSystemTrafo USE_GTEST_MAIN)
+ add_opalx_test(TestIndexMap USE_GTEST_MAIN)
+ add_opalx_test(TestOrbitThreader USE_GTEST_MAIN)
++add_opalx_test(TestCyclotronMapCells USE_GTEST_MAIN)
++add_opalx_test(TestCyclotronMapCellsMPI SOURCES TestCyclotronMapCells.cpp NUM_PROCS 2 USE_GTEST_MAIN)
+ add_opalx_test(TestTpsLinearTransferMap USE_GTEST_MAIN LABELS tps)
+ add_opalx_test(TestSpaceChargeMap USE_GTEST_MAIN LABELS tps)
+ add_opalx_test(TestSpaceChargeTransport USE_GTEST_MAIN LABELS tps)

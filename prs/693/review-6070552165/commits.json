@@ -1,0 +1,74 @@
+[
+  {
+    "patch": "01-sparse-stream.patch",
+    "title": "Preserve sparse TPS stream storage invariants",
+    "hash": "730171f9155f96d9b5942d9a535328c03653ae66",
+    "files": [
+      "src/tps/Algebra/Tps.h",
+      "src/tps/Algebra/Tps.hpp",
+      "unit_tests/tps/TestTPSIntegration.cpp"
+    ]
+  },
+  {
+    "patch": "02-scalar-filtering.patch",
+    "title": "Retain scalar constants when filtering TPS",
+    "hash": "890654224f434bd276f20b8fc76b1b3a364a2be9",
+    "files": [
+      "src/tps/Algebra/Tps.h",
+      "src/tps/Algebra/Tps.hpp",
+      "unit_tests/tps/TestTPSIntegration.cpp"
+    ]
+  },
+  {
+    "patch": "03-vector-truncation.patch",
+    "title": "Return the projected vector from Vps::truncate",
+    "hash": "d695770bb96a58913c11ae00dcdb25df723fbd47",
+    "files": [
+      "src/tps/Algebra/Vps.h",
+      "src/tps/Algebra/Vps.hpp",
+      "unit_tests/tps/TestTPSIntegration.cpp"
+    ]
+  },
+  {
+    "patch": "04-enge-config-cache.patch",
+    "title": "Invalidate Enge host mirrors on configuration replacement",
+    "hash": "afeec825e5301629f373e7fe0a9432a20deb46fb",
+    "files": [
+      "src/AbsBeamline/EndFieldModel/Enge.h",
+      "unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp"
+    ]
+  },
+  {
+    "patch": "05-append-map-invalidation.patch",
+    "title": "Skip map invalidation scans for unmapped lattice appends",
+    "hash": "254c13d87e8b44a2bb44891b6859691a3005028d",
+    "files": [
+      "src/Elements/OpalBeamline.h",
+      "unit_tests/Algorithms/CMakeLists.txt",
+      "unit_tests/Algorithms/TestOrbitThreader.cpp"
+    ]
+  },
+  {
+    "patch": "06-general-filter-ranges.patch",
+    "title": "Handle empty TPS filter ranges independently of cache state",
+    "hash": "0e366e7a201f44019cb26e2938aac9f50d15cbd6",
+    "files": [
+      "src/tps/Algebra/Tps.h",
+      "src/tps/Algebra/Tps.hpp",
+      "src/tps/Algebra/Vps.h",
+      "src/tps/Algebra/Vps.hpp",
+      "unit_tests/tps/TestTPSIntegration.cpp"
+    ]
+  },
+  {
+    "patch": "07-shared-beamline-invalidation.patch",
+    "title": "Invalidate map attachments across shared beamline owners",
+    "hash": "aa3313f99f27fe0207513798add007516fb61ae8",
+    "files": [
+      "src/Elements/OpalBeamline.cpp",
+      "src/Elements/OpalBeamline.h",
+      "unit_tests/Algorithms/CMakeLists.txt",
+      "unit_tests/Algorithms/TestOrbitThreader.cpp"
+    ]
+  }
+]

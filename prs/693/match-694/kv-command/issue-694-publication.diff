@@ -1,0 +1,185 @@
+diff --git a/Users/adelmann/git/opalx-documents/prs/693/match-694/kv-command/issue-694-before-publication.md b/Users/adelmann/git/opalx-documents/prs/693/match-694/kv-command/issue-694-after-publication.md
+index a77d31a5f..397164e1d 100644
+--- a/Users/adelmann/git/opalx-documents/prs/693/match-694/kv-command/issue-694-before-publication.md
++++ b/Users/adelmann/git/opalx-documents/prs/693/match-694/kv-command/issue-694-after-publication.md
+@@ -4,26 +4,28 @@ Add a named `MATCH` command, following `COF`, to compute a periodic beam covaria
+ 
+ ## Implementation status — 2026-11-30
+ 
+-**Zero-current transverse MATCH, MATCH-based distribution initialization, analytic 3D RMS tensors, 6D coordinate/TPS-kick adapters, the host NS-controlled Strang transport engine, stable 6D canonical mode analysis/normalization, and an uncoupled transverse fixed-current KV outer iteration are implemented and pushed** on [`694-add-named-match-command-part1`](https://github.com/OPALX-project/OPALX/tree/694-add-named-match-command-part1).
++**Zero-current transverse MATCH, MATCH-based distribution initialization, analytic 3D RMS tensors, 6D coordinate/TPS-kick adapters, the host NS-controlled Strang transport engine, stable 6D canonical mode analysis/normalization, an uncoupled transverse fixed-current KV outer iteration, and the end-to-end COF → KV MATCH → KV distribution → native one-turn tracking workflow are implemented and pushed** on [`694-add-named-match-command-part1`](https://github.com/OPALX-project/OPALX/tree/694-add-named-match-command-part1).
+ 
+ - Named MATCH / typed COF optics: [6e6ce12dd65f](https://github.com/OPALX-project/OPALX/commit/6e6ce12dd65f74dfc798b16e973b197add50cdf1).
+ - Six-significant-digit matrix display: [e279c1abb163](https://github.com/OPALX-project/OPALX/commit/e279c1abb1631ae1eeb72a0dd77e207d9c619e86). Entries with absolute value below double epsilon display as zero; calculations and JSON retain full precision.
+ - Latest TPS review fixes merged: [eabe36ea9](https://github.com/OPALX-project/OPALX/commit/eabe36ea9865d013c0e569e796b1b8d5b41eb960), incorporating PR #693 through [8c30b1066](https://github.com/OPALX-project/OPALX/commit/8c30b1066514e6699ade102f682a9c0ef5021357): consistent beamline owner/pass snapshots, stored filter precision, scalar aliasing and stream separators. Earlier TPS/algebra fixes and PR #698 prerequisites are retained.
+ - Distribution/source/TRACK integration: [32663868ebd9](https://github.com/OPALX-project/OPALX/commit/32663868ebd99e3bae8944b18e4f6acdcaea5f28).
+-- Host analytic 3D uniform-ellipsoid and Gaussian RMS tensors: [bff2b3632169](https://github.com/OPALX-project/OPALX/commit/bff2b3632169f566351ec1b3382b5bb97f28be6c). This is the field-tensor foundation used by the coordinate/kick and NS transport stages below; periodic MATCH and analytic particle tracking remain pending.
++- Host analytic 3D uniform-ellipsoid and Gaussian RMS tensors: [bff2b3632169](https://github.com/OPALX-project/OPALX/commit/bff2b3632169f566351ec1b3382b5bb97f28be6c). This is the finite-bunch field-tensor foundation used by the coordinate/kick and NS stages below. Transverse coasting KV command/sampling/tracking is now available; finite-bunch 6D matching/tracking remains pending.
+ 
+ - 6D coordinate adapters and TPS space-charge kicks: [72eabc58fac3](https://github.com/OPALX-project/OPALX/commit/72eabc58fac372fa3fb976963df39c31989361dc). Provides host coordinate/covariance conversions and individual analytic RMS kicks.
+-- NS-controlled Strang transport with actual external half-maps and midpoint density: [d9762b332c8d](https://github.com/OPALX-project/OPALX/commit/d9762b332c8d4d921dfd70c2737fcca2863ef0ed). The host single-pass engine is complete; finite-bunch 6D periodic matching, MATCH command wiring and particle tracking remain pending.
++- NS-controlled Strang transport with actual external half-maps and midpoint density: [d9762b332c8d](https://github.com/OPALX-project/OPALX/commit/d9762b332c8d4d921dfd70c2737fcca2863ef0ed). The host single-pass engine is complete and is now reused by transverse coasting KV MATCH. Finite-bunch 6D periodic matching and its command/particle adapter remain pending.
+ 
+ - Stable 6D canonical mode analysis and covariance normalization: [d5d49543bf8f](https://github.com/OPALX-project/OPALX/commit/d5d49543bf8fcf392395543997d4173050b4dab3). Host spectrum/normal-mode analysis, three-action invariant covariances, Williamson normalization and explicit mode tracking are available. The finite-bunch 6D periodic-boundary/longitudinal-constraint policy, corresponding self-consistent covariance solver and MATCH command integration remain pending.
+ 
+ - Cyclotron field-map grid-event refinement and regression tests: [df8c55c790cf](https://github.com/OPALX-project/OPALX/commit/df8c55c790cf76685f69b14dab16567ddc9433c6). Host RK4/DOP853 rays now resolve internal bilinear interpolation-cell crossings; the native 72 MeV zero-current COF → MATCH check succeeds with unchanged acceptance thresholds.
+ 
+-- Stable correlated-covariance transport and native DBA KV kick/NS comparison: [cf5344e8b3d3](https://github.com/OPALX-project/OPALX/commit/cf5344e8b3d35edc4a90a04293c13d9cedf5c231). General Cholesky/Gram covariance propagation, explicit RMS density normalization and independent C++/MPI regressions are validated; latest full-suite results are below. Periodic finite-current MATCH remains pending.
++- Stable correlated-covariance transport and native DBA KV kick/NS comparison: [cf5344e8b3d3](https://github.com/OPALX-project/OPALX/commit/cf5344e8b3d35edc4a90a04293c13d9cedf5c231). General Cholesky/Gram covariance propagation, explicit RMS density normalization and independent C++/MPI regressions are validated; latest full-suite results are below. The finite-current coasting KV command and tracking workflow is now implemented below; finite-bunch 6D matching remains pending.
+ 
+-- Transverse fixed-current coasting-KV outer iteration: [69763c5b735b](https://github.com/OPALX-project/OPALX/commit/69763c5b735bcf6e3375624e7b9aa32a489f0cb9). Reuses the linear covariance solve and actual external half-maps, preserves plane emittances and verifies a fresh periodic pass. Independent DBA/KV and one/two-rank regressions pass. This host solver is separate from MATCH command wiring and finite-bunch 6D matching.
++- Transverse fixed-current coasting-KV outer iteration: [69763c5b735b](https://github.com/OPALX-project/OPALX/commit/69763c5b735bcf6e3375624e7b9aa32a489f0cb9). Reuses the linear covariance solve and actual external half-maps, preserves plane emittances and verifies a fresh periodic pass. Independent DBA/KV and one/two-rank regressions pass. The command/distribution/tracking integration below now consumes this host solver; finite-bunch 6D matching remains separate.
+ 
+-**The initial implementation deals with exactly one fresh bunch, one beam and one source in a static magnetic RING.** It computes a transverse 4D zero-current match with separately prescribed initial longitudinal widths. This is not a longitudinal/6D, cyclotron radial–longitudinal or space-charge equilibrium. The issue remains open for the acceptance hardening and follow-up work below.
++- End-to-end transverse coasting KV MATCH, distribution and native tracking: [27a4f6d1a862](https://github.com/OPALX-project/OPALX/commit/27a4f6d1a862d4d6ba4c33644d54262aeed897b6). Latest validation is recorded below.
++
++**The initial implementation deals with exactly one fresh bunch, one beam and one source in a static magnetic RING.** It supports the original transverse zero-current match and an uncoupled transverse fixed-current coasting KV match, with separately prescribed initial longitudinal widths. The KV result is a self-consistent transverse coasting equilibrium, not a longitudinal/finite-bunch 6D or cyclotron radial–longitudinal equilibrium. The issue remains open for the acceptance hardening and follow-up work below.
+ 
+ ### Completed implementation
+ 
+@@ -51,7 +53,7 @@ Add a named `MATCH` command, following `COF`, to compute a periodic beam covaria
+ - [x] Input/SPD/profile/tolerance checks, explicit quadrature-exhaustion and unrepresentable-result failures; zero charge validates inputs and returns exact zeros without quadrature.
+ - [x] Doxygen equations, units, normalization, assumptions and tests. The Gaussian identity `A_RMS(C) = A_core(2*C) = A_core(C)/(2*sqrt(2))` and the uniform-spatial-ellipsoid/classical-KV distinction are documented.
+ 
+-The tensor evaluator supplies host free-space rest-frame RMS gradients. Its coordinate and TPS-kick adapters are now implemented as described below. The new host NS transport engine uses these tensors. Legacy particle-tracker/PIC behavior is unchanged; MATCH attributes, periodic space-charge matching and a particle field-provider adapter remain pending. **Overlapping-element scheduling is explicitly deferred.** Error estimates cover quadrature, not covariance/eigensolver/coordinate roundoff or model error; ill-conditioned supplied covariances can amplify those other errors.
++The tensor evaluator supplies host free-space rest-frame RMS gradients. Its coordinate and TPS-kick adapters are now implemented as described below. The new host NS transport engine uses these tensors. Legacy PIC behavior is unchanged. The transverse coasting KV MATCH attributes and analytic tracking backend are implemented below; a finite-bunch 6D periodic solver and particle adapter remain pending. **Overlapping-element scheduling is explicitly deferred.** Error estimates cover quadrature, not covariance/eigensolver/coordinate roundoff or model error; ill-conditioned supplied covariances can amplify those other errors.
+ 
+ ### 6D coordinate conversions and TPS space-charge kicks — implemented
+ 
+@@ -81,7 +83,7 @@ These local tangent-coordinate adapters and frozen-density kicks now underpin th
+ 
+ - [x] Native DBA cell comparison with independent coasting-KV optics/envelopes: correct uniform-ellipsoid/Gaussian RMS normalization, actual-half-map NS convergence, finite-length scan and exact MPI agreement in [cf5344e8b3d3](https://github.com/OPALX-project/OPALX/commit/cf5344e8b3d35edc4a90a04293c13d9cedf5c231).
+ 
+-**Overlapping elements remain deferred.** Their observed presence is rejected; geometric detection remains sampled and depends on existing tracker resolution. Plans are snapshots: rebuild after lattice/species/reference changes. This implements a host single-pass NS/Strang engine, **not a periodic space-charge matching solve or a new MATCH input attribute**.
++**Overlapping elements remain deferred.** Their observed presence is rejected; geometric detection remains sampled and depends on existing tracker resolution. Plans are snapshots: rebuild after lattice/species/reference changes. This module is the host single-pass NS/Strang building block. The transverse coasting KV solver and command below now reuse its actual half-maps; finite-bunch 6D periodic matching is still separate.
+ 
+ ### Stable 6D modes and normalization — host module implemented
+ 
+@@ -94,7 +96,7 @@ These local tangent-coordinate adapters and frozen-density kicks now underpin th
+ - [x] First-order origin-preserving canonical TPS adapter with exact input/output chart equality, explicit interleaved canonical pairs and coordinate units. Remove local chart scales once; reject time/reference/species/gauge mismatches. The caller must establish periodic boundary identification explicitly.
+ - [x] Doxygen equations/units/numerical policies and 17 C++ regression cases on one and two MPI ranks, including a deterministic 24-case coupled-map/covariance sweep and both existing analytic space-charge kick profiles.
+ 
+-This is spectral stability of the **frozen particle map**, not collective envelope stability of the nonlinear covariance update. Principal phases do not select full tune branches or horizontal/vertical/longitudinal labels. The existing MATCH command still computes its transverse 4D zero-current result with two emittances and separately prescribed longitudinal widths; this module does not change that input contract. Periodic orbit/time/frame/gauge identification, the longitudinal constraint, self-consistent periodic iteration, MATCH attributes and the particle adapter remain pending. **Overlapping elements remain deferred.**
++This is spectral stability of the **frozen particle map**, not collective envelope stability of the nonlinear covariance update. Principal phases do not select full tune branches or horizontal/vertical/longitudinal labels. MATCH now supports transverse zero-current and coasting KV results with two emittances and separately prescribed longitudinal widths; this module alone does not establish a periodic 6D equilibrium. For finite-bunch 6D matching, periodic orbit/time/frame/gauge identification, the longitudinal constraint, self-consistent iteration and command/particle integration remain pending. **Overlapping elements remain deferred.**
+ 
+ ### Transverse fixed-current KV outer iteration — host solver implemented
+ 
+@@ -110,12 +112,25 @@ Implemented and pushed in [69763c5b735b](https://github.com/OPALX-project/OPALX/
+ 
+ The caller supplies a static lattice and explicitly identifies equivalent local entrance/exit coordinates, such as one verified DBA symmetry cell. Initial scope requires aligned sections, fixed reference momentum, zero normal B and uncoupled x/y motion; resolved skew coupling is rejected. Numerical convergence and stable frozen particle modes do **not** certify collective envelope stability. The existing full 3D transport is unchanged.
+ 
+-This is a completed **transverse coasting-KV host matching solver**, separate from the input command. Finite-charge 3D/6D bunch matching, longitudinal constraints, general coupled transport and MATCH command wiring remain pending. The existing initial one-bunch RING command restrictions still apply. **Overlapping elements remain deferred and the existing isolation guard is unchanged.**
++This completed **transverse coasting-KV host matching solver** is now connected to MATCH as described below. Finite-charge 3D/6D bunch matching, longitudinal constraints and general coupled transport remain pending. The initial one-bunch RING restrictions still apply. **Overlapping elements remain deferred.** The isolation guard only gained a narrow numerical-seam rule for unresolved aligned hard-edge joins; resolved overlaps still fail.
++
++
++### End-to-end transverse coasting KV workflow — implemented and pushed
++
++Implemented in [27a4f6d1a862](https://github.com/OPALX-project/OPALX/commit/27a4f6d1a862d4d6ba4c33644d54262aeed897b6), on the MATCH branch / PR #699.
++
++- [x] Named MATCH connects the existing fixed-current outer iteration to a retained COF lattice/species/reference snapshot, using actual external half-maps. Later parser-lattice/BEAM changes do not mutate that snapshot; failed reruns invalidate results.
++- [x] `SPACECHARGE=KV, CURRENT=I, EMITTANCES_N={eps_x,eps_y}, NS=n`; normalized RMS **plane** emittances [m], without pi. FDSTEP/RICHARDSON control external differentiation; MAXIT/DAMPING control the outer iteration. The original zero-current MODEEMITTANCES_N convention is preserved.
++- [x] Publish only converged covariance/frozen matrix and explicit residuals in schema 2; broadcast typed results across MPI. Report folded x/y particle eigenphases, not full tune winding.
++- [x] `DISTRIBUTION, TYPE=KV, MOMENTS=matched` samples a true 4D KV delta shell: whitened S3 radius 2, mapped by the covariance factor. Its spatial projection is a uniform ellipse. Retain SIGMAZ/SIGMAPZ as independent uniform longitudinal marginals; overwrite input correlations and use the section/common-time conversion. No sample whitening or exact finite-sample rescaling; default MPI streams are independent.
++- [x] `FIELDSOLVER, TYPE=KV, CURRENT=I` uses the existing SpaceChargeAlgorithm configuration/factory and global live RMS moments, including empty ranks. Require one fresh KV source and the same explicit current as MATCH; density is independent of BCHARGE and longitudinal sample length.
++- [x] Reuse the existing synchronized boundary controller for stateless KV. Recognize only aligned conventional exit/entrance seams within 64*epsilon*max(1,|r_lab|); resolved overlaps remain rejected and field summation is unchanged. Permit an independent chamber APERTURE for ideal HGAP=0 SBENDs; the DBA inputs use 50 mm half-apertures.
+ 
++**Tracking model:** the same reference-velocity transverse coasting RMS approximation as MATCH. The existing pusher receives force-equivalent transverse E (physical transverse force divided by species charge), B=0 and no longitudinal force; these are not physical self-field diagnostics. Spin is rejected. This is not a finite-bunch/longitudinal 6D equilibrium. The boundary controller is costly at large particle counts. **Overlapping elements remain explicitly deferred.**
+ 
+ ## Command and distribution contract
+ 
+-Core syntax, with lattice/beam/COF settings supplied normally:
++Zero-current syntax, with lattice/beam/COF settings supplied normally:
+ 
+ ```text
+ orbit: COF, LINE=ring, BEAM=beam, ...;
+@@ -123,7 +138,7 @@ matched: MATCH, ORBIT=orbit, MODEEMITTANCES_N={eps1, eps2},
+     OUTPUT="matched.json";
+ ```
+ 
+-Distribution attributes:
++Zero-current Gaussian distribution attributes:
+ 
+ ```text
+ DIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=256,
+@@ -142,14 +157,24 @@ The sampling model combines the MATCH transverse covariance and an initially unc
+ 
+ G includes section-arrival-time and magnetic-force terms, retaining all three section magnetic-field components in the COF snapshot. The two longitudinal marginal widths are retained exactly in this linear conversion; necessary frame/arrival correlations may appear in sampler coordinates. Every supplied user correlation is replaced by this model/conversion.
+ 
+-Independent latent normals retain the existing three-sigma cutoff. Its variance factor is `0.9733369246625415`. MOMENTS rescales the Cholesky columns to compensate that factor, so the bounded population has the requested covariance. Finite samples fluctuate statistically: their covariance is not forced to equal MATCH exactly, and their tails are not an unbounded Gaussian.
++For the Gaussian path, independent latent normals retain the existing three-sigma cutoff. Its variance factor is `0.9733369246625415`. MOMENTS rescales the Cholesky columns to compensate that factor, so the bounded population has the requested covariance. Finite samples fluctuate statistically: their covariance is not forced to equal MATCH exactly, and their tails are not an unbounded Gaussian.
++
++Coasting KV example (same lattice/beam/source pipeline):
++
++```text
++matched: MATCH, ORBIT=orbit, SPACECHARGE=KV, CURRENT=1000,
++    EMITTANCES_N={2e-6,7e-6}, NS=16, OUTPUT="matched.json";
++DIST: DISTRIBUTION, TYPE=KV, NPARTDIST=256, MOMENTS=matched,
++    SIGMAZ=1e-9, SIGMAPZ=4.9023677663749815e-6;
++FS: FIELDSOLVER, TYPE=KV, CURRENT=1000;
++```
+ 
+ ## Implemented initial generation restrictions
+ 
+ - Exactly one fresh bunch, one BEAM/container and one EMISSIONSOURCE in the compatible static magnetic RING. No multi-bunch/multi-beam or decay/global-process setup in this path.
+-- `TYPE=MULTIVARIATEGAUSS`, `EMITTED=FALSE`, source `T0=0`, `EMISSIONMODEL=NONE`, `EKIN=0`, zero source `R0/P0`, and no emission/image-plane flags.
++- `TYPE=MULTIVARIATEGAUSS` for zero-current Gaussian sampling, or `TYPE=KV` with the coasting KV MATCH/field-solver path; `EMITTED=FALSE`, source `T0=0`, `EMISSIONMODEL=NONE`, `EKIN=0`, zero source `R0/P0`, and no emission/image-plane flags.
+ - Explicit positive integer `NPARTDIST`, positive finite `SIGMAZ`/`SIGMAPZ`, and valid existing beam allocation/charge settings. Zero-width/semidefinite sampling is unsupported.
+-- Beam species, rest mass, charge, explicit energy and RING must agree with MATCH. Source count, macroparticle charge and polarization handling stay in the existing pipeline.
++- Beam species, rest mass, charge, explicit energy and RING must agree with MATCH. Source count and macroparticle charge stay in the existing pipeline. Gaussian polarization handling is unchanged; the coasting KV force approximation explicitly rejects spin.
+ - TRACK inherits MATCH's reference state/time; `ZSTART=0`, and explicit TRACK `T0` must agree. A separate INITIALORBIT must identify the exact COF execution consumed by MATCH.
+ - No restart, reuse of a populated bunch, or SPECTRALTUNES initialization. One RUN per MOMENTS TRACK; ordinary non-MOMENTS setup is not given a new launch policy.
+ 
+@@ -157,7 +182,34 @@ Named results are historical snapshots. Recompute COF/MATCH after lattice edits:
+ 
+ ## Validation
+ 
+-### Latest integrated validation — transverse KV outer iteration
++### Latest integrated validation — KV MATCH, distribution and native tracking
++
++Published commit [27a4f6d1a862](https://github.com/OPALX-project/OPALX/commit/27a4f6d1a862d4d6ba4c33644d54262aeed897b6) was SHA-256 checked against all 34 validated source/build/test files before and after committing.
++
++- **195/195 CTest targets passed**, including **18 two-rank targets**, in **73.40 s**. No CTest target skipped; seven pre-existing conditional GTest cases skipped, no new regression skipped. Release/OpenMP, Clang 21.1.8; existing launch pattern: `OMP_NUM_THREADS=2 OMP_PROC_BIND=false ctest --test-dir build_openmp --output-on-failure -j 8`.
++- Regression coverage: native C++ six-cell COF/MATCH command/lifecycle and retained ownership; KV shell/spatial density/section projection/full reference momentum, capacity failure and MPI streams; coasting force normalization/rotations/empty ranks/spin rejection; numerical seams versus resolved overlaps and ideal-bend apertures. Input files are not executed inside unit tests.
++- **Actual OPALX input runs outside unit_tests:** DBA COF → KV MATCH → KV distribution → one native directed turn at **0, 100 and 1000 A**, each on **one and two ranks**, with **256/256 unique particles retained, no losses and full signed charge**. COF and MATCH JSON are byte-identical across rank counts; particle samples intentionally use distinct rank streams.
++
++| Current [A] | Ranks | Final population-scaled covariance L2 | Largest plane-emittance change from drawn initial sample [%] |
++|---:|---:|---:|---:|
++| 0 | 1 | 0.064554 | 0.001023 |
++| 0 | 2 | 0.15245 | 0.001334 |
++| 100 | 1 | 0.064382 | 0.0009693 |
++| 100 | 2 | 0.15466 | 0.003616 |
++| 1000 | 1 | 0.061136 | 0.005354 |
++| 1000 | 2 | 0.16288 | 0.06076 |
++
++The maximum emittance change is **0.06076% relative to the actual drawn sample**; the population targets are 2e-6/7e-6 m. Covariance errors include finite sampling and are not the outer periodic residual. These N=256 native runs are smoke/transport checks, not a high-statistics native convergence claim.
++
++- Input-level NS=2/4/8/16/32 at 1000 A: phase-error refinement factors **3.9993–4.0062** against the independent continuous KV reference; NS=32 x/y errors **6.3735e-7 / 1.6653e-7**. Fresh periodic residuals stay about 5e-9, below the unchanged 1e-8 ceiling. These are folded MATCH particle phases on the known DBA branch, not native spectral/full tunes.
++- Halving native DT from 12.5 to 6.25 ps at 1000 A/one rank gives a target-scaled final covariance difference **9.2567e-5**, with all particles retained.
++- Independent **C++ sampler fixtures**, four seeds, N=256/4096/65536: RMS covariance errors decrease by factors **15.63 / 14.74** (one/two ranks), consistent with N^-1/2. These are separate from native input results.
++- Native one-turn 1000 A/one-rank histograms: x/y density L2 **0.075874 / 0.13228** against exact bin-averaged KV marginals; finite-sample noise remains.
++- Full build/focused TPS-optics Doxygen: **zero warnings**. Clang-format and diff checks pass. No existing acceptance tolerance or timeout changed. Local validation is CPU/OpenMP; no local CUDA/HIP or physical 6D self-field validation claimed.
++
++Input-only examples: `~/git/rings/match-test/dba-kv`. Detailed logs/results/plots/reproduction records: `~/git/opalx-documents/prs/693/match-694/kv-command`. These external examples/documents are not part of this source commit. **Overlapping elements remain deferred; the issue stays open.**
++
++### Previous integrated validation — transverse KV outer iteration
+ 
+ Published [69763c5b735b](https://github.com/OPALX-project/OPALX/commit/69763c5b735bcf6e3375624e7b9aa32a489f0cb9) on `694-add-named-match-command-part1` / PR #699. Committed file hashes match the successful full-suite snapshot.
+ 
+@@ -341,14 +393,14 @@ Implemented restrictions and the tests listed above do not imply exhaustive cove
+ - [ ] Verify ordinary checkpoint restoration neither resamples nor repositions particles, and expand reused-Distribution independence and ordinary emission/multi-beam regression coverage.
+ - [ ] Publish the prepared User Guide changes and portable DBA example/results through their appropriate repositories/CI, and collect GPU/backend CI validation. Local examples currently remain in the DBA testbed.
+ 
+-## Follow-up physics: host transport and transverse coasting matching complete; finite-bunch matching and command wiring pending
++## Follow-up physics: transverse coasting KV workflow complete; Gaussian and finite-bunch 6D matching pending
+ 
+ 1. Coupled 6D or cyclotron radial–longitudinal matching still needs a defined longitudinal model/constraint and appropriate periodic coordinates. Stable canonical 6D mode analysis/normalization is now available as a host building block; it does not establish that the lattice has a supported longitudinal equilibrium. The old cyclotron matcher cannot be reproduced by the present fixed-energy transverse eigenanalysis; introduce an explicit supported cyclotron/radial–longitudinal mode/flag rather than inferring it from RING.
+-2. Host tensors, 6D coordinate adapters, analytic RMS kicks, actual-half-map NS transport and stable 6D canonical modes are implemented as described above. **The uncoupled transverse fixed-current coasting-KV outer iteration is now implemented** in [69763c5b735b](https://github.com/OPALX-project/OPALX/commit/69763c5b735bcf6e3375624e7b9aa32a489f0cb9), with prescribed actions and fresh-pass self-consistency checks. Next validate collective envelope stability/strong-current continuation, establish the physical finite-bunch 6D periodic-boundary and longitudinal-constraint policies, and extend the iteration using the existing resolved-mode acceptance/assignment machinery. Then wire the supported model/current/NS attributes into MATCH and add the analytic SpaceChargeAlgorithm particle adapter. Full 3D midpoint density must be recomputed on each trial pass, with a fresh final residual check. **Overlapping-element scheduling stays deferred**.
++2. Host tensors, 6D coordinate adapters, analytic RMS kicks, actual-half-map NS transport and stable 6D canonical modes are implemented as described above. **The uncoupled transverse fixed-current coasting-KV outer iteration is now implemented** in [69763c5b735b](https://github.com/OPALX-project/OPALX/commit/69763c5b735bcf6e3375624e7b9aa32a489f0cb9), with prescribed actions and fresh-pass self-consistency checks. Next validate collective envelope stability/strong-current continuation, establish the physical finite-bunch 6D periodic-boundary and longitudinal-constraint policies, and extend the iteration using the existing resolved-mode acceptance/assignment machinery. The supported coasting KV model/current/NS attributes and analytic SpaceChargeAlgorithm particle adapter are now wired. Gaussian and finite-bunch 6D command/tracking integration remain future work. Full 3D midpoint density must be recomputed on each trial pass, with a fresh final residual check. **Overlapping-element scheduling stays deferred**.
+ 3. Distinguish a uniform spatial 3D ellipsoid from a unique 6D KV distribution, and a Gaussian RMS linearization from its core gradient/full nonlinear field. Transport the full evolving covariance/density; do not freeze SIGMAZ while claiming a 3D equilibrium. Check whether a periodic longitudinal covariance exists instead of assuming transverse stability establishes it.
+ 
+ The legacy matcher used linearized self-fields, not a PIC solve per matching iteration. Review its singular zero-current formulas and emittance conventions independently; do not restore Boost/FTps. NS refinement against independent moment-ODE integration now establishes second-order convergence for the tested closed RMS model. Physical direct/PIC comparisons and independent reference/FD/quadrature refinement remain separate validation work.
+ 
+ ## Dependencies
+ 
+-Build on #692 Part 1 / PR #693; the MATCH branch includes those prerequisites and PR #698. MATCH remains a separate deliverable and does not block nonlinear map construction/analysis in #692. This issue stays open. Transverse fixed-current coasting-KV matching is now a completed host component. Coupled/finite-bunch 6D periodic space-charge matching, its periodic-boundary/longitudinal-constraint policy, MATCH command integration and analytic particle tracking remain future work, building on the completed tensors, coordinate adapters, kicks, host NS/Strang transport and stable 6D modes/normalization. Overlapping elements remain deferred.
++Build on #692 Part 1 / PR #693; the MATCH branch includes those prerequisites and PR #698. MATCH remains a separate deliverable and does not block nonlinear map construction/analysis in #692. This issue stays open. Transverse fixed-current coasting-KV matching, command integration, KV distribution generation and the consistent native tracking force closure are complete. Gaussian and coupled/finite-bunch 6D matching, the periodic-boundary/longitudinal-constraint policy and full finite-bunch analytic tracking remain future work, building on the completed tensors, coordinate adapters, kicks, host NS/Strang transport and stable 6D modes/normalization. Overlapping elements remain deferred.

@@ -1,0 +1,76 @@
+Ippl[2]> [AutoTune] seeding built-in scatter/gather defaults for Kokkos::OpenMP (set IPPL_AUTO_TUNE=1 to run the sweep instead)
+OPAL-X>               ____  _____        _       __   __
+OPAL-X> 
+OPAL-X> 
+OPAL-X>   ██████  ██████   █████  ██      ██   ██
+OPAL-X>  ██    ██ ██   ██ ██   ██ ██       ██ ██
+OPAL-X>  ██    ██ ██████  ███████ ██        ███
+OPAL-X>  ██    ██ ██      ██   ██ ██       ██ ██
+OPAL-X>   ██████  ██      ██   ██ ███████ ██   ██
+OPAL-X> 
+OPAL-X>          This is OPALX (Object Oriented Parallel Accelerator Library for Exascale)
+OPAL-X> 
+OPAL-X> 
+OPAL-X> 
+OPAL-X> OPALX is the performance portable version of OPAL :: Version 1.1.0
+OPAL-X>             git rev. d9762b332c8d4d921dfd70c2737fcca2863ef0ed
+OPAL-X> 
+OPAL-X> 
+OPAL-X>              (c) PSI, https://github.com/OPALX-project/OPALX
+OPAL-X> 
+OPAL-X> 
+OPAL-X> Please send cookies, goodies or other motivations (wine and beer ... ) 
+OPAL-X> to the OPAL developers https://github.com/OPALX-project/OPALX/issues
+OPAL-X> 
+OPAL-X> Time: 18:31:53 date: 27/11/2026
+OPAL-X> 
+OPAL-X> * Executable: /Users/adelmann/git/opalx-match/build_openmp/src/opalx
+OPAL-X> * Build configuration: Release
+OPAL-X> * Compiler: Clang 21.1.8
+OPAL-X> * CMake C++ flags (configure-time):  -O3 -DNDEBUG
+OPAL-X> * MPI ranks: 1
+OPAL-X> * C++ assertions: disabled (NDEBUG)
+OPAL-X> * OpenMP max threads: 1; dynamic teams: 0
+OPAL-X> * Kokkos host concurrency: 1
+OPAL-X> * Host:   OpenMP
+OPAL-X> * Device: OpenMP
+OPAL-X> 
+OPAL-X> * Reading input stream 'cof.in'
+OPAL-X> * Reading input stream 'lattice.in' from "CALL" command.
+OPAL-X> 
+PartBunch::PartBunch[4]> PartBunch Constructor
+ParticleContainer::allocateParticles[4]> Requested allocation:           3 particles
+ParticleContainer::allocateParticles[4]> Size of underlying view:        3
+OPAL-X[3]> * Container 0: capacity for 3 particles allocated.
+OPAL-X[4]> COF matrix and tunes: ring=MYCYCL beam=BEAM0 Near-integer warning: no
+OPAL-X[4]> One-turn-matrix (x, px, y, py):
+OPAL-X[4]>                     x              px               y              py
+OPAL-X[4]>   x [  6.10555566e-01  3.49320326e+00  0.00000000e+00  0.00000000e+00 ]
+OPAL-X[4]>  px [ -1.88677809e-01  5.62871946e-01  0.00000000e+00  0.00000000e+00 ]
+OPAL-X[4]>   y [  2.46347817e-26  7.72222800e-26  7.26690596e-01 -3.57546971e+00 ]
+OPAL-X[4]>  py [ -4.23629171e-29  1.53233737e-26  1.08738791e-01  8.41083883e-01 ]
+OPAL-X[4]> One-turn eigenanalysis: UNSTABLE (growing eigenvalue)
+OPAL-X[4]> Maximum relative eigenpair residual: 9.672108838647617e-17
+OPAL-X[4]> Scaled packed-basis reciprocal condition: 0.4300105238972445
+OPAL-X[4]> Mode 1: fractional phase 0.1066170046415021, conjugate branch 0.893382995358498
+OPAL-X[4]> Mode 2: off unit circle; no stable tune reported
+OPAL-X[4]> Full tunes unavailable: One-turn eigenanalysis is not numerically stable.
+OPAL-X[4]> 
+Error> 
+Error> *** User error detected by function "MATCH"
+Error>     MATCH requires two stable, well-conditioned oscillatory modes.
+Error>     MATCH requires two stable, well-conditioned oscillatory modes.
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+  Proc: [[36534,1],0]
+  Errorcode: -100
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+prterun has exited due to process rank 0 with PID 0 on node MacBook-Pro calling
+"abort". This may have caused other processes in the application to be
+terminated by signals sent by prterun (as reported here).
+--------------------------------------------------------------------------

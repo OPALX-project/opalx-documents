@@ -1,0 +1,21 @@
+// Static, fixed-energy closed orbit at azimuth 0.3 rad, inside SM0.
+// ENERGY is total energy [GeV]: 0.93827208816 + 0.072. No particles sampled.
+CALL, FILE="lattice.in";
+OPTION, ENABLEHDF5=FALSE;
+BEAM0: BEAM, PARTICLE=PROTON, ENERGY=1.01027208816,
+    NALLOC=256, BCHARGE=1e-12;
+ORBIT: COF,
+    LINE=MYCYCL, BEAM=BEAM0,
+    DT=4e-11, TIMEINTEGRATOR="DOP853",
+    MAXSTEPS=20000, MAXPATH=20,
+    SECTION={2.0362041929223169, 0, 0.62987176847797921, -0.29999999999999999, 0, 0},
+    X=0, PX=-0.000240, Y=0, PY=0,
+    FDSTEP={1e-5, 1e-6, 1e-5, 1e-6},
+    SCALES={1e-3, 1e-4, 1e-3, 1e-4},
+    OUTPUT="cof.json";
+// Existing zero-current transverse 4D MATCH; emittances are normalized RMS [m].
+MATCHED: MATCH,
+    ORBIT=ORBIT,
+    MODEEMITTANCES_N={2e-6, 7e-6},
+    OUTPUT="matched.json";
+QUIT;

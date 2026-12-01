@@ -1,0 +1,5 @@
+Fixed in [254c13d87e8b](https://github.com/OPALX-project/OPALX/commit/254c13d87e8b44a2bb44891b6859691a3005028d), with alias-safe invalidation completed separately in [aa3313f99f27](https://github.com/OPALX-project/OPALX/commit/aa3313f99f27fe0207513798add007516fb61ae8). Fresh unmapped lattices skip the all-element invalidation scan. Potentially shared element lists are handled conservatively: a different lattice can publish attachments onto shared owners without setting the local pass pointer.
+
+Copy construction, assignment, merge and swap now carry the alias state; clearing maps retains it so later publication cannot bypass invalidation. Regressions cover seven sharing routes in both publication directions, clear/republish/repeated append, ownerless passes and ordinary unmapped construction. The retained immutable pass snapshots remain readable. There are no timing-threshold assertions.
+
+The full committed suite passed: **173/173 CTest entries**, including **nine two-rank MPI entries**, on macOS with Clang 21.1.8/OpenMP.

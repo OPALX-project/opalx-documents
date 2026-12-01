@@ -1,0 +1,108 @@
+--- a/src/tps/Algebra/Tps.hpp
++++ b/src/tps/Algebra/Tps.hpp
+@@ -431,10 +431,12 @@
+ 
+     template <class T>
+     Tps<T>& Tps<T>::operator*=(const T& rhs) {
++        // rhs can alias a coefficient that detachment or multiplication changes.
++        const T factor(rhs);
+         unique();
+         T* x = rep->data();
+-        std::transform(x, x + rep->len, x, [&rhs](const T& value) {
+-            return value * rhs;
++        std::transform(x, x + rep->len, x, [&factor](const T& value) {
++            return value * factor;
+         });
+         return *this;
+     }
+--- a/src/tps/Algebra/Tps.h
++++ b/src/tps/Algebra/Tps.h
+@@ -153,6 +153,7 @@
+         Tps<T>& operator-=(const T& y);
+ 
+         /// Multiply by constant and assign.
++        /// The scalar may reference one of this series' coefficients.
+         Tps<T>& operator*=(const T& y);
+ 
+         /// Divide by constant and assign.
+--- a/unit_tests/tps/CMakeLists.txt
++++ b/unit_tests/tps/CMakeLists.txt
+@@ -12,6 +12,7 @@
+   add_tps_regression(${name})
+ endforeach()
+ add_tps_regression(filter_precision)
++add_tps_regression(scalar_aliasing)
+ add_tps_regression(prepared_map device_map_header.cpp)
+ foreach(regression constant_multiplication linear_substitution)
+   add_opalx_test(tps_${regression} SOURCES numerical.cpp ARGS ${regression}
+--- /dev/null
++++ b/unit_tests/tps/scalar_aliasing.cpp
+@@ -0,0 +1,68 @@
++#include <Kokkos_Core.hpp>
++#include <complex>
++#include <iostream>
++#include <optional>
++#include <stdexcept>
++#include <type_traits>
++#include <vector>
++#include "tps/Algebra/Tps.hpp"
++
++namespace {
++    void require(bool valid, const char* message) {
++        if (!valid) throw std::runtime_error(message);
++    }
++    template <class T>
++    void check() {
++        using S = tps::Tps<T>;
++        S::setGlobalTruncOrder(S::EXACT);
++        for (int variables : {1, 2, 6}) {
++            const int size = S(2, variables).getSize();
++            std::vector<T> coefficients(size);
++            for (int i = 0; i < size; ++i) {
++                if constexpr (std::is_same_v<T, std::complex<double>>)
++                    coefficients[i] = T(i + 2, 1 - i);
++                else
++                    coefficients[i] = T(i + 2);
++            }
++            for (int index : {0, 1, size - 1})
++                for (int sharing : {0, 1, 2}) {
++                    S p(2, variables);
++                    for (int i = 0; i < size; ++i)
++                        p[i] = coefficients[i];
++                    std::optional<S> snapshot;
++                    if (sharing == 1) snapshot.emplace(p);
++                    const T& factor = p[index];
++                    // Exercise both detachment before obtaining a coefficient reference
++                    // and detachment inside *= while the reference points to shared data.
++                    if (sharing == 2) snapshot.emplace(p);
++                    p *= factor;
++                    for (int i = 0; i < size; ++i) {
++                        require(p.getCoefficient(i) == coefficients[i] * coefficients[index],
++                                "aliased scalar multiplication");
++                        if (snapshot)
++                            require(snapshot->getCoefficient(i) == coefficients[i],
++                                    "multiplication changed shared source");
++                    }
++                }
++            for (const T factor : {T(0), T(1), T(-3)}) {
++                S p(2, variables);
++                for (int i = 0; i < size; ++i)
++                    p[i] = coefficients[i];
++                p *= factor;
++                for (int i = 0; i < size; ++i)
++                    require(p.getCoefficient(i) == coefficients[i] * factor, "ordinary factor");
++            }
++        }
++    }
++}  // namespace
++int main() {
++    Kokkos::ScopeGuard runtime;
++    try {
++        check<double>();
++        check<std::complex<double>>();
++        std::cout << "54 scalar alias cases and 18 ordinary-factor cases passed\n";
++    } catch (const std::exception& e) {
++        std::cerr << e.what() << '\n';
++        return 1;
++    }
++}

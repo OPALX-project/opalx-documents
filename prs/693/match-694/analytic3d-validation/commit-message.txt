@@ -1,0 +1,20 @@
+Add analytic 3D uniform-ellipsoid and Gaussian RMS tensors
+
+Compute host rest-frame electric-field gradients from signed bunch charge
+and an SPD spatial covariance, using LAPACKE principal axes and adaptive,
+scale-normalized Gauss-Kronrod quadrature with error estimates.
+
+Distinguish uniform spatial ellipsoids from transverse KV phase space and
+Gaussian RMS closure from its core gradient. Document equations, units,
+assumptions and numerical failures in Doxygen. Leave tracker behavior,
+NS/Strang transport, overlap scheduling and periodic matching unchanged.
+
+Add 12 regression cases covering analytic sphere/spheroid limits,
+independent Gaussian force averaging and triaxial references, rotations,
+scaling, degeneracy, extreme aspect ratios and existing Lorentz conversion.
+
+Validation: all 180 CTest entries pass, including 12 multi-rank tests;
+Clang 21 Release/OpenMP build, formatting and diff checks pass; no compiler
+or focused analytic Doxygen warnings.
+
+Refs #694

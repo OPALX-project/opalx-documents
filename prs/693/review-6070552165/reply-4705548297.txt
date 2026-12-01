@@ -1,0 +1,5 @@
+Fixed in [d695770bb96a](https://github.com/OPALX-project/OPALX/commit/d695770bb96a58913c11ae00dcdb25df723fbd47). `Vps::truncate` returns the computed projection and leaves the input unchanged. The separate interval-contract fix [0e366e7a201f](https://github.com/OPALX-project/OPALX/commit/0e366e7a201f44019cb26e2938aac9f50d15cbd6) now delegates truncation to the same validated filter path, including for empty vectors.
+
+Regressions cover orders 0 through 3 with mixed quadratic, linear and scalar components, checking exact evaluations, dimensions, precision metadata and nonmutation.
+
+The full committed suite passed: **173/173 CTest entries**, including **nine two-rank MPI entries**, on macOS with Clang 21.1.8/OpenMP.

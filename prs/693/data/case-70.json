@@ -1,0 +1,77 @@
+{
+  "macroparticles": 131072,
+  "physical_protons": 20800000000000.0,
+  "energy_MeV": 300,
+  "emittance_m_rad": 7e-05,
+  "twiss_at_theta0": [
+    {
+      "beta": 2.6124187777514143,
+      "alpha": -0.09637995486538106,
+      "epsilon": 7e-05
+    },
+    {
+      "beta": 5.777173149317279,
+      "alpha": -0.7040533296315983,
+      "epsilon": 7e-05
+    }
+  ],
+  "source": "4D KV shell; periodic zero-current polar optics",
+  "longitudinal_sigma_m": 1.5,
+  "longitudinal_cut_sigma": 4,
+  "relative_energy_spread": 0,
+  "mesh": [
+    128,
+    128,
+    763
+  ],
+  "transverse_width_m": 0.4,
+  "dt_s": 2e-11,
+  "max_steps": 182825,
+  "reference_period_s": 3.65649914548571e-07,
+  "reference_length_m": 71.53432229993774,
+  "path_polyline_length_m": 71.53432169776511,
+  "path_points": 32769,
+  "nominal_turns": 10.000002336973854,
+  "occupied_bunch_longitudinal_cells": 127.99450365496446,
+  "longitudinal_field": "NONE: controlled transverse KV tune benchmark",
+  "boundp_destroy": 0,
+  "statistical_tail_deletion": "disabled for fixed-count timing",
+  "sobol_seed": 20261117,
+  "normalized_KV_covariance": [
+    [
+      1.0000076285214106,
+      1.0179163676176891e-14,
+      1.736263650895851e-08,
+      -2.0434983207673142e-07
+    ],
+    [
+      1.0179163676176891e-14,
+      1.0000076285214041,
+      -6.619845091028427e-07,
+      5.90267581453874e-07
+    ],
+    [
+      1.736263650895851e-08,
+      -6.619845091028427e-07,
+      1.0000076303840673,
+      4.832823812195886e-13
+    ],
+    [
+      -2.0434983207673142e-07,
+      5.90267581453874e-07,
+      4.832823812195886e-13,
+      1.0000076303837764
+    ]
+  ],
+  "case": "space-charge",
+  "solver": "FFT2D5",
+  "station_count": 8,
+  "samples_per_particle_turn": 8,
+  "bulk_snapshot": "benchmark.h5; end-of-run snapshot",
+  "charge_scale": 1.0,
+  "self_fields_enabled": true,
+  "control_note": "Negligible charge control uses same FFT2D5 integration path; self fields scaled 1e-12",
+  "longitudinal_setting_assumption": "Paper KV production setting is not supplied; longitudinal self-fields disabled to avoid density evolution from OPEN-mode debunching",
+  "probe_output": "all-particle HDF5, interpolated crossings at 8 radial stations",
+  "longitudinal_resolution_note": "127.9945 cells over nominal 12m: nearest full-ring integer grid to 128 bunch cells"
+}

@@ -1,0 +1,90 @@
+{
+  "model": "classical_2d_coasting_kv_free_space_zero_momentum_spread",
+  "calculation": "independent periodic RMS-envelope integration; not finite-current OPALX MATCH",
+  "checkout": "/Users/adelmann/git/opalx-match",
+  "head": "e7d1fe5d452c5335e8b514a463ac9b6beb00acc8",
+  "checkoutStatus": "",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+  "r": "",
+  "gnuplot": "gnuplot 6.0 patchlevel 4",
+  "nativeComparison": {
+    "file": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/dba-np1-match/dba/matched.json",
+    "coordinateConvention": "mechanical_fixed_energy_section",
+    "covariance": [
+      [
+        1.841780381745424e-8,
+        -0.0000025463302822088885,
+        0,
+        0
+      ],
+      [
+        -0.0000025463302822088885,
+        0.0005692208479362064,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        4.454882379246926e-8,
+        0.000006156720647100396
+      ],
+      [
+        0,
+        0,
+        0.000006156720647100396,
+        0.0019507857161679583
+      ]
+    ]
+  },
+  "numericalMethod": {
+    "integrator": "RK4, steps aligned to hard edges",
+    "maximumSteps_m": [
+      0.01,
+      0.005,
+      0.0025
+    ],
+    "currents_A": {
+      "start": 0,
+      "increment": 100,
+      "end": 10000
+    }
+  },
+  "files": {
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/HANDOFF.md": "3016ebf5fee808434b361235c513a4164bb6f2c8546ad28891ea1a83479856b1",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/RESULTS.md": "03dd07f16c9af9e3a8c54a11cc291b7ed5180560c23cd5ce62800171c8c9de4d",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/check_reference.R": "3cf903799fa6add6a64706540b67dfbd58f43e64f12d2e48384b1611428b9ae5",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/checks.log": "43e8e0aa228ce7ee9109c56be27b46d2e70549bec00ee5c685f3f679f42899e1",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/dba-kv-tune-depression.pdf": "8646383645a4eca1ed98d73c1fdbccd12c0d808b09acad38ffcb8fffa16a24e3",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/dba-kv-tune-depression.png": "c7f23d8e4b94472524693309828940fd1e719c8e63f11082a402ac77dd4f9d14",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/kv_reference.cpp": "dff36edce5ad2499f95302c6d4738eeb99ecb303ee8784eb33ed52a576836f93",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/plot_reference.gp": "bb3b50e96d356cad8d7f851ee8ca4e4c16e6a8480f5b6f9bc8ab552afb427b47",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-10mm-envelope-matrices.csv": "cc5bd309b08ebd1280010a601f449cd24d23c89508c253718d90fa4e7cb641cc",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-10mm-profile-0A.csv": "0262d48d7b8999788b3f6e0f2cd44416a2ead867879724b69f644650b92f8709",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-10mm-profile-10000A.csv": "a12dbda2c37897ebf62fa8ed30f2c00de9dc62fe2c815370c943d9385b5f25a8",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-10mm-profile-1000A.csv": "dae8a8c489f350647bfdf35caae743b82ff17e73fc456f1115161961f70f9479",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-10mm-profile-5000A.csv": "0a6cad149899f71d5d01466bc55b42514b77506c2042b85908940189cc019093",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-10mm.csv": "5d3c3c8010bcf1088b5c5f86138250697c5e99f17b57682d70e0220415d6b8f0",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-10mm.log": "8a6e05a9749559b028e516658eaa5e72696d29f9e20e1085046404abc29bbd29",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-2p5mm-envelope-matrices.csv": "7df6786e3e8ec855d880024241807d242fcf5998fd6234012be710286a37df34",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-2p5mm-profile-0A.csv": "c66e7ecff6db6bffd2ad23586976f08276ab5168ff58a166b97a522ba2be6c3c",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-2p5mm-profile-10000A.csv": "8b6083025513ba49384e167286922cc8376543102c45a4eeb5695b8d69b7e2a1",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-2p5mm-profile-1000A.csv": "9fd696fdb606a7e085f8683b673e6bd17d5f8c151b74ba7bf759af4b02b6bb28",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-2p5mm-profile-5000A.csv": "4a429af3bdc8a70c9a5238ba2c0b532dd81b15b2a2da5dd44d71f1d29ccd1eac",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-2p5mm.csv": "a44b4b7b7a0fe146b8b050fd06338fa95e2e3bbbea21be0009680bc4e1011544",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-2p5mm.log": "409a80a430dec7d1cc534ffd2f73f22ff3c7fc9fec955099938f5d16c2287509",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-5mm-envelope-matrices.csv": "76efeac1cd351ee4da16c588f3796f602b6b7b4c1a8859c590b4d5ab5a3cc5cd",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-5mm-profile-0A.csv": "7e17152d7eb1228d639545d3c49cafa803a59deeef4de6f5a8f79596aa032a3e",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-5mm-profile-10000A.csv": "ff4c13c64dd09d454286881a53cc347e9b598b757cf910427e0726a06687f85c",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-5mm-profile-1000A.csv": "d231993f1e2da7282f5332e09377f0ffcfdb7ad185e91e20aaf94ff01fe7a865",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-5mm-profile-5000A.csv": "43d49897879c8be6dc118220ff59475dc8d52dc368151b91fb0de29dfea1bf37",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-5mm.csv": "257b656fff0ace50bbd467d8f6d47c69e4fa41b90d4120d87bc1b36d1d6ddfbb",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-5mm.log": "d0343c5b9fb2a95dae5b53f0da8cf243b18307a92435dfae3e7ffc7bd335a289",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/refinement.csv": "80f6e4341784f8e4d8fda6d84066e20bf3aaf6a2b8092ca4799552fe5c06d577",
+    "/Users/adelmann/git/rings/match-test/dba/lattice.in": "ea29920fcc7de14f6ee97559983348e3b6ce5ef5c1e3db2ba8d1471c5c5a860f",
+    "/Users/adelmann/git/rings/match-test/dba/setup.in": "0cee63b16358bfb7e89204fc3104eccd80749a7de9ef40c30feae232984190ea",
+    "/Users/adelmann/git/rings/match-test/dba/cof-match.in": "7b2560943cef396159148478ad7b677f9f951a43a70c382e5db54ca87acf9bcb",
+    "/Users/adelmann/git/rings/match-test/dba/one-turn.in": "d674327a66a63b4272f247e17b59c3a3b6d76b33c9e198b4d7a51265b0c1d8db",
+    "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/dba-np1-match/dba/matched.json": "ad53b4a510e3226b42f5f467c599804ce8dba71e53e728f1cf7d658289f1d9fa"
+  }
+}

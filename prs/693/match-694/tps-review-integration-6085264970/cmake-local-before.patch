@@ -1,0 +1,13 @@
+diff --git a/unit_tests/Algorithms/CMakeLists.txt b/unit_tests/Algorithms/CMakeLists.txt
+index ba3bd1899..e2f582862 100644
+--- a/unit_tests/Algorithms/CMakeLists.txt
++++ b/unit_tests/Algorithms/CMakeLists.txt
+@@ -8,6 +8,8 @@ add_opalx_test(TestQuaternion USE_GTEST_MAIN)
+ add_opalx_test(TestCoordinateSystemTrafo USE_GTEST_MAIN)
+ add_opalx_test(TestIndexMap USE_GTEST_MAIN)
+ add_opalx_test(TestOrbitThreader USE_GTEST_MAIN)
++add_opalx_test(TestCyclotronMapCells USE_GTEST_MAIN)
++add_opalx_test(TestCyclotronMapCellsMPI SOURCES TestCyclotronMapCells.cpp NUM_PROCS 2 USE_GTEST_MAIN)
+ add_opalx_test(TestTpsLinearTransferMap USE_GTEST_MAIN LABELS tps)
+ add_opalx_test(TestSpaceChargeMap USE_GTEST_MAIN LABELS tps)
+ add_opalx_test(TestSpaceChargeTransport USE_GTEST_MAIN LABELS tps)

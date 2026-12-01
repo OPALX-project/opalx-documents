@@ -1,0 +1,104 @@
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp
+@@ -70,8 +70,10 @@
+             // common aligned solve frame, then map both the path and every container into it.
+             const auto labToSolve = context.stepState().frames.trackerToSolve
+                                     * particles_m.front()->getToLabTrafo().inverted();
+-            Kokkos::deep_copy(solveReferencePath_m, referencePath_m->deviceView());
+-            labToSolve.transformBunchTo(solveReferencePath_m, solveReferencePath_m.extent(0));
++            fft2d5_detail::timed("2D5 Path Transform", [&] {
++                Kokkos::deep_copy(solveReferencePath_m, referencePath_m->deviceView());
++                labToSolve.transformBunchTo(solveReferencePath_m, solveReferencePath_m.extent(0));
++            });
+ 
+             enterParticleSolveFrames(context, labToSolve);
+             try {
+@@ -237,17 +239,21 @@
+             if (solveReferencePath_m.extent(0) < 2) return;
+             const size_t leaves = resizePathGeometry();
+             if (rebuildGeometry) {
+-                buildPathSegments(leaves);
+-                buildPathHierarchy(leaves);
+-                Kokkos::fence();
++                fft2d5_detail::timed("2D5 Segments", [&] { buildPathSegments(leaves); });
++                fft2d5_detail::timed("2D5 Hierarchy", [&] { buildPathHierarchy(leaves); });
+             }
+             projectedPositions_m.resize(particles_m.size());
+             projectedSegments_m.resize(particles_m.size());
+             const T periodicLength =
+                     !rebuildGeometry && config_m.closedRing ? referencePath_m->length() : 0.;
+-            for (size_t c = 0; c < particles_m.size(); ++c)
+-                if (context.trackingActive()[c]) projectContainer(c, leaves, periodicLength);
+-            Kokkos::fence();
++            // Both timers are registered on every rank, including empty slabs.
++            // Projection includes any per-container view resize and its device work.
++            fft2d5_detail::timed(
++                    rebuildGeometry ? "2D5 Project First" : "2D5 Project Post", [&] {
++                        for (size_t c = 0; c < particles_m.size(); ++c)
++                            if (context.trackingActive()[c])
++                                projectContainer(c, leaves, periodicLength);
++                    });
+         });
+     }
+ 
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Poisson.h
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Poisson.h
+@@ -48,7 +48,9 @@
+               "2D5 First Solve", "2D5 Solve",    "2D5 Geometry", "2D5 Migration",
+               "2D5 Scatter",     "2D5 Rho Halo", "2D5 Poisson",  "2D5 Line density",
+               "2D5 E Halo",      "2D5 Gather",   "2D5 Pack",     "2D5 FFT Rho",
+-              "2D5 Convolution", "2D5 FFT Back", "2D5 Extract",  "2D5 Field"})
++              "2D5 Convolution", "2D5 FFT Back", "2D5 Extract",  "2D5 Field",
++              "2D5 Path Transform", "2D5 Segments", "2D5 Hierarchy",
++              "2D5 Project First", "2D5 Project Post"})
+             IpplTimings::getTimer(name);
+     }
+ 
+--- a/unit_tests/SpaceCharge/README.md
++++ b/unit_tests/SpaceCharge/README.md
+@@ -134,6 +134,19 @@
+ longitudinal-field buffers. The batch path has no separate `2D5 Extract` work;
+ its field extraction is included in `2D5 Field`.
+ 
++Finer geometry timers separate `2D5 Path Transform` (reference-path copy and
++lab-to-solve transform, outside `2D5 Geometry`), `2D5 Segments` (directions,
++lengths and leaf bounds), `2D5 Hierarchy` (arc-length prefix and bounds tree),
++`2D5 Project First` (before migration), and `2D5 Project Post` (after migration;
++zero on a single rank). Both projection timers include per-container projection
++view allocation/resizing. Segments, hierarchy and projections are children of
++`2D5 Geometry`; the post-migration projection is also inside `2D5 Migration`.
++All names are registered in the same order on every rank, including empty slabs.
++The distributed direct-convolution regression checks their per-solve sample
++counts while retaining its field/particle oracles. The added completed-device
++timing boundaries introduce synchronization overhead; they do not change the
++geometry algorithm, numerical tolerances, discretization or MPI operation order.
++
+ For comparison with OPEN, `2D5 Poisson` is the backend timer; `2D5 Solve` has the
+ broader complete-space-charge scope described above. The warmup/timer regression
+ also checks that warming a second solver does not erase earlier measurements.
+--- a/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp
++++ b/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp
+@@ -145,7 +145,23 @@
+                                     << "closed=" << closed << " cic=" << cicZ
+                                     << " sparse=" << sparse << " repeat=" << repeat
+                                     << " rank=" << ippl::Comm->rank());
++                            const std::array geometryTimers{
++                                    "2D5 Path Transform", "2D5 Segments", "2D5 Hierarchy",
++                                    "2D5 Project First", "2D5 Project Post"};
++                            std::array<size_t, geometryTimers.size()> before{};
++                            for (size_t t = 0; t < geometryTimers.size(); ++t)
++                                before[t] = IpplTimings::getMeasurementCount(
++                                        IpplTimings::getTimer(geometryTimers[t]));
+                             ASSERT_NO_THROW(static_cast<void>(solver.solve({activity, step})));
++                            for (size_t t = 0; t < geometryTimers.size(); ++t) {
++                                const size_t calls =
++                                        t == geometryTimers.size() - 1 && ippl::Comm->size() == 1
++                                                ? 0 : 1;
++                                EXPECT_EQ(
++                                        IpplTimings::getMeasurementCount(
++                                                IpplTimings::getTimer(geometryTimers[t])),
++                                        before[t] + calls) << geometryTimers[t];
++                            }
+                             const auto local   = solver.getRho()->getLayout().getLocalNDIndex();
+                             const auto density = Kokkos::create_mirror_view_and_copy(
+                                     Kokkos::HostSpace(), solver.getRho()->getView());

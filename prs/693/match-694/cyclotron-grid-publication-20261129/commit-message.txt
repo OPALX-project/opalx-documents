@@ -1,0 +1,10 @@
+Resolve cyclotron field-map grid crossings in host RK rays
+
+Reuse the existing event subdivision for radial and angular bilinear-map
+cell crossings in RK4/DOP853, preventing unresolved integration errors
+from contaminating finite-difference transfer maps. Keep interpolation,
+Boris stepping, support ownership and MATCH acceptance limits unchanged.
+
+Share interpolation-cell indexing, report interpolation splits, document
+the numerical contract, and add five regression cases on one and two MPI
+ranks against independent refined RK4 and finite-difference references.

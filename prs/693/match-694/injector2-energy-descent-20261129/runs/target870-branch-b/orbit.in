@@ -1,0 +1,41 @@
+// PSI Injector 2, 870 keV protons: zero-current transverse 4D matching.
+// One instantaneous bunch, static magnetic field, no RF or self fields.
+// Coordinates (x,px,y,py): positions [m], mechanical momenta p/(mc).
+// MODEEMITTANCES_N are normalized RMS mode emittances [m], without pi,
+// ordered by increasing positive-imaginary fractional mode phase.
+// MOMENTS supplies the transverse block and COF launch. Longitudinal widths
+// below are prescribed and initially uncorrelated: this is not a 6D equilibrium.
+OPTION, ECHO=FALSE, VERSION=10900, ENABLEHDF5=FALSE, ASCIIDUMP=FALSE,
+    ENABLELINEARTRANSFERMAPS=FALSE, PSDUMPFREQ=0, STATDUMPFREQ=0,
+    SEED=20261129, REPARTFREQ=0, STEPINFOFQ=1000;
+
+REAL N_PARTICLES=256;
+REAL EKIN_MEV=0.87;
+REAL BG=SQRT((1+EKIN_MEV/(1000*PMASS))^2-1);
+REAL COF_DT=5e-11;
+REAL TRACK_DT=1e-11;
+CALL, FILE="lattice.in";
+
+DIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=N_PARTICLES,
+    MOMENTS=MATCHED, SIGMAZ=1e-3, SIGMAPZ=BG*1e-5;
+SOURCE: EMISSIONSOURCE, DISTRIBUTION=DIST;
+SOURCES: EMISSIONSOURCELIST=(SOURCE);
+
+// BEAM ENERGY is total energy [GeV]; EKIN_MEV is kinetic energy [MeV].
+BEAM1: BEAM, PARTICLE=PROTON, ENERGY=PMASS+EKIN_MEV*1e-3,
+    NALLOC=N_PARTICLES, BCHARGE=1e-12, SOURCES=SOURCES;
+FS: FIELDSOLVER, TYPE=NONE, NX=16, NY=16, NZ=16;
+
+// Section at the original 30 degree azimuth, with tangential forward direction.
+// Seed offsets are in that section frame; momenta are normalized by mc.
+// COF from a nearby 362 mm, zero-radial-momentum seed found this branch.
+// This branch is unstable at 870 keV; MATCH must reject it.
+ORBIT: COF, LINE=INJECTOR2, BEAM=BEAM1, DT=COF_DT,
+    TIMEINTEGRATOR="DOP853", MAXSTEPS=50000, MAXPATH=8,
+    SECTION={R_SEED*COS(PHI_SECTION), 0, R_SEED*SIN(PHI_SECTION),
+             -PHI_SECTION, 0, 0},
+    X=-0.06281099220197084, PX=0.00942058978998492, Y=0, PY=0,
+    FDSTEP={1e-7, 1e-8, 1e-7, 1e-8},
+    SCALES={1e-3, 1e-4, 1e-3, 1e-4}, MAXIT=30,
+    OUTPUT="cof.json";
+

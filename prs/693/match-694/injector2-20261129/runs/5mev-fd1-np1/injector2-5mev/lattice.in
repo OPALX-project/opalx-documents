@@ -1,0 +1,21 @@
+// PSI Injector 2: original full-azimuth ZYKL9Z magnetic map, BSCALE=1.
+// Source: opal-manual/sections/tutorial/examples/Injector2.in and Fieldmaps/ZYKL9Z.NAR.
+// The map is not fourfold symmetric. SYM=1 retains all 360 degrees unchanged.
+// OPALX full-annulus CYCLOTRONSECTOR support is required.
+// Old OPAL (x,y,z) -> OPALX (x,-z,y): horizontal x/z, vertical y.
+// Original seed: RINIT=392 mm, PHIINIT=30 degrees, PRINIT=-0.00550008 p/(mc).
+// RF, probes and extraction hardware are omitted for a static closed-orbit model.
+// The +/-50 mm vertical field-support bounds are not a chamber aperture model.
+
+// 5 MeV section-radius estimate; COF solves the actual section offset.
+REAL R_SEED=0.865;
+REAL PHI_SECTION=PI/6;
+REAL MAP_RMIN=0.239;
+REAL MAP_RMAX=3.799;
+REAL MAP_RM=(MAP_RMIN+MAP_RMAX)/2;
+
+MAIN: CYCLOTRONSECTOR,
+    FMAPFN="../fieldmap/injector2-ZYKL9Z.NAR", SYM=1, BSCALE=1,
+    RMIN=MAP_RMIN, RMAX=MAP_RMAX, VMIN=-0.05, VMAX=0.05,
+    X=MAP_RM-R_SEED, Y=0, Z=0, THETA=0, PHI=0, PSI=0;
+INJECTOR2: RING=(MAIN), X=R_SEED;

@@ -1,0 +1,1118 @@
+{
+  "commit": "9c134924defb5b7a87186cce3d2c26c343790637",
+  "baseline": "/Users/adelmann/git/opalx-tps/build_openmp",
+  "output": "/Users/adelmann/git/opalx-tps/build_tps_coverage_emitted",
+  "compiler_version": "Homebrew clang version 21.1.8\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /opt/homebrew/Cellar/llvm@21/21.1.8/bin\nConfiguration file: /opt/homebrew/etc/clang/arm64-apple-darwin25.cfg\n",
+  "tests": [
+    {
+      "backtrace": 242,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/TestOrbitThreader"
+      ],
+      "name": "TestOrbitThreader",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 300.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/Algorithms"
+        }
+      ]
+    },
+    {
+      "backtrace": 245,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/TestTpsLinearTransferMap"
+      ],
+      "name": "TestTpsLinearTransferMap",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 300.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/Algorithms"
+        }
+      ]
+    },
+    {
+      "backtrace": 248,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "2",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/TestTpsLinearTransferMapMPI"
+      ],
+      "name": "TestTpsLinearTransferMapMPI",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 300.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/Algorithms"
+        }
+      ]
+    },
+    {
+      "backtrace": 293,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/TestTpsClosedOrbitMap"
+      ],
+      "name": "TestTpsClosedOrbitMap",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 300.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/Algorithms"
+        }
+      ]
+    },
+    {
+      "backtrace": 296,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "2",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/TestTpsClosedOrbitMapMPI"
+      ],
+      "name": "TestTpsClosedOrbitMapMPI",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 300.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/Algorithms"
+        }
+      ]
+    },
+    {
+      "backtrace": 308,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/TestTransferMapStorageLifecycle"
+      ],
+      "name": "TestTransferMapStorageLifecycle",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 300.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/Algorithms"
+        }
+      ]
+    },
+    {
+      "backtrace": 311,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "2",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/TestTransferMapStorageMPI",
+        "--gtest_filter=OrbitThreaderTest.TpsCompositionKeepsSharedOverlapAndNonzeroOwnerlessTail:OrbitThreaderTest.CompleteOwnerlessPassSurvivesBuilderAndFailedRecalculation:OrbitThreaderTest.NearCoincidentMapBoundariesShareReferenceStates"
+      ],
+      "name": "TestTransferMapStorageMPI",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 300.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/Algorithms"
+        }
+      ]
+    },
+    {
+      "backtrace": 314,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/TestTpsLinearMapAlgebra"
+      ],
+      "name": "TestTpsLinearMapAlgebra",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 300.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/Algorithms"
+        }
+      ]
+    },
+    {
+      "backtrace": 317,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "2",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/TestTpsLinearMapAlgebraMPI"
+      ],
+      "name": "TestTpsLinearMapAlgebraMPI",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 300.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/Algorithms"
+        }
+      ]
+    },
+    {
+      "backtrace": 441,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_numerical"
+      ],
+      "name": "tps.numerical",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 445,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_truncation"
+      ],
+      "name": "tps.truncation",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 449,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_cache_bounds"
+      ],
+      "name": "tps.cache_bounds",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 453,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_coefficient_indexing"
+      ],
+      "name": "tps.coefficient_indexing",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 457,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_array_indexing"
+      ],
+      "name": "tps.array_indexing",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 461,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_column_iterators"
+      ],
+      "name": "tps.column_iterators",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 465,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_modern_storage"
+      ],
+      "name": "tps.modern_storage",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 469,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_workflow_algebra"
+      ],
+      "name": "tps.workflow_algebra",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 473,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_map_defects"
+      ],
+      "name": "tps.map_defects",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 477,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_map_context"
+      ],
+      "name": "tps.map_context",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 481,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_kokkos_linear_algebra"
+      ],
+      "name": "tps.kokkos_linear_algebra",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 485,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_linear_solve"
+      ],
+      "name": "tps.linear_solve",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 489,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_runtime_lifecycle"
+      ],
+      "name": "tps.runtime_lifecycle",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 493,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_public_api"
+      ],
+      "name": "tps.public_api",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 497,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_prepared_map"
+      ],
+      "name": "tps.prepared_map",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 500,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_constant_multiplication",
+        "constant_multiplication"
+      ],
+      "name": "tps.constant_multiplication",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 503,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_linear_substitution",
+        "linear_substitution"
+      ],
+      "name": "tps.linear_substitution",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 506,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_zero_order_monomial_1",
+        "1"
+      ],
+      "name": "tps.zero_order_monomial_1",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 509,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_zero_order_series_1",
+        "1",
+        "series_first"
+      ],
+      "name": "tps.zero_order_series_1",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 512,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_zero_order_monomial_2",
+        "2"
+      ],
+      "name": "tps.zero_order_monomial_2",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 515,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_zero_order_series_2",
+        "2",
+        "series_first"
+      ],
+      "name": "tps.zero_order_series_2",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 518,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_zero_order_monomial_6",
+        "6"
+      ],
+      "name": "tps.zero_order_monomial_6",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 521,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_zero_order_series_6",
+        "6",
+        "series_first"
+      ],
+      "name": "tps.zero_order_series_6",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 524,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_opalx_forward"
+      ],
+      "name": "tps.opalx_headers_forward",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 527,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/tps_opalx_reverse"
+      ],
+      "name": "tps.opalx_headers_reverse",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 530,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "1",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/TestTPSIntegration"
+      ],
+      "name": "TestTPSIntegration",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 300.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    },
+    {
+      "backtrace": 533,
+      "command": [
+        "/opt/homebrew/bin/mpiexec",
+        "-n",
+        "2",
+        "--oversubscribe",
+        "--bind-to",
+        "none",
+        "/Users/adelmann/git/opalx-tps/build_openmp/bin/TestTPSIntegrationMPI"
+      ],
+      "name": "TestTPSIntegrationMPI",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "tps",
+            "unit"
+          ]
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 300.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/Users/adelmann/git/opalx-tps/build_openmp/unit_tests/tps"
+        }
+      ]
+    }
+  ],
+  "library_sources": [
+    "/Users/adelmann/git/opalx-tps/src/Algorithms/LinearMapEigenAnalysis.cpp",
+    "/Users/adelmann/git/opalx-tps/src/Algorithms/TpsClosedOrbitMap.cpp",
+    "/Users/adelmann/git/opalx-tps/src/Algorithms/TpsLinearMapAlgebra.cpp",
+    "/Users/adelmann/git/opalx-tps/src/Algorithms/TpsLinearTransferMap.cpp",
+    "/Users/adelmann/git/opalx-tps/src/Algorithms/LinearTransferMapBuilder.cpp",
+    "/Users/adelmann/git/opalx-tps/src/Structure/LinearTransferMap.cpp",
+    "/Users/adelmann/git/opalx-tps/src/Track/CofCmd.cpp",
+    "/Users/adelmann/git/opalx-tps/src/tps/Algebra/TpsData.cpp",
+    "/Users/adelmann/git/opalx-tps/src/tps/Algebra/TpsMonomial.cpp"
+  ],
+  "flags": [
+    "-O0",
+    "-g",
+    "-fprofile-instr-generate",
+    "-fcoverage-mapping",
+    "-femit-all-decls"
+  ],
+  "profile_file": "/Users/adelmann/git/opalx-tps/build_tps_coverage_emitted/profiles/%m-%p.profraw"
+}

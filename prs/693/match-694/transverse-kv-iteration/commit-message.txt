@@ -1,0 +1,12 @@
+Add fixed-current transverse KV covariance iteration
+
+Reuse the linear covariance solver and actual NS external half-map plans
+inside a host coasting-KV density iteration. Damped Twiss updates preserve
+plane emittances; accept only a fresh verified periodic transport result.
+
+Document the uncoupled fixed-energy scope and explicit periodic boundary
+identification. Keep overlaps deferred and MATCH command wiring separate.
+Add independent DBA KV, seed/damping, mode-order, failure and MPI regressions.
+
+Validation: 193/193 CTest targets, including 17 two-rank MPI targets;
+eight new regression cases, clean build, Doxygen and formatting checks.

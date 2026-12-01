@@ -1,0 +1,95 @@
+file,line,source
+Algebra/Array2D.h,456,"            throw ::LogicalError(""Array2D::putColumn()"", ""Dimensions inconsistent."");"
+Algebra/Array2D.h,457,        }
+Algebra/Array2D.h,464,"            throw ::LogicalError(""Array2D::putRow()"", ""Dimensions inconsistent."");"
+Algebra/Array2D.h,465,        }
+Algebra/Matrix.h,61,"                throw ::LogicalError(""Matrix product"", ""Dimension mismatch"");"
+Algebra/Matrix.h,71,"                throw ::LogicalError(""Matrix-vector"", ""Dimension mismatch"");"
+Algebra/Matrix.h,79,"                throw ::LogicalError(""Vector-matrix"", ""Dimension mismatch"");"
+Algebra/Matrix.h,89,"                throw ::LogicalError(""Matrix"", ""Dimension mismatch"");"
+Algebra/SliceIterator.h,48,        std::strong_ordering operator<=>(const SliceIterator& rhs) const {
+Algebra/SliceIterator.h,49,            if (cursor != rhs.cursor || stride != rhs.stride)
+Algebra/SliceIterator.h,50,                throw ::CLRangeError(
+Algebra/SliceIterator.h,51,"                        ""SliceIterator::compare"", ""Iterators belong to different slices."");"
+Algebra/SliceIterator.h,52,            return position <=> rhs.position;
+Algebra/SliceIterator.h,53,        }
+Algebra/Tps.hpp,293,"            throw ::LogicalError(""Tps::getCoefficients()"", ""Inconsistent number of variables."");"
+Algebra/Tps.hpp,294,        }
+Algebra/Tps.hpp,333,    Tps<T> Tps<T>::operator-() const {
+Algebra/Tps.hpp,334,"        TpsRep<T>* p = TpsRep<T>::create(getMaxOrder(), getTruncOrder(), getVariables());"
+Algebra/Tps.hpp,335,"        std::transform(rep->data(), rep->data() + rep->len, p->data(), std::negate<T>());"
+Algebra/Tps.hpp,336,        return Tps<T>(p);
+Algebra/Tps.hpp,337,    }
+Algebra/Tps.hpp,344,                    throw ::LogicalError(
+Algebra/Tps.hpp,345,"                            ""TpsRep::operator+=()"", ""Number of variables inconsistent."");"
+Algebra/Tps.hpp,346,                }
+Algebra/Tps.hpp,364,                unique();
+Algebra/Tps.hpp,365,                rep->data()[0] += rhs[0];
+Algebra/Tps.hpp,366,            }
+Algebra/Tps.hpp,378,                    throw ::LogicalError(
+Algebra/Tps.hpp,379,"                            ""TpsRep::operator-=()"", ""Number of variables inconsistent."");"
+Algebra/Tps.hpp,380,                }
+Algebra/Tps.hpp,399,                unique();
+Algebra/Tps.hpp,400,                rep->data()[0] -= rhs[0];
+Algebra/Tps.hpp,401,            }
+Algebra/Tps.hpp,403,            *this = -rhs + rep->data()[0];
+Algebra/Tps.hpp,404,        }
+Algebra/Tps.hpp,474,                        if (x[i] != T(0)) return false;
+Algebra/Tps.hpp,475,                    }
+Algebra/Tps.hpp,478,                        if (y[i] != T(0)) return false;
+Algebra/Tps.hpp,479,                    }
+Algebra/Tps.hpp,483,                    return false;
+Algebra/Tps.hpp,484,                }
+Algebra/Tps.hpp,486,                return false;
+Algebra/Tps.hpp,487,            }
+Algebra/Tps.hpp,490,                return false;
+Algebra/Tps.hpp,498,    bool Tps<T>::operator==(const T& rhs) const {
+Algebra/Tps.hpp,499,        const T* x = rep->data();
+Algebra/Tps.hpp,501,        if (x[0] != rhs) return false;
+Algebra/Tps.hpp,503,        for (int i = 1; i < getSize(); ++i) {
+Algebra/Tps.hpp,504,            if (x[i] != T(0)) return false;
+Algebra/Tps.hpp,505,        }
+Algebra/Tps.hpp,507,        return true;
+Algebra/Tps.hpp,508,    }
+Algebra/Tps.hpp,526,"                throw ::LogicalError(""Tps::substitute()"", ""Matrix not consistent with Tps."");"
+Algebra/Tps.hpp,527,            }
+Algebra/Tps.hpp,560,            return *this;
+Algebra/Tps.hpp,561,        }
+Algebra/Tps.hpp,569,"            throw ::LogicalError(""Tps::substitute()"", ""VpsMap is inconsistent with Tps."");"
+Algebra/Tps.hpp,570,        }
+Algebra/Tps.hpp,598,"            throw ::LogicalError(""Tps::evaluate()"", ""Vector is inconsistent with Tps."");"
+Algebra/Tps.hpp,599,        }
+Algebra/Tps.hpp,638,"            throw ::FormatError(""Tps::get()"", ""Negative header dimension or order."");"
+Algebra/Tps.hpp,720,"                    throw ::LogicalError(""TpsRep::multiply()"", ""Number of variables inconsistent."");"
+Algebra/Tps.hpp,721,                }
+Algebra/Tps.hpp,829,            Tps<T> result(TpsRep<T>::zero());
+Algebra/Tps.hpp,830,            return result;
+Algebra/Tps.hpp,831,        }
+Algebra/Tps.hpp,839,"            throw ::LogicalError(""TpsRep::integral()"", ""Cannot integrate a constant."");"
+Algebra/Tps.hpp,840,        }
+Algebra/Tps.hpp,863,            throw ::LogicalError(
+Algebra/Tps.hpp,864,"                    ""TpsRep::multiplyVariable()"","
+Algebra/Tps.hpp,865,"                    ""Cannot multiply a constant by a numbered variable."");"
+Algebra/Tps.hpp,866,        }
+Algebra/Tps.hpp,970,"            throw ::LogicalError(""Tps::getExponents()"", ""Cannot get exponents of a constant."");"
+Algebra/Tps.hpp,971,        }
+Algebra/TpsData.cpp,24,    TpsData::~TpsData() {}
+Algebra/TpsData.cpp,37,"            throw std::runtime_error(""TPS requires an active Kokkos runtime"");"
+Algebra/Vps.hpp,84,                    throw ::LogicalError(
+Algebra/Vps.hpp,85,"                            ""Vps::check()"", ""Vps has inconsistent number of variables."");"
+Algebra/Vps.hpp,86,                }
+Algebra/VpsMap.h,200,"            throw ::LogicalError(""VpsMap::constantTerm()"", ""Inconsistent dimensions."");"
+Algebra/VpsMap.h,201,        }
+Algebra/VpsMap.h,299,"            throw ::LogicalError(""VpsMap::substitute()"", ""Inconsistent dimensions."");"
+Algebra/VpsMap.h,300,        }
+Algebra/VpsMap.h,309,                throw ::CLRangeError(
+Algebra/VpsMap.h,310,"                        ""VpsMap::substitute()"", ""Composition degree exceeds cache range."");"
+LinearSolve.hpp,44,"                throw ::LogicalError(""LUFactorization solve"", ""Dimension mismatch"");"
+LinearSolve.hpp,49,"                throw ::LogicalError(""LUFactorization solve"", ""Dimension mismatch"");"
+Map.hpp,50,"                throw std::invalid_argument(""Map: output dimension mismatch"");"
+Map.hpp,98,"                throw std::invalid_argument(""Map: invalid projection order"");"
+MapContext.hpp,114,"                throw std::invalid_argument(""MapContext: nonfinite time"");"
+MapContext.hpp,120,"                throw std::invalid_argument(""MapContext: momentum unit without reference"");"
+MapContext.hpp,123,"                    throw std::invalid_argument(""MapContext: canonical pairs must cover chart"");"
+MapContext.hpp,131,"                throw std::invalid_argument(""MapContext: pairs require canonical convention"");"
+PreparedMap.hpp,81,"                    throw std::length_error(""PreparedMap: too many monomials"");"

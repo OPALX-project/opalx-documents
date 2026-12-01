@@ -1,0 +1,27 @@
+{
+  "opalx_head": "89288ced694b96d0f50e71c69469f49ae57264e3",
+  "opalx_patch_sha256": "57ff4ad6fa8e323f351ab83362d4bdb2fe5650ed5ab4a15688b949fb218cf022",
+  "ippl_head": "78651d0ba01a831333bf515cf37c2349a2511135",
+  "ippl_patch_sha256": "764b5261b1815b17e8e072276c6da49e8be68516cb341a835d3be6b5de4db0dd",
+  "source_fingerprint": "8d178f03d8602bb28a2fedb71dc1291464146d5f963658508ee2d50bc1848728",
+  "archives": {
+    "opalx-source.tar.gz": "098b5ac26fc01cc65d91ee7e33e2a5a93d7c7cf870b05273acd64b4cc0203783",
+    "ippl-source.tar.gz": "81837c86414f8ca4e1289d58c93a20eadb0fe10b7e64a15e66f72a8dd0da2705",
+    "kokkoskernels-source.tar.gz": "b60b01db76eb6400aa68f9397cd650bc7b943e1083acfd719bdaa8af67b94b32"
+  },
+  "local_executable": "/Users/adelmann/git/opalx/build_openmp/bin/opalx",
+  "local_executable_sha256": "67c12ac5ceadf67273daf7b38d891bea225c1fbe79cd0b277f39438f5dbbbbd3",
+  "description": "Exact baseline source plus five completed-device geometry timers, timer-count assertions and timing documentation; no physics optimisation.",
+  "source_files": 3551,
+  "local_test_matrix": "5 PASS launches: Algorithm and Numerics on one rank; Parallel on 1/2/4 ranks. One expected single-rank MPI-only Numerics skip.",
+  "reference_note": "Earlier RF executable used different OPALX/IPPL revisions; old runtime is context, not an isolated count-exchange comparison.",
+  "kokkoskernels_head": "a77a71ebe3939db7f1d855e22511e605e08677ac",
+  "kokkoskernels_note": "Exact local source including existing project CMake Getrf unused-variable cleanup; isolated copy avoids modifying old LUMI build sources.",
+  "parent_source_fingerprint": "37807714b18542934ec76a1474ac602c2eb023ec5607ac472c195f4cb3aacfb0",
+  "task_changed_files": [
+    "src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp",
+    "src/SpaceCharge/FFT2D5/FFT2D5Poisson.h",
+    "unit_tests/SpaceCharge/README.md",
+    "unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp"
+  ]
+}

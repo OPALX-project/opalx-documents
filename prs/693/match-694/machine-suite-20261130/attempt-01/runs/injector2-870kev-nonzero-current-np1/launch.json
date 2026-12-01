@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/opt/homebrew/bin/mpiexec",
+    "-n",
+    "1",
+    "--oversubscribe",
+    "--bind-to",
+    "none",
+    "/Users/adelmann/git/opalx-match/build_openmp/src/opalx",
+    "--input",
+    "nonzero-current.in",
+    "--info",
+    "4"
+  ],
+  "cwd": "/Users/adelmann/git/opalx-documents/prs/693/match-694/machine-suite-20261130/runs/injector2-870kev-nonzero-current-np1/injector2-870kev",
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "OMP_PROC_BIND": "false"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "base": "7f4e13f18620d30761448483a409f66a5998e82b",
+  "branch": "692-add-tps-based-map-tracking-and-analysis-linear-migration-nonlinear-maps-and-split-operator-space-charge",
+  "commits": [
+    {
+      "sha": "5430f4edf43e10b896e26a322a6af9073f1f72bc",
+      "title": "Keep beamline owner views with their published map pass",
+      "patch": "01-owner-snapshot.patch",
+      "files": [
+        "src/AbsBeamline/ElementBase.h",
+        "src/Elements/OpalBeamline.cpp",
+        "src/Elements/OpalBeamline.h",
+        "unit_tests/Algorithms/CMakeLists.txt",
+        "unit_tests/Algorithms/TestOrbitThreader.cpp"
+      ]
+    },
+    {
+      "sha": "2da27abd168c9f01e23ab6044e39d4dd47ffd5a3",
+      "title": "Preserve stored TPS precision when filtering",
+      "patch": "02-filter-precision.patch",
+      "files": [
+        "src/tps/Algebra/Tps.h",
+        "src/tps/Algebra/Tps.hpp",
+        "unit_tests/tps/CMakeLists.txt",
+        "unit_tests/tps/filter_precision.cpp"
+      ]
+    },
+    {
+      "sha": "3aec08c0b79e79193d3e34ade987e44cda7eb144",
+      "title": "Freeze aliased TPS scalar multiplication factors",
+      "patch": "03-scalar-alias.patch",
+      "files": [
+        "src/tps/Algebra/Tps.h",
+        "src/tps/Algebra/Tps.hpp",
+        "unit_tests/tps/CMakeLists.txt",
+        "unit_tests/tps/scalar_aliasing.cpp"
+      ]
+    },
+    {
+      "sha": "8c30b1066514e6699ade102f682a9c0ef5021357",
+      "title": "Separate TPS stream coefficients and exponents",
+      "patch": "04-stream-delimiters.patch",
+      "files": [
+        "src/tps/Algebra/Tps.h",
+        "src/tps/Algebra/Tps.hpp",
+        "unit_tests/tps/CMakeLists.txt",
+        "unit_tests/tps/stream_roundtrip.cpp"
+      ]
+    }
+  ],
+  "intended": [
+    {
+      "patch": "01-owner-snapshot.patch",
+      "title": "Keep beamline owner views with their published map pass",
+      "message_file": "/Users/adelmann/git/opalx-documents/prs/693/review-6085264970/fixes/commit-01.txt"
+    },
+    {
+      "patch": "02-filter-precision.patch",
+      "title": "Preserve stored TPS precision when filtering",
+      "message_file": "/Users/adelmann/git/opalx-documents/prs/693/review-6085264970/fixes/commit-02.txt"
+    },
+    {
+      "patch": "03-scalar-alias.patch",
+      "title": "Freeze aliased TPS scalar multiplication factors",
+      "message_file": "/Users/adelmann/git/opalx-documents/prs/693/review-6085264970/fixes/commit-03.txt"
+    },
+    {
+      "patch": "04-stream-delimiters.patch",
+      "title": "Separate TPS stream coefficients and exponents",
+      "message_file": "/Users/adelmann/git/opalx-documents/prs/693/review-6085264970/fixes/commit-04.txt"
+    }
+  ],
+  "pushed": true,
+  "replies": [
+    {
+      "parent": 4717069927,
+      "id": 4718999546,
+      "url": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4718999546",
+      "verified": true
+    },
+    {
+      "parent": 4717080958,
+      "id": 4718999826,
+      "url": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4718999826",
+      "verified": true
+    },
+    {
+      "parent": 4717091489,
+      "id": 4719000099,
+      "url": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4719000099",
+      "verified": true
+    },
+    {
+      "parent": 4717101546,
+      "id": 4719000431,
+      "url": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4719000431",
+      "verified": true
+    }
+  ],
+  "remote_verified_head": "8c30b1066514e6699ade102f682a9c0ef5021357",
+  "final_validated_source_matches": true,
+  "match_unchanged": true,
+  "tracked_tree_clean": true
+}

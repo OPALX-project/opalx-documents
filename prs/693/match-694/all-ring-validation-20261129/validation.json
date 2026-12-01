@@ -1,0 +1,3231 @@
+{
+  "scope": "eight_curated_match-test_ring_examples",
+  "provenance": {
+    "source": "/Users/adelmann/git/rings/match-test",
+    "executable": "/Users/adelmann/git/opalx-match/build_openmp/src/opalx",
+    "executable_sha256": "b1cf164b3b18c7edbfd13f22c72cf4ae7aa654be09645b7cdd840989d32e968c",
+    "revision": "e7d1fe5d452c5335e8b514a463ac9b6beb00acc8",
+    "pr": 699,
+    "pr_published_head": "df8c55c790cf76685f69b14dab16567ddc9433c6",
+    "local_unpushed_commit": "e7d1fe5d452c5335e8b514a463ac9b6beb00acc8",
+    "ranks": [
+      1,
+      2
+    ],
+    "threads_per_rank": 1,
+    "launcher": "/opt/homebrew/bin/mpiexec -n N --oversubscribe --bind-to none",
+    "acceptance_tolerances_changed": false,
+    "source_changes": false,
+    "push_authorized": false
+  },
+  "nativeJobsCompleted": 52,
+  "nativeJobsExpected": 52,
+  "cases": [
+    {
+      "id": "dba",
+      "label": "DBA",
+      "energy": 250,
+      "species": "electron",
+      "charge": 1e-15,
+      "ranks": [
+        {
+          "n": 1,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 1.177,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/dba-np1-cof/dba"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 1.179,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/dba-np1-match/dba"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 61.219,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/dba-np1-tracking/dba"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "closure_residual": [
+                -2.1883373773308558e-13,
+                3.5204789916858103e-11,
+                0,
+                0
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  -0.5179491924311226,
+                  0,
+                  1.433012701892219
+                ],
+                "momentum_mc": [
+                  -245.11838831874914,
+                  0,
+                  424.557502437471
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 20,
+              "max_steps": 50000,
+              "max_path_m": 35,
+              "initial_coordinates": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.000030000000000000004,
+                0.014707103299124941,
+                0.000030000000000000004,
+                0.014707103299124941
+              ],
+              "coordinate_scales": [
+                1,
+                490.2367759755333,
+                1,
+                490.2367759755333
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 1.2500000000000004e-11,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": 0.12600375326412164,
+                "imag": 0.9920297572059059
+              },
+              {
+                "real": 0.12600375326412164,
+                "imag": -0.9920297572059059
+              },
+              {
+                "real": -0.37083133727209394,
+                "imag": 0.9287002301019046
+              },
+              {
+                "real": -0.37083133727209394,
+                "imag": -0.9287002301019046
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 0.7701075694564121,
+              "vertical": 1.689536396776257,
+              "phase_samples": 1064,
+              "maximum_phase_step_rad": 0.017041773520669157,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 2.2075664757865657e-15,
+              "return_duration_s": 8.594753981457894e-8,
+              "path_length_m": 25.766370614358802,
+              "section_residual_m": 1.4357731620994924e-15
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 1.0678770222249605e-8,
+              "periodic_residual": 5.9566038687548e-9,
+              "normalization_residual": 2.236276772977792e-16,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                1.841780381745424e-8,
+                -0.0000025463302822088885,
+                0,
+                0
+              ],
+              [
+                -0.0000025463302822088885,
+                0.0005692208479362064,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                4.454882379246926e-8,
+                0.000006156720647100396
+              ],
+              [
+                0,
+                0,
+                0.000006156720647100396,
+                0.0019507857161679583
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": -9.99999999999997e-16,
+              "expectedCharge_C": -1e-15,
+              "relativeChargeError": 3.1086244689504383e-15,
+              "referencePosition_m": [
+                -0.5179491924039346,
+                0,
+                1.4330127019079195
+              ],
+              "referenceMomentum_mc": [
+                -245.11838832086585,
+                0,
+                424.55750243625556
+              ],
+              "time_s": 8.594758862321684e-8,
+              "referenceReturnPositionError_m": 3.139580045129928e-11,
+              "referenceReturnMomentumError_mc": 2.440841665634499e-9,
+              "referenceRelativeMomentumNormDrift": 1.1546319456101628e-14
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 1.141,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/dba-np2-cof/dba"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 1.131,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/dba-np2-match/dba"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 41.425,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/dba-np2-tracking/dba"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "closure_residual": [
+                -2.1883373773308558e-13,
+                3.5204789916858103e-11,
+                0,
+                0
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  -0.5179491924311226,
+                  0,
+                  1.433012701892219
+                ],
+                "momentum_mc": [
+                  -245.11838831874914,
+                  0,
+                  424.557502437471
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 20,
+              "max_steps": 50000,
+              "max_path_m": 35,
+              "initial_coordinates": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.000030000000000000004,
+                0.014707103299124941,
+                0.000030000000000000004,
+                0.014707103299124941
+              ],
+              "coordinate_scales": [
+                1,
+                490.2367759755333,
+                1,
+                490.2367759755333
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 1.2500000000000004e-11,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": 0.12600375326412164,
+                "imag": 0.9920297572059059
+              },
+              {
+                "real": 0.12600375326412164,
+                "imag": -0.9920297572059059
+              },
+              {
+                "real": -0.37083133727209394,
+                "imag": 0.9287002301019046
+              },
+              {
+                "real": -0.37083133727209394,
+                "imag": -0.9287002301019046
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 0.7701075694564121,
+              "vertical": 1.689536396776257,
+              "phase_samples": 1064,
+              "maximum_phase_step_rad": 0.017041773520669157,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 2.2075664757865657e-15,
+              "return_duration_s": 8.594753981457894e-8,
+              "path_length_m": 25.766370614358802,
+              "section_residual_m": 1.4357731620994924e-15
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 1.0678770222249605e-8,
+              "periodic_residual": 5.9566038687548e-9,
+              "normalization_residual": 2.236276772977792e-16,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                1.841780381745424e-8,
+                -0.0000025463302822088885,
+                0,
+                0
+              ],
+              [
+                -0.0000025463302822088885,
+                0.0005692208479362064,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                4.454882379246926e-8,
+                0.000006156720647100396
+              ],
+              [
+                0,
+                0,
+                0.000006156720647100396,
+                0.0019507857161679583
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": -9.99999999999997e-16,
+              "expectedCharge_C": -1e-15,
+              "relativeChargeError": 3.1086244689504383e-15,
+              "referencePosition_m": [
+                -0.5179491924037596,
+                0,
+                1.4330127019080174
+              ],
+              "referenceMomentum_mc": [
+                -245.11838832088293,
+                0,
+                424.5575024362407
+              ],
+              "time_s": 8.594758862294489e-8,
+              "referenceReturnPositionError_m": 3.159629059932463e-11,
+              "referenceReturnMomentumError_mc": 2.463046324511744e-9,
+              "referenceRelativeMomentumNormDrift": 2.886579864025407e-15
+            }
+          ]
+        }
+      ],
+      "MPIcomparison": {
+        "maxSectionCoordinateDifference": 0,
+        "maxClosureDifference": 0,
+        "spectraSame": true,
+        "matchCovariancesSame": true
+      }
+    },
+    {
+      "id": "ffa-6cell",
+      "label": "FFA school six-cell",
+      "energy": 0.18,
+      "species": "electron",
+      "charge": 1e-15,
+      "ranks": [
+        {
+          "n": 1,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.515,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/ffa-6cell-np1-cof/ffa-6cell"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.508,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/ffa-6cell-np1-match/ffa-6cell"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 320.625,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/ffa-6cell-np1-tracking/ffa-6cell"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                0,
+                -0.00741565372668436,
+                0,
+                0
+              ],
+              "closure_residual": [
+                -4.26667182081052e-15,
+                -5.043101353185975e-14,
+                0,
+                0
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  0,
+                  0,
+                  0
+                ],
+                "momentum_mc": [
+                  -0.00741565372668436,
+                  0,
+                  0.9102353274015043
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1.0000000000000003e-10,
+              "momentum_tolerance_mc": 1.0000000000000003e-11,
+              "max_iterations": 30,
+              "max_steps": 100000,
+              "max_path_m": 10,
+              "initial_coordinates": [
+                0,
+                -0.00741565372668436,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.0000010000000000000002,
+                9.10265534429332e-7,
+                0.0000010000000000000002,
+                9.10265534429332e-7
+              ],
+              "coordinate_scales": [
+                1,
+                0.9102655344293319,
+                1,
+                0.9102655344293319
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 5.000000000000001e-12,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": -0.8376438523120096,
+                "imag": 0.5462167857961346
+              },
+              {
+                "real": -0.8376438523120096,
+                "imag": -0.5462167857961346
+              },
+              {
+                "real": 0.698967518992307,
+                "imag": 0.7151534127534093
+              },
+              {
+                "real": 0.698967518992307,
+                "imag": -0.7151534127534093
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 1.591966260515133,
+              "vertical": 0.8731784071957516,
+              "phase_samples": 634,
+              "maximum_phase_step_rad": 0.032819677314064766,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 3.7821519989951945e-15,
+              "return_duration_s": 1.682254484804486e-8,
+              "path_length_m": 3.394869756172046,
+              "section_residual_m": 6.08237418764368e-17
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 2.576053375589811e-9,
+              "periodic_residual": 8.824624874983273e-10,
+              "normalization_residual": 9.575498118207119e-17,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                0.0000023682879369207097,
+                -0.0000058595614217822336,
+                0,
+                0
+              ],
+              [
+                -0.0000058595614217822336,
+                0.000035187638612892474,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0.0000014533328722749538,
+                0.0000025599424719413427
+              ],
+              [
+                0,
+                0,
+                0.0000025599424719413427,
+                0.00000726145101440504
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": -9.99999999999997e-16,
+              "expectedCharge_C": -1e-15,
+              "relativeChargeError": 3.1086244689504383e-15,
+              "referencePosition_m": [
+                1.492810049543551e-8,
+                0,
+                1.2161875833816403e-10
+              ],
+              "referenceMomentum_mc": [
+                -0.007415701887527765,
+                0,
+                0.9102353270091073
+              ],
+              "time_s": 1.6822545161467732e-8,
+              "referenceReturnPositionError_m": 1.492859589928676e-8,
+              "referenceReturnMomentumError_mc": 4.8162441932699394e-8,
+              "referenceRelativeMomentumNormDrift": -3.430589146091734e-14
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.658,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/ffa-6cell-np2-cof/ffa-6cell"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.624,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/ffa-6cell-np2-match/ffa-6cell"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 188.095,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/ffa-6cell-np2-tracking/ffa-6cell"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                0,
+                -0.00741565372668436,
+                0,
+                0
+              ],
+              "closure_residual": [
+                -4.26667182081052e-15,
+                -5.043101353185975e-14,
+                0,
+                0
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  0,
+                  0,
+                  0
+                ],
+                "momentum_mc": [
+                  -0.00741565372668436,
+                  0,
+                  0.9102353274015043
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1.0000000000000003e-10,
+              "momentum_tolerance_mc": 1.0000000000000003e-11,
+              "max_iterations": 30,
+              "max_steps": 100000,
+              "max_path_m": 10,
+              "initial_coordinates": [
+                0,
+                -0.00741565372668436,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.0000010000000000000002,
+                9.10265534429332e-7,
+                0.0000010000000000000002,
+                9.10265534429332e-7
+              ],
+              "coordinate_scales": [
+                1,
+                0.9102655344293319,
+                1,
+                0.9102655344293319
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 5.000000000000001e-12,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": -0.8376438523120096,
+                "imag": 0.5462167857961346
+              },
+              {
+                "real": -0.8376438523120096,
+                "imag": -0.5462167857961346
+              },
+              {
+                "real": 0.698967518992307,
+                "imag": 0.7151534127534093
+              },
+              {
+                "real": 0.698967518992307,
+                "imag": -0.7151534127534093
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 1.591966260515133,
+              "vertical": 0.8731784071957516,
+              "phase_samples": 634,
+              "maximum_phase_step_rad": 0.032819677314064766,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 3.7821519989951945e-15,
+              "return_duration_s": 1.682254484804486e-8,
+              "path_length_m": 3.394869756172046,
+              "section_residual_m": 6.08237418764368e-17
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 2.576053375589811e-9,
+              "periodic_residual": 8.824624874983273e-10,
+              "normalization_residual": 9.575498118207119e-17,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                0.0000023682879369207097,
+                -0.0000058595614217822336,
+                0,
+                0
+              ],
+              [
+                -0.0000058595614217822336,
+                0.000035187638612892474,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0.0000014533328722749538,
+                0.0000025599424719413427
+              ],
+              [
+                0,
+                0,
+                0.0000025599424719413427,
+                0.00000726145101440504
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": -9.99999999999997e-16,
+              "expectedCharge_C": -1e-15,
+              "relativeChargeError": 3.1086244689504383e-15,
+              "referencePosition_m": [
+                1.6135469580879617e-8,
+                0,
+                1.31455177442255e-10
+              ],
+              "referenceMomentum_mc": [
+                -0.007415708147624757,
+                0,
+                0.9102353269581301
+              ],
+              "time_s": 1.682254517277851e-8,
+              "referenceReturnPositionError_m": 1.6136005052650666e-8,
+              "referenceReturnMomentumError_mc": 5.44227464791598e-8,
+              "referenceRelativeMomentumNormDrift": -7.66053886991358e-15
+            }
+          ]
+        }
+      ],
+      "MPIcomparison": {
+        "maxSectionCoordinateDifference": 0,
+        "maxClosureDifference": 0,
+        "spectraSame": true,
+        "matchCovariancesSame": true
+      }
+    },
+    {
+      "id": "psi-ring-80",
+      "label": "PSI Ring",
+      "energy": 80,
+      "species": "proton",
+      "charge": 1e-12,
+      "ranks": [
+        {
+          "n": 1,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 17.507,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-80-np1-cof/psi-ring-80"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 17.314,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-80-np1-match/psi-ring-80"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 17.792,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-80-np1-tracking/psi-ring-80"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                0.013457151924045258,
+                -0.03701988366952047,
+                -8.464079952684422e-25,
+                -6.520110950149497e-25
+              ],
+              "closure_residual": [
+                -3.73676783960164e-14,
+                -5.072331443756184e-15,
+                1.122083590031904e-24,
+                -3.115039660530639e-26
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  2.0490603011950643,
+                  -8.464079952684422e-25,
+                  0.6338486287956462
+                ],
+                "momentum_mc": [
+                  -0.1594939225880666,
+                  -6.520110950149497e-25,
+                  0.39033026430176954
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 20,
+              "max_steps": 30000,
+              "max_path_m": 25,
+              "initial_coordinates": [
+                0.03334491617179579,
+                -0.03699066399265073,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.00001,
+                0.0000010000000000000002,
+                0.00001,
+                0.0000010000000000000002
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 4.000000000000001e-11,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": 0.7708612346953458,
+                "imag": 0.637003106514632
+              },
+              {
+                "real": 0.7708612346953458,
+                "imag": -0.637003106514632
+              },
+              {
+                "real": 0.9526594712778278,
+                "imag": 0.3040393589740659
+              },
+              {
+                "real": 0.9526594712778278,
+                "imag": -0.3040393589740659
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 1.109913083173028,
+              "vertical": 0.9508322811588321,
+              "phase_samples": 634,
+              "maximum_phase_step_rad": 0.014670757408508539,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 1.0416912756383543e-14,
+              "return_duration_s": 1.184688927691046e-7,
+              "path_length_m": 13.799108057087697,
+              "section_residual_m": 4.064752183813512e-15
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 6.120519933312031e-10,
+              "periodic_residual": 8.414876986107511e-10,
+              "normalization_residual": 1.5703867108341888e-16,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                0.00003118934127123262,
+                -8.130348163331064e-7,
+                -5.8593796184912864e-30,
+                -6.995630383236879e-31
+              ],
+              [
+                -8.130348163331064e-7,
+                0.0000015922434905149621,
+                1.1474980983073178e-29,
+                -8.597374145138671e-31
+              ],
+              [
+                -5.8593796184912864e-30,
+                1.1474980983073178e-29,
+                0.000010735113530527315,
+                -1.3962503946187245e-7
+              ],
+              [
+                -6.995630383236879e-31,
+                -8.597374145138671e-31,
+                -1.3962503946187245e-7,
+                3.74425024962665e-7
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                2.049060091037236,
+                2.757151847859442e-25,
+                0.6338485429224787
+              ],
+              "referenceMomentum_mc": [
+                -0.15949395125275131,
+                -6.831614617827241e-25,
+                0.3903302525890104
+              ],
+              "time_s": 1.184689054916979e-7,
+              "referenceReturnPositionError_m": 2.2702535928634226e-7,
+              "referenceReturnMomentumError_mc": 3.0965349609158185e-8,
+              "referenceRelativeMomentumNormDrift": -4.884981308350689e-15
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 18.038,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-80-np2-cof/psi-ring-80"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 18.233,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-80-np2-match/psi-ring-80"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 18.735,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-80-np2-tracking/psi-ring-80"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                0.013457151924045258,
+                -0.03701988366952047,
+                -8.464079952684422e-25,
+                -6.520110950149497e-25
+              ],
+              "closure_residual": [
+                -3.73676783960164e-14,
+                -5.072331443756184e-15,
+                1.122083590031904e-24,
+                -3.115039660530639e-26
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  2.0490603011950643,
+                  -8.464079952684422e-25,
+                  0.6338486287956462
+                ],
+                "momentum_mc": [
+                  -0.1594939225880666,
+                  -6.520110950149497e-25,
+                  0.39033026430176954
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 20,
+              "max_steps": 30000,
+              "max_path_m": 25,
+              "initial_coordinates": [
+                0.03334491617179579,
+                -0.03699066399265073,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.00001,
+                0.0000010000000000000002,
+                0.00001,
+                0.0000010000000000000002
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 4.000000000000001e-11,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": 0.7708612346953458,
+                "imag": 0.637003106514632
+              },
+              {
+                "real": 0.7708612346953458,
+                "imag": -0.637003106514632
+              },
+              {
+                "real": 0.9526594712778278,
+                "imag": 0.3040393589740659
+              },
+              {
+                "real": 0.9526594712778278,
+                "imag": -0.3040393589740659
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 1.109913083173028,
+              "vertical": 0.9508322811588321,
+              "phase_samples": 634,
+              "maximum_phase_step_rad": 0.014670757408508539,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 1.0416912756383543e-14,
+              "return_duration_s": 1.184688927691046e-7,
+              "path_length_m": 13.799108057087697,
+              "section_residual_m": 4.064752183813512e-15
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 6.120519933312031e-10,
+              "periodic_residual": 8.414876986107511e-10,
+              "normalization_residual": 1.5703867108341888e-16,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                0.00003118934127123262,
+                -8.130348163331064e-7,
+                -5.8593796184912864e-30,
+                -6.995630383236879e-31
+              ],
+              [
+                -8.130348163331064e-7,
+                0.0000015922434905149621,
+                1.1474980983073178e-29,
+                -8.597374145138671e-31
+              ],
+              [
+                -5.8593796184912864e-30,
+                1.1474980983073178e-29,
+                0.000010735113530527315,
+                -1.3962503946187245e-7
+              ],
+              [
+                -6.995630383236879e-31,
+                -8.597374145138671e-31,
+                -1.3962503946187245e-7,
+                3.74425024962665e-7
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                2.049060091037236,
+                2.757151847859442e-25,
+                0.6338485429224787
+              ],
+              "referenceMomentum_mc": [
+                -0.15949395125275131,
+                -6.831614617827241e-25,
+                0.3903302525890104
+              ],
+              "time_s": 1.184689054916979e-7,
+              "referenceReturnPositionError_m": 2.2702535928634226e-7,
+              "referenceReturnMomentumError_mc": 3.0965349609158185e-8,
+              "referenceRelativeMomentumNormDrift": -4.884981308350689e-15
+            }
+          ]
+        }
+      ],
+      "MPIcomparison": {
+        "maxSectionCoordinateDifference": 0,
+        "maxClosureDifference": 0,
+        "spectraSame": true,
+        "matchCovariancesSame": true
+      }
+    },
+    {
+      "id": "psi-ring-100",
+      "label": "PSI Ring",
+      "energy": 100,
+      "species": "proton",
+      "charge": 1e-12,
+      "ranks": [
+        {
+          "n": 1,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 17.41,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-100-np1-cof/psi-ring-100"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 17.244,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-100-np1-match/psi-ring-100"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 17.93,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-100-np1-tracking/psi-ring-100"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                0.23379737422050917,
+                -0.04438977710031249,
+                1.984161869301135e-24,
+                1.988951295955545e-23
+              ],
+              "closure_residual": [
+                1.2129186544029835e-14,
+                -5.49074674616179e-14,
+                -4.3806047408595895e-23,
+                -1.8396629821723398e-24
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  2.259559355576924,
+                  1.984161869301135e-24,
+                  0.6989636168245028
+                ],
+                "momentum_mc": [
+                  -0.1818183083741269,
+                  1.988951295955545e-23,
+                  0.43756022216364704
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 20,
+              "max_steps": 30000,
+              "max_path_m": 25,
+              "initial_coordinates": [
+                0.3011970094735833,
+                -0.041567659050607164,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.00001,
+                0.0000010000000000000002,
+                0.00001,
+                0.0000010000000000000002
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 4.000000000000001e-11,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": 0.6564837901023439,
+                "imag": 0.7543401309043997
+              },
+              {
+                "real": 0.6564837901023439,
+                "imag": -0.7543401309043997
+              },
+              {
+                "real": 0.9109123375250094,
+                "imag": 0.4125999434870012
+              },
+              {
+                "real": 0.9109123375250094,
+                "imag": -0.4125999434870012
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 1.1360215145380734,
+              "vertical": 0.9323103773269156,
+              "phase_samples": 634,
+              "maximum_phase_step_rad": 0.015233173894436236,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": -4.166765102553423e-15,
+              "return_duration_s": 1.1846670228051618e-7,
+              "path_length_m": 15.207544147313724,
+              "section_residual_m": 3.594345028341857e-15
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 1.7033515275143503e-10,
+              "periodic_residual": 2.340950982299914e-10,
+              "normalization_residual": 1.5707358584734913e-16,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                0.000030323863182766703,
+                -0.0000014485825355958242,
+                2.928461367424717e-28,
+                2.3508197062219195e-30
+              ],
+              [
+                -0.0000014485825355958242,
+                0.0000016850884418800855,
+                -3.406582836310405e-28,
+                2.0237729690774086e-31
+              ],
+              [
+                2.928461367424717e-28,
+                -3.406582836310405e-28,
+                0.00001063836604678666,
+                5.40487648914028e-8
+              ],
+              [
+                2.3508197062219195e-30,
+                2.0237729690774086e-31,
+                5.40487648914028e-8,
+                3.762721879827944e-7
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                2.259559404716581,
+                -4.182341666550353e-23,
+                0.698963637243383
+              ],
+              "referenceMomentum_mc": [
+                -0.18181824484848602,
+                1.8049746200478733e-23,
+                0.4375602485602918
+              ],
+              "time_s": 1.184667074747731e-7,
+              "referenceReturnPositionError_m": 5.321312412517191e-8,
+              "referenceReturnMomentumError_mc": 6.879164124056361e-8,
+              "referenceRelativeMomentumNormDrift": -2.1094237467877974e-15
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 18.294,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-100-np2-cof/psi-ring-100"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 18.487,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-100-np2-match/psi-ring-100"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 18.638,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/psi-ring-100-np2-tracking/psi-ring-100"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                0.23379737422050917,
+                -0.04438977710031249,
+                1.984161869301135e-24,
+                1.988951295955545e-23
+              ],
+              "closure_residual": [
+                1.2129186544029835e-14,
+                -5.49074674616179e-14,
+                -4.3806047408595895e-23,
+                -1.8396629821723398e-24
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  2.259559355576924,
+                  1.984161869301135e-24,
+                  0.6989636168245028
+                ],
+                "momentum_mc": [
+                  -0.1818183083741269,
+                  1.988951295955545e-23,
+                  0.43756022216364704
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 20,
+              "max_steps": 30000,
+              "max_path_m": 25,
+              "initial_coordinates": [
+                0.3011970094735833,
+                -0.041567659050607164,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.00001,
+                0.0000010000000000000002,
+                0.00001,
+                0.0000010000000000000002
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 4.000000000000001e-11,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": 0.6564837901023439,
+                "imag": 0.7543401309043997
+              },
+              {
+                "real": 0.6564837901023439,
+                "imag": -0.7543401309043997
+              },
+              {
+                "real": 0.9109123375250094,
+                "imag": 0.4125999434870012
+              },
+              {
+                "real": 0.9109123375250094,
+                "imag": -0.4125999434870012
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 1.1360215145380734,
+              "vertical": 0.9323103773269156,
+              "phase_samples": 634,
+              "maximum_phase_step_rad": 0.015233173894436236,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": -4.166765102553423e-15,
+              "return_duration_s": 1.1846670228051618e-7,
+              "path_length_m": 15.207544147313724,
+              "section_residual_m": 3.594345028341857e-15
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 1.7033515275143503e-10,
+              "periodic_residual": 2.340950982299914e-10,
+              "normalization_residual": 1.5707358584734913e-16,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                0.000030323863182766703,
+                -0.0000014485825355958242,
+                2.928461367424717e-28,
+                2.3508197062219195e-30
+              ],
+              [
+                -0.0000014485825355958242,
+                0.0000016850884418800855,
+                -3.406582836310405e-28,
+                2.0237729690774086e-31
+              ],
+              [
+                2.928461367424717e-28,
+                -3.406582836310405e-28,
+                0.00001063836604678666,
+                5.40487648914028e-8
+              ],
+              [
+                2.3508197062219195e-30,
+                2.0237729690774086e-31,
+                5.40487648914028e-8,
+                3.762721879827944e-7
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                2.259559404716581,
+                -4.182341666550353e-23,
+                0.698963637243383
+              ],
+              "referenceMomentum_mc": [
+                -0.18181824484848602,
+                1.8049746200478733e-23,
+                0.4375602485602918
+              ],
+              "time_s": 1.184667074747731e-7,
+              "referenceReturnPositionError_m": 5.321312412517191e-8,
+              "referenceReturnMomentumError_mc": 6.879164124056361e-8,
+              "referenceRelativeMomentumNormDrift": -2.1094237467877974e-15
+            }
+          ]
+        }
+      ],
+      "MPIcomparison": {
+        "maxSectionCoordinateDifference": 0,
+        "maxClosureDifference": 0,
+        "spectraSame": true,
+        "matchCovariancesSame": true
+      }
+    },
+    {
+      "id": "injector2-868p5kev",
+      "label": "Injector 2",
+      "energy": 0.8685,
+      "species": "proton",
+      "charge": 1e-12,
+      "expectedUnstable": true,
+      "ranks": [
+        {
+          "n": 1,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.184,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-868p5kev-np1-cof/injector2-868p5kev"
+            },
+            {
+              "stage": "match",
+              "exitCode": 156,
+              "cof": "converged",
+              "match": "rejected-unstable",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.713,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-868p5kev-np1-match/injector2-868p5kev"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 156,
+              "cof": "converged",
+              "match": "rejected-unstable",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.707,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-868p5kev-np1-tracking/injector2-868p5kev"
+            },
+            {
+              "stage": "reference",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": true,
+              "wallTime_s": 2.778,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-868p5kev-np1-reference/injector2-868p5kev"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                -0.08545817596946784,
+                -0.002264022061623278,
+                0,
+                0
+              ],
+              "closure_residual": [
+                -2.0122792321330962e-14,
+                -5.708107597701684e-15,
+                0,
+                0
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  0.26547300693285997,
+                  0,
+                  0.15327091201526608
+                ],
+                "momentum_mc": [
+                  -0.023449106631131707,
+                  0,
+                  0.03608699995397384
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 30,
+              "max_steps": 50000,
+              "max_path_m": 8,
+              "initial_coordinates": [
+                -0.08545817596946784,
+                -0.002264022061623278,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.0000010000000000000002,
+                1.0000000000000002e-7,
+                0.0000010000000000000002,
+                1.0000000000000002e-7
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 5.0000000000000015e-11,
+            "status": "converged",
+            "stability": "UNSTABLE",
+            "eigenvalues": [
+              {
+                "real": -0.11514898489948067,
+                "imag": 0
+              },
+              {
+                "real": -8.684401467753032,
+                "imag": 0
+              },
+              {
+                "real": 0.08018981124893454,
+                "imag": 0
+              },
+              {
+                "real": 12.47041236657523,
+                "imag": 0
+              }
+            ],
+            "fullTunes": {
+              "status": "unavailable",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": null,
+              "vertical": null,
+              "phase_samples": null,
+              "maximum_phase_step_rad": null,
+              "diagnostic": "One-turn eigenanalysis is not numerically stable."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 0,
+              "return_duration_s": 1.9277813279890735e-7,
+              "path_length_m": 2.4849213432176156,
+              "section_residual_m": 4.358340991251649e-16
+            }
+          },
+          "match": {
+            "status": "rejected-unstable",
+            "diagnostic": "Error> \nError> *** User error detected by function \"MATCH\"\nError>     MATCH requires two stable, well-conditioned oscillatory modes.\nError>     MATCH requires two stable, well-conditioned oscillatory modes.\nMPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD\nNOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes."
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 156,
+              "completedDirectedTurn": false,
+              "status": "not-reached-MATCH-rejected"
+            },
+            {
+              "stage": "reference",
+              "referenceOnly": true,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                0.2654728957163317,
+                0,
+                0.15327083974746242
+              ],
+              "referenceMomentum_mc": [
+                -0.023449137723426123,
+                0,
+                0.03608697975037697
+              ],
+              "time_s": 1.9277814366627582e-7,
+              "referenceReturnPositionError_m": 1.326339006618798e-7,
+              "referenceReturnMomentumError_mc": 3.707986109230902e-8,
+              "referenceRelativeMomentumNormDrift": 8.215650382226158e-15
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.149,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-868p5kev-np2-cof/injector2-868p5kev"
+            },
+            {
+              "stage": "match",
+              "exitCode": 156,
+              "cof": "converged",
+              "match": "rejected-unstable",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.722,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-868p5kev-np2-match/injector2-868p5kev"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 156,
+              "cof": "converged",
+              "match": "rejected-unstable",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.709,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-868p5kev-np2-tracking/injector2-868p5kev"
+            },
+            {
+              "stage": "reference",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": true,
+              "wallTime_s": 2.981,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-868p5kev-np2-reference/injector2-868p5kev"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                -0.08545817596946784,
+                -0.002264022061623278,
+                0,
+                0
+              ],
+              "closure_residual": [
+                -2.0122792321330962e-14,
+                -5.708107597701684e-15,
+                0,
+                0
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  0.26547300693285997,
+                  0,
+                  0.15327091201526608
+                ],
+                "momentum_mc": [
+                  -0.023449106631131707,
+                  0,
+                  0.03608699995397384
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 30,
+              "max_steps": 50000,
+              "max_path_m": 8,
+              "initial_coordinates": [
+                -0.08545817596946784,
+                -0.002264022061623278,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.0000010000000000000002,
+                1.0000000000000002e-7,
+                0.0000010000000000000002,
+                1.0000000000000002e-7
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 5.0000000000000015e-11,
+            "status": "converged",
+            "stability": "UNSTABLE",
+            "eigenvalues": [
+              {
+                "real": -0.11514898489948067,
+                "imag": 0
+              },
+              {
+                "real": -8.684401467753032,
+                "imag": 0
+              },
+              {
+                "real": 0.08018981124893454,
+                "imag": 0
+              },
+              {
+                "real": 12.47041236657523,
+                "imag": 0
+              }
+            ],
+            "fullTunes": {
+              "status": "unavailable",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": null,
+              "vertical": null,
+              "phase_samples": null,
+              "maximum_phase_step_rad": null,
+              "diagnostic": "One-turn eigenanalysis is not numerically stable."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 0,
+              "return_duration_s": 1.9277813279890735e-7,
+              "path_length_m": 2.4849213432176156,
+              "section_residual_m": 4.358340991251649e-16
+            }
+          },
+          "match": {
+            "status": "rejected-unstable",
+            "diagnostic": "MPI_ABORT was invoked on rank 1 in communicator MPI_COMM_WORLD\nNOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes."
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 156,
+              "completedDirectedTurn": false,
+              "status": "not-reached-MATCH-rejected"
+            },
+            {
+              "stage": "reference",
+              "referenceOnly": true,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                0.2654728957163317,
+                0,
+                0.15327083974746242
+              ],
+              "referenceMomentum_mc": [
+                -0.023449137723426123,
+                0,
+                0.03608697975037697
+              ],
+              "time_s": 1.9277814366627582e-7,
+              "referenceReturnPositionError_m": 1.326339006618798e-7,
+              "referenceReturnMomentumError_mc": 3.707986109230902e-8,
+              "referenceRelativeMomentumNormDrift": 8.215650382226158e-15
+            }
+          ]
+        }
+      ],
+      "MPIcomparison": {
+        "maxSectionCoordinateDifference": 0,
+        "maxClosureDifference": 0,
+        "spectraSame": true,
+        "matchCovariancesSame": null
+      }
+    },
+    {
+      "id": "injector2-870kev",
+      "label": "Injector 2",
+      "energy": 0.87,
+      "species": "proton",
+      "charge": 1e-12,
+      "expectedUnstable": true,
+      "ranks": [
+        {
+          "n": 1,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.143,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-870kev-np1-cof/injector2-870kev"
+            },
+            {
+              "stage": "match",
+              "exitCode": 156,
+              "cof": "converged",
+              "match": "rejected-unstable",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.629,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-870kev-np1-match/injector2-870kev"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 156,
+              "cof": "converged",
+              "match": "rejected-unstable",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.621,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-870kev-np1-tracking/injector2-870kev"
+            },
+            {
+              "stage": "reference",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": true,
+              "wallTime_s": 2.78,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-870kev-np1-reference/injector2-870kev"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                -0.08538602897941228,
+                -0.0022481098356587383,
+                0,
+                0
+              ],
+              "closure_residual": [
+                -1.3183898417423734e-15,
+                -5.885049392251318e-16,
+                0,
+                0
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  0.2655354880590547,
+                  0,
+                  0.15330698551029384
+                ],
+                "momentum_mc": [
+                  -0.023454352074963273,
+                  0,
+                  0.03612790978112744
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 30,
+              "max_steps": 50000,
+              "max_path_m": 8,
+              "initial_coordinates": [
+                -0.08538602897941228,
+                -0.0022481098356587383,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.0000010000000000000002,
+                1.0000000000000002e-7,
+                0.0000010000000000000002,
+                1.0000000000000002e-7
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 5.0000000000000015e-11,
+            "status": "converged",
+            "stability": "UNSTABLE",
+            "eigenvalues": [
+              {
+                "real": -0.11746983928324894,
+                "imag": 0
+              },
+              {
+                "real": -8.512823505245027,
+                "imag": 0
+              },
+              {
+                "real": 0.08005010143505942,
+                "imag": 0
+              },
+              {
+                "real": 12.492176724708628,
+                "imag": 0
+              }
+            ],
+            "fullTunes": {
+              "status": "unavailable",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": null,
+              "vertical": null,
+              "phase_samples": null,
+              "maximum_phase_step_rad": null,
+              "diagnostic": "One-turn eigenanalysis is not numerically stable."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 0,
+              "return_duration_s": 1.9276021999993977e-7,
+              "path_length_m": 2.4868322159747938,
+              "section_residual_m": 9.693859003255997e-17
+            }
+          },
+          "match": {
+            "status": "rejected-unstable",
+            "diagnostic": "Error> \nError> *** User error detected by function \"MATCH\"\nError>     MATCH requires two stable, well-conditioned oscillatory modes.\nError>     MATCH requires two stable, well-conditioned oscillatory modes.\nMPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD\nNOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes."
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 156,
+              "completedDirectedTurn": false,
+              "status": "not-reached-MATCH-rejected"
+            },
+            {
+              "stage": "reference",
+              "referenceOnly": true,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                0.26553545550639723,
+                0,
+                0.1533069643770068
+              ],
+              "referenceMomentum_mc": [
+                -0.023454358494732014,
+                0,
+                0.036127905613392956
+              ],
+              "time_s": 1.927602317511484e-7,
+              "referenceReturnPositionError_m": 3.881096917881434e-8,
+              "referenceReturnMomentumError_mc": 7.653982062640526e-9,
+              "referenceRelativeMomentumNormDrift": 5.551115123125783e-15
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.162,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-870kev-np2-cof/injector2-870kev"
+            },
+            {
+              "stage": "match",
+              "exitCode": 156,
+              "cof": "converged",
+              "match": "rejected-unstable",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.766,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-870kev-np2-match/injector2-870kev"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 156,
+              "cof": "converged",
+              "match": "rejected-unstable",
+              "completedDirectedTurn": false,
+              "wallTime_s": 2.751,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-870kev-np2-tracking/injector2-870kev"
+            },
+            {
+              "stage": "reference",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": true,
+              "wallTime_s": 3.026,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-870kev-np2-reference/injector2-870kev"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                -0.08538602897941228,
+                -0.0022481098356587383,
+                0,
+                0
+              ],
+              "closure_residual": [
+                -1.3183898417423734e-15,
+                -5.885049392251318e-16,
+                0,
+                0
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  0.2655354880590547,
+                  0,
+                  0.15330698551029384
+                ],
+                "momentum_mc": [
+                  -0.023454352074963273,
+                  0,
+                  0.03612790978112744
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 30,
+              "max_steps": 50000,
+              "max_path_m": 8,
+              "initial_coordinates": [
+                -0.08538602897941228,
+                -0.0022481098356587383,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.0000010000000000000002,
+                1.0000000000000002e-7,
+                0.0000010000000000000002,
+                1.0000000000000002e-7
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 5.0000000000000015e-11,
+            "status": "converged",
+            "stability": "UNSTABLE",
+            "eigenvalues": [
+              {
+                "real": -0.11746983928324894,
+                "imag": 0
+              },
+              {
+                "real": -8.512823505245027,
+                "imag": 0
+              },
+              {
+                "real": 0.08005010143505942,
+                "imag": 0
+              },
+              {
+                "real": 12.492176724708628,
+                "imag": 0
+              }
+            ],
+            "fullTunes": {
+              "status": "unavailable",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": null,
+              "vertical": null,
+              "phase_samples": null,
+              "maximum_phase_step_rad": null,
+              "diagnostic": "One-turn eigenanalysis is not numerically stable."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 0,
+              "return_duration_s": 1.9276021999993977e-7,
+              "path_length_m": 2.4868322159747938,
+              "section_residual_m": 9.693859003255997e-17
+            }
+          },
+          "match": {
+            "status": "rejected-unstable",
+            "diagnostic": "MPI_ABORT was invoked on rank 1 in communicator MPI_COMM_WORLD\nNOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes."
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 156,
+              "completedDirectedTurn": false,
+              "status": "not-reached-MATCH-rejected"
+            },
+            {
+              "stage": "reference",
+              "referenceOnly": true,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                0.26553545550639723,
+                0,
+                0.1533069643770068
+              ],
+              "referenceMomentum_mc": [
+                -0.023454358494732014,
+                0,
+                0.036127905613392956
+              ],
+              "time_s": 1.927602317511484e-7,
+              "referenceReturnPositionError_m": 3.881096917881434e-8,
+              "referenceReturnMomentumError_mc": 7.653982062640526e-9,
+              "referenceRelativeMomentumNormDrift": 5.551115123125783e-15
+            }
+          ]
+        }
+      ],
+      "MPIcomparison": {
+        "maxSectionCoordinateDifference": 0,
+        "maxClosureDifference": 0,
+        "spectraSame": true,
+        "matchCovariancesSame": null
+      }
+    },
+    {
+      "id": "injector2-2mev",
+      "label": "Injector 2",
+      "energy": 2,
+      "species": "proton",
+      "charge": 1e-12,
+      "ranks": [
+        {
+          "n": 1,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 5.357,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-2mev-np1-cof/injector2-2mev"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 5.268,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-2mev-np1-match/injector2-2mev"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 6.069,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-2mev-np1-tracking/injector2-2mev"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                0.15694658713309817,
+                -0.012637342780657156,
+                0,
+                0
+              ],
+              "closure_residual": [
+                -2.858824288409778e-15,
+                1.3183898417423734e-15,
+                0,
+                0
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  0.4754016897780309,
+                  0,
+                  0.27447329356654904
+                ],
+                "momentum_mc": [
+                  -0.042991088474473055,
+                  0,
+                  0.04918806394916181
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 30,
+              "max_steps": 50000,
+              "max_path_m": 8,
+              "initial_coordinates": [
+                0.15694658713309817,
+                -0.012637342780657156,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.0000010000000000000002,
+                1.0000000000000002e-7,
+                0.0000010000000000000002,
+                1.0000000000000002e-7
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 5.0000000000000015e-11,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": 0.19054515823686843,
+                "imag": 0.9816784318523022
+              },
+              {
+                "real": 0.19054515823686843,
+                "imag": -0.9816784318523022
+              },
+              {
+                "real": -0.6324515867378794,
+                "imag": 0.77459989044924
+              },
+              {
+                "real": -0.6324515867378794,
+                "imag": -0.77459989044924
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 1.219487220258763,
+              "vertical": 1.358975635166487,
+              "phase_samples": 634,
+              "maximum_phase_step_rad": 0.028622980576528345,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 0,
+              "return_duration_s": 1.9758253807133298e-7,
+              "path_length_m": 3.8613700398464634,
+              "section_residual_m": 9.710929683727552e-17
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 6.391078371838775e-10,
+              "periodic_residual": 3.100686957271801e-10,
+              "normalization_residual": 8.405894573202509e-17,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                0.00001425748705028797,
+                -0.0000013204412898683916,
+                0,
+                0
+              ],
+              [
+                -0.0000013204412898683916,
+                4.028455491301531e-7,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0.0000497317493248145,
+                -0.0000035885049279973764
+              ],
+              [
+                0,
+                0,
+                -0.0000035885049279973764,
+                0.000001244222623542154
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                0.47540178744179357,
+                0,
+                0.2744733789261085
+              ],
+              "referenceMomentum_mc": [
+                -0.04299107722896403,
+                0,
+                0.04918807377789944
+              ],
+              "time_s": 1.975825419454616e-7,
+              "referenceReturnPositionError_m": 1.2970915517571724e-7,
+              "referenceReturnMomentumError_mc": 1.4935379358918263e-8,
+              "referenceRelativeMomentumNormDrift": 2.886579864025407e-15
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 5.556,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-2mev-np2-cof/injector2-2mev"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 5.661,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-2mev-np2-match/injector2-2mev"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 6.398,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-2mev-np2-tracking/injector2-2mev"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                0.15694658713309817,
+                -0.012637342780657156,
+                0,
+                0
+              ],
+              "closure_residual": [
+                -2.858824288409778e-15,
+                1.3183898417423734e-15,
+                0,
+                0
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  0.4754016897780309,
+                  0,
+                  0.27447329356654904
+                ],
+                "momentum_mc": [
+                  -0.042991088474473055,
+                  0,
+                  0.04918806394916181
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 30,
+              "max_steps": 50000,
+              "max_path_m": 8,
+              "initial_coordinates": [
+                0.15694658713309817,
+                -0.012637342780657156,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.0000010000000000000002,
+                1.0000000000000002e-7,
+                0.0000010000000000000002,
+                1.0000000000000002e-7
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 5.0000000000000015e-11,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": 0.19054515823686843,
+                "imag": 0.9816784318523022
+              },
+              {
+                "real": 0.19054515823686843,
+                "imag": -0.9816784318523022
+              },
+              {
+                "real": -0.6324515867378794,
+                "imag": 0.77459989044924
+              },
+              {
+                "real": -0.6324515867378794,
+                "imag": -0.77459989044924
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 1.219487220258763,
+              "vertical": 1.358975635166487,
+              "phase_samples": 634,
+              "maximum_phase_step_rad": 0.028622980576528345,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 0,
+              "return_duration_s": 1.9758253807133298e-7,
+              "path_length_m": 3.8613700398464634,
+              "section_residual_m": 9.710929683727552e-17
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 6.391078371838775e-10,
+              "periodic_residual": 3.100686957271801e-10,
+              "normalization_residual": 8.405894573202509e-17,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                0.00001425748705028797,
+                -0.0000013204412898683916,
+                0,
+                0
+              ],
+              [
+                -0.0000013204412898683916,
+                4.028455491301531e-7,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0.0000497317493248145,
+                -0.0000035885049279973764
+              ],
+              [
+                0,
+                0,
+                -0.0000035885049279973764,
+                0.000001244222623542154
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                0.47540178744179357,
+                0,
+                0.2744733789261085
+              ],
+              "referenceMomentum_mc": [
+                -0.04299107722896403,
+                0,
+                0.04918807377789944
+              ],
+              "time_s": 1.975825419454616e-7,
+              "referenceReturnPositionError_m": 1.2970915517571724e-7,
+              "referenceReturnMomentumError_mc": 1.4935379358918263e-8,
+              "referenceRelativeMomentumNormDrift": 2.886579864025407e-15
+            }
+          ]
+        }
+      ],
+      "MPIcomparison": {
+        "maxSectionCoordinateDifference": 0,
+        "maxClosureDifference": 0,
+        "spectraSame": true,
+        "matchCovariancesSame": true
+      }
+    },
+    {
+      "id": "injector2-5mev",
+      "label": "Injector 2",
+      "energy": 5,
+      "species": "proton",
+      "charge": 1e-12,
+      "ranks": [
+        {
+          "n": 1,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 8.786,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-5mev-np1-cof/injector2-5mev"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 8.69,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-5mev-np1-match/injector2-5mev"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 9.522,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-5mev-np1-tracking/injector2-5mev"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                -0.00043091267404412405,
+                -0.023824797569001528,
+                3.4171949384362684e-24,
+                2.031547637483212e-24
+              ],
+              "closure_residual": [
+                -2.0416806266465581e-13,
+                -6.719277911848565e-14,
+                -8.485650389852556e-24,
+                -3.745032582615758e-24
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  0.7487387929510045,
+                  3.4171949384362684e-24,
+                  0.43228454366297786
+                ],
+                "momentum_mc": [
+                  -0.07092866981697266,
+                  2.031547637483212e-24,
+                  0.07520246469827069
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 30,
+              "max_steps": 50000,
+              "max_path_m": 12,
+              "initial_coordinates": [
+                0,
+                -0.023824797248223523,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.000004000000000000001,
+                4.000000000000001e-7,
+                0.000004000000000000001,
+                4.000000000000001e-7
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 5.0000000000000015e-11,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": 0.03224106263842014,
+                "imag": 0.9994801245096959
+              },
+              {
+                "real": 0.03224106263842014,
+                "imag": -0.9994801245096959
+              },
+              {
+                "real": -0.9947181855094651,
+                "imag": 0.10264370867117995
+              },
+              {
+                "real": -0.9947181855094651,
+                "imag": -0.10264370867117995
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 1.2448677861182507,
+              "vertical": 1.5163650762054126,
+              "phase_samples": 634,
+              "maximum_phase_step_rad": 0.038023798775868034,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 0,
+              "return_duration_s": 1.9749336056001386e-7,
+              "path_length_m": 6.0880530906283505,
+              "section_residual_m": 1.8493117488283995e-16
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 3.84089482062772e-9,
+              "periodic_residual": 1.1286203783792126e-9,
+              "normalization_residual": 2.7688676677524222e-17,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                0.000013249012860278438,
+                -0.0000011601623563580556,
+                5.308414802111244e-28,
+                -2.7167392651044573e-28
+              ],
+              [
+                -0.0000011601623563580556,
+                4.035000003009981e-7,
+                -1.8462462279621208e-28,
+                9.475238507051134e-29
+              ],
+              [
+                5.308414802111244e-28,
+                -1.8462462279621208e-28,
+                0.00004467586619296606,
+                -0.000006754330409176415
+              ],
+              [
+                -2.7167392651044573e-28,
+                9.475238507051134e-29,
+                -0.000006754330409176415,
+                0.000002117943922287571
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                0.7487387978839716,
+                -5.068482331326854e-24,
+                0.4322845483156023
+              ],
+              "referenceMomentum_mc": [
+                -0.07092866645429059,
+                -1.7134839760716853e-24,
+                0.07520246786984985
+              ],
+              "time_s": 1.974933722984559e-7,
+              "referenceReturnPositionError_m": 6.780934895851218e-9,
+              "referenceReturnMomentumError_mc": 4.622396030759756e-9,
+              "referenceRelativeMomentumNormDrift": 1.3322676295501878e-15
+            }
+          ]
+        },
+        {
+          "n": 2,
+          "stages": [
+            {
+              "stage": "cof",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "not-produced",
+              "completedDirectedTurn": false,
+              "wallTime_s": 9.02,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-5mev-np2-cof/injector2-5mev"
+            },
+            {
+              "stage": "match",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": false,
+              "wallTime_s": 9.26,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-5mev-np2-match/injector2-5mev"
+            },
+            {
+              "stage": "tracking",
+              "exitCode": 0,
+              "cof": "converged",
+              "match": "passed",
+              "completedDirectedTurn": true,
+              "wallTime_s": 9.804,
+              "directory": "/Users/adelmann/git/opalx-documents/prs/693/match-694/all-ring-validation-20261129/runs/injector2-5mev-np2-tracking/injector2-5mev"
+            }
+          ],
+          "cof": {
+            "solution": {
+              "section_coordinates": [
+                -0.00043091267404412405,
+                -0.023824797569001528,
+                3.4171949384362684e-24,
+                2.031547637483212e-24
+              ],
+              "closure_residual": [
+                -2.0416806266465581e-13,
+                -6.719277911848565e-14,
+                -8.485650389852556e-24,
+                -3.745032582615758e-24
+              ],
+              "launch": {
+                "frame": "laboratory",
+                "time_s": 0,
+                "position_m": [
+                  0.7487387929510045,
+                  3.4171949384362684e-24,
+                  0.43228454366297786
+                ],
+                "momentum_mc": [
+                  -0.07092866981697266,
+                  2.031547637483212e-24,
+                  0.07520246469827069
+                ]
+              }
+            },
+            "settings": {
+              "position_tolerance_m": 1e-10,
+              "momentum_tolerance_mc": 1e-10,
+              "max_iterations": 30,
+              "max_steps": 50000,
+              "max_path_m": 12,
+              "initial_coordinates": [
+                0,
+                -0.023824797248223523,
+                0,
+                0
+              ],
+              "finite_difference_steps": [
+                0.000004000000000000001,
+                4.000000000000001e-7,
+                0.000004000000000000001,
+                4.000000000000001e-7
+              ],
+              "coordinate_scales": [
+                0.001,
+                0.0001,
+                0.001,
+                0.0001
+              ],
+              "damping": true,
+              "rank_tolerance": 1e-12,
+              "max_backtracks": 20,
+              "geometry_tolerance_m": 1e-9,
+              "angle_tolerance_rad": 1e-10
+            },
+            "integrator": "DOP853",
+            "dt_s": 5.0000000000000015e-11,
+            "status": "converged",
+            "stability": "STABLE",
+            "eigenvalues": [
+              {
+                "real": 0.03224106263842014,
+                "imag": 0.9994801245096959
+              },
+              {
+                "real": 0.03224106263842014,
+                "imag": -0.9994801245096959
+              },
+              {
+                "real": -0.9947181855094651,
+                "imag": 0.10264370867117995
+              },
+              {
+                "real": -0.9947181855094651,
+                "imag": -0.10264370867117995
+              }
+            ],
+            "fullTunes": {
+              "status": "available",
+              "method": "uncoupled_planar_phase_winding",
+              "horizontal_radial": 1.2448677861182507,
+              "vertical": 1.5163650762054126,
+              "phase_samples": 634,
+              "maximum_phase_step_rad": 0.038023798775868034,
+              "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+            },
+            "diagnostics": {
+              "relative_energy_drift": 0,
+              "return_duration_s": 1.9749336056001386e-7,
+              "path_length_m": 6.0880530906283505,
+              "section_residual_m": 1.8493117488283995e-16
+            }
+          },
+          "match": {
+            "status": "passed",
+            "diagnostics": {
+              "symplectic_residual": 3.84089482062772e-9,
+              "periodic_residual": 1.1286203783792126e-9,
+              "normalization_residual": 2.7688676677524222e-17,
+              "symplectic_tolerance": 1e-7,
+              "periodic_tolerance": 1e-7,
+              "minimum_mode_separation": 0.000001
+            },
+            "covariance": [
+              [
+                0.000013249012860278438,
+                -0.0000011601623563580556,
+                5.308414802111244e-28,
+                -2.7167392651044573e-28
+              ],
+              [
+                -0.0000011601623563580556,
+                4.035000003009981e-7,
+                -1.8462462279621208e-28,
+                9.475238507051134e-29
+              ],
+              [
+                5.308414802111244e-28,
+                -1.8462462279621208e-28,
+                0.00004467586619296606,
+                -0.000006754330409176415
+              ],
+              [
+                -2.7167392651044573e-28,
+                9.475238507051134e-29,
+                -0.000006754330409176415,
+                0.000002117943922287571
+              ]
+            ],
+            "emittances_n_m": [
+              0.0000020000000000000003,
+              0.000006999999999999999
+            ]
+          },
+          "tracking": [
+            {
+              "stage": "tracking",
+              "referenceOnly": false,
+              "exitCode": 0,
+              "completedDirectedTurn": true,
+              "particles": 256,
+              "uniqueIDs": 256,
+              "finite": true,
+              "totalCharge_C": 9.999999999999978e-13,
+              "expectedCharge_C": 1e-12,
+              "relativeChargeError": 2.220446049250313e-15,
+              "referencePosition_m": [
+                0.7487387978839716,
+                -5.068482331326854e-24,
+                0.4322845483156023
+              ],
+              "referenceMomentum_mc": [
+                -0.07092866645429059,
+                -1.7134839760716853e-24,
+                0.07520246786984985
+              ],
+              "time_s": 1.974933722984559e-7,
+              "referenceReturnPositionError_m": 6.780934895851218e-9,
+              "referenceReturnMomentumError_mc": 4.622396030759756e-9,
+              "referenceRelativeMomentumNormDrift": 1.3322676295501878e-15
+            }
+          ]
+        }
+      ],
+      "MPIcomparison": {
+        "maxSectionCoordinateDifference": 0,
+        "maxClosureDifference": 0,
+        "spectraSame": true,
+        "matchCovariancesSame": true
+      }
+    }
+  ]
+}

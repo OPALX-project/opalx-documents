@@ -1,0 +1,129 @@
+{
+  "schema": "opalx.closed_orbits",
+  "schema_version": 1,
+  "species": [
+    {
+      "id": "proton",
+      "name": "PROTON",
+      "rest_energy_eV": 938272088.15999997,
+      "charge_e": 1
+    }
+  ],
+  "orbits": [
+    {
+      "id": "orbit_beam1",
+      "beam_id": "BEAM1",
+      "cof_id": "ORBIT",
+      "line_id": "INJECTOR2",
+      "reference": {
+        "species_id": "proton",
+        "kinetic_energy_MeV": 1.375
+      },
+      "section": {
+        "origin_m": [0.74911197427353948, 0, 0.43249999999999994],
+        "lab_to_section_quaternion_wxyz": [0.96592582628906831, -0, 0.25881904510252074, -0],
+        "coordinate_order": [
+          "x",
+          "px",
+          "y",
+          "py"
+        ],
+        "coordinate_units": [
+          "m",
+          "p/(mc)",
+          "m",
+          "p/(mc)"
+        ]
+      },
+      "solution": {
+        "section_coordinates": [-0.41330874253326966, -0.008304659329497751, 0, 0],
+        "closure_residual": [-5.2157167473865229e-12, -2.1274475237031965e-13, 0, 0],
+        "launch": {
+          "frame": "laboratory",
+          "time_s": 0,
+          "position_m": [0.39117610363352601, 0, 0.22584562873336514],
+          "momentum_mc": [-0.033950688239669569, 0, 0.042194998324043366]
+        }
+      },
+      "solver": {
+        "status": "converged",
+        "method": "NEWTON",
+        "integrator": "DOP853",
+        "dt_s": 5.0000000000000015e-11,
+        "settings": {
+          "position_tolerance_m": 1e-10,
+          "momentum_tolerance_mc": 1e-10,
+          "max_iterations": 30,
+          "max_steps": 50000,
+          "max_path_m": 12,
+          "initial_coordinates": [-0.41330874253326966, -0.008304659329497751, 0, 0],
+          "finite_difference_steps": [1.0000000000000002e-06, 1.0000000000000002e-07, 1.0000000000000002e-06, 1.0000000000000002e-07],
+          "coordinate_scales": [0.001, 0.0001, 0.001, 0.0001],
+          "damping": true,
+          "rank_tolerance": 9.9999999999999998e-13,
+          "max_backtracks": 20,
+          "geometry_tolerance_m": 1.0000000000000001e-09,
+          "angle_tolerance_rad": 1e-10
+        },
+        "iterations": 0,
+        "map_evaluations": 10,
+        "diagnostic": "Closed orbit verified by a fresh map evaluation."
+      },
+      "optics": {
+        "one_turn_matrix": [
+          [1.2570499084152418, 7.1466011436482884, 0, 0],
+          [-0.13022295940363912, 0.055167614764622938, 0, 0],
+          [0, 0, -0.15670462098458574, 4.7560343080798191],
+          [0, 0, -0.17875509667320888, -0.95615959676956352]
+        ],
+        "stability": "STABLE",
+        "near_integer": false,
+        "eigenvalues": [
+          {
+            "real": 0.65610876158993237,
+            "imag": 0.75466634260154586
+          },
+          {
+            "real": 0.65610876158993237,
+            "imag": -0.75466634260154586
+          },
+          {
+            "real": -0.55643210887707473,
+            "imag": 0.8308930785275962
+          },
+          {
+            "real": -0.55643210887707473,
+            "imag": -0.8308930785275962
+          }
+        ],
+        "maximum_relative_eigenpair_residual": 8.1487708728941148e-17,
+        "basis_reciprocal_condition": 0.43737056494178828,
+        "fractional_modes": [
+          {
+            "tune": 0.13610062278425128,
+            "complement": 0.86389937721574872
+          },
+          {
+            "tune": 0.34391503234013043,
+            "complement": 0.65608496765986957
+          }
+        ],
+        "full_tunes": {
+          "status": "available",
+          "method": "uncoupled_planar_phase_winding",
+          "horizontal_radial": 1.1361006227842512,
+          "vertical": 1.3439150323401303,
+          "phase_samples": 634,
+          "maximum_phase_step_rad": 0.027985305264248472,
+          "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+        }
+      },
+      "diagnostics": {
+        "relative_energy_drift": 0,
+        "return_duration_s": 1.9691292832343775e-07,
+        "path_length_m": 3.1924195285846371,
+        "section_residual_m": 3.4789026690177307e-16
+      }
+    }
+  ]
+}

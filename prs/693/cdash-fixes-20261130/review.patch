@@ -1,0 +1,566 @@
+diff --git a/src/Track/MatchCmd.cpp b/src/Track/MatchCmd.cpp
+index fb8e8a018..4b00b4198 100644
+--- a/src/Track/MatchCmd.cpp
++++ b/src/Track/MatchCmd.cpp
+@@ -249,7 +249,8 @@ void MatchCmd::execute() {
+                                 + std::to_string(result.iterations.size())
+                                 + " iterations: " + result.message);
+                 const auto& solution = *result.solution;
+-                candidate.kv.emplace();
++                // Avoid the nested default-constructor trait issue in ROCm Clang/libstdc++.
++                candidate.kv.emplace(KvDiagnostics{});
+                 auto& diagnostic                = *candidate.kv;
+                 diagnostic.current              = current;
+                 diagnostic.ns                   = transport.ns;
+@@ -326,7 +327,7 @@ void MatchCmd::execute() {
+                     data[5 + 4 * i + j] = value.matrix[i][j];
+         }
+         MPI_Bcast(data.data(), data.size(), MPI_DOUBLE, 0, MPI_COMM_WORLD);
+-        candidate.kv.emplace();
++        candidate.kv.emplace(KvDiagnostics{});
+         auto& value                = *candidate.kv;
+         value.current              = data[0];
+         value.updateResidual       = data[1];
+diff --git a/src/Utilities/ResultJson.h b/src/Utilities/ResultJson.h
+index 42dccf287..11d20ad7b 100644
+--- a/src/Utilities/ResultJson.h
++++ b/src/Utilities/ResultJson.h
+@@ -128,7 +128,10 @@ namespace opalx::report {
+                 std::filesystem::remove(path, ignored);
+             }
+         } cleanup{temporary};
+-        std::unique_ptr<FILE, decltype(&std::fclose)> file(::fdopen(fd, "w"), &std::fclose);
++        struct FileCloser {
++            void operator()(FILE* value) const noexcept { (void)std::fclose(value); }
++        };
++        std::unique_ptr<FILE, FileCloser> file(::fdopen(fd, "w"));
+         if (!file) {
+             const std::string message = std::strerror(errno);
+             ::close(fd);
+diff --git a/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp b/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp
+index 8fd45df00..a668e9a23 100644
+--- a/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp
++++ b/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp
+@@ -13,6 +13,7 @@
+ #include <cmath>
+ #include <iomanip>
+ #include <iostream>
++#include <map>
+ #include <memory>
+ #include <vector>
+ 
+@@ -312,6 +313,28 @@ namespace {
+             return builder.build(std::move(samples), 0);
+         }
+     };
++    // The lattice, reference pass and half-maps are immutable for these tests.
++    // Own them together and destroy them before Kokkos/MPI finalization. Tests
++    // that change fields, geometry or axes deliberately build independent cells.
++    class ReferencePlans {
++    public:
++        ReferencePlans() : source_m(cell_m.source()) {}
++        const LinearTransferMapBuilder::Result& source() const { return source_m; }
++        const SpaceChargeTransportPlan& plan(std::size_t ns) {
++            if (const auto found = plans_m.find(ns); found != plans_m.end()) return found->second;
++            return plans_m
++                    .emplace(
++                            ns, buildSpaceChargeTransportPlan(
++                                        cell_m.lattice, cell_m.species, *source_m.pass, rayDt,
++                                        cell_m.settings(ns), "DBA immutable test cell"))
++                    .first->second;
++        }
++
++    private:
++        DbaCell cell_m;
++        const LinearTransferMapBuilder::Result source_m;
++        std::map<std::size_t, SpaceChargeTransportPlan> plans_m;
++    };
+     class DbaKvTest : public ::testing::Test {
+     protected:
+         static void SetUpTestSuite() {
+@@ -322,6 +345,7 @@ namespace {
+             Options::enableHDF5 = false;
+         }
+         static void TearDownTestSuite() {
++            referencePlans_m.reset();
+             delete gmsg;
+             gmsg = nullptr;
+             ippl::finalize();
+@@ -338,6 +362,11 @@ namespace {
+             ippl::Comm->barrier();
+             directory.reset();
+         }
++        ReferencePlans& referencePlans() {
++            if (!referencePlans_m) referencePlans_m = std::make_unique<ReferencePlans>();
++            return *referencePlans_m;
++        }
++        inline static std::unique_ptr<ReferencePlans> referencePlans_m;
+         int oldOrder;
+         std::string oldInput;
+         opalx::test::TemporaryDirectory directory;
+@@ -396,8 +425,7 @@ TEST_F(DbaKvTest, AnalyticOracleIsPeriodicAndAgreesWithPublishedDbaTunes) {
+ TEST_F(DbaKvTest, ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport) {
+     std::string stage = "source";
+     try {
+-        DbaCell cell;
+-        const auto source = cell.source();
++        const auto& source = referencePlans().source();
+         ASSERT_TRUE(source.pass);
+         ASSERT_EQ(source.segments.size(), 5u);
+         const auto dispersion = bareDispersion();
+@@ -417,9 +445,8 @@ TEST_F(DbaKvTest, ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport) {
+         std::vector<Matrix> covariances;
+         std::vector<std::array<double, 2>> tuneValues;
+         for (std::size_t ns : {1u, 2u, 4u, 8u, 16u}) {
+-            stage           = "plan NS=" + std::to_string(ns);
+-            const auto plan = buildSpaceChargeTransportPlan(
+-                    cell.lattice, cell.species, *source.pass, rayDt, cell.settings(ns), "dba-kv");
++            stage            = "plan NS=" + std::to_string(ns);
++            const auto& plan = referencePlans().plan(ns);
+             EXPECT_EQ(plan.slices().size(), 5 * ns);
+             EXPECT_NEAR(plan.pathLength(), cellLength, 1e-12);
+             stage                = "entrance conversion NS=" + std::to_string(ns);
+@@ -504,10 +531,8 @@ TEST_F(DbaKvTest, ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport) {
+                 EXPECT_NEAR(first / second, 4, .1);
+             }
+         }
+-        stage           = "finite-length scan";
+-        const auto plan = buildSpaceChargeTransportPlan(
+-                cell.lattice, cell.species, *source.pass, rayDt, cell.settings(64),
+-                "dba-finite-length");
++        stage                      = "finite-length scan";
++        const auto& plan           = referencePlans().plan(64);
+         double previousLengthError = 0;
+         for (double length : {.05, .1, .2}) {
+             const auto input     = sectionCovariance(initialKv(current), length);
+@@ -570,14 +595,11 @@ namespace {
+ 
+ TEST_F(DbaKvTest, OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs) {
+     try {
+-        DbaCell cell;
+-        const auto source = cell.source();
+         const std::array<double, 2> eps{2e-6, 7e-6};
+         const auto reference = canonicalReference(initialKv(1000));
+         double previous      = 0;
+         for (std::size_t ns : {2u, 4u, 8u, 16u, 32u}) {
+-            const auto plan = buildSpaceChargeTransportPlan(
+-                    cell.lattice, cell.species, *source.pass, rayDt, cell.settings(ns), "outer-kv");
++            const auto& plan = referencePlans().plan(ns);
+             const TransverseKvMatcher matcher(plan, "DBA cell local x/y symmetry");
+             const auto zero = matcher.match(0, eps);
+             ASSERT_EQ(zero.status, TransverseKvMatcher::Status::Converged) << zero.message;
+@@ -635,10 +657,7 @@ TEST_F(DbaKvTest, OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWi
+ 
+ TEST_F(DbaKvTest, OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping) {
+     try {
+-        DbaCell cell;
+-        const auto source = cell.source();
+-        const auto plan   = buildSpaceChargeTransportPlan(
+-                cell.lattice, cell.species, *source.pass, rayDt, cell.settings(8), "seeds");
++        const auto& plan = referencePlans().plan(8);
+         const TransverseKvMatcher matcher(plan, "DBA cell symmetry");
+         const std::array<double, 2> eps{2e-6, 7e-6};
+         const auto baseline = matcher.match(1000, eps);
+@@ -697,10 +716,7 @@ TEST_F(DbaKvTest, OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReverse
+ }
+ 
+ TEST_F(DbaKvTest, OuterIterationRejectsInvalidInputsAndNeverPublishesUnconvergedCovariance) {
+-    DbaCell cell;
+-    const auto source = cell.source();
+-    const auto plan   = buildSpaceChargeTransportPlan(
+-            cell.lattice, cell.species, *source.pass, rayDt, cell.settings(2), "failures");
++    const auto& plan = referencePlans().plan(2);
+     EXPECT_THROW((void)TransverseKvMatcher(plan, ""), OpalException);
+     const TransverseKvMatcher matcher(plan, "DBA cell symmetry");
+     const std::array<double, 2> eps{2e-6, 7e-6};
+@@ -771,11 +787,7 @@ TEST_F(DbaKvTest, KvIterationDoesNotEnableOverlappingElements) {
+ 
+ TEST_F(DbaKvTest, OuterIterationChecksLowerCurrentAgainstIndependentKvInsteadOfFittingOneCurrent) {
+     try {
+-        DbaCell cell;
+-        const auto source = cell.source();
+-        const auto plan   = buildSpaceChargeTransportPlan(
+-                cell.lattice, cell.species, *source.pass, rayDt, cell.settings(16),
+-                "lower-current");
++        const auto& plan = referencePlans().plan(16);
+         const TransverseKvMatcher matcher(plan, "DBA cell symmetry");
+         const std::array<double, 2> eps{2e-6, 7e-6};
+         const auto reference = kvReference(100, .0025);
+diff --git a/unit_tests/Distribution/TestKv.cpp b/unit_tests/Distribution/TestKv.cpp
+index 1d19e4d9e..1174b22ee 100644
+--- a/unit_tests/Distribution/TestKv.cpp
++++ b/unit_tests/Distribution/TestKv.cpp
+@@ -10,7 +10,50 @@
+ #include "Utilities/Options.h"
+ 
+ namespace {
+-    using V = Vector_t<double, 3>;
++    using V          = Vector_t<double, 3>;
++    using Projection = Kokkos::Array<Kokkos::Array<double, 6>, 6>;
++
++    // NVCC requires an accessible enclosing function for extended lambdas.
++    // Keep these kernels outside GoogleTest's private TestBody methods.
++    double localShellError(
++            const ParticleContainer_t& pc, Projection g, const OneTurnMap::Matrix& sigma) {
++        const auto r = pc.R.getView(), p = pc.P.getView();
++        const double sx = std::sqrt(sigma[0][0]), sy = std::sqrt(sigma[2][2]);
++        const double ax = sigma[1][0] / sx, bx = std::sqrt(sigma[1][1] - ax * ax);
++        const double ay = sigma[3][2] / sy, by = std::sqrt(sigma[3][3] - ay * ay);
++        double error = 0;
++        Kokkos::parallel_reduce(
++                "KV::checkShell", pc.getLocalNum(),
++                KOKKOS_LAMBDA(std::size_t i, double& worst) {
++                    const Kokkos::Array<double, 6> sample{r(i)[0], p(i)[0], r(i)[1],
++                                                          p(i)[1], r(i)[2], p(i)[2]};
++                    Kokkos::Array<double, 4> q{};
++                    for (unsigned a = 0; a < 4; ++a)
++                        for (unsigned b = 0; b < 6; ++b)
++                            q[a] += g[a][b] * sample[b];
++                    const double x = q[0] / sx, px = (q[1] - ax * x) / bx, y = q[2] / sy,
++                                 py = (q[3] - ay * y) / by;
++                    worst = Kokkos::max(worst, Kokkos::abs(x * x + px * px + y * y + py * py - 4));
++                },
++                Kokkos::Max<double>(error));
++        return error;
++    }
++
++    std::size_t localSpatialRadiusCount(
++            const ParticleContainer_t& pc, double sx, double sy, unsigned bin) {
++        const auto r      = pc.R.getView();
++        std::size_t count = 0;
++        Kokkos::parallel_reduce(
++                "KV::spatialRadius", pc.getLocalNum(),
++                KOKKOS_LAMBDA(std::size_t i, std::size_t& sum) {
++                    const double radius =
++                            (r(i)[0] * r(i)[0] / (sx * sx) + r(i)[1] * r(i)[1] / (sy * sy)) / 4;
++                    if (radius >= double(bin) / 10 && radius < double(bin + 1) / 10) ++sum;
++                },
++                count);
++        return count;
++    }
++
+     class KvTest : public ::testing::Test {
+     protected:
+         static void SetUpTestSuite() {
+@@ -103,25 +146,8 @@ TEST_F(KvTest, ShellUniformSpatialDensityAndSectionMoments) {
+     for (unsigned i = 0; i < 6; ++i)
+         for (unsigned j = 0; j < 6; ++j)
+             g[i][j] = projection[i][j];
+-    const auto r = pc->R.getView(), p = pc->P.getView();
+     const double sx = std::sqrt(sigma[0][0]), sy = std::sqrt(sigma[2][2]);
+-    const double ax = sigma[1][0] / sx, bx = std::sqrt(sigma[1][1] - ax * ax);
+-    const double ay = sigma[3][2] / sy, by = std::sqrt(sigma[3][3] - ay * ay);
+-    double shellError = 0;
+-    Kokkos::parallel_reduce(
+-            "KV::checkShell", pc->getLocalNum(),
+-            KOKKOS_LAMBDA(std::size_t i, double& worst) {
+-                const Kokkos::Array<double, 6> sample{r(i)[0], p(i)[0], r(i)[1],
+-                                                      p(i)[1], r(i)[2], p(i)[2]};
+-                Kokkos::Array<double, 4> q{};
+-                for (unsigned a = 0; a < 4; ++a)
+-                    for (unsigned b = 0; b < 6; ++b)
+-                        q[a] += g[a][b] * sample[b];
+-                const double x = q[0] / sx, px = (q[1] - ax * x) / bx, y = q[2] / sy,
+-                             py = (q[3] - ay * y) / by;
+-                worst = Kokkos::max(worst, Kokkos::abs(x * x + px * px + y * y + py * py - 4));
+-            },
+-            Kokkos::Max<double>(shellError));
++    double shellError = localShellError(*pc, g, sigma);
+     ippl::Comm->allreduce(shellError, 1, std::greater<double>());
+     EXPECT_LT(shellError, 1e-12);
+     const auto expected = MatchedDistributionCovariance::compute(source, sigma, 1e-5, 2e-5);
+@@ -136,15 +162,7 @@ TEST_F(KvTest, ShellUniformSpatialDensityAndSectionMoments) {
+                                    / std::sqrt(expected[i][i] * expected[j][j]));
+     EXPECT_LT(error, .06);  // Joint sampling fluctuations, O(N^-1/2), not numerical acceptance.
+     for (unsigned bin = 0; bin < 10; ++bin) {
+-        std::size_t count = 0;
+-        Kokkos::parallel_reduce(
+-                "KV::spatialRadius", pc->getLocalNum(),
+-                KOKKOS_LAMBDA(std::size_t i, std::size_t& sum) {
+-                    const double radius =
+-                            (r(i)[0] * r(i)[0] / (sx * sx) + r(i)[1] * r(i)[1] / (sy * sy)) / 4;
+-                    if (radius >= double(bin) / 10 && radius < double(bin + 1) / 10) ++sum;
+-                },
+-                count);
++        std::size_t count = localSpatialRadiusCount(*pc, sx, sy, bin);
+         ippl::Comm->allreduce(count, 1, std::plus<std::size_t>());
+         EXPECT_NEAR(
+                 double(count) / total, .1, .004);  // More than four binomial standard deviations.
+diff --git a/unit_tests/SpaceCharge/TestAnalytic3DFieldTensor.cpp b/unit_tests/SpaceCharge/TestAnalytic3DFieldTensor.cpp
+index fca678a27..61e96b4de 100644
+--- a/unit_tests/SpaceCharge/TestAnalytic3DFieldTensor.cpp
++++ b/unit_tests/SpaceCharge/TestAnalytic3DFieldTensor.cpp
+@@ -67,8 +67,11 @@ namespace opalx::spacecharge::analytic3d {
+             for (unsigned i = 0; i < 3; ++i) {
+                 expectRelative(result.gradient[i][i], expected);
+                 EXPECT_LE(result.absoluteError[i][i], 1e-10 * std::abs(result.gradient[i][i]));
+-                for (unsigned j = 0; j < 3; ++j)
+-                    if (i != j) EXPECT_DOUBLE_EQ(result.gradient[i][j], 0);
++                for (unsigned j = 0; j < 3; ++j) {
++                    if (i != j) {
++                        EXPECT_DOUBLE_EQ(result.gradient[i][j], 0);
++                    }
++                }
+             }
+             EXPECT_GT(result.integrandEvaluations, 0u);
+             EXPECT_GT(result.integrationIntervals, 0u);
+diff --git a/unit_tests/Track/CMakeLists.txt b/unit_tests/Track/CMakeLists.txt
+index 86b04f9e2..766f3af1d 100644
+--- a/unit_tests/Track/CMakeLists.txt
++++ b/unit_tests/Track/CMakeLists.txt
+@@ -3,5 +3,20 @@ message(STATUS "Adding unit tests found in ${_relPath}")
+ 
+ add_opalx_test(TestDecayChain USE_GTEST_MAIN)
+ 
+-add_opalx_test(TestMatchCmd USE_GTEST_MAIN LABELS tps)
+-add_opalx_test(TestMatchCmdMPI SOURCES TestMatchCmd.cpp NUM_PROCS 2 USE_GTEST_MAIN LABELS tps)
++# Native COF/MATCH checks each do substantial ray work in Debug. Keep their
++# independent lifecycles in bounded targets, using the standard helper/launcher
++# and its unchanged 300-second timeout. Every GTest case runs exactly once.
++set(_kv_cases PreservesRetainedCofSnapshot FailedRerunsInvalidateResults)
++list(TRANSFORM _kv_cases PREPEND "MatchCommandTest.CoastingKv" OUTPUT_VARIABLE _kv_exclude)
++list(JOIN _kv_exclude ":" _kv_exclude)
++add_opalx_test(TestMatchCmd USE_GTEST_MAIN LABELS tps
++               ARGS --gtest_filter=-${_kv_exclude})
++add_opalx_test(TestMatchCmdMPI SOURCES TestMatchCmd.cpp NUM_PROCS 2 USE_GTEST_MAIN LABELS tps
++               ARGS --gtest_filter=-${_kv_exclude})
++foreach(_case IN LISTS _kv_cases)
++  add_opalx_test(TestMatchCmdKv_${_case} SOURCES TestMatchCmd.cpp USE_GTEST_MAIN LABELS tps
++                 ARGS --gtest_filter=MatchCommandTest.CoastingKv${_case})
++  add_opalx_test(TestMatchCmdKv_${_case}MPI SOURCES TestMatchCmd.cpp NUM_PROCS 2
++                 USE_GTEST_MAIN LABELS tps
++                 ARGS --gtest_filter=MatchCommandTest.CoastingKv${_case})
++endforeach()
+diff --git a/unit_tests/Track/TestMatchCmd.cpp b/unit_tests/Track/TestMatchCmd.cpp
+index eaf1e754b..047bb00cb 100644
+--- a/unit_tests/Track/TestMatchCmd.cpp
++++ b/unit_tests/Track/TestMatchCmd.cpp
+@@ -52,6 +52,103 @@ namespace {
+     public:
+         FlaggedBeamline* line() { return fetchLine(); }
+     };
++    // OpalData owns the commands/elements. Each test gets an independent setup;
++    // the fixture never shares mutable parser state across test cases.
++    struct NativeKvCommands {
++        Beam* beam;
++        NativeRing* ring;
++        CofCmd* cof;
++        MatchCmd* match;
++        NativeKvCommands() {
++            // Native six-cell DBA fixture; no input files, parser runs or field-map files.
++            // Similarity: L,R -> a*(L,R), B -> B/a, gradient -> gradient/a^2,
++            // eps_n -> a*eps_n at fixed momentum/current. Then x -> a*x, px is
++            // unchanged and coasting KV tunes are invariant. This power-of-two
++            // scale is exact; DT and all acceptance tolerances stay unchanged.
++            constexpr double scale = .25;
++            auto* data             = OpalData::getInstance();
++            beam                   = dynamic_cast<Beam*>(data->find("BEAM"))->clone("KV_BEAM");
++            data->define(beam);
++            Attributes::setPredefinedString(*beam->findAttribute("PARTICLE"), "ELECTRON");
++            Attributes::setReal(*beam->findAttribute("CHARGE"), -1);
++            Attributes::setReal(*beam->findAttribute("PC"), .2505104781131461);
++            Attributes::setReal(*beam->findAttribute("NALLOC"), 1);
++            beam->execute();
++            ring = new NativeRing;
++            ring->setOpalName("KV_RING");
++            data->define(ring);
++            using V = Vector_t<double, 3>;
++            V position(0);
++            double angle = 0;
++            const std::array<double, 5> lengths{
++                    scale * Physics::pi / 3, scale, scale * .2, scale, scale * Physics::pi / 3};
++            const double rigidity = beam->getReference().getP() / Physics::c;
++            for (unsigned cell = 0; cell < 6; ++cell)
++                for (unsigned body = 0; body < 5; ++body) {
++                    std::shared_ptr<ElementBase> element;
++                    const auto name = "C" + std::to_string(cell) + "B" + std::to_string(body);
++                    const CoordinateSystemTrafo pose(
++                            position, Quaternion(std::cos(angle / 2), 0, std::sin(angle / 2), 0));
++                    if (body == 0 || body == 4) {
++                        auto bend           = std::make_shared<SBendRep>(name);
++                        bend->getGeometry() = Geometry::makeSBend(lengths[body], .5 / scale);
++                        bend->setFullGap(0);
++                        bend->setFringeIntegral(0);
++                        bend->setFieldComponents({rigidity / (2 * scale)}, {});
++                        element           = bend;
++                        const double turn = lengths[body] / (2 * scale);
++                        position += pose.rotateFrom(
++                                V(2 * scale * (std::cos(turn) - 1), 0, 2 * scale * std::sin(turn)));
++                        angle += turn;
++                    } else {
++                        if (body == 2) {
++                            auto quad           = std::make_shared<MultipoleRep>(name);
++                            quad->getGeometry() = Geometry::makeStraight(lengths[body]);
++                            quad->setNormalComponent(1, rigidity * 2.84 / (scale * scale));
++                            element = quad;
++                        } else {
++                            auto drift           = std::make_shared<DriftRep>(name);
++                            drift->getGeometry() = Geometry::makeStraight(lengths[body]);
++                            element              = drift;
++                        }
++                        position += pose.rotateFrom(V(0, 0, lengths[body]));
++                    }
++                    element->setAperture(ApertureType::RECTANGULAR, {scale * .05, scale * .05, 1});
++                    element->setCSTrafoGlobal2Local(pose);
++                    element->fixPosition();
++                    ring->line()->push_back(FlaggedElmPtr(ElmPtr(element)));
++                }
++            cof = dynamic_cast<CofCmd*>(data->find("COF"))->clone("KV_ORBIT");
++            data->define(cof);
++            Attributes::setString(*cof->findAttribute("LINE"), "KV_RING");
++            Attributes::setString(*cof->findAttribute("BEAM"), "KV_BEAM");
++            Attributes::setReal(*cof->findAttribute("DT"), 1.25e-11);
++            Attributes::setReal(*cof->findAttribute("MAXPATH"), scale * 35);
++            Attributes::setPredefinedString(*cof->findAttribute("TIMEINTEGRATOR"), "DOP853");
++            Attributes::setRealArray(
++                    *cof->findAttribute("SECTION"),
++                    {-scale * .5179491924311226, 0, scale * 1.4330127018922192, -Physics::pi / 6, 0,
++                     0});
++            Attributes::setRealArray(
++                    *cof->findAttribute("FDSTEP"),
++                    {scale * 3e-5, .014707103299124946, scale * 3e-5, .014707103299124946});
++            Attributes::setRealArray(
++                    *cof->findAttribute("SCALES"),
++                    {scale, 490.23677597553325, scale, 490.23677597553325});
++            cof->execute();
++            match = dynamic_cast<MatchCmd*>(data->find("MATCH"))->clone("KV_MATCH");
++            data->define(match);
++            Attributes::setString(*match->findAttribute("ORBIT"), "KV_ORBIT");
++            Attributes::setPredefinedString(*match->findAttribute("SPACECHARGE"), "KV");
++            Attributes::setReal(*match->findAttribute("CURRENT"), 1000);
++            Attributes::setRealArray(
++                    *match->findAttribute("EMITTANCES_N"), {scale * 2e-6, scale * 7e-6});
++            Attributes::setRealArray(
++                    *match->findAttribute("FDSTEP"),
++                    {scale * 1e-3, 1e-3, scale * 1e-3, 1e-3, scale * 1e-3, 1e-3});
++            Attributes::setReal(*match->findAttribute("NS"), 2);
++        }
++    };
+ }  // namespace
+ 
+ TEST_F(MatchCommandTest, RegistrationAttributesAndUnexecutedClones) {
+@@ -202,82 +299,12 @@ TEST_F(MatchCommandTest, MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlane
+     }
+ }
+ 
+-TEST_F(MatchCommandTest, CoastingKvUsesRetainedCofSnapshotAndPublishesOnlyConvergedValues) {
++TEST_F(MatchCommandTest, CoastingKvPreservesRetainedCofSnapshot) {
+     try {
+-        // Native six-cell DBA fixture; no input files, parser runs or field-map files.
+-        auto* data = OpalData::getInstance();
+-        auto* beam = dynamic_cast<Beam*>(data->find("BEAM"))->clone("KV_BEAM");
+-        data->define(beam);
+-        Attributes::setPredefinedString(*beam->findAttribute("PARTICLE"), "ELECTRON");
+-        Attributes::setReal(*beam->findAttribute("CHARGE"), -1);
+-        Attributes::setReal(*beam->findAttribute("PC"), .2505104781131461);
+-        Attributes::setReal(*beam->findAttribute("NALLOC"), 1);
+-        beam->execute();
+-        auto* ring = new NativeRing;
+-        ring->setOpalName("KV_RING");
+-        data->define(ring);
+-        using V = Vector_t<double, 3>;
+-        V position(0);
+-        double angle = 0;
+-        const std::array<double, 5> lengths{Physics::pi / 3, 1, .2, 1, Physics::pi / 3};
+-        const double rigidity = beam->getReference().getP() / Physics::c;
+-        for (unsigned cell = 0; cell < 6; ++cell)
+-            for (unsigned body = 0; body < 5; ++body) {
+-                std::shared_ptr<ElementBase> element;
+-                const auto name = "C" + std::to_string(cell) + "B" + std::to_string(body);
+-                const CoordinateSystemTrafo pose(
+-                        position, Quaternion(std::cos(angle / 2), 0, std::sin(angle / 2), 0));
+-                if (body == 0 || body == 4) {
+-                    auto bend           = std::make_shared<SBendRep>(name);
+-                    bend->getGeometry() = Geometry::makeSBend(lengths[body], .5);
+-                    bend->setFullGap(0);
+-                    bend->setFringeIntegral(0);
+-                    bend->setFieldComponents({rigidity / 2}, {});
+-                    element           = bend;
+-                    const double turn = lengths[body] / 2;
+-                    position += pose.rotateFrom(V(2 * (std::cos(turn) - 1), 0, 2 * std::sin(turn)));
+-                    angle += turn;
+-                } else {
+-                    if (body == 2) {
+-                        auto quad           = std::make_shared<MultipoleRep>(name);
+-                        quad->getGeometry() = Geometry::makeStraight(lengths[body]);
+-                        quad->setNormalComponent(1, rigidity * 2.84);
+-                        element = quad;
+-                    } else {
+-                        auto drift           = std::make_shared<DriftRep>(name);
+-                        drift->getGeometry() = Geometry::makeStraight(lengths[body]);
+-                        element              = drift;
+-                    }
+-                    position += pose.rotateFrom(V(0, 0, lengths[body]));
+-                }
+-                element->setAperture(ApertureType::RECTANGULAR, {.05, .05, 1});
+-                element->setCSTrafoGlobal2Local(pose);
+-                element->fixPosition();
+-                ring->line()->push_back(FlaggedElmPtr(ElmPtr(element)));
+-            }
+-        auto* cof = dynamic_cast<CofCmd*>(data->find("COF"))->clone("KV_ORBIT");
+-        data->define(cof);
+-        Attributes::setString(*cof->findAttribute("LINE"), "KV_RING");
+-        Attributes::setString(*cof->findAttribute("BEAM"), "KV_BEAM");
+-        Attributes::setReal(*cof->findAttribute("DT"), 1.25e-11);
+-        Attributes::setReal(*cof->findAttribute("MAXPATH"), 35);
+-        Attributes::setPredefinedString(*cof->findAttribute("TIMEINTEGRATOR"), "DOP853");
+-        Attributes::setRealArray(
+-                *cof->findAttribute("SECTION"),
+-                {-.5179491924311226, 0, 1.4330127018922192, -Physics::pi / 6, 0, 0});
+-        Attributes::setRealArray(
+-                *cof->findAttribute("FDSTEP"),
+-                {3e-5, .014707103299124946, 3e-5, .014707103299124946});
+-        Attributes::setRealArray(
+-                *cof->findAttribute("SCALES"), {1, 490.23677597553325, 1, 490.23677597553325});
+-        ASSERT_NO_THROW(cof->execute());
+-        auto* match = dynamic_cast<MatchCmd*>(data->find("MATCH"))->clone("KV_MATCH");
+-        data->define(match);
+-        Attributes::setString(*match->findAttribute("ORBIT"), "KV_ORBIT");
+-        Attributes::setPredefinedString(*match->findAttribute("SPACECHARGE"), "KV");
+-        Attributes::setReal(*match->findAttribute("CURRENT"), 1000);
+-        Attributes::setRealArray(*match->findAttribute("EMITTANCES_N"), {2e-6, 7e-6});
+-        Attributes::setReal(*match->findAttribute("NS"), 2);
++        const NativeKvCommands commands;
++        auto* beam  = commands.beam;
++        auto* ring  = commands.ring;
++        auto* match = commands.match;
+         ASSERT_NO_THROW(match->execute());
+         const auto first = MatchCmd::findResult("KV_MATCH");
+         ASSERT_TRUE(first.kv);
+@@ -295,12 +322,25 @@ TEST_F(MatchCommandTest, CoastingKvUsesRetainedCofSnapshotAndPublishesOnlyConver
+         EXPECT_DOUBLE_EQ(low, high);
+         // Mutate both the parser lattice and BEAM after COF. The retained prepared
+         // occurrences/species must remain independent, not merely their result matrix.
+-        ring->line()->front().getElement()->getGeometry().setElementLength(.9 * Physics::pi / 3);
++        auto& geometry = ring->line()->front().getElement()->getGeometry();
++        geometry.setElementLength(.9 * geometry.getElementLength());
+         Attributes::setReal(*beam->findAttribute("PC"), .3);
+         ASSERT_NO_THROW(match->execute());
+         const auto second = MatchCmd::findResult("KV_MATCH");
+         EXPECT_EQ(first.transverse.covariance, second.transverse.covariance);
+         EXPECT_EQ(first.kv->matrix, second.kv->matrix);
++    } catch (const OpalException& error) {
++        FAIL() << error.where() << ": " << error.what();
++    }
++}
++
++TEST_F(MatchCommandTest, CoastingKvFailedRerunsInvalidateResults) {
++    try {
++        const NativeKvCommands commands;
++        auto* match = commands.match;
++        auto* cof   = commands.cof;
++        ASSERT_NO_THROW(match->execute());
++        ASSERT_TRUE(MatchCmd::findResult("KV_MATCH").kv);
+         Attributes::setReal(*match->findAttribute("CURRENT"), -1);
+         EXPECT_THROW(match->execute(), OpalException);
+         EXPECT_THROW(MatchCmd::findResult("KV_MATCH"), OpalException);
+@@ -308,6 +348,9 @@ TEST_F(MatchCommandTest, CoastingKvUsesRetainedCofSnapshotAndPublishesOnlyConver
+         Attributes::setReal(*match->findAttribute("MAXIT"), 1);
+         EXPECT_THROW(match->execute(), OpalException);
+         EXPECT_THROW(MatchCmd::findResult("KV_MATCH"), OpalException);
++        // A valid but short search bound fails inside rank-zero tracking, retaining
++        // the error-broadcast/invalidation check without another full orbit solve.
++        Attributes::setReal(*cof->findAttribute("MAXPATH"), .01);
+         EXPECT_THROW(cof->execute(), OpalException);
+         EXPECT_THROW(CofCmd::findOptics("KV_ORBIT"), OpalException);
+         EXPECT_THROW(match->execute(), OpalException);

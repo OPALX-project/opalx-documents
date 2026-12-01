@@ -1,0 +1,5 @@
+Handle empty TPS filter ranges independently of cache state
+
+Validate nonnegative ordered bounds before indexing, intersect the requested band with the stored degree, and return a variable/precision-preserving zero when the intersection is empty. Own intermediate storage while copying. Validate empty Vps inputs and delegate vector truncation to the same projection contract.
+
+Regress cold/warm caches, scalar and retained-variable constants, mixed-degree vectors, finite precision, extreme orders and invalid ranges on one and two ranks.

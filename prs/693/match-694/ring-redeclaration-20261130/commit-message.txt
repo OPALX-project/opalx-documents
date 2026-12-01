@@ -1,0 +1,12 @@
+Allow identical RING redeclarations after COF and MATCH
+
+Compare the outer sequence topology while excluding member tags assigned
+by ring preparation. Equal redeclarations remain compatible with retained
+optics; physical edits and RING-to-LINE changes still reject stale launches.
+
+Exercise same-name replacement through native TRACK setup, nested equal
+rings before/after preparation, quadrupole edits and fresh-result recovery.
+Document the signature policy without changing tolerances or MPI launchers.
+
+Validation: 211/211 CTest targets pass in both Release and Debug/OpenMP,
+including 26 two-rank targets per configuration. Formatting and Doxygen pass.

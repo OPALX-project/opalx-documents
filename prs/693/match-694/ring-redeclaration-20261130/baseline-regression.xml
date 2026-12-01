@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Darwin-clang++"
+	tests="2"
+	failures="2"
+	disabled="0"
+	skipped="0"
+	hostname="MacBook-Pro.local"
+	time="1"
+	timestamp="2026-12-01T08:07:52"
+	>
+	<testcase name="TestMatchCmd" classname="TestMatchCmd" time="0.722833" status="fail">
+		<failure message="Failed"/>
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 12 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 12 tests from MatchCommandTest
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[       OK ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones (0 ms)
+[ RUN      ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults
+[       OK ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults (0 ms)
+[ RUN      ] MatchCommandTest.JsonEscapingAndFiniteNumbers
+[       OK ] MatchCommandTest.JsonEscapingAndFiniteNumbers (0 ms)
+[ RUN      ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile
+[       OK ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile (1 ms)
+[ RUN      ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking
+[       OK ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking (3 ms)
+[ RUN      ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases
+[       OK ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases (70 ms)
+[ RUN      ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs
+[       OK ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs (0 ms)
+[ RUN      ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes
+[       OK ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes (0 ms)
+[ RUN      ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating
+unit_tests/Track/TestMatchCmd.cpp:618: Failure
+Failed
+OpalData::define(): You cannot replace the object "KV_RING".
+
+[  FAILED  ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating (68 ms)
+[ RUN      ] MatchCommandTest.IdenticalNestedRingDeclarationsIgnorePreparationMembership
+unit_tests/Track/TestMatchCmd.cpp:639: Failure
+Expected: snapshot.validateLattice(*repeated-&gt;line()) doesn't throw an exception.
+  Actual: it throws.
+
+unit_tests/Track/TestMatchCmd.cpp:654: Failure
+Expected: snapshot.validateLattice(*unprepared-&gt;line()) doesn't throw an exception.
+  Actual: it throws.
+
+[  FAILED  ] MatchCommandTest.IdenticalNestedRingDeclarationsIgnorePreparationMembership (0 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder
+[       OK ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder (0 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges
+[       OK ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges (0 ms)
+[----------] 12 tests from MatchCommandTest (148 ms total)
+
+[----------] Global test environment tear-down
+[==========] 12 tests from 1 test suite ran. (164 ms total)
+[  PASSED  ] 10 tests.
+[  FAILED  ] 2 tests, listed below:
+[  FAILED  ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating
+[  FAILED  ] MatchCommandTest.IdenticalNestedRingDeclarationsIgnorePreparationMembership
+
+ 2 FAILED TESTS
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdMPI" classname="TestMatchCmdMPI" time="1.1166" status="fail">
+		<failure message="Failed"/>
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 12 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 12 tests from MatchCommandTest
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 12 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 12 tests from MatchCommandTest
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[       OK ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones (0 ms)
+[ RUN      ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults
+[       OK ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones (0 ms)
+[ RUN      ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults
+[       OK ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults (0 ms)
+[ RUN      ] MatchCommandTest.JsonEscapingAndFiniteNumbers
+[       OK ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults (0 ms)
+[ RUN      ] MatchCommandTest.JsonEscapingAndFiniteNumbers
+[       OK ] MatchCommandTest.JsonEscapingAndFiniteNumbers (0 ms)
+[ RUN      ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile
+[       OK ] MatchCommandTest.JsonEscapingAndFiniteNumbers (0 ms)
+[ RUN      ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile
+[       OK ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile (4 ms)
+[ RUN      ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking
+[       OK ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile (4 ms)
+[ RUN      ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking
+[       OK ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking (5 ms)
+[ RUN      ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases
+[       OK ] MatchCommandTest.CofOutputProtectsInputAliasesBeforeTracking (5 ms)
+[ RUN      ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases
+[       OK ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases (69 ms)
+[ RUN      ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs
+[       OK ] MatchCommandTest.MatchOutputProtectsMainAndCompletedCallInputAliases (70 ms)
+[ RUN      ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs
+[       OK ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs (0 ms)
+[ RUN      ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes
+[       OK ] MatchCommandTest.MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs (0 ms)
+[ RUN      ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes
+[       OK ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes (0 ms)
+[ RUN      ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating
+[       OK ] MatchCommandTest.MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes (0 ms)
+[ RUN      ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating
+unit_tests/Track/TestMatchCmd.cpp:618: Failure
+Failed
+OpalData::define(): You cannot replace the object "KV_RING".
+
+unit_tests/Track/TestMatchCmd.cpp:618: Failure
+Failed
+OpalData::define(): You cannot replace the object "KV_RING".
+
+[  FAILED  ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating (68 ms)
+[ RUN      ] MatchCommandTest.IdenticalNestedRingDeclarationsIgnorePreparationMembership
+[  FAILED  ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating (68 ms)
+[ RUN      ] MatchCommandTest.IdenticalNestedRingDeclarationsIgnorePreparationMembership
+unit_tests/Track/TestMatchCmd.cpp:639: Failure
+Expected: snapshot.validateLattice(*repeated-&gt;line()) doesn't throw an exception.
+  Actual: it throws.
+
+unit_tests/Track/TestMatchCmd.cpp:639: Failure
+Expected: snapshot.validateLattice(*repeated-&gt;line()) doesn't throw an exception.
+  Actual: it throws.
+
+unit_tests/Track/TestMatchCmd.cpp:654: Failure
+Expected: snapshot.validateLattice(*unprepared-&gt;line()) doesn't throw an exception.
+  Actual: it throws.
+
+unit_tests/Track/TestMatchCmd.cpp:654: Failure
+Expected: snapshot.validateLattice(*unprepared-&gt;line()) doesn't throw an exception.
+  Actual: it throws.
+
+[  FAILED  ] MatchCommandTest.IdenticalNestedRingDeclarationsIgnorePreparationMembership (0 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder
+[  FAILED  ] MatchCommandTest.IdenticalNestedRingDeclarationsIgnorePreparationMembership (0 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder
+[       OK ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder (0 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges
+[       OK ] MatchCommandTest.LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder (0 ms)
+[ RUN      ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges
+[       OK ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges (0 ms)
+[       OK ] MatchCommandTest.LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges (0 ms)
+[----------] 12 tests from MatchCommandTest (153 ms total)
+
+[----------] Global test environment tear-down
+[==========] 12 tests from 1 test suite ran. (166 ms total)
+[  PASSED  ] 10 tests.
+[----------] 12 tests from MatchCommandTest (153 ms total)
+
+[----------] Global test environment tear-down
+[==========] 12 tests from 1 test suite ran. (167 ms total)
+[  PASSED  ] 10 tests.
+[  FAILED  ] 2 tests, listed below:
+[  FAILED  ] 2 tests, listed below:
+[  FAILED  ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating
+[  FAILED  ] MatchCommandTest.IdenticalNestedRingDeclarationsIgnorePreparationMembership
+
+[  FAILED  ] MatchCommandTest.TrackRejectsSameNameLatticeEditsBeforeAllocating
+[  FAILED  ] MatchCommandTest.IdenticalNestedRingDeclarationsIgnorePreparationMembership
+
+ 2 FAILED TESTS
+ 2 FAILED TESTS
+--------------------------------------------------------------------------
+prterun detected that one or more processes exited with non-zero status,
+thus causing the job to be terminated. The first process to do so was:
+
+   Process name: [prterun-MacBook-Pro-99728@1,1]
+   Exit code:    1
+--------------------------------------------------------------------------
+</system-out>
+	</testcase>
+</testsuite>

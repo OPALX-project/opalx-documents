@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering\small
+\begin{tabular}{rrrr}
+\toprule
+$I$ [A] & Reference $(Q_x,Q_y)$ & OPALX NS=16 & OPALX NS=32 \\
+\midrule
+0 & 0.770107569, 1.689536397 & 0.770107570, 1.689536397 & 0.770107569, 1.689536397 \\
+100 & 0.759057819, 1.685570032 & 0.759057566, 1.685570104 & 0.759057755, 1.685570050 \\
+1000 & 0.663792006, 1.651228326 & 0.663789458, 1.651228992 & 0.663791369, 1.651228493 \\
+5000 & 0.354373027, 1.528060906 & iteration rejected & iteration rejected \\
+10000 & 0.186981016, 1.423307816 & iteration rejected & iteration rejected \\
+\bottomrule
+\end{tabular}
+\caption{DBA coasting-KV particle tunes at prescribed current. The independent
+reference integrates the analytic KV envelope equations. OPALX solves the
+self-consistent covariance using the full ring. One- and two-rank results are
+identical. Integer branches are anchored to the zero-current COF and continued
+through successful current samples. Rejected iterations publish no MATCH result.}
+\label{tab:dba-tunes}
+\end{table}

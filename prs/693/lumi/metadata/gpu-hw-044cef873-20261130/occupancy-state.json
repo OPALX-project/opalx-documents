@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "job": "24158269",
+  "folder": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/emittance-50/outputs/occupancy-24158269",
+  "steps": 128,
+  "command": [
+    "/opt/rocm-6.3.4/bin/rocprofv3",
+    "--kokkos-trace",
+    "--pmc",
+    "OccupancyPercent",
+    "FetchSize",
+    "WriteSize",
+    "--kernel-include-regex",
+    "Enge|ScalingFFAMagnet|ParallelTracker::forEachElementInBunchFrame|transformBunchTo|rotateBunchTo",
+    "--kernel-iteration-range",
+    "5-10",
+    "--output-format",
+    "csv",
+    "--output-directory",
+    "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/emittance-50/outputs/occupancy-24158269/hardware",
+    "--",
+    "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/gpu-hw-044cef873-20261130/bin/opalx",
+    "--info",
+    "1",
+    "--2D5BatchSize",
+    "128",
+    "benchmark.in"
+  ],
+  "exit_code": 0,
+  "workload_s": 18.802393049933016
+}

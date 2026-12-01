@@ -1,0 +1,129 @@
+{
+  "schema": "opalx.closed_orbits",
+  "schema_version": 1,
+  "species": [
+    {
+      "id": "electron",
+      "name": "ELECTRON",
+      "rest_energy_eV": 510998.95000000001,
+      "charge_e": -1
+    }
+  ],
+  "orbits": [
+    {
+      "id": "orbit_beam1",
+      "beam_id": "BEAM1",
+      "cof_id": "ORBIT",
+      "line_id": "LATTICE",
+      "reference": {
+        "species_id": "electron",
+        "kinetic_energy_MeV": 250.00000033826271
+      },
+      "section": {
+        "origin_m": [-0.51794919243112258, 0, 1.433012701892219],
+        "lab_to_section_quaternion_wxyz": [0.96592582628906831, -0, 0.25881904510252079, -0],
+        "coordinate_order": [
+          "x",
+          "px",
+          "y",
+          "py"
+        ],
+        "coordinate_units": [
+          "m",
+          "p/(mc)",
+          "m",
+          "p/(mc)"
+        ]
+      },
+      "solution": {
+        "section_coordinates": [0, 0, 0, 0],
+        "closure_residual": [-6.2749948263297107e-13, 4.2793386334775973e-11, 0, 0],
+        "launch": {
+          "frame": "laboratory",
+          "time_s": 0,
+          "position_m": [-0.51794919243112258, 0, 1.433012701892219],
+          "momentum_mc": [-245.11838831874914, 0, 424.55750243747099]
+        }
+      },
+      "solver": {
+        "status": "converged",
+        "method": "NEWTON",
+        "integrator": "DOP853",
+        "dt_s": 2.5000000000000007e-11,
+        "settings": {
+          "position_tolerance_m": 1e-10,
+          "momentum_tolerance_mc": 1e-10,
+          "max_iterations": 20,
+          "max_steps": 50000,
+          "max_path_m": 35,
+          "initial_coordinates": [0, 0, 0, 0],
+          "finite_difference_steps": [1.5000000000000002e-05, 0.0073535516495624705, 1.5000000000000002e-05, 0.0073535516495624705],
+          "coordinate_scales": [1, 490.23677597553331, 1, 490.23677597553331],
+          "damping": true,
+          "rank_tolerance": 9.9999999999999998e-13,
+          "max_backtracks": 20,
+          "geometry_tolerance_m": 1.0000000000000001e-09,
+          "angle_tolerance_rad": 1e-10
+        },
+        "iterations": 0,
+        "map_evaluations": 10,
+        "diagnostic": "Closed orbit verified by a fresh map evaluation."
+      },
+      "optics": {
+        "one_turn_matrix": [
+          [-1.1370139632091176, -0.0091355047192536697, 0, 0],
+          [282.34202010632237, 1.3890214613969702, 0, 0],
+          [0, 0, 0.44598978924915689, -0.0059103575636150962],
+          [0, 0, 258.81359196485624, -1.1876524621881301]
+        ],
+        "stability": "UNSTABLE",
+        "near_integer": false,
+        "eigenvalues": [
+          {
+            "real": 0.12600374909392636,
+            "imag": 0.99202979568846983
+          },
+          {
+            "real": 0.12600374909392636,
+            "imag": -0.99202979568846983
+          },
+          {
+            "real": -0.37083133646948663,
+            "imag": 0.92870023119174872
+          },
+          {
+            "real": -0.37083133646948663,
+            "imag": -0.92870023119174872
+          }
+        ],
+        "maximum_relative_eigenpair_residual": 4.7674174807151458e-17,
+        "basis_reciprocal_condition": 0.20447278128269158,
+        "fractional_modes": [
+          {
+            "tune": null,
+            "complement": null
+          },
+          {
+            "tune": 0.3104636030407894,
+            "complement": 0.68953639695921054
+          }
+        ],
+        "full_tunes": {
+          "status": "unavailable",
+          "method": "uncoupled_planar_phase_winding",
+          "horizontal_radial": null,
+          "vertical": null,
+          "phase_samples": null,
+          "maximum_phase_step_rad": null,
+          "diagnostic": "One-turn eigenanalysis is not numerically stable."
+        }
+      },
+      "diagnostics": {
+        "relative_energy_drift": 5.8093854625962252e-16,
+        "return_duration_s": 8.5947539814578369e-08,
+        "path_length_m": 25.766370614358632,
+        "section_residual_m": 3.643437230238051e-15
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "git_head": "899ee1893f7ac387f01521e87c58e91342194002",
+  "binary_sha256": "8e40bf562eb0533e8cfd40a6d01faafbfe4bb8900ff22e46fcf90bd7ee1ee1f5",
+  "threads_per_rank": 1,
+  "ranks": [
+    1,
+    2
+  ],
+  "case_timeout_s": 900,
+  "fixed_step_policy": "checkpoint-compatible path, CHECKPOINTFREQ=1000000000; no checkpoint due",
+  "fieldmaps": {
+    "injector2-ZYKL9Z.NAR": "b57d553a528b24b2584944a9003ca5a8c5d946b56b11171aad24791d9dba19f7",
+    "psi-ring.dat": "0bd65560cfe7c92df55e64a17058d6d856cc3b75d4737a2a100bcbbe97b0d305"
+  },
+  "final_tracking_policy": {
+    "dba": "N=256, CHECKPOINTFREQ=0, default all-particle boundary refinement",
+    "other_cases": "N=4096, CHECKPOINTFREQ=1000000000, checkpoint-compatible fixed-step path; no checkpoint due"
+  },
+  "final_verification": "verification.json",
+  "supplemental_diagnostics": [
+    "complete first-return cohorts collected with TURNS=2, using only first return",
+    "same-population DBA fixed-step accuracy control",
+    "finite-current MATCH FD/2, NS*2 and COF_DT/2 checks",
+    "Injector 2 TRACK_DT/2 checks, one rank, all four accepted current/energy combinations"
+  ],
+  "tune_verification": "tune-validation/summary.json"
+}

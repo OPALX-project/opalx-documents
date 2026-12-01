@@ -1,0 +1,32 @@
+[
+  {
+    "parent": 4705493328,
+    "id": 4714019000,
+    "url": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4714019000",
+    "body": "Fixed and pushed in [730171f9155f](https://github.com/OPALX-project/OPALX/commit/730171f9155f96d9b5942d9a535328c03653ae66). The reader now retains the declared degree together with its matching coefficient allocation, and the metadata-only degree setter is removed. Regressions cover sparse linear, constant-only and zero degree-3 series with 1, 2 and 6 variables, followed by negation, addition and repeated serialization.\n\nThe full committed suite passed: **173/173 CTest entries**, including **nine two-rank MPI entries**, on macOS with Clang 21.1.8/OpenMP. The final local run also passed **174/174** entries, including a separately added comprehensive TPS test that remains uncommitted and was deliberately excluded from this push. The full build, formatting/diff checks and TPS Doxygen generation passed; Doxygen reported zero warnings.\n\nASan remains deferred and was not run for these changes. No CUDA/HIP hardware validation was performed locally; the Enge regression explicitly exercises its cached host-mirror path on CPU.\n"
+  },
+  {
+    "parent": 4705540403,
+    "id": 4714019191,
+    "url": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4714019191",
+    "body": "Fixed in [890654224f43](https://github.com/OPALX-project/OPALX/commit/890654224f434bd276f20b8fc76b1b3a364a2be9), with the general interval handling completed separately in [0e366e7a201f](https://github.com/OPALX-project/OPALX/commit/0e366e7a201f44019cb26e2938aac9f50d15cbd6). Filters including order zero retain scalar coefficients; composing quadratic and linear components with 0, 2 and -3 now returns the expected constants.\n\nThe follow-up also intersects the requested range with the stored degree, returns a variable/precision-preserving zero for an empty intersection, and validates negative/reversed bounds before indexing. Regressions exercise cold/warm caches, mixed-degree vectors, finite precision and extreme bounds.\n\nThe full committed suite passed: **173/173 CTest entries**, including **nine two-rank MPI entries**, on macOS with Clang 21.1.8/OpenMP.\n"
+  },
+  {
+    "parent": 4705548297,
+    "id": 4714019331,
+    "url": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4714019331",
+    "body": "Fixed in [d695770bb96a](https://github.com/OPALX-project/OPALX/commit/d695770bb96a58913c11ae00dcdb25df723fbd47). `Vps::truncate` returns the computed projection and leaves the input unchanged. The separate interval-contract fix [0e366e7a201f](https://github.com/OPALX-project/OPALX/commit/0e366e7a201f44019cb26e2938aac9f50d15cbd6) now delegates truncation to the same validated filter path, including for empty vectors.\n\nRegressions cover orders 0 through 3 with mixed quadratic, linear and scalar components, checking exact evaluations, dimensions, precision metadata and nonmutation.\n\nThe full committed suite passed: **173/173 CTest entries**, including **nine two-rank MPI entries**, on macOS with Clang 21.1.8/OpenMP.\n"
+  },
+  {
+    "parent": 4705567323,
+    "id": 4714019505,
+    "url": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4714019505",
+    "body": "Fixed in [afeec825e530](https://github.com/OPALX-project/OPALX/commit/afeec825e5301629f373e7fe0a9432a20deb46fb). `setConfig()` invalidates the cached host coefficients and all derivative index views, matching the other owned configuration setters. The existing serialized-update contract and production dispatch are retained.\n\nThe regression warms the order-12 cache, replaces it with an independently allocated configuration, and compares scalar, explicitly forced host-mirror and batched evaluation at orders 0, 3, 6 and 12. Forcing the mirror path makes the regression meaningful on host-accessible CPU backends as well.\n\nThe full committed suite passed: **173/173 CTest entries**, including **nine two-rank MPI entries**, on macOS with Clang 21.1.8/OpenMP.\n"
+  },
+  {
+    "parent": 4705581246,
+    "id": 4714019672,
+    "url": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4714019672",
+    "body": "Fixed in [254c13d87e8b](https://github.com/OPALX-project/OPALX/commit/254c13d87e8b44a2bb44891b6859691a3005028d), with alias-safe invalidation completed separately in [aa3313f99f27](https://github.com/OPALX-project/OPALX/commit/aa3313f99f27fe0207513798add007516fb61ae8). Fresh unmapped lattices skip the all-element invalidation scan. Potentially shared element lists are handled conservatively: a different lattice can publish attachments onto shared owners without setting the local pass pointer.\n\nCopy construction, assignment, merge and swap now carry the alias state; clearing maps retains it so later publication cannot bypass invalidation. Regressions cover seven sharing routes in both publication directions, clear/republish/repeated append, ownerless passes and ordinary unmapped construction. The retained immutable pass snapshots remain readable. There are no timing-threshold assertions.\n\nThe full committed suite passed: **173/173 CTest entries**, including **nine two-rank MPI entries**, on macOS with Clang 21.1.8/OpenMP.\n"
+  }
+]

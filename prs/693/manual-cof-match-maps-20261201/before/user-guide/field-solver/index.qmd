@@ -1,0 +1,783 @@
+---
+title: "Field Solvers"
+description: "Configure OPALX particle-in-cell space charge, boundary conditions, binning, and cathode-plane corrections."
+audience: user
+status: current
+last-reviewed: "2026-10-30"
+body-classes: "opalx-sidebar-page-toc"
+aliases:
+  - ../structures/index.html
+---
+
+{{< include ../../includes/user-guide-audit.qmd >}}
+
+{{< include ../../includes/feature-example-wrapping.qmd >}}
+
+
+
+## Shared particle-mesh model {.unnumbered .unlisted}
+
+Both manuals use `FIELDSOLVER` to connect a particle-mesh space-charge model
+to tracking. Charge is deposited on a mesh, Poisson's equation
+
+$$
+\nabla^2\phi=-\frac{\rho}{\epsilon_0},
+\qquad \mathbf E=-\nabla\phi,
+$$
+
+is solved with the selected boundary model, and the field is interpolated back
+to the particles. The version-specific sections below describe the available
+backends, parameters, and compatibility restrictions.
+
+::: {.feature-opalx}
+`FIELDSOLVER` selects the mesh Poisson backend and the space-charge mode used
+by a tracking run. Define the object before `TRACK`, then attach it by name on
+`RUN`:
+
+```opal
+FS1: FIELDSOLVER, TYPE=OPEN,
+    NX=64, NY=64, NZ=128,
+    PARFFTX=TRUE, PARFFTY=TRUE, PARFFTZ=TRUE,
+    BCFFTX=OPEN, BCFFTY=OPEN, BCFFTZ=OPEN,
+    GREENSF=INTEGRATED, BBOXINCR=2.0;
+
+TRACK, LINE=Line1, BEAM=Beam1,
+       DT={1e-11}, MAXSTEPS={1000}, ZSTOP={2.0};
+  RUN, METHOD=PARALLEL, FIELDSOLVER=FS1;
+ENDTRACK;
+```
+
+For an active solver, `BEAM.BCHARGE` must be nonzero once more than one
+macroparticle is present. Use `TYPE=NONE` when self-fields should be disabled.
+
+## Solver types {#solver-backends}
+
+OPALX deposits particle charge on one distributed mesh, solves Poisson's
+equation, and interpolates the resulting field back to the particles:
+
+$$
+\nabla^2\phi=-\frac{\rho}{\epsilon_0},
+\qquad \mathbf E=-\nabla\phi.
+$$
+
+The configured backend controls how the mesh boundary is interpreted. Binning
+and cathode-plane corrections are additional modes described below.
+
+| `TYPE` | Boundary model | Current status | Typical use |
+|---|---|---|---|
+| `NONE` | No solve | Available no-op | External fields only |
+| `FFT` | Periodic in all three axes | Available | A periodically repeated charge distribution |
+| `OPEN` | Isolated free space | Available | Finite bunches; recommended default |
+| `P3M` | Open or periodic in all three axes | Available | Open or periodic P3M calculations |
+| `FFT2D5` | Open in transverse, open or periodic longitudinally | Available; tracking validation pending | Long finite bunches in rings |
+
+: {tbl-colwidths="[12, 24, 22, 42]"}
+
+[The retained OPAL `SAAMG` and adaptive-mesh-refinement (`AMR`) solvers are
+unavailable in OPALX. Their legacy attributes, including `FSTYPE`, `MX`,
+`MY`, `MT`, and `AMR_*`, are not accepted by the current `FIELDSOLVER`
+command.]{#ug-18-02}
+
+### `NONE` {#solver-none}
+
+`NONE` skips binning, charge deposition, the field solve, and field gathering.
+Particle self-fields remain zero. A syntactically complete `FIELDSOLVER`
+definition is still required by the current construction path, including
+positive mesh sizes.
+
+### `FFT` {#solver-fft}
+
+`FFT` uses IPPL's periodic FFT Poisson solver and returns the electric-field
+gradient directly. Set all three `BCFFT*` values to `PERIODIC`. Before the
+solve, OPALX subtracts the mean charge density so the periodic domain has zero
+net charge.
+
+```opal
+FSPeriodic: FIELDSOLVER, TYPE=FFT,
+    NX=64, NY=64, NZ=64,
+    PARFFTX=TRUE, PARFFTY=TRUE, PARFFTZ=TRUE,
+    BCFFTX=PERIODIC, BCFFTY=PERIODIC, BCFFTZ=PERIODIC;
+```
+
+This solver represents an infinite periodic repetition of the simulation box;
+it is not an approximation to an isolated bunch. Set
+[`PERIODICBOX`](#periodic-box) to keep the box size constant during tracking.
+
+### `OPEN` {#solver-open}
+
+`OPEN` uses IPPL's Hockney free-space FFT solver. The doubled-grid convolution
+removes the periodic wraparound of an ordinary FFT solve. Set all three
+`BCFFT*` values to `OPEN`.
+
+In historical OPAL input, the corresponding isolated solver is written as
+`FSTYPE=FFT` together with open boundaries. Do not translate that name
+literally to OPALX `TYPE=FFT`: OPALX uses `TYPE=FFT` for a periodic solver and
+`TYPE=OPEN` for the isolated Hockney solve.
+
+`GREENSF` selects the free-space kernel:
+
+- `INTEGRATED` is the default integrated-cell Green function.
+- `STANDARD` uses the point-sampled Green function.
+
+Both choices are forwarded only to the `OPEN` backend. Establish mesh
+convergence for the selected kernel rather than assuming identical finite-grid
+results.
+
+Set [`REPEATS`](#bunch-trains) to add the field of identical neighbouring
+bunches in a bunch train. It also works with `TYPE=P3M` and open boundaries.
+
+### `P3M` {#solver-p3m}
+
+`P3M` splits the Coulomb interaction at a cutoff radius $r_c$, with
+$\alpha=2/r_c$: a smooth long-range part is solved on the mesh, and a
+short-range particle-particle correction is added for pairs closer than $r_c$.
+It supports open and periodically repeated domains. Select one uniform
+boundary configuration:
+
+| Domain | Boundary settings |
+|---|---|
+| Open | `BCFFTX=OPEN`, `BCFFTY=OPEN`, `BCFFTZ=OPEN` |
+| Periodic | `BCFFTX=PERIODIC`, `BCFFTY=PERIODIC`, `BCFFTZ=PERIODIC` |
+
+By default the cutoff follows the mesh: $r_c$ is `RCUT_CELLS` (default `2`)
+times the largest mesh spacing and is updated with the moving mesh. Set `RCUT`
+instead for a fixed cutoff in metres; setting both is an error.
+
+```opal
+FSP3M: FIELDSOLVER, TYPE=P3M,
+    NX=64, NY=64, NZ=64,
+    PARFFTX=TRUE, PARFFTY=TRUE, PARFFTZ=TRUE,
+    BCFFTX=OPEN, BCFFTY=OPEN, BCFFTZ=OPEN,
+    RCUT=2.5e-4, BBOXINCR=2.0;
+```
+
+`P3M` can use the [binned rest-frame mode](#binned-mode) with any `MAXBINS`.
+The mesh part is then solved for each bin in the rest frame of that bin, on the
+longitudinally stretched mesh. The particle part uses the velocity of each
+source particle instead: its pair field is the short-range part of the field
+of a charge moving with its own momentum, with laboratory $\mathbf E$ and
+$\mathbf B$. The pair sum runs once per step for all bins. The cutoff keeps its
+value in metres and acts as the rest-frame cutoff of both parts.
+
+The rest-frame mesh spacing along $z$ is $\gamma h_z$, so a mesh that resolves
+the split in the laboratory can be too coarse in the rest frame. OPALX warns
+once when $\gamma h_z$ is at least twice the largest laboratory spacing and
+$\alpha h$ exceeds $1$. Increase `NZ` by about the reported ratio, at most
+$\gamma$, for a near-isotropic rest-frame mesh.
+
+
+
+The force split, its error parameters, and the neighbour search are described
+in the [physics manual](../../physics/field-solver/index.qmd#physics-p3m).
+
+
+
+### `FFT2D5` {#solver-2d5}
+
+[The current `FFT2D5MODEL=ORIGINAL` uses independent open transverse Poisson
+slices on a doubled mesh with a cell-integrated logarithmic Green function.
+IPPL/heFFTe supplies the FFT infrastructure. Its longitudinal field is
+calculated from the local line-density derivative:]{#ug-18-05}
+
+
+$$
+E_s(s)=-\frac{g}{4\pi\varepsilon_0\gamma^2}\frac{d\lambda}{ds}(s).
+$$
+
+
+[`PIPEMODE` selects `OPEN`, `CIRCULAR`, `PLATES` or `NONE`; `NONE` disables
+this longitudinal field. Transverse slices remain open. `FFT2D5MODEL=ORIGINAL`
+is the default and only current model.]{#ug-18-06}
+
+::: {#d2d5-01}
+Particles are projected onto the reference path and their fields are expressed
+in its local coordinates. The current solver supports the planar curved
+reference paths used for bends and rings. This coordinate transformation does
+not add a three-dimensional curvature-correction operator.
+:::
+
+
+#### Distributed FFT2D5 {#fft2d5-mpi}
+
+Parallel decomposition is along the reference-path coordinate only. Set
+`PARFFTX=FALSE`, `PARFFTY=FALSE`, `PARFFTZ=TRUE`. Every rank owns complete
+transverse planes. `NZ` must be at least the rank count; avoid one-plane local
+slabs and choose multiple slices per rank for the current halo exchange and
+numerical resolution. The example below has ample slices for two ranks.
+
+```opal
+FS2D5: FIELDSOLVER, TYPE=FFT2D5, FFT2D5MODEL=ORIGINAL,
+    NX=64, NY=64, NZ=128, BINS=NONE,
+    PARFFTX=FALSE, PARFFTY=FALSE, PARFFTZ=TRUE,
+    BCFFTX=OPEN, BCFFTY=OPEN, BCFFTZ=OPEN,
+    PIPEMODE=NONE, BEAMR=0.005,
+    PIPESIZEX=0.04, PIPESIZEY=0.04,
+    CLOSEDRING=FALSE, REFPATHFNAME="reference.dat";
+```
+
+Attach `FS2D5` to the existing beam/tracking setup using `RUN,FIELDSOLVER=FS2D5`.
+The reference file must cover the full bunch throughout tracking as described
+below. For an input named `case.in`:
+
+```bash
+mpiexec -n 2 opalx case.in
+```
+
+
+
+#### Batched transverse solves {#fft2d5-batching}
+
+`--2D5BatchSize n` groups up to `n` occupied local slices per batch on CPUs
+and GPUs; capacity is capped by the local slab size. Supply a positive integer; explicit zero is invalid.
+With one rank, omitting the option retains serial slice solves. With multiple
+ranks, the default local batch size is one.
+
+```bash
+mpiexec -n 2 opalx case.in --2D5BatchSize 8
+```
+
+A final partial batch is handled automatically. Batching retains the slice
+model and transforms transverse coordinates only. Workspace memory grows with
+batch size and transverse mesh area; compare runtime and memory use for the
+intended mesh and machine. A larger batch does not guarantee a faster run.
+
+
+::: {.callout-warning title="Validation status"}
+FFT2D5 passes the current unit tests, which check solver operation and individual
+numerical stages. Its accuracy in end-to-end particle tracking has not yet been
+validated against independent physics benchmarks. Treat tracking results as
+provisional until this validation is complete.
+:::
+
+[Keep `BINS=NONE` and all three `BCFFT*` values `OPEN`. `CLOSEDRING=TRUE`
+selects longitudinal periodicity. Cathode-plane corrections and fixed Cartesian
+domains are unavailable; transverse decomposition is rejected.]{#ug-18-07}
+
+<details id="fft2d5-development-input">
+<summary>Development model notes — unavailable in the current version</summary>
+
+
+The retained notes below describe separate development models. Their
+`CIRCULAR_UNIFORM`, `PIPERADIUS` and finite-source `OPEN` settings are unavailable
+in the current `ORIGINAL` model and are not current input syntax.
+
+
+[`FFT2D5` uses a mesh along its reference path. `PIPEMODE="OPEN"`
+calculates the finite-source free-space potential and all three electric-field
+components with a nonlocal convolution on that thin mesh. It includes the
+finite bunch ends and the leading transverse curvature terms; it has no
+fitted geometry factor.]{#ug-18-05-development}
+
+`OPEN` accepts a straight path or a horizontal circular arc shorter than one
+turn. The path is fitted exactly and used consistently for deposition and
+field gathering; unsupported paths cause an error. It requires
+`CLOSEDRING=FALSE`, a half-cell deposition margin around every particle, and
+$|u/R|\le0.01$ across the numerical mesh and its field halo. Increase the
+transverse widths or extend the path when a particle leaves that margin.
+`BEAMR` does not prescribe the free-space source profile.
+
+For a curved path the calculation is instantaneous electrostatics. The current
+implementation rejects particles with $\beta>0.1$; this cutoff does not
+certify a tracking accuracy. The frozen-field benchmark uses $\beta=0.001$.
+A straight path uses the usual common-velocity rest-frame scaling; all active
+containers must have the same mean Lorentz factor.
+
+The nonlocal operator uses three-dimensional FFTs on the thin reference-path
+mesh, rather than a Cartesian mesh covering the whole orbit. Its workspace is
+larger than that of the slice models. Converge `NZ` near sharp bunch ends as
+well as the transverse mesh sizes.
+
+[The other `PIPEMODE` values retain separate open transverse Poisson slices.
+`NONE` disables their longitudinal field. `CIRCULAR`, `CIRCULAR_UNIFORM` and
+`PLATES` use the local model]{#ug-18-06-development}
+
+$$
+E_s(r,s)=-\frac{g(r)}{4\pi\varepsilon_0 \gamma^2}\frac{d\lambda}{ds}(s).
+$$
+
+Here $s$ is distance along the reference path, $r$ is transverse distance from
+it, and $\lambda$ is the laboratory line charge. The slice-centred density
+derivative uses the same longitudinal interpolation as deposition. These
+local modes can wrap their interpolation with `CLOSEDRING=TRUE`.
+
+`PIPEMODE="CIRCULAR_UNIFORM"` selects a pointwise field for a uniform circular
+beam of fixed radius `BEAMR`, centred on the reference path, in a coaxial
+grounded circular pipe. Set the physical pipe radius with `PIPERADIUS` in
+metres; it is required and must be at least `BEAMR`. The model includes the
+radial dependence of the longitudinal field and its vacuum annulus, and rejects
+particles beyond the physical pipe radius. It does not impose a transverse
+conducting boundary. The formula and limits are given in the
+[physics chapter](../../physics/field-solver/index.qmd#physics-fft2d5-development).
+
+`PIPESIZEX` and `PIPESIZEY` are full numerical transverse widths, independent
+of `PIPERADIUS`. Keep the physical radius fixed when changing these widths
+for a numerical-domain check. For example:
+
+```opal
+FS2D5: FIELDSOLVER, TYPE="FFT2D5",
+    NX=128, NY=128, NZ=128,
+    PARFFTX=FALSE, PARFFTY=FALSE, PARFFTZ=FALSE,
+    PIPEMODE="CIRCULAR_UNIFORM", BEAMR=0.005, PIPERADIUS=0.020,
+    PIPESIZEX=0.040, PIPESIZEY=0.040,
+    REFPATHFNAME="straight-reference.dat";
+```
+
+The retained `CIRCULAR` mode uses a scalar equivalent-moment model rather than
+the pointwise uniform-round-beam field. It accepts `PIPERADIUS`; when that
+attribute is absent, it retains the historical use of
+`min(PIPESIZEX,PIPESIZEY)` in its geometry factor. `PLATES` retains its scalar
+model. `PIPERADIUS` is rejected for `OPEN`, `PLATES`, `NONE`, and
+solver types other than `FFT2D5`.
+
+
+| Development parameter | Default | Values / unit | Development meaning |
+|---|---:|---|---|
+| `PIPEMODE` | `OPEN` | `OPEN`, `CIRCULAR`, `CIRCULAR_UNIFORM`, `PLATES`, `NONE` | `OPEN`: nonlocal finite-source fields. Other values: open transverse slices and selected local longitudinal model. `TYPE=FFT2D5` only. |
+| `BEAMR` | `1.0` | positive length | Beam radius in metres; fixed uniform-round radius for `CIRCULAR_UNIFORM`. `TYPE=FFT2D5` only. |
+| `PIPERADIUS` | unset | positive length, at least `BEAMR` | Physical circular-pipe radius in metres. Required for `CIRCULAR_UNIFORM`, optional for `CIRCULAR`, rejected otherwise. Independent of the numerical mesh widths. |
+| `CLOSEDRING` | `FALSE` | Boolean | Longitudinal periodicity for local slice modes. Must be `FALSE` for `PIPEMODE=OPEN`.|
+| `PIPESIZEX` | `1.0` | positive length | Full horizontal numerical mesh width in metres. Legacy scalar geometry factors also use these widths unless `CIRCULAR` has an explicit `PIPERADIUS`. `TYPE=FFT2D5` only. |
+| `PIPESIZEY` | `1.0` | [positive length]{#ug-18-11-development} | Full vertical numerical mesh width in metres, with the same legacy geometry-factor convention as `PIPESIZEX`. `TYPE=FFT2D5` only. |
+
+</details>
+
+## `FIELDSOLVER` parameters {#fieldsolver-parameters}
+
+| Parameter | Default | Accepted values / unit | Current effect |
+|---|---:|---|---|
+| `TYPE` | required | [`NONE`, `FFT`, `P3M`, `OPEN`, `FFT2D5`]{#ug-18-08} | Selects the backend described above. |
+| `FFT2D5MODEL` | `ORIGINAL` | `ORIGINAL` | Current 2.5D slice model; an explicit setting requires `TYPE=FFT2D5`. |
+| `BINS` | `NONE` | `NONE` or a `BINNING` name | Selects monolithic or per-bin rest-frame space charge. |
+| `NX`, `NY`, `NZ` | none | positive integer cell counts | [Number of mesh cells in $x$, $y$, and $z$. Each value must be a finite positive integer that fits a 32-bit signed integer.]{#ug-18-09} |
+| `PARFFTX` | `FALSE` | Boolean | Split the $x$ mesh axis over MPI ranks. |
+| `PARFFTY` | `FALSE` | Boolean | Split the $y$ mesh axis over MPI ranks. |
+| `PARFFTZ` | `TRUE` | Boolean | Split the $z$ mesh axis over MPI ranks. |
+| `BCFFTX`, `BCFFTY`, `BCFFTZ` | `OPEN` | `OPEN`, `PERIODIC`, `DIRICHLET` | Mesh boundary selection. All three values must match. See [Boundary conditions](#boundary-conditions). |
+| `GREENSF` | `INTEGRATED` | `INTEGRATED`, `STANDARD` | [Green-function discretization for `TYPE=OPEN`; otherwise ineffective.]{#ug-18-10} |
+| `RCUT` | unset | positive length | Fixed `P3M` cutoff in metres; excludes `RCUT_CELLS`. Leave unset for every other type. |
+| `RCUT_CELLS` | `2` | positive number | `P3M` cutoff in units of the largest mesh spacing, used unless `RCUT` is set. Leave unset for every other type. |
+| `REPEATS` | `0` | non-negative integer | Number of identical [neighbouring bunches](#bunch-trains) on each side of the tracked bunch. `0` disables them. Needs `TYPE=OPEN` or `TYPE=P3M` with all `BCFFT*=OPEN`. |
+| `REPEAT_SPACING` | `0` | positive length | Laboratory-frame distance in metres between neighbouring bunches. Required when `REPEATS` is positive; ignored otherwise. |
+| `PERIODICBOX` | `0` | non-negative length | Edge length in metres of a [fixed periodic cube](#periodic-box). `0` lets the periodic domain follow the particles. Needs all `BCFFT*=PERIODIC` and `BINS=NONE`. |
+| `BBOXINCR` | `2.0` | percent | Adds this fraction of the particle span to each side of the moving mesh. |
+| `PIPEMODE` | `OPEN` | `OPEN`, `CIRCULAR`, `PLATES`, `NONE` | Local longitudinal-field model for `TYPE=FFT2D5`; transverse slices remain open. |
+| `BEAMR` | `1.0` | positive length | Beam radius in metres used by the current longitudinal closure; `TYPE=FFT2D5` only. |
+| `CLOSEDRING` | `FALSE` | Boolean | Wrap longitudinal interpolation around the reference path for `TYPE=FFT2D5`. |
+| `SCATTERLONGITUDINALLY` | `TRUE` | Boolean | [`TRUE` uses linear cloud-in-cell deposition across adjacent longitudinal slices; `FALSE` deposits into one longitudinal slice. Field gathering uses the matching longitudinal shape. `TYPE=FFT2D5` only.]{#d2d5-02} |
+| `PIPESIZEX` | `1.0` | positive length | Full horizontal numerical mesh width in metres for `FFT2D5`. |
+| `PIPESIZEY` | `1.0` | [positive length]{#ug-18-11} | Full vertical numerical mesh width in metres for `FFT2D5`. |
+| [`REFPATHFNAME`]{#ug-18-12} | `""` | string | [Reference-path filename for `TYPE=FFT2D5`. If empty, uses `<input-basename>_DesignPath.dat` in the auxiliary output directory.]{#ug-18-13} |
+
+: {tbl-colwidths="[16, 15, 24, 45]"}
+
+[`REFPATHFNAME` must name a readable design-path file. The reader skips one
+header line and then expects numeric columns
+`s rx ry rz px py pz ex ey ez bx by bz ke time`. At least two distinct
+position samples are required. The transverse mesh spans `PIPESIZEX` and
+`PIPESIZEY`; the longitudinal mesh spans the length of this reference path.]{#ug-18-14}
+
+For an open reference path, its endpoints must cover the full bunch throughout
+tracking, including particles behind the initial reference-particle position.
+Particles beyond either endpoint cause an error before charge deposition.
+Provide an extended `REFPATHFNAME` if the generated design path does not cover
+the bunch; endpoint clamping would otherwise concentrate charge artificially.
+
+The transverse slice source uses laboratory positions and line charge. Its
+Poisson electric field is already the laboratory transverse field; the magnetic
+self-field is $\mathbf B_\perp=\beta\,\hat{\mathbf t}\times\mathbf E_\perp/c$.
+For comoving paraxial particles, the resulting transverse Lorentz force is
+$\mathbf F_\perp=q\mathbf E_\perp/\gamma^2$.
+
+
+For the three-dimensional backends, `PARFFTX`, `PARFFTY`, and `PARFFTZ` select
+the mesh axes split over ranks; the defaults split only $z$. With more than one rank, at least one
+flag must be `TRUE`, and the product of the split mesh sizes must be at least
+the number of ranks. ORB load balancing (`OPTION, REPARTFREQ`) moves rank
+boundaries only along the split axes. It needs a power-of-two rank count and
+keeps the current decomposition when a region has fewer than four mesh points
+along the axis it would cut. [Mixed boundary conditions, such as periodic $x,y$
+with open $z$, are rejected.]{#ug-18-15}
+
+FFT2D5 owns fixed reference-path slabs and its particle migration; the
+Cartesian ORB settings above do not repartition those slabs.
+
+## Mesh and particle-in-cell cycle {#mesh-pic-cycle}
+
+[The three-dimensional backends share one distributed field layout containing
+charge density, electric field, potential, and scratch fields. Each active
+three-dimensional space-charge evaluation performs the following cycle.
+`FFT2D5` instead uses a thin mesh along its reference path.]{#ug-18-16}
+
+```{mermaid}
+flowchart LR
+    RUN[RUN.FIELDSOLVER] --> PB[Particle bunch]
+    PB --> FC[One moving field layout]
+    PB --> BFS[Self-field controller]
+    TYPE[FIELDSOLVER.TYPE] --> BACKEND[NONE / FFT / P3M / OPEN]
+    BINS[FIELDSOLVER.BINS] --> PATH[Monolithic / binned]
+    SOURCE[EMISSIONSOURCE] --> CORR[No correction / image / shifted Green]
+    BFS --> BACKEND
+    BFS --> PATH
+    BFS --> CORR
+    FC --> PIC[Scatter - solve - transform - gather]
+    BACKEND --> PIC
+    PATH --> PIC
+    CORR --> PIC
+```
+
+The mesh follows the particle bounds unless [`PERIODICBOX`](#periodic-box)
+fixes it. `BBOXINCR=p` expands both the lower and
+upper bound by $p$ percent of the unpadded span, so the total width grows by
+$2p$ percent. A degenerate span is clamped to $1\,\mu\mathrm m$. If load
+balancing repartitions the field layout, OPALX updates fields and particles
+before refreshing backend-owned FFT state.
+
+Zero or one global particle produces zero self-field without a solve. For two
+or more particles, an active backend rejects zero per-particle charge; this
+usually means `BCHARGE` is missing from `BEAM`.
+
+## Boundary conditions {#boundary-conditions}
+
+### Open and periodic boundaries {#open-periodic-boundaries}
+
+Use matching solver and boundary settings:
+
+| Physical model | Configuration |
+|---|---|
+| Isolated finite bunch | `TYPE=OPEN`; all `BCFFT*=OPEN` |
+| Periodically repeated box | `TYPE=FFT`; all `BCFFT*=PERIODIC` |
+| Open P3M domain | `TYPE=P3M`; all `BCFFT*=OPEN` |
+| Periodic P3M domain | `TYPE=P3M`; all `BCFFT*=PERIODIC` |
+| No self-field | `TYPE=NONE`; all `BCFFT*=OPEN` is conventional |
+
+The three axes must use the same boundary value. The boundary attributes set
+mesh periodicity, but they do not change `FFT` into an open solver or `OPEN`
+into a periodic solver. `P3M` explicitly supports either uniformly open or
+uniformly periodic boundaries.
+
+### Generic all-face Dirichlet boundaries {#generic-dirichlet-boundaries}
+
+Generic all-face `DIRICHLET` boundaries are not a supported tracking mode.
+Use the open or periodic boundary combinations above.
+
+Cathode-plane Dirichlet corrections are different: keep `TYPE=OPEN`, or
+`TYPE=P3M` for the shifted-Green correction, and all three `BCFFT*` values
+`OPEN`, then select one correction on
+[`EMISSIONSOURCE`](../beam-distributions.qmd#emissionsource).
+
+### Fixed periodic box {#periodic-box}
+
+With all three `BCFFT*` values `PERIODIC`, the period is the extent of the
+mesh. By default that extent is recomputed from the particle bounds at every
+solve, so the period changes with the particle distribution, and a homogeneous
+plasma cannot keep its density. `PERIODICBOX=L` fixes the period to a cube of
+edge length $L$ in metres:
+
+```opal
+FSBox: FIELDSOLVER, TYPE=P3M,
+    NX=32, NY=32, NZ=32,
+    PARFFTX=TRUE, PARFFTY=TRUE, PARFFTZ=TRUE,
+    BCFFTX=PERIODIC, BCFFTY=PERIODIC, BCFFTZ=PERIODIC,
+    PERIODICBOX=4.0e-7, RCUT=1.6e-7;
+```
+
+- The cube spans $-L/2\le x,y,z\le L/2$ in the
+  [space-charge solve frame](../../physics/overview/index.qmd#sec.opalt.space-charge-coordinate-system).
+  Each axis has $N_i$ cells of width $L/N_i$, so the period is exactly $L$
+  along all three axes. `BBOXINCR` has no effect.
+- Particles that leave the cube re-enter through the opposite face, and only
+  positions modulo $L$ enter the self-field. Place the initial particles
+  inside the cube.
+- Use it with `TYPE=FFT` or `TYPE=P3M`. OPALX rejects a negative value, any
+  `BCFFT*` value other than `PERIODIC`, and a named `BINS`.
+- ORB load balancing (`OPTION, REPARTFREQ`) remains available.
+
+### Bunch trains {#bunch-trains}
+
+In a linac every RF bucket can hold a bunch, and the neighbouring bunches add
+to the space-charge field of the tracked one. `REPEATS=K` adds the field of
+$K$ identical bunches on each side of the tracked bunch. `REPEAT_SPACING=a` is
+their distance in metres along the $z$ axis of the
+[space-charge solve frame](../../physics/overview/index.qmd#sec.opalt.space-charge-coordinate-system);
+for bunches in adjacent RF buckets, $a=\beta c/f_\mathrm{RF}$.
+
+```opal
+FSTrain: FIELDSOLVER, TYPE=OPEN,
+    NX=32, NY=32, NZ=64,
+    PARFFTX=TRUE, PARFFTY=TRUE, PARFFTZ=TRUE,
+    BCFFTX=OPEN, BCFFTY=OPEN, BCFFTZ=OPEN,
+    REPEATS=8, REPEAT_SPACING=0.0542;
+```
+
+- The neighbouring bunches are shifted copies in the Green function,
+  $G_K(\mathbf r)=\sum_{|k|\le K}G(\mathbf r-ka\,\hat{\mathbf z})$, so one
+  solve gives the field of all $2K+1$ bunches on the mesh of the tracked one.
+  The [physics manual](../../physics/field-solver/index.qmd#physics-bunch-trains)
+  gives the derivation.
+- Every copy has the same charge distribution and velocity as the tracked
+  bunch and moves with it. The copies are not tracked, and their field is
+  evaluated only at the tracked particles.
+- In the [binned rest-frame mode](#binned-mode), the spacing is stretched with
+  the mesh: the solve for bin $b$ uses $\gamma_b a$.
+- With `TYPE=OPEN`, the copies use the `GREENSF` kernel. With `TYPE=P3M`, they
+  use the full Coulomb kernel, because they receive no short-range
+  particle-particle correction.
+- If the mesh is longer than $a$ along $z$, the singularity of a copy falls
+  inside the mesh. The point-sampled kernels (`GREENSF=STANDARD` and the
+  `P3M` copies) are regularized there; use `TYPE=OPEN` with the default
+  `GREENSF=INTEGRATED` for such meshes.
+- OPALX rejects a negative or non-integer `REPEATS`, a missing or non-positive
+  `REPEAT_SPACING`, any `BCFFT*` value other than `OPEN`, and other solver
+  types. Cathode-plane corrections (`ZEROFACE_R0Z`, `SHIFTED_GREENS_FUNCTION`)
+  are also rejected, because the image solve does not include the copies.
+
+## Space-charge modes {#space-charge-modes}
+
+[For the three-dimensional backends, `TYPE` chooses a backend and `BINS`
+chooses between a lab-frame electrostatic solve and binned rest-frame solves.
+An emission source can additionally request one cathode-plane correction.
+`FFT2D5` uses its own reference-path algorithm and does not support these binning or
+cathode-plane modes.]{#ug-18-17}
+
+### Monolithic electrostatic mode {#monolithic-mode}
+
+`BINS=NONE` performs one scatter, one solve, and one electric-field gather for
+the entire bunch. It applies no rest-frame transformation and does not create a
+self-magnetic field. This is the least expensive mode and is appropriate only
+when that electrostatic approximation is adequate.
+
+Either cathode-plane correction can be included in this path.
+
+### Binned rest-frame mode {#binned-mode}
+
+Set `BINS` to a named [`BINNING`](#binning) definition.
+At every field evaluation OPALX rebins particles, then for each populated bin:
+
+1. computes its mean normalized momentum $\mathbf p_b$ and the mean Lorentz factor $\gamma_b$ of its particles;
+2. stretches the longitudinal mesh spacing by $\gamma_b$;
+3. deposits that bin's charge and solves in its approximate rest frame;
+4. transforms the result to the laboratory frame; and
+5. accumulates electric and magnetic contributions from all bins.
+
+The bin table's `gammaBin` reports $\gamma_b$. This is an average over the
+particles, not the Lorentz factor of the bin's centre-of-momentum frame, and the
+two agree closely when the momentum spread inside the bin is small. See the
+[physics derivation and assumptions](../../physics/field-solver/index.qmd#physics-warm-bins).
+
+For $\mathbf v_b=c\mathbf p_b/\gamma_b$ and
+$\hat{\mathbf w}_b=\mathbf v_b/|\mathbf v_b|$, the transformation is
+
+$$
+\mathbf E_b=\gamma_b\mathbf E'_b
+ -(\gamma_b-1)(\mathbf E'_b\cdot\hat{\mathbf w}_b)\hat{\mathbf w}_b,
+\qquad
+\mathbf B_b=\frac{\gamma_b}{c^2}\mathbf v_b\times\mathbf E'_b.
+$$
+
+Use binning when velocity varies substantially through the bunch, especially
+during emission or in a chirped beam. Check convergence with respect to both
+mesh resolution and binning parameters. With `P3M`, only the mesh part is
+binned; see [`P3M`](#solver-p3m) for its short-range term. The
+[physics manual](../../physics/field-solver/index.qmd#physics-binned-space-charge)
+derives the approximation and the adaptive bin merge.
+
+The charge mesh is aligned with the bunch mean momentum before a binned solve.
+Particle positions and normalized momenta are rotated into this same mesh frame
+before bin selection and relativistic field reconstruction, then rotated back
+after the solve. A rotation changes components but preserves momentum magnitude,
+energy, and the Lorentz factor.
+
+For a nearly monoenergetic cyclotron bunch, one explicit bin enables this
+relativistic beam-frame treatment without subdividing the bunch:
+
+```opal
+SCBin: BINNING, MAXBINS=1, PARAMETER=GAMMAZ,
+       ADAPTIVEBINNING=FALSE;
+
+FSOpen: FIELDSOLVER, TYPE=OPEN, BINS=SCBin,
+        NX=32, NY=32, NZ=32,
+        PARFFTX=TRUE, PARFFTY=TRUE, PARFFTZ=TRUE,
+        BCFFTX=OPEN, BCFFTY=OPEN, BCFFTZ=OPEN,
+        GREENSF=STANDARD, BBOXINCR=2;
+```
+
+This is a starting configuration, not a converged resolution. Increase the
+particle count and each mesh dimension independently. The time at which the
+self-field is evaluated is selected separately by
+[`RUN.SCFIELDUPDATE`](../tracking.qmd#space-charge-field-update).
+
+### Explicit image-charge Dirichlet correction {#explicit-image-charges}
+
+Set `ZEROFACE_R0Z` to `TRUE` on one emission source to model a grounded plane
+at that source's `R0Z`. For each real charge $q$ at $z$, OPALX deposits a mirror charge
+$-q$ at $2R0Z-z$. Their superposed potential is zero on the plane.
+
+```opal
+Source: EMISSIONSOURCE, DISTRIBUTION=Dist,
+    R0Z=0.0,
+    ZEROFACE_R0Z=TRUE,
+    ZEROFACE_MAXSTEPS=500,
+    ZEROFACEPLANEDUMP=0;
+```
+
+The mode is implemented for monolithic and binned execution and requires the
+`OPEN` backend; other backends, including `P3M`, are rejected. In binned mode
+the real and mirror charges require separate solves per bin.
+
+The moving mesh must span both the bunch and its mirror. Once the bunch is far
+from the cathode, this can make the mesh unnecessarily large or lose the
+required resolution. Set `ZEROFACE_MAXSTEPS` to a positive cutoff when the
+correction becomes negligible; `0` means unlimited. `ZEROFACEPLANEDUMP` is a
+[diagnostic frequency. Its output is available only for the explicit-image mode without binning and currently writes only in single-rank runs.]{#ug-18-18}
+
+### Shifted-Green Dirichlet correction {#shifted-greens-correction}
+
+Set `SHIFTED_GREENS_FUNCTION` to `TRUE` to impose the same grounded plane
+without placing mirror particles on the mesh. It repeats each primary deposition using
+a shifted free-space Green function, reflects the resulting field in $z$, and
+adds the image contribution with the required component signs.
+
+```opal
+Source: EMISSIONSOURCE, DISTRIBUTION=Dist,
+    R0Z=0.0,
+    SHIFTED_GREENS_FUNCTION=TRUE,
+    ZEROFACE_MAXSTEPS=500;
+```
+
+This mode requires `TYPE=OPEN`, or `TYPE=P3M` with all three `BCFFT*=OPEN`. It
+works in monolithic and binned mode. Its kernel
+shift is computed from the laboratory-frame mesh centre $z_c$, the plane $z_p$,
+and the bin Lorentz factor $\gamma_b$ ($1$ without binning) as
+
+$$
+\mathbf s=(0,0,2\gamma_b(z_c-z_p)).
+$$
+
+Unlike explicit images, the mesh need not extend from the bunch to the mirror
+distribution, so the method remains usable at larger bunch-plane separation.
+[It does not support `ZEROFACEPLANEDUMP`.]{#ug-18-19} The
+[physics manual](../../physics/field-solver/index.qmd#physics-dirichlet-boundaries)
+derives both image constructions.
+
+The explicit-image and shifted-Green modes are mutually exclusive across the
+entire run. Only one emission source may select either method, and both use the
+same `ZEROFACE_MAXSTEPS` convention.
+
+## Compatibility and selection {#compatibility-selection}
+
+| Goal | Backend and boundaries | Space-charge mode | Cathode correction |
+|---|---|---|---|
+| Disable self-fields | `NONE`; conventionally `OPEN` boundaries | `BINS=NONE` | none |
+| Periodic electrostatics | `FFT`; all `PERIODIC` | monolithic or binned | none |
+| Periodic P3M | `P3M`; all `PERIODIC` | monolithic or binned | none |
+| Isolated, nearly mono-velocity bunch | `OPEN`; all `OPEN` | monolithic | optional explicit images |
+| Open P3M | `P3M`; all `OPEN` | monolithic or binned | none or shifted Green |
+| Isolated bunch with velocity spread | `OPEN`; all `OPEN` | named `BINS` | none or explicit images |
+| Emission near a grounded plane | `OPEN`; all `OPEN` | named `BINS` | shifted Green recommended for separation from the plane |
+| Bunch in a [train of identical bunches](#bunch-trains) | `OPEN` or `P3M`; all `OPEN` | monolithic or binned | none |
+
+: {tbl-colwidths="[25, 24, 20, 31]"}
+
+Do not select generic `DIRICHLET` for a current production input. Do
+not combine cathode corrections with periodic physics. `P3M` supports only the
+shifted-Green correction, and only with open boundaries.
+
+## Accuracy, cost, and reproducibility {#accuracy-cost}
+
+- A monolithic step performs one Poisson solve. A binned step performs one per
+  populated bin; either cathode correction doubles that count.
+- Increase `NX`, `NY`, and `NZ` independently and compare physical observables.
+  A visually smooth field is not a convergence test.
+- Vary `BBOXINCR`: too little padding places particles close to the mesh edge;
+  too much padding lowers resolution for fixed mesh dimensions.
+- For `P3M`, check convergence in both mesh resolution and the cutoff (`RCUT`
+  or `RCUT_CELLS`). With binning, judge the `NZ` resolution by the rest-frame
+  spacing $\gamma_b h_z$ of the most energetic bin.
+- For binned runs, vary the `BINNING` controls and check that observables do not
+  depend materially on the chosen partition.
+- Compare correction cutoffs and confirm that fields are negligible before
+  `ZEROFACE_MAXSTEPS` disables the cathode model.
+- With `REPEATS`, increase the number of copies until the observables no
+  longer change. The copies do not change the cost of a solve, but the time to
+  build the Green function, which is repeated whenever the mesh spacing
+  changes, grows in proportion to `REPEATS`.
+- Start from a maintained regression input with the intended backend. Record
+  all mesh, boundary, Green-function, binning, and correction settings with the
+  result.
+
+## Binning {#binning}
+
+`BINNING` defines a longitudinal histogram used by the binned space-charge
+solver. Define it separately and attach it to a `FIELDSOLVER` with `BINS`:
+
+```opal
+Bins1: BINNING,
+    MAXBINS=120,
+    DESIREDWIDTH=0.2,
+    BINNINGALPHA=1.1,
+    BINNINGBETA=1.6,
+    PARAMETER=VELOCITYZ,
+    ADAPTIVEBINNING=TRUE,
+    TABLEPRINTFREQ=10;
+
+FS1: FIELDSOLVER, TYPE=OPEN, BINS=Bins1,
+    NX=32, NY=32, NZ=32,
+    PARFFTX=TRUE, PARFFTY=TRUE, PARFFTZ=TRUE,
+    BCFFTX=OPEN, BCFFTY=OPEN, BCFFTZ=OPEN;
+```
+
+Use `BINS=NONE`, the field-solver default, to disable binning.
+
+### Parameters {.unnumbered}
+
+| Parameter | Default | Current behavior |
+|---|---:|---|
+| `MAXBINS` | `128` | Number of bins in the initial uniform histogram and upper bound after merging. The real input is converted to an integer; use a positive value. |
+| `DESIREDWIDTH` | `0.1` | Target-width bias used by the adaptive merge cost function. |
+| `BINNINGALPHA` | `1.0` | Weight penalizing wide merged bins. |
+| `BINNINGBETA` | `1.5` | Weight biasing the cost toward `DESIREDWIDTH`. |
+| `PARAMETER` | `VELOCITYZ` | Bunch quantity used to assign particles to bins. |
+| `ADAPTIVEBINNING` | `TRUE` | Merge the initial uniform histogram adaptively. `FALSE` retains the uniform `MAXBINS` histogram. |
+| `DUMPBINSFILE` | `NONE` | JSON output name. Empty or `NONE` disables output; `.json` is appended when missing. |
+| `DUMPBINSFREQ` | `1` | JSON dump frequency in global steps. Must be at least one when file output is enabled. |
+| `TABLEPRINTFREQ` | `10` | Console bin-statistics frequency in global steps. `0` disables it; negative values are rejected. |
+
+[The parser accepts `VELOCITYZ`, `GAMMAZ`.]{#ug-18-20}
+
+With normalized momentum $P_z=p_z/(mc)$, the implemented selectors are
+
+$$
+\mathrm{VELOCITYZ}=\frac{|P_z|}{\sqrt{1+P_z^2}},
+\qquad
+\mathrm{GAMMAZ}=\sqrt{1+P_z^2}.
+$$
+
+`GAMMAZ` is therefore a longitudinal proxy based only on $P_z$, not the full
+Lorentz factor when transverse momentum is nonzero.
+
+### Adaptive merging {.unnumbered}
+
+OPALX first creates a uniform histogram over the selected quantity. With
+`ADAPTIVEBINNING=TRUE`, adjacent bins are merged using a cost function based on
+particle fraction, combined width, `DESIREDWIDTH`, `BINNINGALPHA`, and
+`BINNINGBETA`. With `FALSE`, the uniform histogram remains unchanged. The
+[physics manual](../../physics/field-solver/index.qmd#physics-adaptive-binning)
+gives the cost function and the role of each parameter.
+
+[`DESIREDWIDTH` must be finite and positive. `BINNINGALPHA` and
+`BINNINGBETA` must be finite; they are not restricted to `[0,1]`. In
+particular, the default `BINNINGBETA` is `1.5`.]{#ug-18-21}
+
+### Runtime notes {.unnumbered}
+
+- Binning is enabled only when a field solver resolves a named `BINNING`
+  definition through `BINS`.
+- The current bin object is constructed from the primary particle container.
+
+- `DUMPBINSFILE` records counts and widths for reproducibility; generated JSON
+  is simulation output and does not belong in the manual repository.
+:::
+
+::: {.feature-opal}
+{{< include ../_legacy-field-solver.qmd >}}
+:::

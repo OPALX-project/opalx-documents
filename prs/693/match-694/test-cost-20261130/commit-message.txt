@@ -1,0 +1,20 @@
+Reduce MATCH Debug regression runtimes below 30 seconds
+
+Use a three-bend ring for command ownership and failure checks, with an
+independent uniform-KV phase reference. Scale the DBA fixture and its
+independent reference consistently by 1/16 to preserve dimensionless
+physics while reducing ray work.
+
+Separate finite-length and NS convergence studies into bounded CTest
+targets. Repeat NS=16 across coarse/fine sweeps to retain the refinement
+ratio. Reserve two CPU slots per MPI rank without changing launch
+commands, rank counts, timeouts or numerical tolerance values.
+
+Retain all original GTest cases and assertions, and preserve command
+exception diagnostics. Changes are limited to unit tests and CMake.
+
+Validation: 59/59 MATCH-related targets pass in both Debug and Release,
+including 24 two-rank targets each. Every target is below 30 s locally:
+max 24.66 s Debug / 3.48 s Release; total 116.50 s / 17.77 s. Formatting,
+whitespace and registration/coverage audits pass. One existing conditional
+GTest benchmark skip remains. CUDA/HIP timings await CI.

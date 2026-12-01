@@ -1,0 +1,64 @@
+diff --git a/src/tps/Algebra/Tps.h b/src/tps/Algebra/Tps.h
+--- a/src/tps/Algebra/Tps.h
++++ b/src/tps/Algebra/Tps.h
+@@ -63,7 +63,7 @@
+ 
+         /// Extract orders.
+         ///  Return the orders `lowOrder` through `highOrder`,
+-        ///  both included.
++        ///  both included. A scalar is retained when the range includes order zero.
+         Tps<T> filter(int lowOrder, int highOrder) const;
+ 
+         /// Truncate.
+diff --git a/src/tps/Algebra/Tps.hpp b/src/tps/Algebra/Tps.hpp
+--- a/src/tps/Algebra/Tps.hpp
++++ b/src/tps/Algebra/Tps.hpp
+@@ -203,8 +203,10 @@
+ 
+         // Construct filtered TpsRep.
+         TpsRep<T>* p = TpsRep<T>::create(maxOrder, trcOrder, variables);
+-        int bot      = getSize(minOrder - 1);
+-        int top      = getSize(maxOrder);
++        // There are no coefficients below order zero. Scalar getSize() always
++        // returns one, even for -1, so it cannot provide this lower bound.
++        int bot = minOrder <= 0 ? 0 : getSize(minOrder - 1);
++        int top = getSize(maxOrder);
+         std::copy(rep->data() + bot, rep->data() + top, p->data() + bot);
+         return Tps<T>(p);
+     }
+diff --git a/unit_tests/tps/TestTPSIntegration.cpp b/unit_tests/tps/TestTPSIntegration.cpp
+--- a/unit_tests/tps/TestTPSIntegration.cpp
++++ b/unit_tests/tps/TestTPSIntegration.cpp
+@@ -300,6 +300,32 @@
+         }
+     }
+ 
++    TEST_F(TPSIntegration, ScalarFilteringAndConstantSubstitutionKeepOrderZero) {
++        using Series = tps::Tps<double>;
++        Series::setGlobalTruncOrder(Series::EXACT);
++        for (double value : {0., 2., -3.}) {
++            Series scalar(value);
++            EXPECT_DOUBLE_EQ(scalar.filter(0, 0)[0], value);
++            EXPECT_DOUBLE_EQ(scalar.filter(0, 3)[0], value);
++            EXPECT_DOUBLE_EQ(scalar.truncate(0)[0], value);
++            EXPECT_DOUBLE_EQ(scalar.truncate(3)[0], value);
++            EXPECT_DOUBLE_EQ(scalar.filter(1, 3)[0], 0.);
++            EXPECT_DOUBLE_EQ(scalar[0], value);
++            const auto x = Series::makeVariable(1, 0);
++            tps::VpsMap<double> outer(2, 1), inner(1, 0);
++            outer[0] = x * x;
++            outer[1] = 5. + 2. * x;
++            inner[0] = scalar;
++            for (int order : {0, 1, 2, Series::EXACT}) {
++                const auto result = outer.substitute(inner, order);
++                EXPECT_EQ(result.getDimension(), 2);
++                EXPECT_EQ(result.getVariables(), 0);
++                EXPECT_DOUBLE_EQ(result[0][0], value * value);
++                EXPECT_DOUBLE_EQ(result[1][0], 5. + 2. * value);
++            }
++        }
++    }
++
+     TEST_F(TPSIntegration, VectorSeriesStreamsReadIntoTemporaryBeforeCommit) {
+         using Series = tps::Tps<double>;
+         Series::setGlobalTruncOrder(Series::EXACT);

@@ -1,0 +1,18 @@
+Add stable 6D canonical modes and covariance normalization
+
+Analyze canonical 6D matrix and TPS spectra with explicit symplectic,
+resonance and conditioning diagnostics. Normalize both Krein signs,
+construct invariant covariances for three RMS emittances, and provide
+Williamson action restoration and explicit subspace mode tracking.
+
+Document coordinates, units, scaling and rejection policies. Require
+identical TPS boundary charts; periodic boundary identification, the
+self-consistent solver and MATCH wiring remain future work. Overlapping
+elements remain deferred. Existing 4D analysis is unchanged.
+
+Validation: 186/186 CTest entries including 15 multi-rank targets;
+17 new cases pass on one and two ranks, including a 24-case coupled
+map sweep and both analytic space-charge profiles. Build and TPS
+Doxygen report no warnings; formatting and diff checks pass.
+
+Refs #694

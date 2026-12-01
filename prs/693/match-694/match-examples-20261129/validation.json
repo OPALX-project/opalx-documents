@@ -1,0 +1,517 @@
+{
+  "date": "2026-11-29",
+  "inputRoot": "/Users/adelmann/git/rings/match-test",
+  "executable": "/Users/adelmann/git/opalx-match/build_openmp/src/opalx",
+  "sourceHead": "df8c55c790cf76685f69b14dab16567ddc9433c6",
+  "sourceClean": true,
+  "mpiRanks": [
+    1,
+    2
+  ],
+  "ompThreads": 1,
+  "cases": [
+    {
+      "name": "dba",
+      "kineticEnergy_MeV": 250.0000003382627,
+      "cofDt_s": 1.2500000000000004e-11,
+      "cofClosure": [
+        -2.1883373773308558e-13,
+        3.5204789916858103e-11,
+        0,
+        0
+      ],
+      "maximumEigenModulusError": 7.490672970789092e-9,
+      "fullTunes": {
+        "status": "available",
+        "method": "uncoupled_planar_phase_winding",
+        "horizontal_radial": 0.7701075694564121,
+        "vertical": 1.689536396776257,
+        "phase_samples": 1064,
+        "maximum_phase_step_rad": 0.017041773520669157,
+        "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+      },
+      "matchDiagnostics": {
+        "symplectic_residual": 1.0678770222249605e-8,
+        "periodic_residual": 5.9566038687548e-9,
+        "normalization_residual": 2.236276772977792e-16,
+        "symplectic_tolerance": 1e-7,
+        "periodic_tolerance": 1e-7,
+        "minimum_mode_separation": 0.000001
+      },
+      "native": [
+        {
+          "mpiRanks": 1,
+          "particles": 256,
+          "uniqueIDs": 256,
+          "finite": true,
+          "charge_C": -9.99999999999997e-16,
+          "completedTurns": 1,
+          "referenceReturnPositionError_m": 3.139580045129928e-11,
+          "referenceReturnMomentumError_p_mc": 2.440841665634499e-9,
+          "referenceRelativeMomentumNormDrift": 1.1546319456101628e-14,
+          "returnTime_s": 8.594758862321684e-8,
+          "wallTime_s": 66.1616,
+          "cofJsonIdenticalToRank1": true,
+          "matchJsonIdenticalToRank1": true
+        },
+        {
+          "mpiRanks": 2,
+          "particles": 256,
+          "uniqueIDs": 256,
+          "finite": true,
+          "charge_C": -9.99999999999997e-16,
+          "completedTurns": 1,
+          "referenceReturnPositionError_m": 3.159629059932463e-11,
+          "referenceReturnMomentumError_p_mc": 2.463046324511744e-9,
+          "referenceRelativeMomentumNormDrift": 2.886579864025407e-15,
+          "returnTime_s": 8.594758862294489e-8,
+          "wallTime_s": 48.0686,
+          "cofJsonIdenticalToRank1": true,
+          "matchJsonIdenticalToRank1": true
+        }
+      ],
+      "refinement": [
+        {
+          "variant": "dt-half",
+          "cofDt_s": 6.250000000000002e-12,
+          "finiteDifferenceSteps": [
+            0.000030000000000000004,
+            0.014707103299124941,
+            0.000030000000000000004,
+            0.014707103299124941
+          ],
+          "scaledCovarianceRelativeFrobeniusChange": 1.4477264751037268e-9,
+          "scaledMapFrobeniusChange": 8.000888158872468e-9,
+          "fullTuneMaximumChange": 4.887659166286085e-10,
+          "diagnostics": {
+            "symplectic_residual": 6.0274027717654985e-9,
+            "periodic_residual": 3.6151596015890405e-9,
+            "normalization_residual": 1.6253708000969824e-16,
+            "symplectic_tolerance": 1e-7,
+            "periodic_tolerance": 1e-7,
+            "minimum_mode_separation": 0.000001
+          }
+        },
+        {
+          "variant": "fd-half",
+          "cofDt_s": 1.2500000000000004e-11,
+          "finiteDifferenceSteps": [
+            0.000015000000000000002,
+            0.0073535516495624705,
+            0.000015000000000000002,
+            0.0073535516495624705
+          ],
+          "scaledCovarianceRelativeFrobeniusChange": 4.083927096135019e-9,
+          "scaledMapFrobeniusChange": 1.3362964446995822e-8,
+          "fullTuneMaximumChange": 6.471828628562548e-10,
+          "diagnostics": {
+            "symplectic_residual": 1.4671177451592548e-9,
+            "periodic_residual": 8.84371950710601e-10,
+            "normalization_residual": 3.091251193845473e-17,
+            "symplectic_tolerance": 1e-7,
+            "periodic_tolerance": 1e-7,
+            "minimum_mode_separation": 0.000001
+          }
+        }
+      ]
+    },
+    {
+      "name": "psi-ring-80",
+      "kineticEnergy_MeV": 80.00000000000024,
+      "cofDt_s": 4.000000000000001e-11,
+      "cofClosure": [
+        -3.73676783960164e-14,
+        -5.072331443756184e-15,
+        1.122083590031904e-24,
+        -3.115039660530639e-26
+      ],
+      "maximumEigenModulusError": 4.3266235039141065e-10,
+      "fullTunes": {
+        "status": "available",
+        "method": "uncoupled_planar_phase_winding",
+        "horizontal_radial": 1.109913083173028,
+        "vertical": 0.9508322811588321,
+        "phase_samples": 634,
+        "maximum_phase_step_rad": 0.014670757408508539,
+        "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+      },
+      "matchDiagnostics": {
+        "symplectic_residual": 6.120519933312031e-10,
+        "periodic_residual": 8.414876986107511e-10,
+        "normalization_residual": 1.5703867108341888e-16,
+        "symplectic_tolerance": 1e-7,
+        "periodic_tolerance": 1e-7,
+        "minimum_mode_separation": 0.000001
+      },
+      "native": [
+        {
+          "mpiRanks": 1,
+          "particles": 256,
+          "uniqueIDs": 256,
+          "finite": true,
+          "charge_C": 9.999999999999978e-13,
+          "completedTurns": 1,
+          "referenceReturnPositionError_m": 2.2702535928634226e-7,
+          "referenceReturnMomentumError_p_mc": 3.0965349609158185e-8,
+          "referenceRelativeMomentumNormDrift": 4.884981308350689e-15,
+          "returnTime_s": 1.184689054916979e-7,
+          "wallTime_s": 18.1106,
+          "cofJsonIdenticalToRank1": true,
+          "matchJsonIdenticalToRank1": true
+        },
+        {
+          "mpiRanks": 2,
+          "particles": 256,
+          "uniqueIDs": 256,
+          "finite": true,
+          "charge_C": 9.999999999999978e-13,
+          "completedTurns": 1,
+          "referenceReturnPositionError_m": 2.2702535928634226e-7,
+          "referenceReturnMomentumError_p_mc": 3.0965349609158185e-8,
+          "referenceRelativeMomentumNormDrift": 4.884981308350689e-15,
+          "returnTime_s": 1.184689054916979e-7,
+          "wallTime_s": 19.2206,
+          "cofJsonIdenticalToRank1": true,
+          "matchJsonIdenticalToRank1": true
+        }
+      ],
+      "refinement": [
+        {
+          "variant": "dt-half",
+          "cofDt_s": 2.0000000000000005e-11,
+          "finiteDifferenceSteps": [
+            0.00001,
+            0.0000010000000000000002,
+            0.00001,
+            0.0000010000000000000002
+          ],
+          "scaledCovarianceRelativeFrobeniusChange": 9.152778280009312e-9,
+          "scaledMapFrobeniusChange": 1.6345304519067775e-8,
+          "fullTuneMaximumChange": 7.19058590448185e-10,
+          "diagnostics": {
+            "symplectic_residual": 5.067850752759868e-9,
+            "periodic_residual": 6.969451289958091e-9,
+            "normalization_residual": 1.570246630789345e-16,
+            "symplectic_tolerance": 1e-7,
+            "periodic_tolerance": 1e-7,
+            "minimum_mode_separation": 0.000001
+          }
+        },
+        {
+          "variant": "fd-half",
+          "cofDt_s": 4.000000000000001e-11,
+          "finiteDifferenceSteps": [
+            0.000005,
+            5.000000000000001e-7,
+            0.000005,
+            5.000000000000001e-7
+          ],
+          "scaledCovarianceRelativeFrobeniusChange": 2.700904039203943e-9,
+          "scaledMapFrobeniusChange": 3.117721255590823e-9,
+          "fullTuneMaximumChange": 1.7419377051908214e-10,
+          "diagnostics": {
+            "symplectic_residual": 2.5842384980402795e-10,
+            "periodic_residual": 3.5535918303259423e-10,
+            "normalization_residual": 2.2207349347431746e-16,
+            "symplectic_tolerance": 1e-7,
+            "periodic_tolerance": 1e-7,
+            "minimum_mode_separation": 0.000001
+          }
+        }
+      ]
+    },
+    {
+      "name": "psi-ring-100",
+      "kineticEnergy_MeV": 100.00000000000011,
+      "cofDt_s": 4.000000000000001e-11,
+      "cofClosure": [
+        1.2129186544029835e-14,
+        -5.49074674616179e-14,
+        -4.3806047408595895e-23,
+        -1.8396629821723398e-24
+      ],
+      "maximumEigenModulusError": 1.1999734539358542e-10,
+      "fullTunes": {
+        "status": "available",
+        "method": "uncoupled_planar_phase_winding",
+        "horizontal_radial": 1.1360215145380734,
+        "vertical": 0.9323103773269156,
+        "phase_samples": 634,
+        "maximum_phase_step_rad": 0.015233173894436236,
+        "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+      },
+      "matchDiagnostics": {
+        "symplectic_residual": 1.7033515275143503e-10,
+        "periodic_residual": 2.340950982299914e-10,
+        "normalization_residual": 1.5707358584734913e-16,
+        "symplectic_tolerance": 1e-7,
+        "periodic_tolerance": 1e-7,
+        "minimum_mode_separation": 0.000001
+      },
+      "native": [
+        {
+          "mpiRanks": 1,
+          "particles": 256,
+          "uniqueIDs": 256,
+          "finite": true,
+          "charge_C": 9.999999999999978e-13,
+          "completedTurns": 1,
+          "referenceReturnPositionError_m": 5.321312412517191e-8,
+          "referenceReturnMomentumError_p_mc": 6.879164124056361e-8,
+          "referenceRelativeMomentumNormDrift": 2.1094237467877974e-15,
+          "returnTime_s": 1.184667074747731e-7,
+          "wallTime_s": 18.236,
+          "cofJsonIdenticalToRank1": true,
+          "matchJsonIdenticalToRank1": true
+        },
+        {
+          "mpiRanks": 2,
+          "particles": 256,
+          "uniqueIDs": 256,
+          "finite": true,
+          "charge_C": 9.999999999999978e-13,
+          "completedTurns": 1,
+          "referenceReturnPositionError_m": 5.321312412517191e-8,
+          "referenceReturnMomentumError_p_mc": 6.879164124056361e-8,
+          "referenceRelativeMomentumNormDrift": 2.1094237467877974e-15,
+          "returnTime_s": 1.184667074747731e-7,
+          "wallTime_s": 19.3804,
+          "cofJsonIdenticalToRank1": true,
+          "matchJsonIdenticalToRank1": true
+        }
+      ],
+      "refinement": [
+        {
+          "variant": "dt-half",
+          "cofDt_s": 2.0000000000000005e-11,
+          "finiteDifferenceSteps": [
+            0.00001,
+            0.0000010000000000000002,
+            0.00001,
+            0.0000010000000000000002
+          ],
+          "scaledCovarianceRelativeFrobeniusChange": 2.4519769432198726e-9,
+          "scaledMapFrobeniusChange": 5.637424785454236e-9,
+          "fullTuneMaximumChange": 4.0266612266748325e-10,
+          "diagnostics": {
+            "symplectic_residual": 1.5090154810095274e-9,
+            "periodic_residual": 2.0811188231642124e-9,
+            "normalization_residual": 7.850895714770004e-17,
+            "symplectic_tolerance": 1e-7,
+            "periodic_tolerance": 1e-7,
+            "minimum_mode_separation": 0.000001
+          }
+        },
+        {
+          "variant": "fd-half",
+          "cofDt_s": 4.000000000000001e-11,
+          "finiteDifferenceSteps": [
+            0.000005,
+            5.000000000000001e-7,
+            0.000005,
+            5.000000000000001e-7
+          ],
+          "scaledCovarianceRelativeFrobeniusChange": 2.017518767950198e-9,
+          "scaledMapFrobeniusChange": 4.471273218670597e-9,
+          "fullTuneMaximumChange": 1.3937562215460275e-10,
+          "diagnostics": {
+            "symplectic_residual": 5.307293591037693e-10,
+            "periodic_residual": 7.319571390808813e-10,
+            "normalization_residual": 1.7561685958820949e-16,
+            "symplectic_tolerance": 1e-7,
+            "periodic_tolerance": 1e-7,
+            "minimum_mode_separation": 0.000001
+          }
+        }
+      ]
+    },
+    {
+      "name": "ffa-6cell",
+      "kineticEnergy_MeV": 0.17999999999999994,
+      "cofDt_s": 5.000000000000001e-12,
+      "cofClosure": [
+        -4.26667182081052e-15,
+        -5.043101353185975e-14,
+        0,
+        0
+      ],
+      "maximumEigenModulusError": 1.8104454602152487e-9,
+      "fullTunes": {
+        "status": "available",
+        "method": "uncoupled_planar_phase_winding",
+        "horizontal_radial": 1.591966260515133,
+        "vertical": 0.8731784071957516,
+        "phase_samples": 634,
+        "maximum_phase_step_rad": 0.032819677314064766,
+        "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+      },
+      "matchDiagnostics": {
+        "symplectic_residual": 2.576053375589811e-9,
+        "periodic_residual": 8.824624874983273e-10,
+        "normalization_residual": 9.575498118207119e-17,
+        "symplectic_tolerance": 1e-7,
+        "periodic_tolerance": 1e-7,
+        "minimum_mode_separation": 0.000001
+      },
+      "native": [
+        {
+          "mpiRanks": 1,
+          "particles": 256,
+          "uniqueIDs": 256,
+          "finite": true,
+          "charge_C": -9.99999999999997e-16,
+          "completedTurns": 1,
+          "referenceReturnPositionError_m": 1.492859589928676e-8,
+          "referenceReturnMomentumError_p_mc": 4.8162441932699394e-8,
+          "referenceRelativeMomentumNormDrift": 3.430589146091734e-14,
+          "returnTime_s": 1.6822545161467732e-8,
+          "wallTime_s": 320.125,
+          "cofJsonIdenticalToRank1": true,
+          "matchJsonIdenticalToRank1": true
+        },
+        {
+          "mpiRanks": 2,
+          "particles": 256,
+          "uniqueIDs": 256,
+          "finite": true,
+          "charge_C": -9.99999999999997e-16,
+          "completedTurns": 1,
+          "referenceReturnPositionError_m": 1.6136005052650666e-8,
+          "referenceReturnMomentumError_p_mc": 5.44227464791598e-8,
+          "referenceRelativeMomentumNormDrift": 7.66053886991358e-15,
+          "returnTime_s": 1.682254517277851e-8,
+          "wallTime_s": 196.265,
+          "cofJsonIdenticalToRank1": true,
+          "matchJsonIdenticalToRank1": true
+        }
+      ],
+      "refinement": [
+        {
+          "variant": "dt-half",
+          "cofDt_s": 2.5000000000000007e-12,
+          "finiteDifferenceSteps": [
+            0.0000010000000000000002,
+            9.10265534429332e-7,
+            0.0000010000000000000002,
+            9.10265534429332e-7
+          ],
+          "scaledCovarianceRelativeFrobeniusChange": 7.736364146471729e-10,
+          "scaledMapFrobeniusChange": 6.027701750457599e-9,
+          "fullTuneMaximumChange": 3.656837055387996e-10,
+          "diagnostics": {
+            "symplectic_residual": 3.1332524054063558e-9,
+            "periodic_residual": 2.6150180282829286e-9,
+            "normalization_residual": 8.702985019615567e-17,
+            "symplectic_tolerance": 1e-7,
+            "periodic_tolerance": 1e-7,
+            "minimum_mode_separation": 0.000001
+          }
+        },
+        {
+          "variant": "fd-half",
+          "cofDt_s": 5.000000000000001e-12,
+          "finiteDifferenceSteps": [
+            5.000000000000001e-7,
+            4.55132767214666e-7,
+            5.000000000000001e-7,
+            4.55132767214666e-7
+          ],
+          "scaledCovarianceRelativeFrobeniusChange": 3.0135699790200907e-9,
+          "scaledMapFrobeniusChange": 9.772479277058032e-9,
+          "fullTuneMaximumChange": 4.274833820261392e-10,
+          "diagnostics": {
+            "symplectic_residual": 1.2278738816319396e-9,
+            "periodic_residual": 1.4595503174748196e-9,
+            "normalization_residual": 2.3558542382827786e-16,
+            "symplectic_tolerance": 1e-7,
+            "periodic_tolerance": 1e-7,
+            "minimum_mode_separation": 0.000001
+          }
+        }
+      ]
+    }
+  ],
+  "executableSha256": "c8322860f3fac2cfe4a57fd9ed46cfd7db93670740d125ed18adcf112299b230",
+  "inputFiles": [
+    {
+      "path": "dba/cof-match.in",
+      "sha256": "7b2560943cef396159148478ad7b677f9f951a43a70c382e5db54ca87acf9bcb",
+      "bytes": 349
+    },
+    {
+      "path": "dba/lattice.in",
+      "sha256": "ea29920fcc7de14f6ee97559983348e3b6ce5ef5c1e3db2ba8d1471c5c5a860f",
+      "bytes": 5615
+    },
+    {
+      "path": "dba/one-turn.in",
+      "sha256": "d674327a66a63b4272f247e17b59c3a3b6d76b33c9e198b4d7a51265b0c1d8db",
+      "bytes": 790
+    },
+    {
+      "path": "dba/setup.in",
+      "sha256": "0cee63b16358bfb7e89204fc3104eccd80749a7de9ef40c30feae232984190ea",
+      "bytes": 1956
+    },
+    {
+      "path": "ffa-6cell/cof-match.in",
+      "sha256": "7b2560943cef396159148478ad7b677f9f951a43a70c382e5db54ca87acf9bcb",
+      "bytes": 349
+    },
+    {
+      "path": "ffa-6cell/lattice.in",
+      "sha256": "4395de78d468765868eb2455facbb2e493294fa4586cd076d56d198305cd6429",
+      "bytes": 7365
+    },
+    {
+      "path": "ffa-6cell/one-turn.in",
+      "sha256": "689233eeb89e0468e2026be39a08d49c10b1e10eeae3eb7c9fabf811d6b5bafe",
+      "bytes": 789
+    },
+    {
+      "path": "ffa-6cell/setup.in",
+      "sha256": "0b1244496f17e536ce0d34d96edecde51419e83c9d5230e2de3192756e6804a2",
+      "bytes": 1735
+    },
+    {
+      "path": "fieldmap/psi-ring.dat",
+      "sha256": "0bd65560cfe7c92df55e64a17058d6d856cc3b75d4737a2a100bcbbe97b0d305",
+      "bytes": 1257715
+    },
+    {
+      "path": "psi-ring-100/cof-match.in",
+      "sha256": "7b2560943cef396159148478ad7b677f9f951a43a70c382e5db54ca87acf9bcb",
+      "bytes": 349
+    },
+    {
+      "path": "psi-ring-100/one-turn.in",
+      "sha256": "cb927e63ebcdb48eb7e088910d3244492659881124e59c317014f64bac708f8b",
+      "bytes": 789
+    },
+    {
+      "path": "psi-ring-100/setup.in",
+      "sha256": "10f2068576738a6bee4c524ec18b21ed79393c6784bbfa1f6957474ee357e6ed",
+      "bytes": 1961
+    },
+    {
+      "path": "psi-ring-80/cof-match.in",
+      "sha256": "7b2560943cef396159148478ad7b677f9f951a43a70c382e5db54ca87acf9bcb",
+      "bytes": 349
+    },
+    {
+      "path": "psi-ring-80/one-turn.in",
+      "sha256": "cb927e63ebcdb48eb7e088910d3244492659881124e59c317014f64bac708f8b",
+      "bytes": 789
+    },
+    {
+      "path": "psi-ring-80/setup.in",
+      "sha256": "027083e0689b71e92732c218f400819a498702c8161daea864cdaef73a21ab62",
+      "bytes": 1960
+    },
+    {
+      "path": "psi-ring-lattice.in",
+      "sha256": "37572739639db5a022428258f9bbccf229e240539a51a33cfefd5d6595c49673",
+      "bytes": 2514
+    }
+  ]
+}

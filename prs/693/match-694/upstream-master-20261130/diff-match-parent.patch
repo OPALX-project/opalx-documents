@@ -1,0 +1,450 @@
+diff --git a/.github/workflows/gpu-sycl.yml b/.github/workflows/gpu-sycl.yml
+index b0aac13c9..79eb3a706 100644
+--- a/.github/workflows/gpu-sycl.yml
++++ b/.github/workflows/gpu-sycl.yml
+@@ -54,6 +54,7 @@ jobs:
+           cd build_sycl
+           cmake .. \
+             -DCMAKE_BUILD_TYPE=Release \
++            -DBUILD_SHARED_LIBS=ON \
+             -DCMAKE_CXX_COMPILER=icpx \
+             -DPLATFORMS=SYCL \
+             -DARCH=INTEL_PVC \
+diff --git a/src/AbstractObjects/OpalData.cpp b/src/AbstractObjects/OpalData.cpp
+index 7c42a1102..af6bf175f 100644
+--- a/src/AbstractObjects/OpalData.cpp
++++ b/src/AbstractObjects/OpalData.cpp
+@@ -43,6 +43,7 @@
+ #include "ValueDefinitions/StringConstant.h"
+ 
+ #include <algorithm>
++#include <filesystem>
+ #include <iostream>
+ #include <list>
+ #include <set>
+@@ -97,6 +98,8 @@ struct OpalDataImpl {
+     // Input file name
+     std::string inputFn_m;
+ 
++    std::set<std::string> inputFiles_m;
++
+     std::set<std::string> outFiles_m;
+ 
+     /// Mode for writing files
+@@ -575,6 +578,20 @@ void OpalData::storeTitle(const std::string& title) { p->itsTitle_m = title; }
+ 
+ void OpalData::storeInputFn(const std::string& fn) { p->inputFn_m = fn; }
+ 
++void OpalData::registerInputFile(const std::string& fn) {
++    std::error_code error;
++    const auto path = std::filesystem::canonical(fn, error);
++    if (error)
++        throw OpalException(
++                "OpalData::registerInputFile",
++                "Cannot resolve input file " + fn + ": " + error.message());
++    p->inputFiles_m.insert(path.string());
++}
++
++std::vector<std::string> OpalData::getInputFiles() const {
++    return {p->inputFiles_m.begin(), p->inputFiles_m.end()};
++}
++
+ void OpalData::printTitle(std::ostream& os) { os << p->itsTitle_m; }
+ 
+ std::string OpalData::getTitle() { return p->itsTitle_m; }
+diff --git a/src/AbstractObjects/OpalData.h b/src/AbstractObjects/OpalData.h
+index dca7d9761..014e66d07 100644
+--- a/src/AbstractObjects/OpalData.h
++++ b/src/AbstractObjects/OpalData.h
+@@ -210,6 +210,13 @@ public:
+     /// store opals input filename
+     void storeInputFn(const std::string& fn);
+ 
++    /// Register a successfully opened input's canonical filename for this run.
++    void registerInputFile(const std::string& fn);
++
++    /// All registered disk inputs, including CALL files that have finished parsing.
++    /// This history belongs to the instance and is cleared by reset().
++    std::vector<std::string> getInputFiles() const;
++
+     /// checks the output file names of all items to avoid duplicates
+     void checkAndAddOutputFileName(const std::string& outfn);
+ 
+diff --git a/src/OpalParser/FileStream.cpp b/src/OpalParser/FileStream.cpp
+index cdbaa6424..6ff349a0e 100644
+--- a/src/OpalParser/FileStream.cpp
++++ b/src/OpalParser/FileStream.cpp
+@@ -21,6 +21,7 @@
+ #include "OpalParser/FileStream.h"
+ #include <iomanip>
+ #include <iostream>
++#include "AbstractObjects/OpalData.h"
+ #include "Ippl.h"
+ #include "Utilities/ParseError.h"
+ #include "Utility/IpplInfo.h"
+@@ -34,6 +35,7 @@ FileStream::FileStream(const std::string& name) : AbsFileStream(name), is(name.c
+     if (is.fail()) {
+         throw ParseError("FileStream::FileStream()", "Cannot open file \"" + name + "\".");
+     }
++    OpalData::getInstance()->registerInputFile(name);
+ }
+ 
+ FileStream::~FileStream() {}
+@@ -62,4 +64,4 @@ bool FileStream::fillLine() {
+         curr_char = 0;
+         return true;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/src/Track/CofCmd.cpp b/src/Track/CofCmd.cpp
+index 9fd82b7c8..9a64c7dd6 100644
+--- a/src/Track/CofCmd.cpp
++++ b/src/Track/CofCmd.cpp
+@@ -1,12 +1,21 @@
+ // Copyright (c) 2026, Paul Scherrer Institute, Villigen PSI, Switzerland
+ #include "Track/CofCmd.h"
++#include <fcntl.h>
++#include <sys/stat.h>
++#include <unistd.h>
+ #include <algorithm>
+ #include <array>
+ #include <cctype>
++#include <cerrno>
+ #include <cmath>
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <filesystem>
+ #include <iomanip>
+ #include <limits>
+ #include <memory>
++#include <random>
+ #include <set>
+ #include <sstream>
+ #include <vector>
+@@ -69,6 +78,100 @@ namespace {
+         });
+         return text;
+     }
++    // Protect the top-level deck and every disk input opened during this run.
++    // Canonical paths cover spelling/symlink aliases; equivalent also covers hard links.
++    void validateOutput(const std::string& output) {
++        namespace fs = std::filesystem;
++        std::error_code error;
++        const auto destination = fs::weakly_canonical(output, error);
++        require(!error, "Cannot resolve COF OUTPUT " + output + ": " + error.message());
++        const bool destinationExists = fs::exists(output, error);
++        require(!error, "Cannot inspect COF OUTPUT " + output + ": " + error.message());
++        auto inputs          = OpalData::getInstance()->getInputFiles();
++        const auto mainInput = OpalData::getInstance()->getInputFn();
++        if (!mainInput.empty()) inputs.push_back(mainInput);
++        for (const auto& input : inputs) {
++            const auto source = fs::weakly_canonical(input, error);
++            require(!error, "Cannot resolve COF input " + input + ": " + error.message());
++            const auto message = "COF OUTPUT resolves to an input file: " + output;
++            require(destination != source, message);
++            if (destinationExists) {
++                const bool sourceExists = fs::exists(input, error);
++                require(!error, "Cannot inspect COF input " + input + ": " + error.message());
++                if (sourceExists) {
++                    const bool same = fs::equivalent(output, input, error);
++                    require(!error, "Cannot compare COF OUTPUT " + output + " with input " + input
++                                            + ": " + error.message());
++                    require(!same, message);
++                }
++            }
++        }
++    }
++    // Keep the previous result intact until a complete replacement is closed.
++    // Exclusive creation applies the umask without changing process-global state;
++    // the short sibling name does not consume the destination basename's NAME_MAX.
++    void writeResult(const std::string& output, const std::string& json) {
++        namespace fs    = std::filesystem;
++        const auto fail = [&](const char* operation, int error) {
++            throw OpalException(
++                    "COF",
++                    std::string(operation) + " COF OUTPUT " + output + ": " + std::strerror(error));
++        };
++        const fs::path directory = fs::path(output).parent_path();
++        std::random_device random;
++        fs::path temporary;
++        int fd = -1;
++        for (unsigned attempt = 0; attempt < 64; ++attempt) {
++            std::ostringstream name;
++            name << ".cof-" << std::hex << std::setfill('0') << std::setw(8)
++                 << static_cast<std::uint32_t>(random());
++            temporary = directory / name.str();
++            fd        = ::open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0666);
++            if (fd >= 0) break;
++            if (errno != EEXIST) fail("Cannot create temporary", errno);
++        }
++        require(fd >= 0, "Cannot create a unique temporary COF OUTPUT for " + output);
++        struct Cleanup {
++            const fs::path& path;
++            int descriptor;
++            bool remove = true;
++            ~Cleanup() {
++                if (descriptor >= 0) ::close(descriptor);
++                std::error_code ignored;
++                if (remove) fs::remove(path, ignored);
++            }
++        } cleanup{temporary, fd};
++        struct stat created;
++        if (::fstat(fd, &created) != 0) fail("Cannot inspect temporary", errno);
++        // Write privately, then restore the creation mode or existing destination mode.
++        if (::fchmod(fd, 0600) != 0) fail("Cannot secure temporary", errno);
++        struct FileCloser {
++            void operator()(FILE* value) const noexcept { (void)std::fclose(value); }
++        };
++        std::unique_ptr<FILE, FileCloser> file(::fdopen(fd, "w"));
++        if (!file) fail("Cannot open temporary", errno);
++        cleanup.descriptor = -1;  // The FILE now owns the descriptor.
++        if (std::fwrite(json.data(), 1, json.size(), file.get()) != json.size())
++            fail("Error writing", errno);
++        if (std::fflush(file.get()) != 0) fail("Error flushing", errno);
++        mode_t mode = created.st_mode & 0777;
++        struct stat existing;
++        if (::stat(output.c_str(), &existing) == 0) {
++            // chown can clear permission bits, so restore the mode afterwards.
++            if (existing.st_gid != created.st_gid
++                && ::fchown(fd, static_cast<uid_t>(-1), existing.st_gid) != 0)
++                fail("Cannot preserve group for", errno);
++            mode = existing.st_mode & 0777;
++        } else if (errno != ENOENT)
++            fail("Cannot inspect existing", errno);
++        if (::fchmod(fd, mode) != 0) fail("Cannot set permissions for", errno);
++        if (std::fclose(file.release()) != 0) fail("Error closing", errno);
++        validateOutput(output);  // Recheck aliases immediately before publication.
++        std::error_code error;
++        fs::rename(temporary, output, error);
++        require(!error, "Cannot replace COF OUTPUT " + output + ": " + error.message());
++        cleanup.remove = false;
++    }
+     struct Report {
+         std::string details;
+         std::string optics;
+@@ -441,6 +544,7 @@ namespace {
+             const RunSettings& s, ClosedOrbitOptics& snapshot, double& pathLength) {
+         auto& state = snapshot.launch;
+         require(!ordered.empty(), "RING must contain magnetic/transport elements.");
++        if (!s.output.empty()) validateOutput(s.output);
+         std::ostringstream out;
+         validateClosure(lattice, ordered, c, sequence.getOpalName(), beam.getOpalName(), out);
+         ExternalFieldRayTracker tracker(lattice, beam.getReference(), c.integrator);
+@@ -523,7 +627,7 @@ namespace {
+         state.json                   = serializeResult(
+                 state, c, s, beam.getOpalName(), result, reference, spectrum, fullTunes, returned,
+                 drift);
+-        if (!s.output.empty()) opalx::report::writeResult("COF", s.output, state.json);
++        if (!s.output.empty()) writeResult(s.output, state.json);
+         return {out.str(), optics.str()};
+     }
+ 
+diff --git a/unit_tests/Track/TestMatchCmd.cpp b/unit_tests/Track/TestMatchCmd.cpp
+index 047bb00cb..3d9902705 100644
+--- a/unit_tests/Track/TestMatchCmd.cpp
++++ b/unit_tests/Track/TestMatchCmd.cpp
+@@ -1,7 +1,9 @@
++#include <sys/stat.h>
+ #include <filesystem>
+ #include <fstream>
+ #include <limits>
+ #include <vector>
++#include "../TemporaryDirectory.h"
+ #include "AbsBeamline/EndFieldModel/EndFieldModelManager.h"
+ #include "AbstractObjects/OpalData.h"
+ #include "Attributes/Attributes.h"
+@@ -12,6 +14,7 @@
+ #include "Ippl.h"
+ #include "Lines/Ring.h"
+ #include "OpalConfigure/Configure.h"
++#include "OpalParser/FileStream.h"
+ #include "OpalParser/SimpleStatement.h"
+ #include "OpalParser/StringStream.h"
+ #include "Physics/Physics.h"
+@@ -30,6 +33,32 @@ namespace {
+         std::ifstream input(path);
+         return {std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+     }
++    // Share filesystem setup errors before entering collective command execution.
++    template <class Action>
++    void onRoot(Action action) {
++        int rank = 0;
++        MPI_Comm_rank(MPI_COMM_WORLD, &rank);
++        std::string error;
++        if (rank == 0) {
++            try {
++                action();
++            } catch (const std::exception& exception) {
++                error = exception.what();
++            }
++        }
++        int size = static_cast<int>(error.size());
++        MPI_Bcast(&size, 1, MPI_INT, 0, MPI_COMM_WORLD);
++        error.resize(size);
++        MPI_Bcast(error.data(), size, MPI_CHAR, 0, MPI_COMM_WORLD);
++        if (!error.empty()) throw std::runtime_error(error);
++    }
++    void write(const std::filesystem::path& path, const std::string& text) {
++        std::ofstream output;
++        output.exceptions(std::ios::failbit | std::ios::badbit);
++        output.open(path);
++        output << text;
++        output.close();
++    }
+     class MatchCommandTest : public ::testing::Test {
+     protected:
+         static void SetUpTestSuite() {
+@@ -59,7 +88,7 @@ namespace {
+         NativeRing* ring;
+         CofCmd* cof;
+         MatchCmd* match;
+-        NativeKvCommands() {
++        explicit NativeKvCommands(bool solveCof = true) {
+             // Native six-cell DBA fixture; no input files, parser runs or field-map files.
+             // Similarity: L,R -> a*(L,R), B -> B/a, gradient -> gradient/a^2,
+             // eps_n -> a*eps_n at fixed momentum/current. Then x -> a*x, px is
+@@ -135,7 +164,7 @@ namespace {
+             Attributes::setRealArray(
+                     *cof->findAttribute("SCALES"),
+                     {scale, 490.23677597553325, scale, 490.23677597553325});
+-            cof->execute();
++            if (solveCof) cof->execute();
+             match = dynamic_cast<MatchCmd*>(data->find("MATCH"))->clone("KV_MATCH");
+             data->define(match);
+             Attributes::setString(*match->findAttribute("ORBIT"), "KV_ORBIT");
+@@ -234,6 +263,43 @@ TEST_F(MatchCommandTest, AtomicReplacementAndFailureKeepPreviousFile) {
+         EXPECT_EQ(entry.path().filename(), "old.json");
+ }
+ 
++TEST_F(MatchCommandTest, CofOutputProtectsInputAliasesBeforeTracking) {
++    namespace fs = std::filesystem;
++    opalx::test::TemporaryDirectory directory;
++    const auto path = directory.create("cof-input-protection", MPI_COMM_WORLD);
++    const auto main = path / "main.in", called = path / "called.in";
++    const auto symbolic = path / "symbolic.in", hard = path / "hard.in";
++    onRoot([&] {
++        write(main, "main input\n");
++        write(called, "completed CALL input\n");
++        fs::create_symlink(called, symbolic);
++        fs::create_hard_link(called, hard);
++    });
++    auto* data = OpalData::getInstance();
++    data->storeInputFn(main.string());
++    {
++        // Opening and closing a CALL file must leave it in the input history.
++        FileStream stream(called.string());
++    }
++    EXPECT_EQ(data->getInputFiles(), (std::vector<std::string>{fs::canonical(called).string()}));
++    const NativeKvCommands commands(false);
++    for (const auto& output : {main, path / "." / "main.in", called, symbolic, hard}) {
++        Attributes::setString(*commands.cof->findAttribute("OUTPUT"), output.string());
++        try {
++            commands.cof->execute();
++            ADD_FAILURE() << "COF accepted an input alias: " << output;
++        } catch (const OpalException& error) {
++            EXPECT_NE(
++                    std::string(error.what()).find("COF OUTPUT resolves to an input file"),
++                    std::string::npos);
++        }
++        EXPECT_THROW(CofCmd::findOptics("KV_ORBIT"), OpalException);
++        EXPECT_EQ(read(main), "main input\n");
++        EXPECT_EQ(read(called), "completed CALL input\n");
++    }
++    MPI_Barrier(MPI_COMM_WORLD);
++}
++
+ TEST_F(MatchCommandTest, MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs) {
+     auto* model = dynamic_cast<Distribution*>(OpalData::getInstance()->find("DISTRIBUTION"));
+     ASSERT_NE(model, nullptr);
+@@ -301,7 +367,25 @@ TEST_F(MatchCommandTest, MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlane
+ 
+ TEST_F(MatchCommandTest, CoastingKvPreservesRetainedCofSnapshot) {
+     try {
+-        const NativeKvCommands commands;
++        opalx::test::TemporaryDirectory directory;
++        const auto path   = directory.create("cof-replace-output", MPI_COMM_WORLD);
++        const auto output = path / "orbit.json";
++        onRoot([&] {
++            write(output, "previous result\n");
++            std::filesystem::permissions(
++                    output, std::filesystem::perms::owner_read | std::filesystem::perms::owner_write
++                                    | std::filesystem::perms::group_read);
++        });
++        struct stat previous{};
++        ASSERT_EQ(::stat(output.c_str(), &previous), 0);
++        const NativeKvCommands commands(false);
++        Attributes::setString(*commands.cof->findAttribute("OUTPUT"), output.string());
++        ASSERT_NO_THROW(commands.cof->execute());
++        struct stat replaced{};
++        ASSERT_EQ(::stat(output.c_str(), &replaced), 0);
++        EXPECT_EQ(replaced.st_mode & 0777, previous.st_mode & 0777);
++        EXPECT_EQ(replaced.st_gid, previous.st_gid);
++        EXPECT_EQ(read(output), CofCmd::findOptics("KV_ORBIT").launch.json);
+         auto* beam  = commands.beam;
+         auto* ring  = commands.ring;
+         auto* match = commands.match;
+@@ -329,6 +413,7 @@ TEST_F(MatchCommandTest, CoastingKvPreservesRetainedCofSnapshot) {
+         const auto second = MatchCmd::findResult("KV_MATCH");
+         EXPECT_EQ(first.transverse.covariance, second.transverse.covariance);
+         EXPECT_EQ(first.kv->matrix, second.kv->matrix);
++        MPI_Barrier(MPI_COMM_WORLD);
+     } catch (const OpalException& error) {
+         FAIL() << error.where() << ": " << error.what();
+     }
+@@ -336,7 +421,23 @@ TEST_F(MatchCommandTest, CoastingKvPreservesRetainedCofSnapshot) {
+ 
+ TEST_F(MatchCommandTest, CoastingKvFailedRerunsInvalidateResults) {
+     try {
+-        const NativeKvCommands commands;
++        opalx::test::TemporaryDirectory directory;
++        const auto path   = directory.create("cof-new-output", MPI_COMM_WORLD);
++        const auto output = path / "orbit.json", probe = path / "normal-create";
++        // Observe normal creation permissions without changing the process umask.
++        onRoot([&] {
++            write(probe, "probe");
++        });
++        const NativeKvCommands commands(false);
++        Attributes::setString(*commands.cof->findAttribute("OUTPUT"), output.string());
++        ASSERT_NO_THROW(commands.cof->execute());
++        struct stat created{}, normal{};
++        ASSERT_EQ(::stat(output.c_str(), &created), 0);
++        ASSERT_EQ(::stat(probe.c_str(), &normal), 0);
++        EXPECT_EQ(created.st_mode & 0777, normal.st_mode & 0777);
++        EXPECT_EQ(created.st_gid, normal.st_gid);
++        const auto json = CofCmd::findOptics("KV_ORBIT").launch.json;
++        EXPECT_EQ(read(output), json);
+         auto* match = commands.match;
+         auto* cof   = commands.cof;
+         ASSERT_NO_THROW(match->execute());
+@@ -354,6 +455,8 @@ TEST_F(MatchCommandTest, CoastingKvFailedRerunsInvalidateResults) {
+         EXPECT_THROW(cof->execute(), OpalException);
+         EXPECT_THROW(CofCmd::findOptics("KV_ORBIT"), OpalException);
+         EXPECT_THROW(match->execute(), OpalException);
++        EXPECT_EQ(read(output), json);
++        MPI_Barrier(MPI_COMM_WORLD);
+     } catch (const OpalException& error) {
+         FAIL() << error.where() << ": " << error.what();
+     }
+diff --git a/unit_tests/tps/array_indexing.cpp b/unit_tests/tps/array_indexing.cpp
+index a618af600..ca3daf7e1 100644
+--- a/unit_tests/tps/array_indexing.cpp
++++ b/unit_tests/tps/array_indexing.cpp
+@@ -1,4 +1,5 @@
+ #include <Kokkos_Core.hpp>
++#include <array>
+ #include <climits>
+ #include <iostream>
+ #include <stdexcept>
+@@ -150,7 +151,9 @@ int main() {
+         Array2D<int> matrixCopy = m;
+         matrixCopy[0][0]        = 20;
+         require(cm[0][0] == 0, "2D copy independence");
+-        for (auto shape : {std::pair<int, int>{-1, 2}, {2, -1}, {INT_MAX, 2}, {2, INT_MAX}}) {
++        const std::array<std::pair<int, int>, 4> invalidShapes{
++                {{-1, 2}, {2, -1}, {INT_MAX, 2}, {2, INT_MAX}}};
++        for (auto shape : invalidShapes) {
+             rejects([&] {
+                 Array2D<int> bad(shape.first, shape.second);
+             });

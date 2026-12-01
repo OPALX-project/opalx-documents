@@ -1,0 +1,120 @@
+{
+  "schema": "opalx.closed_orbits",
+  "schema_version": 1,
+  "species": [
+    {
+      "id": "proton",
+      "name": "PROTON",
+      "rest_energy_eV": 938272088.15999997,
+      "charge_e": 1
+    }
+  ],
+  "orbits": [
+    {
+      "id": "orbit_beam1",
+      "beam_id": "BEAM1",
+      "cof_id": "ORBIT",
+      "line_id": "INJECTOR2",
+      "reference": {
+        "species_id": "proton",
+        "kinetic_energy_MeV": 0.87000000000011923
+      },
+      "section": {
+        "origin_m": [0.33948195828349997, 0, 0.19599999999999998],
+        "lab_to_section_quaternion_wxyz": [0.96592582628906831, -0, 0.25881904510252074, -0],
+        "coordinate_order": [
+          "x",
+          "px",
+          "y",
+          "py"
+        ],
+        "coordinate_units": [
+          "m",
+          "p/(mc)",
+          "m",
+          "p/(mc)"
+        ]
+      },
+      "solution": {
+        "section_coordinates": [-0.085386028979412623, -0.0022481098356589777, -8.0499381110454086e-26, 1.8841530464873134e-26],
+        "closure_residual": [2.8310687127941492e-15, 7.9233494765240664e-16, 8.6370469115241844e-26, -1.4382417754194777e-26],
+        "launch": {
+          "frame": "laboratory",
+          "time_s": 0,
+          "position_m": [0.26553548805905436, -8.0499381110454086e-26, 0.15330698551029368],
+          "momentum_mc": [-0.023454352074963474, 1.8841530464873134e-26, 0.036127909781127308]
+        }
+      },
+      "solver": {
+        "status": "converged",
+        "method": "NEWTON",
+        "integrator": "DOP853",
+        "dt_s": 5.0000000000000015e-11,
+        "settings": {
+          "position_tolerance_m": 1e-10,
+          "momentum_tolerance_mc": 1e-10,
+          "max_iterations": 30,
+          "max_steps": 50000,
+          "max_path_m": 8,
+          "initial_coordinates": [-0.020000000000000011, -0.0025000000000000001, 0, 0],
+          "finite_difference_steps": [1.0000000000000002e-06, 1.0000000000000002e-07, 1.0000000000000002e-06, 1.0000000000000002e-07],
+          "coordinate_scales": [0.001, 0.0001, 0.001, 0.0001],
+          "damping": true,
+          "rank_tolerance": 9.9999999999999998e-13,
+          "max_backtracks": 20,
+          "geometry_tolerance_m": 1.0000000000000001e-09,
+          "angle_tolerance_rad": 1e-10
+        },
+        "iterations": 10,
+        "map_evaluations": 108,
+        "diagnostic": "Closed orbit verified by a fresh map evaluation."
+      },
+      "optics": {
+        "one_turn_matrix": [
+          [-2.8612518613163602, -19.243728132459221, 0, 0],
+          [-0.80580439339693322, -5.769041483381919, 0, 0],
+          [1.1247212316777609e-22, -4.4296480338860426e-22, 6.1359490128627368, 26.527101293260429],
+          [2.7016238825463505e-23, -1.0690614749671974e-22, 1.4510696836199481, 6.4362778132829375]
+        ],
+        "stability": "UNSTABLE",
+        "near_integer": false,
+        "eigenvalues": [
+          {
+            "real": -0.11746983914486808,
+            "imag": 0
+          },
+          {
+            "real": -8.5128235055534116,
+            "imag": 0
+          },
+          {
+            "real": 12.492176724710598,
+            "imag": 0
+          },
+          {
+            "real": 0.080050101435082163,
+            "imag": 0
+          }
+        ],
+        "maximum_relative_eigenpair_residual": 2.1685932229281196e-16,
+        "basis_reciprocal_condition": 0.42765013812682401,
+        "fractional_modes": [],
+        "full_tunes": {
+          "status": "unavailable",
+          "method": "uncoupled_planar_phase_winding",
+          "horizontal_radial": null,
+          "vertical": null,
+          "phase_samples": null,
+          "maximum_phase_step_rad": null,
+          "diagnostic": "One-turn eigenanalysis is not numerically stable."
+        }
+      },
+      "diagnostics": {
+        "relative_energy_drift": 0,
+        "return_duration_s": 1.9276021999993993e-07,
+        "path_length_m": 2.486832215974792,
+        "section_residual_m": 4.8815547439261828e-16
+      }
+    }
+  ]
+}

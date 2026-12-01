@@ -1,0 +1,6 @@
+// Run from this directory, e.g. with the current MATCH build:
+// OMP_NUM_THREADS=1 OMP_PROC_BIND=false mpiexec -n 1 --oversubscribe --bind-to none \
+//   /Users/adelmann/git/opalx-match/build_openmp/src/opalx --input cof-match.in --info 4
+// Solves COF and MATCH only; no source is sampled. Outputs: cof.json and matched.json.
+CALL, FILE="setup.in";
+QUIT;

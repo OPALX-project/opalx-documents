@@ -1,0 +1,136 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,tabularx,array}
+\definecolor{navy}{HTML}{16324F}
+\definecolor{muted}{HTML}{536272}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+\setbeamertemplate{footline}{\leavevmode\hbox{\begin{beamercolorbox}[wd=.85\paperwidth,ht=2.6ex,dp=1.1ex,leftskip=5mm]{author in head/foot}\color{muted}\scriptsize OPALX \enspace|\enspace KV tune-shift benchmark\end{beamercolorbox}\begin{beamercolorbox}[wd=.15\paperwidth,ht=2.6ex,dp=1.1ex,rightskip=5mm]{date in head/foot}\hfill\color{muted}\scriptsize\insertframenumber/\inserttotalframenumber\end{beamercolorbox}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\src}[1]{\par\vfill{\color{muted}\scriptsize #1\par}}
+\newcommand{\epsunit}{\ensuremath{\pi\,\mathrm{mm\,mrad}}}
+\renewcommand{\arraystretch}{1.15}
+\title{OPALX KV tune-shift benchmark}
+\author{OPALX}
+\date{28 November 2026}
+\begin{document}
+\begin{frame}{OPALX: benchmark parameters}
+\small
+\begin{tabularx}{\linewidth}{lY}
+\toprule Parameter & Value used \\
+\midrule
+Lattice and reference radius & 16 FD cells; $R_0=12.0$ m \\
+Field index and spiral angle & $k=7.630003$; $49.973388^\circ$ \\
+Nominal F / D fields & $+1.650$ T / $-0.7673721$ T \\
+F / D widths; F--D gap & $5.9083^\circ$ / $2.95415^\circ$; $2.38755^\circ$ \\
+Fringe & Product of sigmoids; $W_0=1.17W$, steepness $16/W_0$ \\
+Beam and population & Protons, $300$ MeV; $2.08\times10^{13}$ protons/bunch \\
+Transverse beam & KV; equal-plane emittance cases $50,70,90$ \epsunit \\
+Timestep & $0.02$ ns \\
+Mesh & $128\times128$ transverse; 763 full-ring longitudinal cells \\
+Longitudinal resolution & $127.9945$ cells across the initial 12 m bunch \\
+\bottomrule
+\end{tabularx}\par
+\vspace{3mm}
+\footnotesize Table I supplies the machine values, timestep and target mesh counts. Exact lattice and fringe values come from the public PyFFA configuration.
+\src{Zhou et al., Phys. Rev. Accel. Beams \textbf{29}, 113301 (2026), Table I and Fig. 6; \href{https://doi.org/10.1103/q1xb-z29j}{doi:10.1103/q1xb-z29j}. PyFFA revision \texttt{2cca56b5}.}
+\end{frame}
+
+\begin{frame}{Adopted inputs and RF production settings}
+\small
+\begin{tabularx}{\linewidth}{lY}
+\toprule Quantity & OPALX choice \\
+\midrule
+Bunch length and cut & Gaussian $\sigma_s=1.5$ m; truncate at $\pm4\sigma_s$ \\
+Sampling and allocation & $131\,072$ macroparticles; two MPI ranks/two GPUs \\
+KV launch & Energy-dependent zero-current closed orbit and Twiss parameters \\
+Initial rms energy spread & $0.6$ MeV with RF; zero in the no-RF reference \\
+RF gaps & Two $60$ kV gaps; $0.05$ m hard-edge model \\
+RF drive & $h=1$, $f=2.734856$ MHz; synchronous phase $0^\circ$ \\
+Transverse mesh parameters & \texttt{PIPESIZEX=PIPESIZEY=0.4} m \\
+Magnetic expansion & \texttt{MAX\_Y\_POWER=5}, via shared \texttt{MAXYPOWER} \\
+Tracking & Ten nominal turns \\
+Longitudinal self-fields & Disabled for this transverse comparison \\
+Emittance convention & Numeric rms $\epsilon=(50,70,90)\times10^{-6}$ m rad; no extra $\pi$ \\
+\bottomrule
+\end{tabularx}\par
+\vspace{2mm}
+\footnotesize The paper does not supply a complete Fig.\ 6 input. The RF and spread values describe our tested configuration; one mesh and timestep do not establish convergence.
+\end{frame}
+
+\begin{frame}{Particle tune analysis: Laskar NAFF}
+\footnotesize
+\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}
+\textbf{Records and normalized motion}
+\begin{itemize}\setlength{\itemsep}{1mm}
+\item Eight $45^\circ$ probes. Use all $N=79$--$81$ records, with no discard or padding.
+\item Subtract the periodic closed orbit at the instantaneous momentum. Use
+\(a=(p/p_0)^{1/(k+1)}\) and spiral shift
+\(\delta\theta=-\tan\zeta\ln a\).
+Scale orbit radii and $\beta_i$ by $a$; take $\alpha_i$ and orbit direction from the shifted reference.
+\item Form the complex betatron signal
+\[
+ z_i=\frac{q_i+\mathrm{i}(\alpha_iq_i+\beta_i\eta_i)}{\sqrt{\beta_i}}.
+\]
+Here $q_x=r-r_{\rm co}$, $q_y=y$,
+$\eta_x=p_r/p-u_{\rm co}$ and $\eta_y=p_y/p$.
+\end{itemize}
+\end{column}
+\begin{column}{.49\textwidth}
+\textbf{NAFF frequency and unchanged cuts}
+\begin{itemize}\setlength{\itemsep}{1mm}
+\item Mean-remove $z$. Call \texttt{nafflib.tune}, Hann order 2; default FFT seed/refinement. Use its signed frequency: $Q=-8f$.
+\item Keep the previous acceptance definition: coherence $C>0.35$, $|Q-Q_\phi|<0.05$ and $16/N<Q<4-16/N$.
+$Q_\phi$ is the unwrapped phase slope; $C$ uses the previous $\sin^4$ window at the new frequency.
+\item In the initial core $|s_0|<0.15$ m, report maximum depression:
+\[
+ \Delta Q_i=\min_{\rm accepted}Q_i-Q_{i0}.
+\]
+\item Bare tunes: $(3.2331550674,2.8132163504)$.
+\end{itemize}
+\end{column}
+\end{columns}
+\src{DBA \texttt{nafflib 2.1.1}}
+\end{frame}
+
+\begin{frame}{Full-run tune depression: NAFF, custom and Zhou}
+\footnotesize
+\renewcommand{\arraystretch}{1.02}
+\textbf{With RF and 0.6 MeV rms spread}
+\begin{center}\setlength{\tabcolsep}{3pt}\input{generated/short-naff-comparison.tex}\end{center}
+\vspace{1mm}
+\textbf{No RF, zero initial spread}\hfill Native runtime: $1\,162$ s/turn in all cases
+\begin{center}\setlength{\tabcolsep}{8pt}\input{generated/short-naff-norf-comparison.tex}\end{center}
+\src{Emittance in \epsunit; each method's accepted core maximum. Timings include startup/diagnostics. $^\dagger$Zhou $Q_y$: approximate visible Fig.\ 6 hull minima; $Q_x$: reported PIC cores (extraction statistic unspecified).}
+\end{frame}
+
+\begin{frame}{NAFF and custom fit on the same particles}
+\centering
+\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{figures/naff-paired-frequency-differences.pdf}
+\par\smallskip\footnotesize\input{generated/short-naff-paired-summary.tex}
+\src{Both methods must pass the unchanged cuts. This compares frequencies particle by particle; the preceding table compares core maxima. All records cover the full ten-reference-turn run. Differences below $10^{-10}$ are outside the histogram range.}
+\end{frame}
+
+\begin{frame}{NAFF full ten-turn record: $50$ \epsunit}
+\centering
+\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/opalx-naff-full10-50.pdf}
+\src{Left: NAFF minimum accepted tune per initial slice, RF and no RF; orange: Zhou PIC core. Right: NAFF RF density; gray: NAFF no-RF accepted-point hull; magenta: approximate Zhou Fig.\ 6 hull (CC BY 4.0); blue circle: bare tune. All available records, with no initial discard.}
+\end{frame}
+
+\begin{frame}{NAFF full ten-turn record: $70$ \epsunit}
+\centering
+\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/opalx-naff-full10-70.pdf}
+\src{Same full-run NAFF estimator and color key. Gray: no-RF accepted-point hull; magenta: approximate Zhou Fig.\ 6 hull (CC BY 4.0); blue circle: bare tune.}
+\end{frame}
+
+\begin{frame}{NAFF full ten-turn record: $90$ \epsunit}
+\centering
+\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/opalx-naff-full10-90.pdf}
+\src{Same full-run NAFF estimator and color key. Gray: no-RF accepted-point hull; magenta: approximate Zhou Fig.\ 6 hull (CC BY 4.0); blue circle: bare tune.}
+\end{frame}
+\end{document}

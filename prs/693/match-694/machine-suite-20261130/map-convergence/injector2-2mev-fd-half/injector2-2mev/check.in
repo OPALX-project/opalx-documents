@@ -1,0 +1,55 @@
+// injector2-2mev: nonzero-current; self-contained COF, MATCH and one directed turn.
+// Fixed physical fields; COF is recomputed from a reference-aligned orbit seed.
+// N=4096, relative momentum spread 1e-8, prescribed coasting current 0.002 A.
+// CHECKPOINTFREQ selects the existing checkpoint-compatible fixed-step path;
+// no checkpoint is due within one turn. Global boundary refinement is not tested.
+// No tolerance overrides. Unsupported/unstable cases must reject explicitly.
+// Maps, where used, remain in ../fieldmap. Run from this directory.
+// Example: OMP_NUM_THREADS=1 OMP_PROC_BIND=false mpiexec -n 1 --oversubscribe \
+//   --bind-to none /path/to/opalx --input nonzero-current.in --info 2
+OPTION, ECHO=FALSE, VERSION=10900, ENABLEHDF5=TRUE, ASCIIDUMP=FALSE,
+    ENABLELINEARTRANSFERMAPS=FALSE, PSDUMPFREQ=1000000000, STATDUMPFREQ=1000000000,
+    SEED=20261129, REPARTFREQ=0, CHECKPOINTFREQ=1000000000, STEPINFOFQ=1000000000;
+
+REAL N_PARTICLES=4096;
+REAL EKIN_MEV=2;
+REAL BG=SQRT((1+EKIN_MEV/(1000*PMASS))^2-1);
+REAL COF_DT=5e-11;
+REAL TRACK_DT=1e-11;
+
+REAL R_SEED=0.392;
+REAL PHI_SECTION=PI/6;
+REAL MAP_RMIN=0.239;
+REAL MAP_RMAX=3.799;
+REAL MAP_RM=(MAP_RMIN+MAP_RMAX)/2;
+
+MAIN: CYCLOTRONSECTOR,
+    FMAPFN="../fieldmap/injector2-ZYKL9Z.NAR", SYM=1, BSCALE=1,
+    RMIN=MAP_RMIN, RMAX=MAP_RMAX, VMIN=-0.05, VMAX=0.05,
+    X=MAP_RM-R_SEED, Y=0, Z=0, THETA=0, PHI=0, PSI=0;
+SECTION_PICKUP: PROBE, XSTART=400.10726462077452, YSTART=208.66486294980874,
+    XEND=550.69611493528726, YEND=340.28172418328933, OUTFN="nonzero-current-section";
+INJECTOR2: RING=(MAIN, SECTION_PICKUP), X=R_SEED;
+
+
+DIST: DISTRIBUTION, TYPE=KV, NPARTDIST=N_PARTICLES,
+    MOMENTS=MATCHED, SIGMAZ=1e-9, SIGMAPZ=6.5327630626610066e-10;
+SOURCE: EMISSIONSOURCE, DISTRIBUTION=DIST;
+SOURCES: EMISSIONSOURCELIST=(SOURCE);
+
+BEAM1: BEAM, PARTICLE=PROTON, ENERGY=PMASS+EKIN_MEV*1e-3,
+    NALLOC=N_PARTICLES, BCHARGE=1e-12, SOURCES=SOURCES;
+FS: FIELDSOLVER, TYPE=KV, CURRENT=0.002;
+
+ORBIT: COF, LINE=INJECTOR2, BEAM=BEAM1, DT=COF_DT,
+    TIMEINTEGRATOR="DOP853", MAXSTEPS=50000, MAXPATH=8,
+    SECTION={0.47540168977803088,0,0.27447329356654904,-0.71827165243790059,0,0},
+    X=0, PX=0, Y=0, PY=0,
+    FDSTEP={1e-6, 1e-7, 1e-6, 1e-7},
+    SCALES={1e-3, 1e-4, 1e-3, 1e-4}, MAXIT=30,
+    OUTPUT="nonzero-current-cof.json";
+
+MATCHED: MATCH, ORBIT=ORBIT, SPACECHARGE=KV, CURRENT=0.002,
+    EMITTANCES_N={2e-6,7e-6}, NS=16, RICHARDSON=1, FDSTEP={5e-6,5e-6,5e-6,5e-6,5e-6,5e-6}, OUTPUT="nonzero-current-match.json";
+
+QUIT;

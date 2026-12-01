@@ -1,0 +1,129 @@
+{
+  "schema": "opalx.closed_orbits",
+  "schema_version": 1,
+  "species": [
+    {
+      "id": "electron",
+      "name": "ELECTRON",
+      "rest_energy_eV": 510998.95000000001,
+      "charge_e": -1
+    }
+  ],
+  "orbits": [
+    {
+      "id": "orbit_beam1",
+      "beam_id": "BEAM1",
+      "cof_id": "ORBIT",
+      "line_id": "SCHOOL",
+      "reference": {
+        "species_id": "electron",
+        "kinetic_energy_MeV": 0.17999999999999994
+      },
+      "section": {
+        "origin_m": [0, 0, 0],
+        "lab_to_section_quaternion_wxyz": [1, 0, 0, 0],
+        "coordinate_order": [
+          "x",
+          "px",
+          "y",
+          "py"
+        ],
+        "coordinate_units": [
+          "m",
+          "p/(mc)",
+          "m",
+          "p/(mc)"
+        ]
+      },
+      "solution": {
+        "section_coordinates": [0, -0.0074156537266843597, 0, 0],
+        "closure_residual": [-4.3422429092244665e-15, -5.167914707282506e-14, 0, 0],
+        "launch": {
+          "frame": "laboratory",
+          "time_s": 0,
+          "position_m": [0, 0, 0],
+          "momentum_mc": [-0.0074156537266843597, 0, 0.91023532740150426]
+        }
+      },
+      "solver": {
+        "status": "converged",
+        "method": "NEWTON",
+        "integrator": "DOP853",
+        "dt_s": 2.5000000000000007e-12,
+        "settings": {
+          "position_tolerance_m": 1.0000000000000003e-10,
+          "momentum_tolerance_mc": 1.0000000000000003e-11,
+          "max_iterations": 30,
+          "max_steps": 100000,
+          "max_path_m": 10,
+          "initial_coordinates": [0, -0.0074156537266843597, 0, 0],
+          "finite_difference_steps": [1.0000000000000002e-06, 9.10265534429332e-07, 1.0000000000000002e-06, 9.10265534429332e-07],
+          "coordinate_scales": [1, 0.91026553442933189, 1, 0.91026553442933189],
+          "damping": true,
+          "rank_tolerance": 9.9999999999999998e-13,
+          "max_backtracks": 20,
+          "geometry_tolerance_m": 1.0000000000000001e-09,
+          "angle_tolerance_rad": 1e-10
+        },
+        "iterations": 0,
+        "map_evaluations": 10,
+        "diagnostic": "Closed orbit verified by a fresh map evaluation."
+      },
+      "optics": {
+        "one_turn_matrix": [
+          [-1.2948711096321759, -0.18479980433330839, 0, 0],
+          [2.7457255555702291, -0.38041659000587175, 0, 0],
+          [0, 0, 1.6143433166229462, -0.51967798173706536],
+          [0, 0, 2.5965257372467931, -0.21640827863827136]
+        ],
+        "stability": "STABLE",
+        "near_integer": false,
+        "eigenvalues": [
+          {
+            "real": -0.83764384981902373,
+            "imag": 0.54621678691349196
+          },
+          {
+            "real": -0.83764384981902373,
+            "imag": -0.54621678691349196
+          },
+          {
+            "real": 0.69896751899233744,
+            "imag": 0.71515341275343569
+          },
+          {
+            "real": 0.69896751899233744,
+            "imag": -0.71515341275343569
+          }
+        ],
+        "maximum_relative_eigenpair_residual": 3.9730362207477221e-17,
+        "basis_reciprocal_condition": 0.17688363213808794,
+        "fractional_modes": [
+          {
+            "tune": 0.12682159280424787,
+            "complement": 0.87317840719575213
+          },
+          {
+            "tune": 0.40803373911918323,
+            "complement": 0.59196626088081672
+          }
+        ],
+        "full_tunes": {
+          "status": "available",
+          "method": "uncoupled_planar_phase_winding",
+          "horizontal_radial": 1.5919662608808167,
+          "vertical": 0.87317840719575213,
+          "phase_samples": 1041,
+          "maximum_phase_step_rad": 0.019980689001583229,
+          "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+        }
+      },
+      "diagnostics": {
+        "relative_energy_drift": -1.0716097330486384e-14,
+        "return_duration_s": 1.6822544848044868e-08,
+        "path_length_m": 3.3948697561720409,
+        "section_residual_m": 3.3144229819471321e-16
+      }
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+diff --git a/src/AbsBeamline/CyclotronSector.cpp b/src/AbsBeamline/CyclotronSector.cpp
+index 79d8bc7ac..922749a5f 100644
+--- a/src/AbsBeamline/CyclotronSector.cpp
++++ b/src/AbsBeamline/CyclotronSector.cpp
+@@ -7,14 +7,13 @@
+ void CyclotronSector::configure(
+         std::shared_ptr<const CyclotronSectorFieldMap> input, int symmetry, double low, double high,
+         double factor, const std::vector<CyclotronTrimCoil>& models) {
+-    if (!input || symmetry < 2) {
+-        throw OpalException("CyclotronSector::configure", "A map and SYM >= 2 are required.");
++    if (!input || symmetry < 1) {
++        throw OpalException("CyclotronSector::configure", "A map and SYM >= 1 are required.");
+     }
+     map   = std::move(input);
+-    angle = 2 * std::acos(-1.0) / symmetry;
+-    if (symmetry < 2 || std::abs(map->thetaMin) > 1e-12
+-        || std::abs(map->nt * map->dtheta - angle) > 1e-8 || !(low < high)
+-        || !std::isfinite(low + high + factor))
++    angle = Physics::two_pi / symmetry;
++    if (std::abs(map->thetaMin) > 1e-12 || std::abs(map->nt * map->dtheta - angle) > 1e-8
++        || !(low < high) || !std::isfinite(low + high + factor))
+         throw OpalException("CyclotronSector::configure", "Invalid sector bounds or map symmetry.");
+     radius = map->rmin + 0.5 * (map->nr - 1) * map->dr;
+     vmin   = low;
+@@ -37,13 +36,15 @@ void CyclotronSector::initialise(PartBunch_t* bunch) {
+ }
+ bool CyclotronSector::isInside(const Vector_t<double, 3>& p) const {
+     if (!map) return false;
+-    const double r = std::hypot(p[0] + radius, p[2]), theta = std::atan2(p[2], p[0] + radius);
++    const double r     = std::hypot(p[0] + radius, p[2]);
++    const double theta = cyclotron_field::mapAzimuth(std::atan2(p[2], p[0] + radius), angle);
+     return r >= map->rmin && r <= map->rmin + (map->nr - 1) * map->dr && theta >= 0 && theta < angle
+            && p[1] >= vmin && p[1] <= vmax;
+ }
+ Kokkos::Array<int, 2> CyclotronSector::interpolationCell(const Vector_t<double, 3>& p) const {
+     const double x = p[0] + radius, z = p[2];
+-    const double r = Kokkos::sqrt(x * x + z * z), theta = Kokkos::atan2(z, x);
++    const double r     = Kokkos::sqrt(x * x + z * z);
++    const double theta = cyclotron_field::mapAzimuth(Kokkos::atan2(z, x), angle);
+     return CyclotronSectorFieldMap::interpolationCell(
+             (r - map->rmin) / map->dr, theta / map->dtheta, map->nr, map->nt);
+ }
+diff --git a/src/AbsBeamline/CyclotronSector.h b/src/AbsBeamline/CyclotronSector.h
+index 79136e736..7034693a1 100644
+--- a/src/AbsBeamline/CyclotronSector.h
++++ b/src/AbsBeamline/CyclotronSector.h
+@@ -2,6 +2,7 @@
+ #define OPALX_CYCLOTRON_SECTOR_H
+ #include "AbsBeamline/ElementBase.h"
+ #include "Fields/CyclotronSectorFieldMap.h"
++#include "Physics/Physics.h"
+ 
+ /**
+  * @brief Device-copyable parameters for OPAL 2022.1's PSI-BFIELD-MIRRORED profile.
+@@ -45,6 +46,18 @@ struct CyclotronTrimCoil {
+ };
+ 
+ namespace cyclotron_field {
++    /** @brief Map atan2's signed azimuth to the full-annulus grid when SYM=1.
++     * Partial sectors retain their original signed azimuth and half-open support.
++     * A negative angle that rounds to 2*pi after wrapping belongs to column zero.
++     */
++    KOKKOS_INLINE_FUNCTION double mapAzimuth(double theta, double angle) {
++        if (angle > Physics::pi && theta < 0) {
++            theta += Physics::two_pi;
++            if (theta >= Physics::two_pi) theta = 0;
++        }
++        return theta;
++    }
++
+     /** @brief Common scalar/device field formula in the sector entrance frame.
+      * grid contains F, dF/dr, dF/dtheta in SI units. Here dt is angular grid
+      * spacing [rad], not a time step, and p is a position [m], not momentum.
+@@ -61,7 +74,7 @@ namespace cyclotron_field {
+             double radius, double angle, double vmin, double vmax, double scale,
+             const Vector_t<double, 3>& p, Vector_t<double, 3>& b) {
+         const double x = p[0] + radius, z = p[2], r = Kokkos::sqrt(x * x + z * z);
+-        const double theta = Kokkos::atan2(z, x);
++        const double theta = mapAzimuth(Kokkos::atan2(z, x), angle);
+         if (!(r >= rmin && r <= rmin + (nr - 1) * dr && theta >= 0 && theta < angle && p[1] >= vmin
+               && p[1] <= vmax))
+             return false;
+@@ -85,6 +98,8 @@ namespace cyclotron_field {
+  * entrance frame the ring centre is (-Rm,0,0), r=hypot(x+Rm,z), and
+  * theta=atan2(z,x+Rm). Support is RMIN<=r<=RMAX, 0<=theta<2*pi/SYM, and
+  * VMIN<=y<=VMAX. Half-open angular ownership prevents double counting at seams.
++ * SYM=1 uses the complete annulus and a full 360-degree map, without imposing
++ * repeated-sector symmetry. Its signed atan2 azimuth is wrapped into [0,2*pi).
+  * Poses are composed with the enclosing beamline frame by PlacementResolver.
+  *
+  * With stored median-plane map F [T] and scale s, the base field is
+@@ -155,7 +170,7 @@ public:
+     }
+     /** @brief Configure geometry and coil views on the host before tracking.
+      * @param map Shared SI map; Kokkos must already be initialized.
+-     * @param symmetry Integer >=2, matching the map's one-sector angular span.
++     * @param symmetry Integer >=1, matching the map's angular span; 1 is a full annulus.
+      * @param vmin Lower inclusive vertical limit [m].
+      * @param vmax Upper inclusive vertical limit [m], greater than vmin.
+      * @param scale Finite base-map multiplier (not applied to trim coils).
+diff --git a/src/Algorithms/DeviceExternalField.h b/src/Algorithms/DeviceExternalField.h
+index be0eb1d16..e791a88be 100644
+--- a/src/Algorithms/DeviceExternalField.h
++++ b/src/Algorithms/DeviceExternalField.h
+@@ -52,6 +52,7 @@ namespace device_external {
+      * sin(a)*X-cos(a)*z>=0. Reject only when every transformed corner violates a
+      * half-plane. The 64 epsilon scale margin broadens candidates only; native
+      * device field kernels retain radial/vertical bounds and half-open seams.
++     * Full-annulus maps (SYM=1) are retained without angular pruning.
+      * Invalid bounds/geometry conservatively retain the candidate.
+      */
+     bool cyclotronSectorMayIntersect(
+diff --git a/src/Elements/OpalCyclotronSector.cpp b/src/Elements/OpalCyclotronSector.cpp
+index 2895496a1..7e5e4dec6 100644
+--- a/src/Elements/OpalCyclotronSector.cpp
++++ b/src/Elements/OpalCyclotronSector.cpp
+@@ -27,12 +27,12 @@ CyclotronTrimCoil OpalTrimCoil::model() const {
+ }
+ OpalCyclotronSector::OpalCyclotronSector()
+     : OpalElement(SIZE, "CYCLOTRONSECTOR", "PSI median-plane cyclotron magnetic sector.") {
+-    itsAttr[FMAPFN]   = Attributes::makeString("FMAPFN", "PSI map filename.");
+-    itsAttr[SYM]      = Attributes::makeReal("SYM", "Number of sectors.", 8);
+-    itsAttr[RMIN]     = Attributes::makeReal("RMIN", "Map minimum radius [m].");
+-    itsAttr[RMAX]     = Attributes::makeReal("RMAX", "Map maximum radius [m].");
+-    itsAttr[VMIN]     = Attributes::makeReal("VMIN", "Minimum vertical coordinate [m].", -0.05);
+-    itsAttr[VMAX]     = Attributes::makeReal("VMAX", "Maximum vertical coordinate [m].", 0.05);
++    itsAttr[FMAPFN] = Attributes::makeString("FMAPFN", "PSI map filename.");
++    itsAttr[SYM]  = Attributes::makeReal("SYM", "Number of sectors; 1 uses a full-circle map.", 8);
++    itsAttr[RMIN] = Attributes::makeReal("RMIN", "Map minimum radius [m].");
++    itsAttr[RMAX] = Attributes::makeReal("RMAX", "Map maximum radius [m].");
++    itsAttr[VMIN] = Attributes::makeReal("VMIN", "Minimum vertical coordinate [m].", -0.05);
++    itsAttr[VMAX] = Attributes::makeReal("VMAX", "Maximum vertical coordinate [m].", 0.05);
+     itsAttr[BSCALE]   = Attributes::makeReal("BSCALE", "Base-map multiplier.", 1);
+     itsAttr[TRIMCOIL] = Attributes::makeStringArray("TRIMCOIL", "Named trim-coil definitions.");
+     registerOwnership();
+@@ -51,8 +51,8 @@ void OpalCyclotronSector::update() {
+     if (filename.empty()) return;  // exemplar
+     auto map         = CyclotronSectorFieldMap::read(filename);
+     const double sym = Attributes::getReal(itsAttr[SYM]);
+-    if (!std::isfinite(sym) || sym < 2 || sym > 100000 || sym != std::round(sym))
+-        throw OpalException("OpalCyclotronSector", "SYM must be an integer >=2.");
++    if (!std::isfinite(sym) || sym < 1 || sym > 100000 || sym != std::round(sym))
++        throw OpalException("OpalCyclotronSector", "SYM must be an integer >=1.");
+     for (int a : {RMIN, RMAX}) {
+         const double expected = a == RMIN ? map->rmin : map->rmin + (map->nr - 1) * map->dr;
+         if (!itsAttr[a].defaultUsed()
+diff --git a/unit_tests/AbsBeamline/TestCyclotronSector.cpp b/unit_tests/AbsBeamline/TestCyclotronSector.cpp
+index b122cab53..e922522d8 100644
+--- a/unit_tests/AbsBeamline/TestCyclotronSector.cpp
++++ b/unit_tests/AbsBeamline/TestCyclotronSector.cpp
+@@ -43,6 +43,24 @@ protected:
+         }
+     }
+     void TearDown() override { std::filesystem::remove(filename); }
++    std::shared_ptr<const CyclotronSectorFieldMap> fullCircleMap() {
++        // Distinct field values in every quadrant: folding into a repeated
++        // sector would change the field, as it does for the Injector 2 map.
++        std::ofstream out(filename);
++        out << "1000 100 0 45\n";
++        for (int i = 0; i < 13; ++i)
++            out << "header ";
++        out << "5 8 a b c d e 0 a b c d a b c d e f LREC= a b c d e\n";
++        for (int i = 0; i < 5; ++i) {
++            if (i) out << "a b c d e f\n";
++            for (int channel = 0; channel < 4; ++channel)
++                for (int j = 0; j < 8; ++j)
++                    out << (channel == 0 ? 10 * (1 + .1 * i + .05 * j) : 0) << ' ';
++            out << '\n';
++        }
++        out.close();
++        return CyclotronSectorFieldMap::read(filename);
++    }
+ };
+ TEST_F(CyclotronTest, MapUnitsDerivativesSeamAndSharedStorage) {
+     auto map = CyclotronSectorFieldMap::read(filename);
+@@ -71,6 +89,38 @@ TEST_F(CyclotronTest, WedgeBoundsAndOffPlaneField) {
+     EXPECT_FALSE(sector.isInside(Vector_t<double, 3>(0, 0.051, 0)));
+     EXPECT_TRUE(sector.isInside(Vector_t<double, 3>(0, 0, 0)));
+ }
++TEST_F(CyclotronTest, FullAnnulusPreservesDistinctQuadrantsAndGridCells) {
++    CyclotronSector sector("full circle");
++    const auto map = fullCircleMap();
++    EXPECT_NO_THROW(sector.configure(map, 1, -.05, .05, 1, {}));
++    EXPECT_THROW(sector.configure(map, 0, -.05, .05, 1, {}), OpalException);
++    EXPECT_THROW(sector.configure(map, 2, -.05, .05, 1, {}), OpalException);
++    // configure() with a mismatched map must not be followed by field queries.
++    sector.configure(map, 1, -.05, .05, 1, {});
++    const std::array<Vector_t<double, 3>, 4> points{
++            Vector_t<double, 3>(.05, 0, 0), Vector_t<double, 3>(-1.2, 0, 1.25),
++            Vector_t<double, 3>(-2.45, 0, 0), Vector_t<double, 3>(-1.2, 0, -1.25)};
++    for (unsigned quadrant = 0; quadrant < points.size(); ++quadrant) {
++        SCOPED_TRACE(quadrant);
++        const auto& point = points[quadrant];
++        ASSERT_TRUE(sector.isInside(point));
++        EXPECT_EQ(sector.interpolationCell(point)[1], 2 * quadrant);
++        Vector_t<double, 3> e(0), b(0);
++        sector.apply(point, Vector_t<double, 3>(0), 0, e, b);
++        EXPECT_NEAR(b[1], 1.25 + .1 * quadrant, 1e-14);
++        EXPECT_TRUE(
++                device_external::cyclotronSectorMayIntersect(
++                        sector.getGeometry(), CoordinateSystemTrafo(), point, point));
++    }
++    // The full annulus owns both sides of atan2's +/-pi cut and the zero seam.
++    for (double phi :
++         {-Physics::pi - 1e-8, -Physics::pi, -Physics::pi + 1e-8, -1e-8, -1e-18, -0.0, 0.0, 1e-8}) {
++        const Vector_t<double, 3> point(1.25 * std::cos(phi) - 1.2, 0, 1.25 * std::sin(phi));
++        EXPECT_TRUE(sector.isInside(point)) << phi;
++    }
++    EXPECT_FALSE(sector.isInside(Vector_t<double, 3>(.21, 0, 0)));
++    EXPECT_FALSE(sector.isInside(Vector_t<double, 3>(.05, .051, 0)));
++}
+ TEST_F(CyclotronTest, RejectsTruncatedMap) {
+     {
+         std::ofstream out(filename);
+@@ -173,6 +223,56 @@ TEST_F(CyclotronTest, DeviceParticleFieldMatchesHostIncludingTrim) {
+     }
+ }
+ 
++TEST_F(CyclotronTest, FullAnnulusDeviceKernelAndDescriptorMatchHostAcrossSeams) {
++    CyclotronSector sector("full circle");
++    sector.configure(fullCircleMap(), 1, -.05, .05, 1, {});
++    std::vector<Vector_t<double, 3>> points;
++    for (double phi :
++         {0., .5 * Physics::pi, Physics::pi, 1.5 * Physics::pi, -Physics::pi - 1e-8,
++          -Physics::pi + 1e-8, -1e-8, -1e-18, 1e-8})
++        points.emplace_back(1.25 * std::cos(phi) - 1.2, .01, 1.25 * std::sin(phi));
++    const auto supportedPoints = points.size();
++    points.emplace_back(.21, 0, 0);
++    points.emplace_back(.05, .051, 0);
++    points.emplace_back(std::numeric_limits<double>::quiet_NaN(), 0, 0);
++    ippl::NDIndex<3> domain;
++    for (int d = 0; d < 3; ++d)
++        domain[d] = ippl::Index(8);
++    ippl::UniformCartesian<double, 3> mesh(domain, Vector_t<double, 3>(1), Vector_t<double, 3>(-4));
++    std::array<bool, 3> decomp{true, true, true};
++    ippl::FieldLayout<3> layout(MPI_COMM_WORLD, domain, decomp, false);
++    auto pc = std::make_shared<ParticleContainer_t>(mesh, layout);
++    pc->setBunchStateHandler(std::make_shared<BunchStateHandler>());
++    pc->createParticles(points.size());
++    auto positions = Kokkos::create_mirror_view(pc->R.getView());
++    for (size_t i = 0; i < points.size(); ++i)
++        positions(i) = points[i];
++    Kokkos::deep_copy(pc->R.getView(), positions);
++    const Vector_t<double, 3> initial(.5, -.25, .75);
++    Kokkos::deep_copy(pc->B.getView(), initial);
++    sector.apply(pc);
++    const auto b = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->B.getView());
++    Kokkos::View<Vector_t<double, 3>*> descriptorB("full circle fields", points.size());
++    Kokkos::View<int*> descriptorSupport("full circle support", points.size());
++    evaluateSectorDescriptor(
++            sector.deviceField(), pc->R.getView(), descriptorB, descriptorSupport, initial);
++    const auto direct = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), descriptorB);
++    const auto supported =
++            Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), descriptorSupport);
++    for (size_t i = 0; i < points.size(); ++i) {
++        SCOPED_TRACE(i);
++        const bool inside = i < supportedPoints;
++        EXPECT_EQ(sector.isInside(points[i]), inside);
++        EXPECT_EQ(supported(i), inside);
++        Vector_t<double, 3> expected(initial), e(0);
++        sector.apply(points[i], Vector_t<double, 3>(0), 0, e, expected);
++        for (int d = 0; d < 3; ++d) {
++            EXPECT_NEAR(b(i)[d], expected[d], 1e-14);
++            EXPECT_NEAR(direct(i)[d], expected[d], 1e-14);
++        }
++    }
++}
++
+ TEST_F(CyclotronTest, MirroredCoilHasTailsAndZeroStrengthIsIdentity) {
+     CyclotronTrimCoil coil{4.35, 4.47, 0.0014, 600};
+     double br = 0, by = 0;

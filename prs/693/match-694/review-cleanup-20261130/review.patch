@@ -1,0 +1,3601 @@
+diff --git a/src/AbsBeamline/CyclotronSector.h b/src/AbsBeamline/CyclotronSector.h
+index 7034693a1..2e5e4e9b6 100644
+--- a/src/AbsBeamline/CyclotronSector.h
++++ b/src/AbsBeamline/CyclotronSector.h
+@@ -212,6 +212,7 @@ public:
+     }
+ 
+ private:
++    friend struct LatticeConfiguration;  // COF/TRACK configuration comparison.
+     Geometry geometry;
+     std::shared_ptr<const CyclotronSectorFieldMap> map;
+     Kokkos::View<CyclotronTrimCoil*> coils;
+diff --git a/src/AbsBeamline/ElementBase.h b/src/AbsBeamline/ElementBase.h
+index 97964ba85..1c2f301e7 100644
+--- a/src/AbsBeamline/ElementBase.h
++++ b/src/AbsBeamline/ElementBase.h
+@@ -539,6 +539,7 @@ protected:
+     bool online_m;
+ 
+ private:
++    friend struct LatticeConfiguration;  // COF/TRACK configuration comparison.
+     // Not implemented.
+     void operator=(const ElementBase&);
+ 
+diff --git a/src/AbsBeamline/RBend.h b/src/AbsBeamline/RBend.h
+index de3b0b937..d339cef8d 100644
+--- a/src/AbsBeamline/RBend.h
++++ b/src/AbsBeamline/RBend.h
+@@ -140,6 +140,7 @@ public:
+     void setB(double B);
+ 
+ private:
++    friend struct LatticeConfiguration;      // COF/TRACK configuration comparison.
+     friend struct device_external::Builder;  // Internal immutable device snapshot.
+     /// @brief Compute the field on the host at position R.
+     /// @param R Position.
+diff --git a/src/AbsBeamline/SBend.h b/src/AbsBeamline/SBend.h
+index f0f2268ff..a4794b736 100644
+--- a/src/AbsBeamline/SBend.h
++++ b/src/AbsBeamline/SBend.h
+@@ -129,6 +129,7 @@ public:
+     void setB(double B);
+ 
+ private:
++    friend struct LatticeConfiguration;      // COF/TRACK configuration comparison.
+     friend struct device_external::Builder;  // Internal immutable device snapshot.
+     /// @brief Compute the field on the host at position R.
+     /// @param R Position.
+diff --git a/src/Algorithms/CMakeLists.txt b/src/Algorithms/CMakeLists.txt
+index 49e62d0eb..8213f5f82 100644
+--- a/src/Algorithms/CMakeLists.txt
++++ b/src/Algorithms/CMakeLists.txt
+@@ -10,9 +10,9 @@ set (_SRCS
+     PassiveRingProbe.cpp
+     CyclotronProbeRecorder.cpp
+     OneTurnMap.cpp
++    ClosedOrbitInitialState.cpp
+     ClosedOrbitSolver.cpp
+     MatchedCovariance.cpp
+-    CanonicalModes6D.cpp
+     MatchedDistributionCovariance.cpp
+     SpaceChargeMap.cpp
+     SpaceChargeTransport.cpp
+@@ -65,7 +65,6 @@ set (HDRS
+     ClosedOrbitInitialState.h
+     ClosedOrbitOptics.h
+     MatchedCovariance.h
+-    CanonicalModes6D.h
+     MatchedDistributionCovariance.h
+     SpaceChargeMap.h
+     SpaceChargeTransport.h
+diff --git a/src/Algorithms/CanonicalModes6D.cpp b/src/Algorithms/CanonicalModes6D.cpp
+deleted file mode 100644
+index 184638050..000000000
+--- a/src/Algorithms/CanonicalModes6D.cpp
++++ /dev/null
+@@ -1,536 +0,0 @@
+-#include "Algorithms/CanonicalModes6D.h"
+-// Match the existing real-LAPACKE C++ interface on host, CUDA and HIP compilers.
+-#define lapack_complex_float std::complex<float>
+-#define lapack_complex_double std::complex<double>
+-#if defined(__clang__)
+-#pragma clang diagnostic push
+-#pragma clang diagnostic ignored "-Wreturn-type-c-linkage"
+-#endif
+-#include <lapacke.h>
+-#if defined(__clang__)
+-#pragma clang diagnostic pop
+-#endif
+-#undef lapack_complex_float
+-#undef lapack_complex_double
+-#include <algorithm>
+-#include <cmath>
+-#include <limits>
+-#include "Utilities/OpalException.h"
+-
+-namespace opalx::maps::modes6d {
+-    namespace {
+-        using Dense          = std::array<double, 36>;
+-        using LongMatrix     = std::array<std::array<long double, 6>, 6>;
+-        constexpr unsigned n = 6;
+-        void require(bool condition, const std::string& message) {
+-            if (!condition) throw OpalException("CanonicalModes6D", message);
+-        }
+-        void checkInfo(lapack_int info, const char* routine) {
+-            require(info == 0, std::string(routine) + " failed with INFO=" + std::to_string(info));
+-        }
+-        double checked(long double x) {
+-            const double value = static_cast<double>(x);
+-            require(std::isfinite(value) && (x == 0 || value != 0),
+-                    "Numerical result is not representable as double.");
+-            return value;
+-        }
+-        void validate(const Settings& s) {
+-            for (double d : s.scales)
+-                require(std::isfinite(d) && d > 0, "Invalid coordinate scale.");
+-            for (double t :
+-                 {s.modulusTolerance, s.eigenResidualTolerance, s.symplecticTolerance,
+-                  s.covarianceTolerance, s.minimumBasisRcond, s.minimumRelativeSymplecticNorm})
+-                require(std::isfinite(t) && t > 0 && t < 1, "Invalid numerical tolerance.");
+-            require(std::isfinite(s.minimumPhaseSeparation) && s.minimumPhaseSeparation > 0
+-                            && s.minimumPhaseSeparation < 0.25,
+-                    "Invalid phase separation.");
+-            require(std::isfinite(s.minimumSubspaceOverlap) && s.minimumSubspaceOverlap > 0
+-                            && s.minimumSubspaceOverlap <= 1
+-                            && std::isfinite(s.minimumAssignmentGap) && s.minimumAssignmentGap > 0
+-                            && s.minimumAssignmentGap < 3,
+-                    "Invalid mode assignment policy.");
+-        }
+-        void finite(const Matrix& a) {
+-            for (const auto& row : a)
+-                for (double x : row)
+-                    require(std::isfinite(x), "Nonfinite matrix.");
+-        }
+-        struct Scaling {
+-            long double action = 0;
+-            std::array<double, 3> weight{};
+-            explicit Scaling(const Settings& s) {
+-                for (unsigned k = 0; k < 3; ++k)
+-                    action = std::max(
+-                            action,
+-                            static_cast<long double>(s.scales[2 * k]) * s.scales[2 * k + 1]);
+-                for (unsigned k = 0; k < 3; ++k)
+-                    weight[k] =
+-                            checked(static_cast<long double>(s.scales[2 * k]) * s.scales[2 * k + 1]
+-                                    / action);
+-            }
+-        };
+-        // Columns a,b in numerical coordinates. G=D^T J D / max_k(D_q D_p).
+-        long double area(const Dense& a, unsigned i, unsigned j, const Scaling& scale) {
+-            if (i == j) return 0;  // Exact skew diagonal; avoid a contracted x*y-y*x residual.
+-            long double value = 0;
+-            for (unsigned k = 0; k < 3; ++k)
+-                value +=
+-                        scale.weight[k]
+-                        * (static_cast<long double>(a[n * (2 * k) + i]) * a[n * (2 * k + 1) + j]
+-                           - static_cast<long double>(a[n * (2 * k + 1) + i]) * a[n * (2 * k) + j]);
+-            return value;
+-        }
+-        double canonicalResidual(const Matrix& basis) {
+-            finite(basis);
+-            long double sum = 0;
+-            for (unsigned i = 0; i < n; ++i)
+-                for (unsigned j = i + 1; j < n; ++j) {
+-                    long double value = 0;
+-                    for (unsigned k = 0; k < 3; ++k)
+-                        value += static_cast<long double>(basis[2 * k][i]) * basis[2 * k + 1][j]
+-                                 - static_cast<long double>(basis[2 * k + 1][i]) * basis[2 * k][j];
+-                    if (i % 2 == 0 && j == i + 1) value -= 1;
+-                    sum += 2 * value * value;
+-                }
+-            return checked(std::sqrt(sum / 6));
+-        }
+-        Matrix symmetricSPD(const Matrix& input) {
+-            finite(input);
+-            Matrix result = input;
+-            Dense correlation{};
+-            for (unsigned i = 0; i < n; ++i)
+-                require(input[i][i] > 0, "Covariance diagonal must be positive.");
+-            for (unsigned i = 0; i < n; ++i)
+-                for (unsigned j = 0; j < n; ++j) {
+-                    const long double d = std::sqrt(static_cast<long double>(input[i][i]))
+-                                          * std::sqrt(static_cast<long double>(input[j][j]));
+-                    require(std::abs(static_cast<long double>(input[i][j]) - input[j][i]) / d
+-                                    <= 64 * std::numeric_limits<double>::epsilon(),
+-                            "Covariance must be symmetric.");
+-                    result[i][j] =
+-                            checked((static_cast<long double>(input[i][j]) + input[j][i]) / 2);
+-                    correlation[n * i + j] = checked(result[i][j] / d);
+-                }
+-            checkInfo(
+-                    LAPACKE_dpotrf(LAPACK_ROW_MAJOR, 'L', n, correlation.data(), n),
+-                    "Covariance Cholesky (SPD required)");
+-            return result;
+-        }
+-        double covarianceResidual(const Matrix& a, const Matrix& reference) {
+-            long double sum = 0, norm = 0;
+-            for (unsigned i = 0; i < n; ++i)
+-                for (unsigned j = 0; j < n; ++j) {
+-                    const long double d = std::sqrt(static_cast<long double>(reference[i][i]))
+-                                          * std::sqrt(static_cast<long double>(reference[j][j]));
+-                    const long double r = (static_cast<long double>(a[i][j]) - reference[i][j]) / d;
+-                    const long double x = reference[i][j] / d;
+-                    sum += r * r;
+-                    norm += x * x;
+-                }
+-            return checked(std::sqrt(sum / norm));
+-        }
+-        Matrix covariance(const Matrix& basis, const Emittances& eps, const Settings& s) {
+-            require(canonicalResidual(basis) <= s.symplecticTolerance, "Basis is not canonical.");
+-            for (double e : eps)
+-                require(std::isfinite(e) && e > 0, "Emittances must be positive and finite.");
+-            LongMatrix weighted{};
+-            for (unsigned i = 0; i < n; ++i)
+-                for (unsigned k = 0; k < n; ++k)
+-                    weighted[i][k] = basis[i][k] * std::sqrt(static_cast<long double>(eps[k / 2]));
+-            Matrix result{};
+-            for (unsigned i = 0; i < n; ++i)
+-                for (unsigned j = i; j < n; ++j) {
+-                    long double value = 0;
+-                    for (unsigned k = 0; k < n; ++k)
+-                        value += weighted[i][k] * weighted[j][k];
+-                    result[j][i] = result[i][j] = checked(value);
+-                }
+-            return symmetricSPD(result);
+-        }
+-        Matrix transported(const Matrix& m, const Matrix& sigma) {
+-            LongMatrix left{};
+-            Matrix result{};
+-            for (unsigned i = 0; i < n; ++i)
+-                for (unsigned j = 0; j < n; ++j)
+-                    for (unsigned k = 0; k < n; ++k)
+-                        left[i][j] += static_cast<long double>(m[i][k]) * sigma[k][j];
+-            for (unsigned i = 0; i < n; ++i)
+-                for (unsigned j = i; j < n; ++j) {
+-                    long double value = 0;
+-                    for (unsigned k = 0; k < n; ++k)
+-                        value += left[i][k] * m[j][k];
+-                    result[j][i] = result[i][j] = checked(value);
+-                }
+-            return result;
+-        }
+-        void stable(const Analysis& a, const Settings& s) {
+-            require(a.status == Status::Stable && a.modes.size() == 3,
+-                    "Three resolved stable modes required.");
+-            finite(a.map);
+-            require(canonicalResidual(a.basis) <= s.symplecticTolerance,
+-                    "Invalid canonical mode basis.");
+-            // Check the public value snapshot before consuming it, including its branch signs.
+-            for (unsigned k = 0; k < 3; ++k) {
+-                const auto& mode = a.modes[k];
+-                require((mode.kreinSign == 1 || mode.kreinSign == -1) && std::isfinite(mode.phase)
+-                                && mode.phase > 0 && mode.phase < 0.5
+-                                && std::isfinite(mode.eigenvalue.real())
+-                                && std::isfinite(mode.eigenvalue.imag())
+-                                && mode.eigenvalue.imag() > 0
+-                                && std::abs(
+-                                           mode.phase
+-                                           - std::arg(mode.eigenvalue) / (2 * std::acos(-1.0)))
+-                                           <= s.eigenResidualTolerance
+-                                && std::abs(std::abs(mode.eigenvalue) - 1) <= s.modulusTolerance,
+-                        "Invalid mode metadata.");
+-                long double error = 0, norm = 0;
+-                for (unsigned i = 0; i < n; ++i) {
+-                    std::complex<long double> mv{};
+-                    for (unsigned j = 0; j < n; ++j)
+-                        mv += static_cast<long double>(a.map[i][j])
+-                              * std::complex<long double>(
+-                                      a.basis[j][2 * k], mode.kreinSign * a.basis[j][2 * k + 1]);
+-                    const std::complex<long double> v(
+-                            a.basis[i][2 * k], mode.kreinSign * a.basis[i][2 * k + 1]);
+-                    const auto lv       = std::complex<long double>(mode.eigenvalue) * v;
+-                    const auto mvScaled = mv / static_cast<long double>(s.scales[i]);
+-                    const auto lvScaled = lv / static_cast<long double>(s.scales[i]);
+-                    error += std::norm(mvScaled - lvScaled);
+-                    norm += std::norm(mvScaled) + std::norm(lvScaled);
+-                }
+-                require(norm > 0 && std::isfinite(norm) && std::isfinite(error)
+-                                && std::sqrt(error / norm) <= s.symplecticTolerance,
+-                        "Mode basis does not represent the supplied map.");
+-            }
+-        }
+-    }  // namespace
+-
+-    Analysis analyze(const Matrix& input, const Settings& s) {
+-        validate(s);
+-        finite(input);
+-        Scaling scale(s);
+-        Dense original{}, a{}, vr{};
+-        double matrixNorm = 0;
+-        for (unsigned i = 0; i < n; ++i)
+-            for (unsigned j = 0; j < n; ++j) {
+-                original[n * i + j] =
+-                        checked(static_cast<long double>(input[i][j]) * s.scales[j] / s.scales[i]);
+-                matrixNorm = std::hypot(matrixNorm, original[n * i + j]);
+-            }
+-        require(std::isfinite(matrixNorm), "Scaled matrix norm overflow.");
+-        Analysis result;
+-        result.map       = input;
+-        long double symp = 0, metricNorm = 0;
+-        for (double w : scale.weight)
+-            metricNorm += 2 * static_cast<long double>(w) * w;
+-        for (unsigned i = 0; i < n; ++i)
+-            for (unsigned j = 0; j < n; ++j) {
+-                auto r = area(original, i, j, scale);
+-                if (i % 2 == 0 && j == i + 1) r -= scale.weight[i / 2];
+-                if (j % 2 == 0 && i == j + 1) r += scale.weight[j / 2];
+-                symp += r * r;
+-            }
+-        result.symplecticResidual = checked(std::sqrt(symp / metricNorm));
+-        a                         = original;
+-        std::array<double, n> wr{}, wi{};
+-        double unused = 0;
+-        checkInfo(
+-                LAPACKE_dgeev(
+-                        LAPACK_ROW_MAJOR, 'N', 'V', n, a.data(), n, wr.data(), wi.data(), &unused,
+-                        1, vr.data(), n),
+-                "LAPACKE_dgeev");
+-        bool growing = false, offCircle = false, marginal = false;
+-        std::vector<unsigned> pairs;
+-        for (unsigned j = 0; j < n; ++j) {
+-            const std::complex<double> lambda(wr[j], wi[j]);
+-            require(std::isfinite(wr[j]) && std::isfinite(wi[j]), "Nonfinite eigenvalue.");
+-            result.eigenvalues[j] = lambda;
+-            growing |= std::abs(lambda) > 1 + s.modulusTolerance;
+-            offCircle |= std::abs(std::abs(lambda) - 1) > s.modulusTolerance;
+-            const double phase = std::abs(std::arg(lambda)) / (2 * std::acos(-1.0));
+-            marginal |= wi[j] == 0 || phase <= s.minimumPhaseSeparation
+-                        || 0.5 - phase <= s.minimumPhaseSeparation;
+-            std::array<std::complex<double>, n> v{};
+-            double vn = 0;
+-            for (unsigned i = 0; i < n; ++i) {
+-                if (wi[j] > 0) {
+-                    require(j + 1 < n, "Malformed conjugate pair.");
+-                    v[i] = {vr[n * i + j], vr[n * i + j + 1]};
+-                } else if (wi[j] < 0) {
+-                    require(j > 0, "Malformed conjugate pair.");
+-                    v[i] = {vr[n * i + j - 1], -vr[n * i + j]};
+-                } else
+-                    v[i] = vr[n * i + j];
+-                vn = std::hypot(vn, std::abs(v[i]));
+-            }
+-            require(vn > 0 && std::isfinite(vn), "Invalid eigenvector norm.");
+-            double error = 0;
+-            for (unsigned i = 0; i < n; ++i) {
+-                auto r = -lambda * v[i] / vn;
+-                for (unsigned k = 0; k < n; ++k)
+-                    r += original[n * i + k] * (v[k] / vn);
+-                error = std::hypot(error, std::abs(r));
+-            }
+-            const double denominator = std::max(matrixNorm, std::abs(lambda));
+-            if (denominator > 0) error /= denominator;
+-            require(std::isfinite(error) && error <= s.eigenResidualTolerance,
+-                    "Eigenpair residual exceeds tolerance.");
+-            result.maximumEigenResidual = std::max(result.maximumEigenResidual, error);
+-            if (wi[j] > 0) pairs.push_back(j);
+-        }
+-        a = vr;
+-        std::array<double, n> singular{};
+-        std::array<double, n - 1> superb{};
+-        checkInfo(
+-                LAPACKE_dgesvd(
+-                        LAPACK_ROW_MAJOR, 'N', 'N', n, n, a.data(), n, singular.data(), &unused, 1,
+-                        &unused, 1, superb.data()),
+-                "LAPACKE_dgesvd");
+-        result.basisReciprocalCondition = singular[0] > 0 ? singular[n - 1] / singular[0] : 0;
+-        require(std::isfinite(result.basisReciprocalCondition), "Nonfinite eigenbasis condition.");
+-        if (result.symplecticResidual > s.symplecticTolerance)
+-            result.status = Status::NonSymplectic;
+-        else if (growing)
+-            result.status = Status::Unstable;
+-        else if (offCircle)
+-            result.status = Status::NonUnitCircle;
+-        else if (marginal || pairs.size() != 3)
+-            result.status = Status::Marginal;
+-        else if (result.basisReciprocalCondition < s.minimumBasisRcond)
+-            result.status = Status::IllConditioned;
+-        else {
+-            std::sort(pairs.begin(), pairs.end(), [&](unsigned i, unsigned j) {
+-                return std::arg(result.eigenvalues[i]) < std::arg(result.eigenvalues[j]);
+-            });
+-            for (unsigned k = 1; k < 3; ++k)
+-                if (std::abs(
+-                            std::arg(result.eigenvalues[pairs[k]])
+-                            - std::arg(result.eigenvalues[pairs[k - 1]]))
+-                            / (2 * std::acos(-1.0))
+-                    <= s.minimumPhaseSeparation) {
+-                    result.status = Status::Degenerate;
+-                    return result;
+-                }
+-            for (unsigned k = 0; k < 3; ++k) {
+-                const unsigned j             = pairs[k];
+-                const long double signedArea = area(vr, j, j + 1, scale);
+-                long double absolute         = 0;
+-                for (unsigned p = 0; p < 3; ++p)
+-                    absolute += scale.weight[p]
+-                                * (std::abs(
+-                                           static_cast<long double>(vr[n * (2 * p) + j])
+-                                           * vr[n * (2 * p + 1) + j + 1])
+-                                   + std::abs(
+-                                           static_cast<long double>(vr[n * (2 * p + 1) + j])
+-                                           * vr[n * (2 * p) + j + 1]));
+-                if (absolute == 0
+-                    || std::abs(signedArea) / absolute < s.minimumRelativeSymplecticNorm) {
+-                    result.status = Status::IllConditioned;
+-                    result.basis  = {};
+-                    result.modes.clear();
+-                    return result;
+-                }
+-                const int sign                = signedArea > 0 ? 1 : -1;
+-                const long double denominator = std::sqrt(scale.action * std::abs(signedArea));
+-                for (unsigned i = 0; i < n; ++i) {
+-                    result.basis[i][2 * k] = checked(
+-                            s.scales[i] * static_cast<long double>(vr[n * i + j]) / denominator);
+-                    result.basis[i][2 * k + 1] =
+-                            checked(sign * s.scales[i] * static_cast<long double>(vr[n * i + j + 1])
+-                                    / denominator);
+-                }
+-                result.modes.push_back(
+-                        {result.eigenvalues[j],
+-                         std::arg(result.eigenvalues[j]) / (2 * std::acos(-1.0)), sign});
+-            }
+-            result.normalizationResidual = canonicalResidual(result.basis);
+-            result.status                = result.normalizationResidual <= s.symplecticTolerance
+-                                                   ? Status::Stable
+-                                                   : Status::IllConditioned;
+-        }
+-        if (result.status != Status::Stable) {
+-            result.basis = {};
+-            result.modes.clear();
+-        }
+-        return result;
+-    }
+-
+-    Analysis analyze(const tps::Map<double>& map, const Settings& s) {
+-        const auto& context = map.context();
+-        const auto& chart   = context.input();
+-        require(context.order() == 1 && chart.coordinates.size() == n && chart == context.output()
+-                        && chart.convention == tps::CoordinateConvention::canonical
+-                        && chart.canonicalPairs
+-                                   == std::vector<std::pair<
+-                                           std::size_t, std::size_t>>{{0, 1}, {2, 3}, {4, 5}},
+-                "Requires a first-order same-chart interleaved canonical 6D TPS map.");
+-        for (unsigned i = 0; i < n; ++i) {
+-            require(chart.coordinates[i].unit == (i % 2 ? "p/(mc)" : "m"),
+-                    "Invalid canonical coordinate units.");
+-            const auto& component = map.polynomial()[i];
+-            for (int j = 0; j < component.getSize(); ++j)
+-                require(std::isfinite(component[j]), "Nonfinite TPS coefficient.");
+-            require(component[0] == 0, "Affine map requires an explicit reference recentering.");
+-        }
+-        const auto jacobian = map.jacobian(std::array<double, n>{});
+-        Matrix physical{};
+-        for (unsigned i = 0; i < n; ++i)
+-            for (unsigned j = 0; j < n; ++j)
+-                physical[i][j] =
+-                        checked(static_cast<long double>(jacobian(i, j))
+-                                * chart.coordinates[i].scale / chart.coordinates[j].scale);
+-        return analyze(physical, s);
+-    }
+-
+-    Matrix invariantCovariance(const Analysis& a, const Emittances& eps, const Settings& s) {
+-        validate(s);
+-        stable(a, s);
+-        auto result = covariance(a.basis, eps, s);
+-        require(covarianceResidual(transported(a.map, result), result) <= s.covarianceTolerance,
+-                "Constructed covariance is not periodic within tolerance.");
+-        return result;
+-    }
+-
+-    Williamson williamson(const Matrix& input, const Settings& s) {
+-        validate(s);
+-        const auto sigma = symmetricSPD(input);
+-        const Scaling scale(s);
+-        long double covarianceScale = 0;
+-        for (unsigned i = 0; i < n; ++i)
+-            covarianceScale = std::max(
+-                    covarianceScale,
+-                    sigma[i][i] / (static_cast<long double>(s.scales[i]) * s.scales[i]));
+-        Dense l{};
+-        for (unsigned i = 0; i < n; ++i)
+-            for (unsigned j = 0; j < n; ++j)
+-                l[n * i + j] = checked(
+-                        sigma[i][j]
+-                        / (static_cast<long double>(s.scales[i]) * s.scales[j] * covarianceScale));
+-        checkInfo(LAPACKE_dpotrf(LAPACK_ROW_MAJOR, 'L', n, l.data(), n), "LAPACKE_dpotrf");
+-        for (unsigned i = 0; i < n; ++i)
+-            for (unsigned j = i + 1; j < n; ++j)
+-                l[n * i + j] = 0;
+-        Dense skew{}, q{};
+-        for (unsigned i = 0; i < n; ++i)
+-            for (unsigned j = i + 1; j < n; ++j) {
+-                skew[n * i + j] = checked(area(l, i, j, scale));
+-                skew[n * j + i] = -skew[n * i + j];
+-            }
+-        std::array<double, n> wr{}, wi{};
+-        lapack_int selected = 0;
+-        checkInfo(
+-                LAPACKE_dgees(
+-                        LAPACK_ROW_MAJOR, 'V', 'N', nullptr, n, skew.data(), n, &selected,
+-                        wr.data(), wi.data(), q.data(), n),
+-                "LAPACKE_dgees");
+-        std::array<unsigned, 3> pairs{};
+-        unsigned count = 0;
+-        for (unsigned j = 0; j < n;) {
+-            require(j + 1 < n && wi[j] > 0 && wi[j + 1] < 0 && std::isfinite(wi[j]),
+-                    "Unresolved positive symplectic eigenemittance.");
+-            pairs[count++] = j;
+-            j += 2;
+-        }
+-        require(count == 3, "Three Williamson pairs required.");
+-        std::sort(pairs.begin(), pairs.end(), [&](unsigned i, unsigned j) {
+-            return wi[i] < wi[j];
+-        });
+-        Williamson result;
+-        for (unsigned k = 0; k < 3; ++k) {
+-            unsigned j               = pairs[k];
+-            const long double action = scale.action * wi[j];
+-            result.emittances[k]     = checked(covarianceScale * action);
+-            const int orientation    = skew[n * j + j + 1] > 0 ? 1 : -1;
+-            for (unsigned i = 0; i < n; ++i)
+-                for (unsigned side = 0; side < 2; ++side) {
+-                    long double value = 0;
+-                    for (unsigned r = 0; r < n; ++r)
+-                        value += static_cast<long double>(l[n * i + r]) * q[n * r + j + side];
+-                    result.basis[i][2 * k + side] = checked(
+-                            s.scales[i] * value / std::sqrt(action) * (side ? orientation : 1));
+-                }
+-        }
+-        result.normalizationResidual = canonicalResidual(result.basis);
+-        require(result.normalizationResidual <= s.symplecticTolerance,
+-                "Williamson basis normalization failed.");
+-        const auto reconstructed      = covariance(result.basis, result.emittances, s);
+-        result.reconstructionResidual = covarianceResidual(reconstructed, sigma);
+-        require(result.reconstructionResidual <= s.covarianceTolerance,
+-                "Williamson covariance reconstruction failed.");
+-        return result;
+-    }
+-
+-    Matrix withEmittances(const Williamson& w, const Emittances& target, const Settings& s) {
+-        validate(s);
+-        return covariance(w.basis, target, s);
+-    }
+-
+-    Analysis trackModes(const Analysis& current, const Analysis& reference, const Settings& s) {
+-        validate(s);
+-        stable(current, s);
+-        stable(reference, s);
+-        // Two-pass modified Gram-Schmidt makes the overlap independent of eigenvector phase
+-        // and normalization. Both bases use the SAME numerical coordinate metric.
+-        auto orthonormal = [&](const Matrix& basis) {
+-            LongMatrix q{};
+-            for (unsigned k = 0; k < 3; ++k)
+-                for (unsigned side = 0; side < 2; ++side) {
+-                    const unsigned j = 2 * k + side;
+-                    for (unsigned i = 0; i < n; ++i)
+-                        q[i][j] = basis[i][j] / static_cast<long double>(s.scales[i]);
+-                    for (unsigned pass = 0; side && pass < 2; ++pass) {
+-                        long double dot = 0;
+-                        for (unsigned i = 0; i < n; ++i)
+-                            dot += q[i][j] * q[i][j - 1];
+-                        for (unsigned i = 0; i < n; ++i)
+-                            q[i][j] -= dot * q[i][j - 1];
+-                    }
+-                    long double norm = 0;
+-                    for (unsigned i = 0; i < n; ++i)
+-                        norm = std::hypot(norm, q[i][j]);
+-                    require(norm > 0 && std::isfinite(norm), "Unresolved mode subspace.");
+-                    for (unsigned i = 0; i < n; ++i)
+-                        q[i][j] /= norm;
+-                }
+-            return q;
+-        };
+-        const auto a = orthonormal(reference.basis), b = orthonormal(current.basis);
+-        std::array<std::array<double, 3>, 3> overlap{};
+-        for (unsigned k = 0; k < 3; ++k)
+-            for (unsigned l = 0; l < 3; ++l)
+-                for (unsigned i = 0; i < 2; ++i)
+-                    for (unsigned j = 0; j < 2; ++j) {
+-                        long double dot = 0;
+-                        for (unsigned r = 0; r < n; ++r)
+-                            dot += a[r][2 * k + i] * b[r][2 * l + j];
+-                        overlap[k][l] += static_cast<double>(dot * dot / 2);
+-                    }
+-        std::array<unsigned, 3> permutation{0, 1, 2}, best{};
+-        double first = -1, second = -1;
+-        do {
+-            double score = 0;
+-            for (unsigned k = 0; k < 3; ++k)
+-                score += overlap[k][permutation[k]];
+-            if (score > first) {
+-                second = first;
+-                first  = score;
+-                best   = permutation;
+-            } else
+-                second = std::max(second, score);
+-        } while (std::next_permutation(permutation.begin(), permutation.end()));
+-        require(first - second >= s.minimumAssignmentGap, "Ambiguous mode subspace assignment.");
+-        Analysis result = current;
+-        for (unsigned k = 0; k < 3; ++k) {
+-            const unsigned l = best[k];
+-            require(overlap[k][l] >= s.minimumSubspaceOverlap,
+-                    "Insufficient mode subspace overlap.");
+-            require(current.modes[l].kreinSign == reference.modes[k].kreinSign,
+-                    "Mode Krein sign changed.");
+-            result.modes[k] = current.modes[l];
+-            for (unsigned i = 0; i < n; ++i)
+-                for (unsigned side = 0; side < 2; ++side)
+-                    result.basis[i][2 * k + side] = current.basis[i][2 * l + side];
+-        }
+-        return result;
+-    }
+-}  // namespace opalx::maps::modes6d
+diff --git a/src/Algorithms/CanonicalModes6D.h b/src/Algorithms/CanonicalModes6D.h
+deleted file mode 100644
+index d8a296623..000000000
+--- a/src/Algorithms/CanonicalModes6D.h
++++ /dev/null
+@@ -1,146 +0,0 @@
+-/** @file CanonicalModes6D.h
+- * @brief Host normal modes and Williamson normalization for canonical 6D RMS covariances.
+- */
+-#ifndef OPALX_CANONICAL_MODES_6D_H
+-#define OPALX_CANONICAL_MODES_6D_H
+-
+-#include <array>
+-#include <complex>
+-#include <vector>
+-#include "Algorithms/SpaceChargeMap.h"
+-
+-namespace opalx::maps::modes6d {
+-    using Matrix     = SpaceChargeMatrix;
+-    using Emittances = std::array<double, 3>;
+-
+-    /** @brief Numerical acceptance criteria, not physical stability margins.
+-     * scales equilibrate z=D*z_scaled; they are positive and need not be symplectic.
+-     * The scaled canonical form is D^T*J*D, never bare J. Phase distances use turns.
+-     * Residuals use Frobenius norms; covariance residuals use diagonal equilibration.
+-     * The symplectic residual is ||N^T G N-G||_F/||G||_F for N=D^-1 M D and
+-     * G=D^T J D/max_k(D_qk D_pk). Basis normalization uses ||S^T J S-J||_F/sqrt(6).
+-     * Eigenpair residuals divide ||N v-lambda v||_2 by max(||N||_F,|lambda|)*||v||_2.
+-     * The reciprocal condition uses singular values of LAPACK's real packed eigenbasis.
+-     */
+-    struct Settings {
+-        std::array<double, 6> scales{1, 1, 1, 1, 1, 1};
+-        double modulusTolerance              = 1e-8;
+-        double eigenResidualTolerance        = 1e-10;
+-        double symplecticTolerance           = 1e-7;
+-        double covarianceTolerance           = 1e-7;
+-        double minimumPhaseSeparation        = 1e-6;
+-        double minimumBasisRcond             = 1e-10;
+-        double minimumRelativeSymplecticNorm = 1e-10;
+-        double minimumSubspaceOverlap        = 0.5;  ///< Mode-tracking policy, not a physics error.
+-        double minimumAssignmentGap = 1e-3;  ///< Best-minus-next total overlap of three modes.
+-    };
+-
+-    enum class Status {
+-        Stable,         ///< Three separated, resolved elliptic canonical pairs.
+-        NonSymplectic,  ///< Canonical-form residual exceeds tolerance.
+-        Unstable,       ///< At least one growing eigenvalue.
+-        NonUnitCircle,  ///< Nonconservative spectrum without a growing eigenvalue.
+-        Marginal,       ///< Real unit eigenvalue or phase close to zero/half a turn.
+-        Degenerate,     ///< Oscillatory phases are unresolved; no unique mode assignment.
+-        IllConditioned  ///< Eigenbasis or symplectic normalization is unreliable.
+-    };
+-
+-    struct Mode {
+-        std::complex<double> eigenvalue;  ///< Positive-imaginary member, not a full tune.
+-        double phase  = 0;                ///< Principal phase in (0,1/2), in turns.
+-        int kreinSign = 0;                ///< sign(Re(v)^T J Im(v)), either +1 or -1.
+-    };
+-
+-    /** @brief Spectrum and accepted real canonical basis S, with S^T J S=J.
+-     * J=diag([0,1;-1,0],...). For mode k, the eigenvector is S[:,2k]+i*sign*S[:,2k+1].
+-     * Only Stable results have modes/basis; other statuses retain spectral diagnostics.
+-     * Initial order is increasing principal phase, with no x/y/z or full-tune assignment.
+-     * For an eigenvector v=a+i b, normalize by sqrt(|a^T J b|), and multiply the
+-     * second real basis column by sign(a^T J b). Both Krein signs are accepted.
+-     * Repeated phases are conservatively unsupported even when the map is semisimple.
+-     */
+-    struct Analysis {
+-        Status status = Status::Marginal;
+-        Matrix map{}, basis{};
+-        std::array<std::complex<double>, 6> eigenvalues{};
+-        std::vector<Mode> modes;
+-        double maximumEigenResidual     = 0;
+-        double basisReciprocalCondition = 0;
+-        double symplecticResidual       = 0;
+-        double normalizationResidual    = 0;
+-    };
+-
+-    /** @brief Analyze a physical canonical matrix in (q1,p1,q2,p2,q3,p3).
+-     * q uses metres; p uses species p/(mc), hence action/emittance uses metres, without pi.
+-     * Real LAPACK on host values; no Kokkos runtime, MPI collectives or device work.
+-     * Spectral stability of this frozen particle map is NOT collective envelope stability.
+-     * Degenerate/marginal cases are unsupported, not proof of physical instability.
+-     * No eigenvalue snapping, symplectification or longitudinal constraint is imposed.
+-     * NonSymplectic takes precedence over spectral statuses. NonStable results never
+-     * expose a partial normalized basis. Finite inputs may still fail if chosen scales
+-     * make intermediate values unrepresentable; use appropriate numerical scales.
+-     * @throws OpalException Invalid inputs/settings, LAPACK failure or inaccurate eigenpairs.
+-     * @test TestCanonicalModes6D checks coupled canonical similarities, both Krein signs,
+-     * extreme scales, instability, marginal/degenerate spectra and one/two-rank agreement.
+-     */
+-    Analysis analyze(const Matrix& map, const Settings& settings = {});
+-
+-    /** @brief First-order, origin-preserving, same-chart canonical TPS adapter.
+-     * Requires exact boundary metadata equality, interleaved canonical pairs, q [m], p [p/(mc)].
+-     * Removes local coordinate scales exactly once. Requires active Kokkos/serialized TPS use.
+-     * The caller must establish periodic orbit/time/frame/gauge identification explicitly;
+-     * an ordinary transit map with different boundary reference times is rejected.
+-     */
+-    Analysis analyze(const tps::Map<double>& map, const Settings& settings = {});
+-
+-    /** @brief Sigma=S diag(eps1,eps1,eps2,eps2,eps3,eps3) S^T.
+-     * Three strictly positive normalized RMS mode emittances [m], without pi; ordered by the
+-     * supplied analysis, not by laboratory planes. Checks SPD and M Sigma M^T=Sigma.
+-     * A negative Krein sign still contributes a positive covariance. Neutral longitudinal
+-     * motion cannot supply a unique stable 6D covariance and is rejected.
+-     */
+-    Matrix invariantCovariance(const Analysis&, const Emittances&, const Settings& settings = {});
+-
+-    /** @brief Williamson decomposition Sigma=S diag(eps_k,eps_k) S^T, S^T J S=J.
+-     * eps_k [m] are sorted increasingly. Equal emittances are supported but their basis is
+-     * nonunique. No physical mode labels or continuation identity are implied.
+-     */
+-    struct Williamson {
+-        Matrix basis{};
+-        Emittances emittances{};
+-        double normalizationResidual  = 0;
+-        double reconstructionResidual = 0;
+-    };
+-
+-    /** @brief Cholesky + real skew-Schur decomposition of a finite symmetric SPD covariance.
+-     * Carries D^T J D through numerical equilibration; no mixed-unit eigenvalue floor or
+-     * clipping of nonpositive emittances. Unresolvable/nonrepresentable results throw.
+-     * With Sigma=D c L L^T D and G=D^T J D/w, form A=L^T G L. Real Schur vectors
+-     * Q are paired/oriented so Q^T A Q=diag(kappa_k J2), kappa_k>0. Then
+-     * S=D L Q diag(1/sqrt(w kappa_k)) and eps_k=c w kappa_k. The repeated factor
+-     * for each pair ensures S^T J S=J and reconstructs Sigma. c and w are positive
+-     * numerical normalization factors; no physical action is discarded.
+-     * Covariance symmetry/SPD checks use diagonal equilibration before Cholesky;
+-     * reconstruction checks use the same diagonal metric. Equal eps do not require
+-     * a unique Q. This factorization is independent of the particle-map spectrum.
+-     * @test TestCanonicalModes6D checks reconstruction, trace invariants of (J Sigma)^2p,
+-     * prescribed-action restoration, equal emittances and covariance mixing.
+-     */
+-    Williamson williamson(const Matrix& covariance, const Settings& settings = {});
+-    /** @brief Restore prescribed eigenemittances in the supplied Williamson basis.
+-     * Targets correspond to its three basis pairs. This preserves SPD and canonical actions;
+-     * it is not a periodic fixed-point solver or an automatic physical mode assignment.
+-     */
+-    Matrix withEmittances(const Williamson&, const Emittances&, const Settings& settings = {});
+-
+-    /** @brief Reorder current modes/basis into reference identity using 2D subspace overlap.
+-     * Overlap is phase independent in the fixed numerical scales. Enumerates all six
+-     * assignments, requires adequate overlap, a unique best assignment and matching Krein
+-     * signs. Ambiguous crossings throw rather than silently exchange prescribed emittances.
+-     * Only permutes the current mode pairs. A prescribed emittance array subsequently
+-     * follows reference identity, so it must not be re-sorted by principal phase.
+-     */
+-    Analysis trackModes(
+-            const Analysis& current, const Analysis& reference, const Settings& settings = {});
+-}  // namespace opalx::maps::modes6d
+-#endif
+diff --git a/src/Algorithms/ClosedOrbitInitialState.h b/src/Algorithms/ClosedOrbitInitialState.h
+index 7052e4cef..f3152fe82 100644
+--- a/src/Algorithms/ClosedOrbitInitialState.h
++++ b/src/Algorithms/ClosedOrbitInitialState.h
+@@ -4,11 +4,15 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <limits>
++#include <memory>
+ #include <string>
++#include <vector>
+ #include "Algorithms/CoordinateSystemTrafo.h"
+ #include "Algorithms/PartData.h"
+ #include "Utilities/OpalException.h"
+ 
++class Beamline;
++
+ /** Immutable-by-value COF launch snapshot, in laboratory metres and p/(mc).
+  * section maps laboratory coordinates to the COF Poincare section. The bunch
+  * frame is the shortest rotation from section +z to the solved momentum; local
+@@ -22,6 +26,17 @@ struct ClosedOrbitInitialState {
+     double time = 0, massEV = 0, chargeE = 0;
+     std::string line, species, json;
+ 
++    /** Capture/compare the live static-magnetic lattice at the COF/TRACK handoff.
++     * Compares ordered native configuration values, including nested placement,
++     * apertures, field strengths and fringe models. Occurrence cloning, diagnostic
++     * output settings and runtime map caches do not change the signature. Immutable loaded map
++     * identity is pinned by plain-memory tokens in the snapshot; changing a cached file alone does
++     * not reload it. This process-local signature is not serialized as physics data.
++     * Unsupported field models fail closed until their configuration is covered.
++     */
++    void captureLattice(const Beamline& lattice);
++    void validateLattice(const Beamline& lattice) const;
++
+     /// Validate species, charge, mass and reference momentum without changing BEAM.
+     void validate(
+             const std::string& ring, const std::string& particle, const PartData& reference) const {
+@@ -39,6 +54,11 @@ struct ClosedOrbitInitialState {
+                     "INITIALORBIT", "COF lattice, species or energy does not match TRACK.");
+     }
+ 
++private:
++    std::string latticeConfiguration_m;
++    std::vector<std::shared_ptr<const void>> latticeTokens_m;
++
++public:
+     /// Laboratory-to-orbit rigid frame; forward momentum fixes its transverse roll.
+     CoordinateSystemTrafo frame() const {
+         const ippl::Vector<double, 3> p = section.rotateTo(momentum);
+diff --git a/src/Algorithms/MatchedDistributionCovariance.cpp b/src/Algorithms/MatchedDistributionCovariance.cpp
+index 45c404ed9..dd0a39e86 100644
+--- a/src/Algorithms/MatchedDistributionCovariance.cpp
++++ b/src/Algorithms/MatchedDistributionCovariance.cpp
+@@ -68,12 +68,13 @@ MatchedDistributionCovariance::Matrix MatchedDistributionCovariance::sectionProj
+             require(std::isfinite(value), "Nonfinite MOMENTS section conversion.");
+     return g;
+ }
+-MatchedDistributionCovariance::Matrix MatchedDistributionCovariance::compute(
++MatchedDistributionCovariance::Prepared MatchedDistributionCovariance::prepare(
+         const ClosedOrbitOptics& optics, const OneTurnMap::Matrix& transverse, double sigmaZ,
+         double sigmaPZ) {
+     require(std::isfinite(sigmaZ) && sigmaZ > 0 && std::isfinite(sigmaPZ) && sigmaPZ > 0,
+             "MOMENTS requires positive finite SIGMAZ [m] and SIGMAPZ [p/(mc)].");
+-    const auto g = host(sectionProjection(optics));
++    const auto projection = sectionProjection(optics);
++    const auto g          = host(projection);
+     HostMatrix model(6, 6, 0.0);
+     for (unsigned i = 0; i < 4; ++i)
+         for (unsigned j = 0; j < 4; ++j) {
+@@ -100,5 +101,40 @@ MatchedDistributionCovariance::Matrix MatchedDistributionCovariance::compute(
+         }
+     require(LAPACKE_dpotrf(LAPACK_ROW_MAJOR, 'L', 6, correlation.data(), 6) == 0,
+             "MOMENTS covariance is not positive definite.");
+-    return result;
++
++    // Equilibrate the section covariance before factorization, retaining the
++    // independent shell and longitudinal coordinates required by KV sampling.
++    std::array<double, 4> widths{};
++    std::array<double, 16> sectionFactor{};
++    for (unsigned i = 0; i < 4; ++i) {
++        require(std::isfinite(transverse[i][i]) && transverse[i][i] > 0,
++                "Invalid transverse MOMENTS covariance diagonal.");
++        widths[i] = std::sqrt(transverse[i][i]);
++    }
++    for (unsigned i = 0; i < 4; ++i)
++        for (unsigned j = 0; j < 4; ++j)
++            sectionFactor[4 * i + j] = transverse[i][j] / widths[i] / widths[j];
++    require(LAPACKE_dpotrf(LAPACK_ROW_MAJOR, 'L', 4, sectionFactor.data(), 4) == 0,
++            "Transverse MOMENTS covariance is not positive definite.");
++    HostMatrix factor(6, 6, 0.);
++    for (unsigned i = 0; i < 4; ++i)
++        for (unsigned j = 0; j <= i; ++j)
++            factor(i, j) = widths[i] * sectionFactor[4 * i + j];
++    factor(4, 4)         = std::sqrt(3.) * sigmaZ;
++    factor(5, 5)         = std::sqrt(3.) * sigmaPZ;
++    const auto transform = inverse * factor;
++    Matrix kvFactor{};
++    for (unsigned i = 0; i < 6; ++i)
++        for (unsigned j = 0; j < 6; ++j) {
++            require(std::isfinite(transform(i, j)), "Invalid MOMENTS KV sampling factor.");
++            kvFactor[i][j] = transform(i, j);
++        }
++    const auto& u = optics.launch.momentum;
++    return Prepared(result, projection, kvFactor, std::hypot(u[0], u[1], u[2]));
++}
++
++MatchedDistributionCovariance::Matrix MatchedDistributionCovariance::compute(
++        const ClosedOrbitOptics& optics, const OneTurnMap::Matrix& transverse, double sigmaZ,
++        double sigmaPZ) {
++    return prepare(optics, transverse, sigmaZ, sigmaPZ).covariance();
+ }
+diff --git a/src/Algorithms/MatchedDistributionCovariance.h b/src/Algorithms/MatchedDistributionCovariance.h
+index e2a1398b5..0873d7605 100644
+--- a/src/Algorithms/MatchedDistributionCovariance.h
++++ b/src/Algorithms/MatchedDistributionCovariance.h
+@@ -28,8 +28,34 @@
+ class MatchedDistributionCovariance {
+ public:
+     using Matrix = std::array<std::array<double, 6>, 6>;
++    /** Validated sampling data, prepared before particle allocation. Gaussian
++     * sampling uses covariance(); KV sampling uses kvFactor() on a radius-2
++     * transverse shell and independent uniform longitudinal draws in [-1,1].
++     * The latter factor includes sqrt(3) on the longitudinal columns. Values
++     * own no runtime storage and cannot be constructed from unchecked matrices.
++     */
++    class Prepared {
++    public:
++        const Matrix& covariance() const { return covariance_m; }
++        const Matrix& projection() const { return projection_m; }
++        const Matrix& kvFactor() const { return kvFactor_m; }
++        double referenceMomentum() const { return referenceMomentum_m; }
++
++    private:
++        friend class MatchedDistributionCovariance;
++        Prepared(Matrix covariance, Matrix projection, Matrix kvFactor, double momentum)
++            : covariance_m(covariance),
++              projection_m(projection),
++              kvFactor_m(kvFactor),
++              referenceMomentum_m(momentum) {}
++        Matrix covariance_m, projection_m, kvFactor_m;
++        double referenceMomentum_m;
++    };
+     /// Local section-intersection Jacobian, including the reference magnetic force.
+     static Matrix sectionProjection(const ClosedOrbitOptics&);
++    /// Validate covariance and prepare the projection/factor once before allocation.
++    static Prepared prepare(
++            const ClosedOrbitOptics&, const OneTurnMap::Matrix&, double sigmaZ, double sigmaPZ);
+     /// Validate SPD and return the common-time covariance; no Gaussian cutoff bias here.
+     static Matrix compute(
+             const ClosedOrbitOptics&, const OneTurnMap::Matrix&, double sigmaZ, double sigmaPZ);
+diff --git a/src/Algorithms/ParallelTracker.cpp b/src/Algorithms/ParallelTracker.cpp
+index 77b9a39ef..d4f857fe6 100644
+--- a/src/Algorithms/ParallelTracker.cpp
++++ b/src/Algorithms/ParallelTracker.cpp
+@@ -1541,34 +1541,38 @@ void ParallelTracker::computeSpaceChargeFields() {
+     }
+ 
+     const size_t totalParticles = itsBunch_m->getTotalNumAllContainers();
+-    if (totalParticles <= static_cast<size_t>(Options::minBinEmitted)) {
++    const bool solved           = spaceChargeSolver_m->solveForPopulation(
++            totalParticles, static_cast<size_t>(Options::minBinEmitted), [&] {
++                const auto frames   = makeSpaceChargeFrameTransforms();
++                const auto emission = spaceChargeEmissionProgress();
++
++                for (std::size_t index = 0; index < spaceChargeContainerActivity_m.size();
++                     ++index) {
++                    spaceChargeContainerActivity_m[index] = itsBunch_m->isPcActive(index) ? 1 : 0;
++                }
++
++                using namespace opalx::spacecharge;
++                const std::size_t step = static_cast<std::size_t>(itsBunch_m->getGlobalTrackStep());
++
++                // Algorithms borrow the stable containers at construction; this context supplies
++                // step state.
++                SpaceChargeStepState stepState{
++                        step,
++                        itsBunch_m->getT(),
++                        itsBunch_m->getdT(),
++                        emission.active,
++                        emission.fraction,
++                        ippl::Comm->size(),
++                        frames};
++                return SpaceChargeSolveContext(
++                        spaceChargeContainerActivity_m, std::move(stepState));
++            });
++    if (!solved) {
+         m << level4
+           << "Skipping space charge until more than MINBINEMITTED=" << Options::minBinEmitted
+           << " particles are present (total=" << totalParticles << ")." << endl;
+         return;
+     }
+-
+-    const auto frames   = makeSpaceChargeFrameTransforms();
+-    const auto emission = spaceChargeEmissionProgress();
+-
+-    for (std::size_t index = 0; index < spaceChargeContainerActivity_m.size(); ++index) {
+-        spaceChargeContainerActivity_m[index] = itsBunch_m->isPcActive(index) ? 1 : 0;
+-    }
+-
+-    using namespace opalx::spacecharge;
+-    const std::size_t step = static_cast<std::size_t>(itsBunch_m->getGlobalTrackStep());
+-
+-    // Algorithms borrow the stable containers at construction; this context supplies step state.
+-    SpaceChargeStepState stepState{
+-            step,
+-            itsBunch_m->getT(),
+-            itsBunch_m->getdT(),
+-            emission.active,
+-            emission.fraction,
+-            ippl::Comm->size(),
+-            frames};
+-    SpaceChargeSolveContext context(spaceChargeContainerActivity_m, std::move(stepState));
+-    spaceChargeSolver_m->solve(context);
+     m << level3 << "Compute space-charge fields done." << endl;
+ }
+ 
+diff --git a/src/Algorithms/SpaceChargeTransport.cpp b/src/Algorithms/SpaceChargeTransport.cpp
+index 1d4e91a98..abf90a18b 100644
+--- a/src/Algorithms/SpaceChargeTransport.cpp
++++ b/src/Algorithms/SpaceChargeTransport.cpp
+@@ -2,7 +2,6 @@
+ 
+ #include <cmath>
+ #include <limits>
+-#include <optional>
+ #include <stdexcept>
+ #include <utility>
+ #include "Algorithms/CompensatedSum.h"
+@@ -172,34 +171,4 @@ namespace opalx::maps {
+                 total - correction);
+     }
+ 
+-    SpaceChargeTransportResult transportSpaceCharge(
+-            const SpaceChargeTransportPlan& plan, const SpaceChargeMatrix& input,
+-            opalx::spacecharge::analytic3d::Profile profile, double charge,
+-            const opalx::spacecharge::analytic3d::IntegrationSettings& quadrature) {
+-        require(!plan.slices().empty(), "Empty transport plan.");
+-        auto covariance = plan.entrance().convertCovariance(
+-                input, Chart::CommonTimeCanonical, Chart::CommonTimeCanonical);
+-        std::vector<SpaceChargeTransportStep> steps;
+-        steps.reserve(plan.slices().size());
+-        std::optional<tps::Map<double>> product;
+-        try {
+-            for (std::size_t i = 0; i < plan.slices().size(); ++i) {
+-                const auto& slice   = plan.slices()[i];
+-                const auto midpoint = transportSpaceChargeCovariance(slice.left, covariance);
+-                auto kick           = makeSpaceChargeKick(
+-                        slice.midpoint, midpoint, Chart::CommonTimeCanonical, profile, charge,
+-                        slice.integrationLength,
+-                        plan.id() + "/slice:" + std::to_string(i) + "/kick", quadrature);
+-                const auto afterKick = transportSpaceChargeCovariance(kick.polynomial, midpoint);
+-                covariance           = transportSpaceChargeCovariance(slice.right, afterKick);
+-                auto interval =
+-                        tps::compose(slice.right, tps::compose(kick.polynomial, slice.left), 1);
+-                product = product ? tps::compose(interval, *product, 1) : std::move(interval);
+-                steps.push_back({midpoint, covariance, std::move(kick)});
+-            }
+-        } catch (const std::invalid_argument& error) {
+-            throw OpalException("transportSpaceCharge", error.what());
+-        }
+-        return {covariance, std::move(*product), std::move(steps)};
+-    }
+ }  // namespace opalx::maps
+diff --git a/src/Algorithms/SpaceChargeTransport.h b/src/Algorithms/SpaceChargeTransport.h
+index 9c10e4d74..c73a370cb 100644
+--- a/src/Algorithms/SpaceChargeTransport.h
++++ b/src/Algorithms/SpaceChargeTransport.h
+@@ -92,51 +92,5 @@ namespace opalx::maps {
+             double dt, const SpaceChargeTransportSettings& settings,
+             const std::string& occurrenceId);
+ 
+-    /** @brief Density and kick diagnostics from one actual covariance propagation. */
+-    struct SpaceChargeTransportStep {
+-        SpaceChargeMatrix midpointCovariance, exitCovariance;  ///< Common-time canonical charts.
+-        SpaceChargeKick kick;  ///< Recomputed from this pass's midpoint covariance, never cached.
+-    };
+-    struct SpaceChargeTransportResult {
+-        SpaceChargeMatrix covariance;  ///< Common-time canonical covariance at plan exit.
+-        tps::Map<double>
+-                polynomial;  ///< Frozen-along-this-pass product, canonical entrance to exit.
+-        std::vector<SpaceChargeTransportStep> steps;
+-    };
+-
+-    /**
+-     * @brief Propagate full 6D covariance with midpoint-density analytic RMS Strang kicks.
+-     *
+-     * For each h, column-vector ordering is M_right*K(h,Sigma_mid)*M_left:
+-     * \f[\Sigma_{mid}=M_L\Sigma_{in}M_L^T,\quad
+-     *     \Sigma_{kick}=K\Sigma_{mid}K^T,\quad
+-     *     \Sigma_{out}=M_R\Sigma_{kick}M_R^T.\f]
+-     * Every kick recomputes the 3D density/rest tensor from the transported full covariance;
+-     * neither transverse nor longitudinal widths are frozen across slices. During the pure
+-     * momentum kick positions do not change, so its spatial density is constant. No implicit
+-     * inner iteration is needed for that subflow. Charge is the signed physical total [C].
+-     *
+-     * The result polynomial holds the self-field coefficients along THIS covariance trajectory;
+-     * it is not the derivative of the nonlinear covariance evolution and is not valid for a
+-     * different input distribution without rerunning this function. External half-maps are cached
+-     * in the plan; density/kicks are not. This is a single pass, not a periodic matching solve.
+-     * For smooth sufficiently accurate external maps/quadrature, NS refinement is second order
+-     * for the closed RMS model; FD, reference tracking and model errors set separate floors.
+-     * Initial covariance must be SPD in plan.entrance()'s common-time canonical chart. All outputs
+-     * are local values; exceptions publish no partial result. Active Kokkos, serialized host.
+-     * @param plan Cached actual external half-maps and midpoint coordinate systems.
+-     * @param initialCanonicalCovariance Full centered 6D covariance at the plan entrance.
+-     * @param profile Uniform spatial ellipsoid or Gaussian RMS closure.
+-     * @param totalCharge Signed physical bunch charge [C], constant across all slices.
+-     * @param quadrature Dimensionless tensor integration controls, independent of NS.
+-     * @return Exit covariance, frozen-along-this-pass polynomial and slice diagnostics.
+-     * @test TestSpaceChargeTransport checks actual half-maps, midpoint density, independent
+-     * moment-ODE convergence, provenance, zero current, rejection paths and MPI consistency.
+-     */
+-    SpaceChargeTransportResult transportSpaceCharge(
+-            const SpaceChargeTransportPlan& plan,
+-            const SpaceChargeMatrix& initialCanonicalCovariance,
+-            opalx::spacecharge::analytic3d::Profile profile, double totalCharge,
+-            const opalx::spacecharge::analytic3d::IntegrationSettings& quadrature = {});
+ }  // namespace opalx::maps
+ #endif
+diff --git a/src/Algorithms/TransverseKvMatcher.cpp b/src/Algorithms/TransverseKvMatcher.cpp
+index 590a5b6b1..a91b1199c 100644
+--- a/src/Algorithms/TransverseKvMatcher.cpp
++++ b/src/Algorithms/TransverseKvMatcher.cpp
+@@ -306,7 +306,7 @@ namespace opalx::maps {
+                         result.solution.emplace(
+                                 Solution{
+                                         covariance, std::move(fresh.polynomial), freshMatch.tunes,
+-                                        verified, verifiedUpdate});
++                                        verified, verifiedUpdate, freshMatch});
+                         result.message =
+                                 "Fresh transverse KV pass satisfies periodicity and frozen-map "
+                                 "consistency.";
+diff --git a/src/Algorithms/TransverseKvMatcher.h b/src/Algorithms/TransverseKvMatcher.h
+index b198a47ae..b217bbea4 100644
+--- a/src/Algorithms/TransverseKvMatcher.h
++++ b/src/Algorithms/TransverseKvMatcher.h
+@@ -77,6 +77,10 @@ namespace opalx::maps {
+             tps::Map<double> polynomial;  ///< Fresh final physical-entrance to physical-exit map.
+             std::array<double, 2> planePhases;  ///< Positive-imaginary fractional phases, x/y.
+             double periodicResidual, updateResidual;
++            /// Fresh accepted frozen-map solve, in x/y plane order and the solver's
++            /// numerical scales. Its covariance can differ from the accepted outer
++            /// covariance above by the verified update residual.
++            MatchedCovariance::Result diagnostics;
+         };
+         struct Result {
+             Status status = Status::IterationLimit;
+diff --git a/src/Distribution/Kv.cpp b/src/Distribution/Kv.cpp
+index 5e3b209b2..eafc22037 100644
+--- a/src/Distribution/Kv.cpp
++++ b/src/Distribution/Kv.cpp
+@@ -2,35 +2,14 @@
+ #include <cmath>
+ #include "Physics/Physics.h"
+ #include "Utilities/Options.h"
+-#include "tps/LinearSolve.hpp"
+ 
+-Kv::Kv(std::shared_ptr<ParticleContainer_t> pc, const ClosedOrbitOptics& source,
+-       const OneTurnMap::Matrix& covariance, double sigmaZ, double sigmaPZ)
++Kv::Kv(std::shared_ptr<ParticleContainer_t> pc,
++       const MatchedDistributionCovariance::Prepared& prepared)
+     : SamplingBase(std::move(pc)) {
+-    // Shared validation of covariance, species, widths and coordinate conversion.
+-    (void)MatchedDistributionCovariance::compute(source, covariance, sigmaZ, sigmaPZ);
+-    referenceMomentum_m   = euclidean_norm(source.launch.momentum);
+-    const auto projection = MatchedDistributionCovariance::sectionProjection(source);
+-    tps::Matrix<double> g(6, 6), l(6, 6, 0.);
++    referenceMomentum_m = prepared.referenceMomentum();
+     for (unsigned i = 0; i < 6; ++i)
+         for (unsigned j = 0; j < 6; ++j)
+-            g(i, j) = projection[i][j];
+-    for (unsigned i = 0; i < 4; ++i)
+-        for (unsigned j = 0; j <= i; ++j) {
+-            double value = covariance[i][j];
+-            for (unsigned k = 0; k < j; ++k)
+-                value -= l(i, k) * l(j, k);
+-            l(i, j) = i == j ? std::sqrt(value) : value / l(j, j);
+-        }
+-    l(4, 4)              = std::sqrt(3.) * sigmaZ;
+-    l(5, 5)              = std::sqrt(3.) * sigmaPZ;
+-    const auto transform = tps::LUFactorization<double>(g).inverse() * l;
+-    for (unsigned i = 0; i < 6; ++i)
+-        for (unsigned j = 0; j < 6; ++j) {
+-            if (!std::isfinite(transform(i, j)))
+-                throw OpalException("KV", "Invalid sampling factor.");
+-            transform_m[i][j] = transform(i, j);
+-        }
++            transform_m[i][j] = prepared.kvFactor()[i][j];
+     const std::size_t base =
+             Options::seed == -1 ? 1234567 : static_cast<std::size_t>(Options::seed);
+     const std::size_t seed = base + 100 * static_cast<std::size_t>(ippl::Comm->rank());
+diff --git a/src/Distribution/Kv.h b/src/Distribution/Kv.h
+index 6a4bb9dfa..5ebc30631 100644
+--- a/src/Distribution/Kv.h
++++ b/src/Distribution/Kv.h
+@@ -21,8 +21,7 @@
+  */
+ class Kv : public SamplingBase {
+ public:
+-    Kv(std::shared_ptr<ParticleContainer_t>, const ClosedOrbitOptics&, const OneTurnMap::Matrix&,
+-       double sigmaZ, double sigmaPZ);
++    Kv(std::shared_ptr<ParticleContainer_t>, const MatchedDistributionCovariance::Prepared&);
+     void generateParticles(std::size_t&, Vector_t<double, 3>) override;
+ 
+ private:
+diff --git a/src/Fields/CyclotronSectorFieldMap.h b/src/Fields/CyclotronSectorFieldMap.h
+index e023d5ecf..03e8950ab 100644
+--- a/src/Fields/CyclotronSectorFieldMap.h
++++ b/src/Fields/CyclotronSectorFieldMap.h
+@@ -74,6 +74,10 @@ public:
+     }
+ 
+ private:
++    friend struct LatticeConfiguration;
++    // Plain-memory identity shared by immutable copies. Launch snapshots pin the
++    // token, not the Kokkos grid, so identities cannot be reused across COF reruns.
++    std::shared_ptr<const char> identity_m = std::make_shared<const char>(0);
+     explicit CyclotronSectorFieldMap(const std::string& filename);
+ };
+ #endif
+diff --git a/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.cpp b/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.cpp
+index 9aa5f0bde..4cb230a31 100644
+--- a/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.cpp
++++ b/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.cpp
+@@ -36,11 +36,12 @@ namespace opalx::spacecharge {
+             const double xx = moments.covariance(0, 0), xy = moments.covariance(0, 2),
+                          yy  = moments.covariance(2, 2);
+             const double det = std::fma(xx, yy, -xy * xy);
+-            if (moments.count() < 2 || !std::isfinite(det) || det <= 0 || beta <= 0)
++            if (moments.count() < 3 || !std::isfinite(det) || xx <= 0 || yy <= 0 || det <= 0
++                || beta <= 0)
+                 throw OpalException(
+                         "KV",
+-                        "Need positive forward momentum and a resolved positive transverse "
+-                        "covariance.");
++                        "Positive-current KV requires at least three particles, positive forward "
++                        "momentum and a resolved positive transverse covariance.");
+             const double d = std::sqrt(det), denominator = (xx + d) * (yy + d) - xy * xy;
+             const double scale = std::copysign(config_m.current, pc.getReference()->getQ())
+                                  / (4 * Physics::pi * Physics::epsilon_0 * beta * Physics::c * gamma
+diff --git a/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.h b/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.h
+index 569a54463..2a573c8be 100644
+--- a/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.h
++++ b/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.h
+@@ -36,6 +36,7 @@ namespace opalx::spacecharge {
+     class CoastingKvAlgorithm final : public SpaceChargeAlgorithm {
+     public:
+         CoastingKvAlgorithm(CoastingKvConfig, SpaceChargeParticleContainer&);
++        bool requiresEmissionPopulation() const noexcept override { return false; }
+         SpaceChargeSolveResult solve(const SpaceChargeSolveContext&) override;
+ 
+     private:
+diff --git a/src/SpaceCharge/SpaceChargeAlgorithm.h b/src/SpaceCharge/SpaceChargeAlgorithm.h
+index 3bbcb9ba5..8780fce7e 100644
+--- a/src/SpaceCharge/SpaceChargeAlgorithm.h
++++ b/src/SpaceCharge/SpaceChargeAlgorithm.h
+@@ -24,6 +24,10 @@ namespace opalx::spacecharge {
+     public:
+         virtual ~SpaceChargeAlgorithm() = default;
+ 
++        /// PIC/emission algorithms wait for MINBINEMITTED. Instantaneous
++        /// analytic models instead validate their own moment requirements.
++        virtual bool requiresEmissionPopulation() const noexcept { return true; }
++
+         /**
+          * @brief Compute one configured space-charge update.
+          *
+diff --git a/src/SpaceCharge/SpaceChargeSolver.h b/src/SpaceCharge/SpaceChargeSolver.h
+index 710fcd15b..60f8174be 100644
+--- a/src/SpaceCharge/SpaceChargeSolver.h
++++ b/src/SpaceCharge/SpaceChargeSolver.h
+@@ -11,6 +11,7 @@
+ 
+ #include <cstddef>
+ #include <memory>
++#include <utility>
+ 
+ namespace opalx::spacecharge {
+ 
+@@ -37,8 +38,26 @@ namespace opalx::spacecharge {
+         SpaceChargeSolver(SpaceChargeSolver&&)                 = delete;
+         SpaceChargeSolver& operator=(SpaceChargeSolver&&)      = delete;
+ 
+-        /** @brief Validate per-container activity and dispatch one tracker step. */
+-        void solve(const SpaceChargeSolveContext& context) {
++        /** Dispatch one population-ready step, preparing context only when needed.
++         * MINBINEMITTED delays ordinary emission/PIC solvers. Instantaneous
++         * analytic solvers bypass it and enforce their own covariance requirements.
++         * @return False only when the emission-population gate delayed the solve.
++         */
++        template <class PrepareContext>
++        bool solveForPopulation(
++                std::size_t population, std::size_t minimumEmitted, PrepareContext&& prepare) {
++            if (population <= minimumEmitted && algorithm_m->requiresEmissionPopulation())
++                return false;
++            dispatch(std::forward<PrepareContext>(prepare)());
++            return true;
++        }
++
++        [[nodiscard]] int reportedBinCount() const { return reportedBinCount_m; }
++        [[nodiscard]] std::size_t backendSolveCount() const { return backendSolveCount_m; }
++        [[nodiscard]] std::size_t redistributionCount() const { return redistributionCount_m; }
++
++    private:
++        void dispatch(const SpaceChargeSolveContext& context) {
+             if (context.trackingActive().size() != particleContainerCount_m) {
+                 throw OpalException(
+                         "SpaceChargeSolver::solve",
+@@ -51,11 +70,6 @@ namespace opalx::spacecharge {
+             reportedBinCount_m = result.reportedBins;
+         }
+ 
+-        [[nodiscard]] int reportedBinCount() const { return reportedBinCount_m; }
+-        [[nodiscard]] std::size_t backendSolveCount() const { return backendSolveCount_m; }
+-        [[nodiscard]] std::size_t redistributionCount() const { return redistributionCount_m; }
+-
+-    private:
+         std::unique_ptr<SpaceChargeAlgorithm> algorithm_m;
+         std::size_t particleContainerCount_m = 0;
+         std::size_t backendSolveCount_m      = 0;
+diff --git a/src/Track/CofCmd.cpp b/src/Track/CofCmd.cpp
+index 9a64c7dd6..9fcc327c5 100644
+--- a/src/Track/CofCmd.cpp
++++ b/src/Track/CofCmd.cpp
+@@ -1,21 +1,13 @@
+ // Copyright (c) 2026, Paul Scherrer Institute, Villigen PSI, Switzerland
+ #include "Track/CofCmd.h"
+-#include <fcntl.h>
+-#include <sys/stat.h>
+-#include <unistd.h>
+ #include <algorithm>
+ #include <array>
+ #include <cctype>
+-#include <cerrno>
+ #include <cmath>
+ #include <cstdint>
+-#include <cstdio>
+-#include <cstring>
+-#include <filesystem>
+ #include <iomanip>
+ #include <limits>
+ #include <memory>
+-#include <random>
+ #include <set>
+ #include <sstream>
+ #include <vector>
+@@ -78,100 +70,6 @@ namespace {
+         });
+         return text;
+     }
+-    // Protect the top-level deck and every disk input opened during this run.
+-    // Canonical paths cover spelling/symlink aliases; equivalent also covers hard links.
+-    void validateOutput(const std::string& output) {
+-        namespace fs = std::filesystem;
+-        std::error_code error;
+-        const auto destination = fs::weakly_canonical(output, error);
+-        require(!error, "Cannot resolve COF OUTPUT " + output + ": " + error.message());
+-        const bool destinationExists = fs::exists(output, error);
+-        require(!error, "Cannot inspect COF OUTPUT " + output + ": " + error.message());
+-        auto inputs          = OpalData::getInstance()->getInputFiles();
+-        const auto mainInput = OpalData::getInstance()->getInputFn();
+-        if (!mainInput.empty()) inputs.push_back(mainInput);
+-        for (const auto& input : inputs) {
+-            const auto source = fs::weakly_canonical(input, error);
+-            require(!error, "Cannot resolve COF input " + input + ": " + error.message());
+-            const auto message = "COF OUTPUT resolves to an input file: " + output;
+-            require(destination != source, message);
+-            if (destinationExists) {
+-                const bool sourceExists = fs::exists(input, error);
+-                require(!error, "Cannot inspect COF input " + input + ": " + error.message());
+-                if (sourceExists) {
+-                    const bool same = fs::equivalent(output, input, error);
+-                    require(!error, "Cannot compare COF OUTPUT " + output + " with input " + input
+-                                            + ": " + error.message());
+-                    require(!same, message);
+-                }
+-            }
+-        }
+-    }
+-    // Keep the previous result intact until a complete replacement is closed.
+-    // Exclusive creation applies the umask without changing process-global state;
+-    // the short sibling name does not consume the destination basename's NAME_MAX.
+-    void writeResult(const std::string& output, const std::string& json) {
+-        namespace fs    = std::filesystem;
+-        const auto fail = [&](const char* operation, int error) {
+-            throw OpalException(
+-                    "COF",
+-                    std::string(operation) + " COF OUTPUT " + output + ": " + std::strerror(error));
+-        };
+-        const fs::path directory = fs::path(output).parent_path();
+-        std::random_device random;
+-        fs::path temporary;
+-        int fd = -1;
+-        for (unsigned attempt = 0; attempt < 64; ++attempt) {
+-            std::ostringstream name;
+-            name << ".cof-" << std::hex << std::setfill('0') << std::setw(8)
+-                 << static_cast<std::uint32_t>(random());
+-            temporary = directory / name.str();
+-            fd        = ::open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0666);
+-            if (fd >= 0) break;
+-            if (errno != EEXIST) fail("Cannot create temporary", errno);
+-        }
+-        require(fd >= 0, "Cannot create a unique temporary COF OUTPUT for " + output);
+-        struct Cleanup {
+-            const fs::path& path;
+-            int descriptor;
+-            bool remove = true;
+-            ~Cleanup() {
+-                if (descriptor >= 0) ::close(descriptor);
+-                std::error_code ignored;
+-                if (remove) fs::remove(path, ignored);
+-            }
+-        } cleanup{temporary, fd};
+-        struct stat created;
+-        if (::fstat(fd, &created) != 0) fail("Cannot inspect temporary", errno);
+-        // Write privately, then restore the creation mode or existing destination mode.
+-        if (::fchmod(fd, 0600) != 0) fail("Cannot secure temporary", errno);
+-        struct FileCloser {
+-            void operator()(FILE* value) const noexcept { (void)std::fclose(value); }
+-        };
+-        std::unique_ptr<FILE, FileCloser> file(::fdopen(fd, "w"));
+-        if (!file) fail("Cannot open temporary", errno);
+-        cleanup.descriptor = -1;  // The FILE now owns the descriptor.
+-        if (std::fwrite(json.data(), 1, json.size(), file.get()) != json.size())
+-            fail("Error writing", errno);
+-        if (std::fflush(file.get()) != 0) fail("Error flushing", errno);
+-        mode_t mode = created.st_mode & 0777;
+-        struct stat existing;
+-        if (::stat(output.c_str(), &existing) == 0) {
+-            // chown can clear permission bits, so restore the mode afterwards.
+-            if (existing.st_gid != created.st_gid
+-                && ::fchown(fd, static_cast<uid_t>(-1), existing.st_gid) != 0)
+-                fail("Cannot preserve group for", errno);
+-            mode = existing.st_mode & 0777;
+-        } else if (errno != ENOENT)
+-            fail("Cannot inspect existing", errno);
+-        if (::fchmod(fd, mode) != 0) fail("Cannot set permissions for", errno);
+-        if (std::fclose(file.release()) != 0) fail("Error closing", errno);
+-        validateOutput(output);  // Recheck aliases immediately before publication.
+-        std::error_code error;
+-        fs::rename(temporary, output, error);
+-        require(!error, "Cannot replace COF OUTPUT " + output + ": " + error.message());
+-        cleanup.remove = false;
+-    }
+     struct Report {
+         std::string details;
+         std::string optics;
+@@ -544,7 +442,7 @@ namespace {
+             const RunSettings& s, ClosedOrbitOptics& snapshot, double& pathLength) {
+         auto& state = snapshot.launch;
+         require(!ordered.empty(), "RING must contain magnetic/transport elements.");
+-        if (!s.output.empty()) validateOutput(s.output);
++        if (!s.output.empty()) opalx::report::validateResultOutput("COF", s.output);
+         std::ostringstream out;
+         validateClosure(lattice, ordered, c, sequence.getOpalName(), beam.getOpalName(), out);
+         ExternalFieldRayTracker tracker(lattice, beam.getReference(), c.integrator);
+@@ -627,7 +525,7 @@ namespace {
+         state.json                   = serializeResult(
+                 state, c, s, beam.getOpalName(), result, reference, spectrum, fullTunes, returned,
+                 drift);
+-        if (!s.output.empty()) writeResult(s.output, state.json);
++        if (!s.output.empty()) opalx::report::writeResult("COF", s.output, state.json);
+         return {out.str(), optics.str()};
+     }
+ 
+@@ -655,7 +553,8 @@ namespace {
+         int rank = 0;
+         MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+         ClosedOrbitOptics snapshot;
+-        auto& state      = snapshot.launch;
++        auto& state = snapshot.launch;
++        state.captureLattice(*sequence.fetchLine());
+         snapshot.command = s.commandName;
+         snapshot.scales  = s.solver.scales;
+         state.section    = c.section;
+diff --git a/src/Track/MatchCmd.cpp b/src/Track/MatchCmd.cpp
+index 4b00b4198..8f3df1eb5 100644
+--- a/src/Track/MatchCmd.cpp
++++ b/src/Track/MatchCmd.cpp
+@@ -238,6 +238,7 @@ void MatchCmd::execute() {
+     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+     std::string error;
+     if (rank == 0) try {
++            if (!output.empty()) opalx::report::validateResultOutput("MATCH", output);
+             if (kv) {
+                 // Preserve COF energy/chart acceptance before constructing a coasting plan.
+                 (void)MatchedCovariance::compute(candidate.source, eps);
+@@ -261,14 +262,8 @@ void MatchCmd::execute() {
+                 for (unsigned i = 0; i < 4; ++i)
+                     for (unsigned k = 0; k < 4; ++k)
+                         diagnostic.matrix[i][k] = j(i, k);
+-                auto sortedEps = eps;
+-                if (solution.planePhases[0] > solution.planePhases[1])
+-                    std::swap(sortedEps[0], sortedEps[1]);
+-                candidate.transverse = MatchedCovariance::computeCanonical(
+-                        diagnostic.matrix, sortedEps, candidate.source.scales, outer.linear);
++                candidate.transverse                  = solution.diagnostics;
+                 candidate.transverse.covariance       = solution.covariance;
+-                candidate.transverse.emittances       = eps;
+-                candidate.transverse.tunes            = solution.planePhases;
+                 candidate.transverse.periodicResidual = solution.periodicResidual;
+             } else
+                 candidate.transverse = MatchedCovariance::compute(candidate.source, eps);
+@@ -295,7 +290,7 @@ void MatchCmd::execute() {
+             for (unsigned j = 0; j < 4; ++j)
+                 numbers[4 * i + j] = candidate.transverse.covariance[i][j];
+         for (unsigned k = 0; k < 2; ++k) {
+-            numbers[16 + k] = eps[k];
++            numbers[16 + k] = candidate.transverse.emittances[k];
+             numbers[18 + k] = candidate.transverse.tunes[k];
+         }
+         numbers[20] = candidate.transverse.symplecticResidual;
+diff --git a/src/Track/TrackCmd.cpp b/src/Track/TrackCmd.cpp
+index dad973605..2f5cf9fc4 100644
+--- a/src/Track/TrackCmd.cpp
++++ b/src/Track/TrackCmd.cpp
+@@ -239,6 +239,7 @@ void TrackCmd::execute() {
+             matchedMoments     = MatchCmd::findResult(matchedMomentsName);
+             if (!selectedBeam->hasExplicitEnergy())
+                 throw OpalException("MOMENTS", "BEAM requires explicit energy.");
++            matchedMoments->source.launch.validateLattice(*theLineToTrack->fetchLine());
+             matchedMoments->source.launch.validate(
+                     theLineToTrack->getOpalName(), selectedBeam->getParticleName(),
+                     selectedBeam->getReference());
+@@ -305,6 +306,7 @@ void TrackCmd::execute() {
+         }
+         if (!beam->hasExplicitEnergy())
+             throw OpalException("INITIALORBIT", "BEAM must specify the same energy as COF.");
++        initial.validateLattice(*theLineToTrack->fetchLine());
+         initial.validate(
+                 theLineToTrack->getOpalName(), beam->getParticleName(), beam->getReference());
+         if (!itsAttr[T0].defaultUsed() && t0 != initial.time)
+diff --git a/src/Track/TrackRun.cpp b/src/Track/TrackRun.cpp
+index e54b9d783..7af16c0b8 100644
+--- a/src/Track/TrackRun.cpp
++++ b/src/Track/TrackRun.cpp
+@@ -460,7 +460,9 @@ void TrackRun::execute() {
+     }
+ 
+     // MOMENTS validation precedes output/container allocation and all sampling.
+-    matchedCovariance_m.reset();
++    if (Track::block->initialOrbit)
++        Track::block->initialOrbit->validateLattice(*Track::block->use->fetchLine());
++    matchedSampling_m.reset();
+     for (const auto& sources : emissionSourcesLists)
+         for (const auto* source : sources) {
+             auto* distribution = Distribution::find(source->getDistributionName());
+@@ -484,12 +486,12 @@ void TrackRun::execute() {
+             selected.source.launch.validate(
+                     Track::block->use->getOpalName(), beams.front()->getParticleName(),
+                     beams.front()->getReference());
+-            matchedCovariance_m = MatchedDistributionCovariance::compute(
++            matchedSampling_m = MatchedDistributionCovariance::prepare(
+                     selected.source, selected.transverse.covariance, distribution->getSigmaR()[2],
+                     distribution->getSigmaP()[2]);
+         }
+ 
+-    if (Track::block->matchedMoments && !matchedCovariance_m)
++    if (Track::block->matchedMoments && !matchedSampling_m)
+         throw OpalException("MOMENTS", "The selected MOMENTS source changed after TRACK setup.");
+ 
+     const bool isRestart = opal_m->inRestartRun();
+@@ -1090,13 +1092,10 @@ std::optional<Vector_t<double, 3>> TrackRun::setupDistributionsAndSamplers(
+         std::shared_ptr<SamplingBase> sampler;
+         switch (opalDist->getType()) {
+             case DistributionType::KV: {
+-                if (!matchedCovariance_m || index != 0 || sources.size() != 1
++                if (!matchedSampling_m || index != 0 || sources.size() != 1
+                     || !Track::block->matchedMoments)
+                     throw OpalException("KV", "Missing validated per-source MATCH.");
+-                const auto& selected = *Track::block->matchedMoments;
+-                sampler              = std::make_shared<Kv>(
+-                        pc, selected.source, selected.transverse.covariance,
+-                        opalDist->getSigmaR()[2], opalDist->getSigmaP()[2]);
++                sampler = std::make_shared<Kv>(pc, *matchedSampling_m);
+                 break;
+             }
+             case DistributionType::UNIFORM:
+@@ -1108,12 +1107,12 @@ std::optional<Vector_t<double, 3>> TrackRun::setupDistributionsAndSamplers(
+             case DistributionType::MULTIVARIATEGAUSS:
+                 sampler = std::make_shared<MultiVariateGaussian>(pc, opalDist);
+                 if (!opalDist->getMomentsName().empty()) {
+-                    if (!matchedCovariance_m || index != 0 || sources.size() != 1)
++                    if (!matchedSampling_m || index != 0 || sources.size() != 1)
+                         throw OpalException("MOMENTS", "Missing validated per-source covariance.");
+                     Distribution::Matrix_t covariance;
+                     for (unsigned i = 0; i < 6; ++i)
+                         for (unsigned j = 0; j < 6; ++j)
+-                            covariance[i][j] = (*matchedCovariance_m)[i][j];
++                            covariance[i][j] = matchedSampling_m->covariance()[i][j];
+                     static_cast<MultiVariateGaussian&>(*sampler).setPopulationCovariance(
+                             covariance);
+                     *gmsg << level2 << "* MOMENTS=" << opalDist->getMomentsName()
+diff --git a/src/Track/TrackRun.h b/src/Track/TrackRun.h
+index f84fe5c80..3a323702c 100644
+--- a/src/Track/TrackRun.h
++++ b/src/Track/TrackRun.h
+@@ -69,7 +69,7 @@ public:
+     Inform& print(Inform& os) const;
+ 
+ private:
+-    std::optional<MatchedDistributionCovariance::Matrix> matchedCovariance_m;
++    std::optional<MatchedDistributionCovariance::Prepared> matchedSampling_m;
+     enum class RunMethod : unsigned short { NONE, PARALLEL };
+ 
+     // Not implemented.
+diff --git a/src/Utilities/CMakeLists.txt b/src/Utilities/CMakeLists.txt
+index c1895f321..0095861a7 100644
+--- a/src/Utilities/CMakeLists.txt
++++ b/src/Utilities/CMakeLists.txt
+@@ -1,5 +1,6 @@
+ set (_SRCS
+     ExpressionRandom.cpp
++    ResultJson.cpp
+     ComplexErrorFun.cpp
+     ConvergenceError.cpp
+     GeneralOpalException.cpp
+diff --git a/src/Utilities/ResultJson.h b/src/Utilities/ResultJson.h
+index 11d20ad7b..ae272d3b1 100644
+--- a/src/Utilities/ResultJson.h
++++ b/src/Utilities/ResultJson.h
+@@ -1,16 +1,9 @@
+ #ifndef OPAL_RESULT_JSON_H
+ #define OPAL_RESULT_JSON_H
+-#include <unistd.h>
+-#include <cerrno>
+ #include <cmath>
+-#include <cstdio>
+-#include <cstdlib>
+-#include <cstring>
+-#include <filesystem>
+ #include <iomanip>
+ #include <limits>
+ #include <locale>
+-#include <memory>
+ #include <sstream>
+ #include <string>
+ #include <vector>
+@@ -108,42 +101,18 @@ namespace opalx::report {
+         }
+         std::string str() const { return out.str() + '\n'; }
+     };
+-    // Keep the previous result intact until a complete replacement is closed.
+-    // A unique sibling file also avoids collisions between independent runs.
+-    inline void writeResult(
+-            const std::string& command, const std::string& output, const std::string& json) {
+-        const auto require = [&](bool ok, const std::string& message) {
+-            if (!ok) throw OpalException(command, message);
+-        };
+-        std::string temporary = output + ".tmp.XXXXXX";
+-        const int fd          = ::mkstemp(temporary.data());
+-        if (fd < 0)
+-            throw OpalException(
+-                    command,
+-                    "Cannot create temporary OUTPUT for " + output + ": " + std::strerror(errno));
+-        struct Cleanup {
+-            const std::string& path;
+-            ~Cleanup() {
+-                std::error_code ignored;
+-                std::filesystem::remove(path, ignored);
+-            }
+-        } cleanup{temporary};
+-        struct FileCloser {
+-            void operator()(FILE* value) const noexcept { (void)std::fclose(value); }
+-        };
+-        std::unique_ptr<FILE, FileCloser> file(::fdopen(fd, "w"));
+-        if (!file) {
+-            const std::string message = std::strerror(errno);
+-            ::close(fd);
+-            throw OpalException(
+-                    command, "Cannot open temporary OUTPUT for " + output + ": " + message);
+-        }
+-        require(std::fwrite(json.data(), 1, json.size(), file.get()) == json.size(),
+-                "Error writing OUTPUT: " + output);
+-        require(std::fclose(file.release()) == 0, "Error closing OUTPUT: " + output);
+-        std::error_code error;
+-        std::filesystem::rename(temporary, output, error);
+-        require(!error, "Cannot replace OUTPUT " + output + ": " + error.message());
+-    }
++    /** Reject OUTPUT aliases of the main deck or any opened disk input, including
++     * completed CALL files. Canonical paths and filesystem identity cover spelling,
++     * symbolic links and hard links. Call before numerical work for an early error.
++     */
++    void validateResultOutput(const std::string& command, const std::string& output);
++
++    /** Publish complete optics JSON atomically using a short exclusive sibling.
++     * Applies the creation umask for new files and preserves existing mode/group.
++     * Protects registered inputs before writing and immediately before publication.
++     * The caller owns its JSON schema; command only identifies diagnostics.
++     */
++    void writeResult(
++            const std::string& command, const std::string& output, const std::string& json);
+ }  // namespace opalx::report
+ #endif
+diff --git a/unit_tests/Algorithms/CMakeLists.txt b/unit_tests/Algorithms/CMakeLists.txt
+index 2c60bdefd..cc879fc23 100644
+--- a/unit_tests/Algorithms/CMakeLists.txt
++++ b/unit_tests/Algorithms/CMakeLists.txt
+@@ -82,3 +82,19 @@ add_opalx_test(TestTransferMapStorageMPI SOURCES TestOrbitThreader.cpp NUM_PROCS
+ add_opalx_test(TestTpsLinearMapAlgebra USE_GTEST_MAIN LABELS tps)
+ add_opalx_test(TestTpsLinearMapAlgebraMPI SOURCES TestTpsLinearMapAlgebra.cpp
+                NUM_PROCS 2 USE_GTEST_MAIN LABELS tps)
++
++# Unintegrated 6D/finite-bunch prototypes retain their numerical tests without
++# shipping code or headers in the production library or installation.
++add_library(opalx_match_prototypes STATIC
++    support/CanonicalModes6D.cpp support/FiniteBunchTransport.cpp)
++target_include_directories(opalx_match_prototypes PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
++target_link_libraries(opalx_match_prototypes PUBLIC opalx PRIVATE OPALX::lapacke)
++foreach(_target TestCanonicalModes6D TestCanonicalModes6DMPI
++        TestSpaceChargeTransport TestSpaceChargeTransportMPI
++        TestDbaKvSpaceCharge TestDbaKvSpaceChargeMPI)
++  target_link_libraries(${_target} PRIVATE opalx_match_prototypes)
++endforeach()
++foreach(_study IN LISTS _dba_studies)
++  target_link_libraries(TestDbaKvSpaceCharge_${_study} PRIVATE opalx_match_prototypes)
++  target_link_libraries(TestDbaKvSpaceCharge_${_study}MPI PRIVATE opalx_match_prototypes)
++endforeach()
+diff --git a/unit_tests/Algorithms/TestCanonicalModes6D.cpp b/unit_tests/Algorithms/TestCanonicalModes6D.cpp
+index 2a6e8d6b9..92bb20fde 100644
+--- a/unit_tests/Algorithms/TestCanonicalModes6D.cpp
++++ b/unit_tests/Algorithms/TestCanonicalModes6D.cpp
+@@ -6,9 +6,9 @@
+ #include <array>
+ #include <cmath>
+ #include <limits>
+-#include "Algorithms/CanonicalModes6D.h"
+ #include "Ippl.h"
+ #include "Utilities/OpalException.h"
++#include "support/CanonicalModes6D.h"
+ 
+ namespace {
+     namespace modes = opalx::maps::modes6d;
+diff --git a/unit_tests/Algorithms/TestCyclotronMapCells.cpp b/unit_tests/Algorithms/TestCyclotronMapCells.cpp
+index 15e923815..9472467eb 100644
+--- a/unit_tests/Algorithms/TestCyclotronMapCells.cpp
++++ b/unit_tests/Algorithms/TestCyclotronMapCells.cpp
+@@ -10,11 +10,13 @@
+ #include "../TemporaryDirectory.h"
+ #include "AbsBeamline/CyclotronSector.h"
+ #include "AbstractObjects/OpalData.h"
++#include "Algorithms/ClosedOrbitInitialState.h"
+ #include "Algorithms/DefaultVisitor.h"
+ #include "Algorithms/ExternalFieldRayTracker.h"
+ #include "Algorithms/OrbitThreaderDiagnostics.h"
+ #include "BeamlineGeometry/Geometry.h"
+ #include "Beamlines/Beamline.h"
++#include "Beamlines/FlaggedBeamline.h"
+ #include "Elements/OpalBeamline.h"
+ #include "Ippl.h"
+ #include "PartBunch/PartBunch.h"
+@@ -265,3 +267,50 @@ TEST_F(CyclotronMapCellsTest, ReverseTransportAndMpiRanksAgree) {
+     MPI_Allreduce(local.data(), maximum.data(), local.size(), MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
+     EXPECT_EQ(minimum, maximum);
+ }
++
++TEST_F(CyclotronMapCellsTest, CofHandoffRejectsChangedScaleAndTrimCoilsButAcceptsClones) {
++    FlaggedBeamline line("R");
++    auto sector = std::make_shared<CyclotronSector>("S");
++    sector->configure(map, 8, -.05, .05, 1, {});
++    line.push_back(FlaggedElmPtr(ElmPtr(sector)));
++    ClosedOrbitInitialState snapshot;
++    snapshot.captureLattice(line);
++    line.front().setElement(sector->clone());
++    EXPECT_NO_THROW(snapshot.validateLattice(line));
++    auto* live = dynamic_cast<CyclotronSector*>(line.front().getElement());
++    live->configure(map, 8, -.05, .05, 1.01, {});
++    EXPECT_THROW(snapshot.validateLattice(line), OpalException);
++    live->configure(map, 8, -.05, .05, 1, {});
++    EXPECT_NO_THROW(snapshot.validateLattice(line));
++    live->configure(map, 8, -.05, .05, 1, {{1.1, 1.3, .01, 20.}});
++    EXPECT_THROW(snapshot.validateLattice(line), OpalException);
++    snapshot.captureLattice(line);
++    EXPECT_NO_THROW(snapshot.validateLattice(line));
++}
++
++TEST_F(CyclotronMapCellsTest, CofMapIdentitySurvivesReloadWithoutPinningDeviceStorage) {
++    const auto source = directory.path() / ("map-" + std::to_string(ippl::Comm->rank()) + ".dat");
++    const auto reload =
++            directory.path() / ("reload-" + std::to_string(ippl::Comm->rank()) + ".dat");
++    std::filesystem::copy_file(source, reload);
++    FlaggedBeamline line("R");
++    ClosedOrbitInitialState snapshot;
++    std::weak_ptr<const CyclotronSectorFieldMap> previous;
++    {
++        const auto loaded = CyclotronSectorFieldMap::read(reload.string());
++        previous          = loaded;
++        auto sector       = std::make_shared<CyclotronSector>("S");
++        sector->configure(loaded, 8, -.05, .05, 1, {});
++        line.push_back(FlaggedElmPtr(ElmPtr(sector)));
++        snapshot.captureLattice(line);
++    }
++    line.clear();
++    EXPECT_TRUE(previous.expired());  // Value snapshots retain no Kokkos grid.
++    auto sector = std::make_shared<CyclotronSector>("S");
++    sector->configure(CyclotronSectorFieldMap::read(reload.string()), 8, -.05, .05, 1, {});
++    line.push_back(FlaggedElmPtr(ElmPtr(sector)));
++    // A new load needs a fresh COF even if its allocator reuses an old address.
++    EXPECT_THROW(snapshot.validateLattice(line), OpalException);
++    snapshot.captureLattice(line);
++    EXPECT_NO_THROW(snapshot.validateLattice(line));
++}
+diff --git a/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp b/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp
+index 2a5831993..4a1c6213d 100644
+--- a/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp
++++ b/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp
+@@ -22,7 +22,6 @@
+ #include "AbstractObjects/OpalData.h"
+ #include "Algorithms/DefaultVisitor.h"
+ #include "Algorithms/PartData.h"
+-#include "Algorithms/SpaceChargeTransport.h"
+ #include "Algorithms/TransverseKvMatcher.h"
+ #include "BeamlineCore/DriftRep.h"
+ #include "BeamlineCore/MultipoleRep.h"
+@@ -37,6 +36,7 @@
+ #include "Utilities/OpalException.h"
+ #include "Utilities/Options.h"
+ #include "Utility/Inform.h"
++#include "support/FiniteBunchTransport.h"
+ 
+ namespace {
+     using namespace opalx::maps;
+@@ -647,6 +647,10 @@ namespace {
+                 ASSERT_TRUE(result.solution);
+                 EXPECT_GT(result.iterations.size(), 1u);
+                 const auto& solution = *result.solution;
++                EXPECT_EQ(solution.diagnostics.emittances, eps);
++                EXPECT_EQ(solution.diagnostics.tunes, solution.planePhases);
++                EXPECT_LE(solution.diagnostics.symplecticResidual, 1e-7);
++                EXPECT_LE(solution.diagnostics.normalizationResidual, 1e-7);
+                 checkActions(solution.covariance, eps);
+                 const auto fresh = matcher.transport(solution.covariance, 1000);
+                 EXPECT_LT(kvDifference(fresh.covariance, solution.covariance), 1e-8);
+@@ -752,6 +756,8 @@ TEST_F(DbaKvTest, OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReverse
+         const std::array<double, 2> eps{latticeScale * 7e-6, latticeScale * 2e-6};
+         const auto result = matcher.match(1000, eps);
+         ASSERT_TRUE(result.solution) << result.message;
++        EXPECT_EQ(result.solution->diagnostics.emittances, eps);
++        EXPECT_EQ(result.solution->diagnostics.tunes, result.solution->planePhases);
+         checkActions(result.solution->covariance, eps);
+         EXPECT_GT(result.solution->planePhases[0], result.solution->planePhases[1]);
+         EXPECT_NEAR(6 * result.solution->planePhases[0], 1.651228326093787, 1e-5);
+diff --git a/unit_tests/Algorithms/TestMatchedCovariance.cpp b/unit_tests/Algorithms/TestMatchedCovariance.cpp
+index fc5e6a2da..0201ab7ca 100644
+--- a/unit_tests/Algorithms/TestMatchedCovariance.cpp
++++ b/unit_tests/Algorithms/TestMatchedCovariance.cpp
+@@ -241,8 +241,9 @@ TEST_F(MatchedCovarianceTest, SamplingCovariancePreservesLongitudinalWidthsAndSe
+     transverse[3][3] = 7e-6;
+     transverse[0][1] = transverse[1][0] = 1e-6;
+     const double sz = .001, spz = .0002;
+-    const auto covariance = MatchedDistributionCovariance::compute(source, transverse, sz, spz);
+-    const auto g          = MatchedDistributionCovariance::sectionProjection(source);
++    const auto prepared    = MatchedDistributionCovariance::prepare(source, transverse, sz, spz);
++    const auto& covariance = prepared.covariance();
++    const auto& g          = prepared.projection();
+     EXPECT_NEAR(covariance[4][4], sz * sz, sz * sz * 2e-13);
+     EXPECT_NEAR(covariance[5][5], spz * spz, spz * spz * 2e-13);
+     for (unsigned i = 0; i < 6; ++i)
+@@ -255,6 +256,13 @@ TEST_F(MatchedCovarianceTest, SamplingCovariancePreservesLongitudinalWidthsAndSe
+                                     : i == j       ? (i == 4 ? sz * sz : spz * spz)
+                                                    : 0;
+             EXPECT_NEAR(actual, expected, 1e-17) << i << ',' << j;
++            // The KV shell has unit transverse covariance; independent uniform
++            // longitudinal draws have variance 1/3, unlike Gaussian draws.
++            double sampled = 0;
++            for (unsigned k = 0; k < 6; ++k)
++                sampled += prepared.kvFactor()[i][k] * prepared.kvFactor()[j][k]
++                           * (k < 4 ? 1. : 1. / 3);
++            EXPECT_NEAR(sampled, covariance[i][j], 1e-17) << i << ',' << j;
+         }
+ }
+ 
+diff --git a/unit_tests/Algorithms/TestSpaceChargeTransport.cpp b/unit_tests/Algorithms/TestSpaceChargeTransport.cpp
+index d9dee8cbf..4e1500ce8 100644
+--- a/unit_tests/Algorithms/TestSpaceChargeTransport.cpp
++++ b/unit_tests/Algorithms/TestSpaceChargeTransport.cpp
+@@ -11,7 +11,6 @@
+ #include "AbstractObjects/OpalData.h"
+ #include "Algorithms/DefaultVisitor.h"
+ #include "Algorithms/PartData.h"
+-#include "Algorithms/SpaceChargeTransport.h"
+ #include "BeamlineGeometry/Geometry.h"
+ #include "Beamlines/Beamline.h"
+ #include "Elements/OpalBeamline.h"
+@@ -22,6 +21,7 @@
+ #include "Utilities/OpalException.h"
+ #include "Utilities/Options.h"
+ #include "Utility/Inform.h"
++#include "support/FiniteBunchTransport.h"
+ 
+ namespace {
+     using namespace opalx::maps;
+diff --git a/unit_tests/Distribution/TestKv.cpp b/unit_tests/Distribution/TestKv.cpp
+index 1174b22ee..8b39a2b49 100644
+--- a/unit_tests/Distribution/TestKv.cpp
++++ b/unit_tests/Distribution/TestKv.cpp
+@@ -7,6 +7,7 @@
+ #include "PartBunch/BunchStateHandler.h"
+ #include "Physics/Physics.h"
+ #include "SpaceCharge/Analytic3D/CoastingKvAlgorithm.h"
++#include "SpaceCharge/SpaceChargeSolver.h"
+ #include "Utilities/Options.h"
+ 
+ namespace {
+@@ -113,7 +114,7 @@ TEST_F(KvTest, PopulationMomentsConvergeStatisticallyWithoutSampleWhitening) {
+             pc = makeParticles();
+             pc->allocateParticles(total + 1);
+             Options::seed = 20261130 + 7919 * trial;
+-            Kv sampler(pc, source, sigma, 1e-5, 2e-5);
++            Kv sampler(pc, MatchedDistributionCovariance::prepare(source, sigma, 1e-5, 2e-5));
+             auto n = total;
+             sampler.generateParticles(n, V(16));
+             const auto measured = opalx::moments::compute(*pc, opalx::moments::Moment::Spread);
+@@ -135,10 +136,35 @@ TEST_F(KvTest, PopulationMomentsConvergeStatisticallyWithoutSampleWhitening) {
+     EXPECT_GT(first / last, 5);  // N grows by256; asymptotic RMS error shrinks by16.
+ }
+ 
++TEST_F(KvTest, PreparedFactorIsValidatedBeforeAllocationAndOwnsItsInputs) {
++    EXPECT_EQ(pc->getLocalNum(), 0u);
++    EXPECT_THROW(MatchedDistributionCovariance::prepare(source, sigma, 0, 2e-5), OpalException);
++    auto invalid  = sigma;
++    invalid[0][0] = -1;
++    EXPECT_THROW(
++            MatchedDistributionCovariance::prepare(source, invalid, 1e-5, 2e-5), OpalException);
++    EXPECT_EQ(pc->getLocalNum(), 0u);
++    const auto original   = sigma;
++    const auto prepared   = MatchedDistributionCovariance::prepare(source, sigma, 1e-5, 2e-5);
++    const auto projection = prepared.projection();
++    source.transverseMagneticField = {3, 4};
++    sigma[0][0] *= 2;
++    pc->allocateParticles(9);
++    Kv sampler(pc, prepared);
++    std::size_t n = 8;
++    sampler.generateParticles(n, V(16));
++    EXPECT_EQ(prepared.projection(), projection);
++    Projection g{};
++    for (unsigned i = 0; i < 6; ++i)
++        for (unsigned j = 0; j < 6; ++j)
++            g[i][j] = projection[i][j];
++    EXPECT_LT(localShellError(*pc, g, original), 2e-12);
++}
++
+ TEST_F(KvTest, ShellUniformSpatialDensityAndSectionMoments) {
+     constexpr std::size_t total = 100000;
+     pc->allocateParticles(total + 1);
+-    Kv sampler(pc, source, sigma, 1e-5, 2e-5);
++    Kv sampler(pc, MatchedDistributionCovariance::prepare(source, sigma, 1e-5, 2e-5));
+     std::size_t n = total;
+     sampler.generateParticles(n, V(16));
+     const auto projection = MatchedDistributionCovariance::sectionProjection(source);
+@@ -168,16 +194,16 @@ TEST_F(KvTest, ShellUniformSpatialDensityAndSectionMoments) {
+                 double(count) / total, .1, .004);  // More than four binomial standard deviations.
+     }
+     EXPECT_THROW(sampler.generateParticles(n, V(16)), OpalException);
+-    EXPECT_THROW((Kv(pc, source, sigma, 0, 2e-5)), OpalException);
++    EXPECT_THROW((MatchedDistributionCovariance::prepare(source, sigma, 0, 2e-5)), OpalException);
+     auto bad  = sigma;
+     bad[0][0] = -1;
+-    EXPECT_THROW((Kv(pc, source, bad, 1e-5, 2e-5)), OpalException);
++    EXPECT_THROW((MatchedDistributionCovariance::prepare(source, bad, 1e-5, 2e-5)), OpalException);
+ }
+ 
+ TEST_F(KvTest, DefaultSeedSeparatesRanksAndCapacityFailureCreatesNothing) {
+     Options::seed = -1;
+     pc->allocateParticles(1);
+-    Kv sampler(pc, source, sigma, 1e-5, 2e-5);
++    Kv sampler(pc, MatchedDistributionCovariance::prepare(source, sigma, 1e-5, 2e-5));
+     std::size_t number = 10 * static_cast<std::size_t>(ippl::Comm->size());
+     EXPECT_THROW(sampler.generateParticles(number, V(16)), OpalException);
+     EXPECT_EQ(pc->getLocalNum(), 0u);
+@@ -210,11 +236,19 @@ TEST_F(KvTest, AnalyticFieldsHaveKvNormalizationAndRestoreFramesIncludingEmptyRa
+     config.current           = 10;
+     const auto spinParticles = makeParticles(true);
+     EXPECT_THROW((CoastingKvAlgorithm(config, *spinParticles)), OpalException);
+-    CoastingKvAlgorithm algorithm(config, *pc);
++    SpaceChargeSolver solver(std::make_unique<CoastingKvAlgorithm>(config, *pc), 1);
+     const std::array<std::uint8_t, 1> active{1};
+     SpaceChargeStepState state;
+     state.mpiSize = ippl::Comm->size();
+-    (void)algorithm.solve(SpaceChargeSolveContext(active, state));
++    // Use the same population-gated dispatch as ParallelTracker. Four particles
++    // are below the default emission threshold, but prescribed KV current must
++    // still produce the independently calculated nonzero force below.
++    const auto solve = [&] {
++        return solver.solveForPopulation(4, 10, [&] {
++            return SpaceChargeSolveContext(active, state);
++        });
++    };
++    EXPECT_TRUE(solve());
+     const auto e = Kokkos::create_mirror(pc->E.getView());
+     Kokkos::deep_copy(e, pc->E.getView());
+     const auto b       = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->B.getView());
+@@ -246,7 +280,7 @@ TEST_F(KvTest, AnalyticFieldsHaveKvNormalizationAndRestoreFramesIncludingEmptyRa
+     Kokkos::deep_copy(beforeR, pc->R.getView());
+     Kokkos::deep_copy(beforeP, pc->P.getView());
+     state.frames = {rotate, rotate.inverted()};
+-    (void)algorithm.solve(SpaceChargeSolveContext(active, state));
++    EXPECT_TRUE(solve());
+     const auto afterR = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->R.getView());
+     const auto afterP = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->P.getView());
+     const auto afterE = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->E.getView());
+@@ -258,7 +292,7 @@ TEST_F(KvTest, AnalyticFieldsHaveKvNormalizationAndRestoreFramesIncludingEmptyRa
+             EXPECT_NEAR(afterE(i)[d], expected[d], 1e-8 * std::max(1., std::abs(expected[d])));
+         }
+     state.emissionActive = true;
+-    EXPECT_THROW((void)algorithm.solve(SpaceChargeSolveContext(active, state)), OpalException);
++    EXPECT_THROW((void)solve(), OpalException);
+     config.current = -1;
+     EXPECT_THROW((CoastingKvAlgorithm(config, *pc)), OpalException);
+     config.current = 0;
+@@ -270,3 +304,35 @@ TEST_F(KvTest, AnalyticFieldsHaveKvNormalizationAndRestoreFramesIncludingEmptyRa
+         for (unsigned d = 0; d < 3; ++d)
+             EXPECT_DOUBLE_EQ(cleared(i)[d], 0);
+ }
++
++TEST_F(KvTest, PositiveCurrentRejectsUnresolvedSmallPopulationInsteadOfSkippingTheForce) {
++    using namespace opalx::spacecharge;
++    const std::array<std::uint8_t, 1> active{1};
++    for (std::size_t count : {0u, 1u, 2u, 3u}) {
++        pc = makeParticles();
++        pc->allocateParticles(4);
++        pc->createParticles(ippl::Comm->rank() == 0 ? count : 0);
++        auto r = Kokkos::create_mirror_view(pc->R.getView());
++        auto p = Kokkos::create_mirror_view(pc->P.getView());
++        for (std::size_t i = 0; i < pc->getLocalNum(); ++i) {
++            // Even three samples cannot resolve a 2D covariance when collinear.
++            r(i) = V(double(i) * .001, 0, 0);
++            p(i) = V(0, 0, 4);
++        }
++        Kokkos::deep_copy(pc->R.getView(), r);
++        Kokkos::deep_copy(pc->P.getView(), p);
++        CoastingKvConfig config;
++        config.current = 10;
++        SpaceChargeSolver solver(std::make_unique<CoastingKvAlgorithm>(config, *pc), 1);
++        try {
++            (void)solver.solveForPopulation(count, 10, [&] {
++                return SpaceChargeSolveContext(active, {});
++            });
++            ADD_FAILURE() << "Unresolved positive-current covariance was silently accepted";
++        } catch (const OpalException& error) {
++            EXPECT_NE(
++                    error.what().find("resolved positive transverse covariance"),
++                    std::string::npos);
++        }
++    }
++}
+diff --git a/unit_tests/SpaceCharge/TestSpaceChargeSolver.cpp b/unit_tests/SpaceCharge/TestSpaceChargeSolver.cpp
+index 6f96a41c6..55033bd97 100644
+--- a/unit_tests/SpaceCharge/TestSpaceChargeSolver.cpp
++++ b/unit_tests/SpaceCharge/TestSpaceChargeSolver.cpp
+@@ -41,8 +41,12 @@ namespace opalx::spacecharge {
+ 
+             const std::vector<std::uint8_t> activity{1, 0};
+             SpaceChargeSolveContext context(activity, {});
+-            solver.solve(context);
+-            solver.solve(context);
++            solver.solveForPopulation(11, 10, [&] {
++                return context;
++            });
++            solver.solveForPopulation(11, 10, [&] {
++                return context;
++            });
+ 
+             EXPECT_EQ(observer->calls, 2u);
+             EXPECT_EQ(observer->activity, activity);
+@@ -52,7 +56,13 @@ namespace opalx::spacecharge {
+ 
+             const std::vector<std::uint8_t> wrongActivity{1};
+             SpaceChargeSolveContext wrongContext(wrongActivity, {});
+-            EXPECT_THROW(solver.solve(wrongContext), OpalException);
++            EXPECT_THROW(
++                    solver.solveForPopulation(
++                            11, 10,
++                            [&] {
++                                return wrongContext;
++                            }),
++                    OpalException);
+             EXPECT_EQ(observer->calls, 2u);
+         }
+ 
+@@ -64,11 +74,36 @@ namespace opalx::spacecharge {
+                     OpalException);
+         }
+ 
++        TEST(SpaceChargeSolverTest, EmissionGateDoesNotPrepareContextOrDispatchTooEarly) {
++            auto algorithm       = std::make_unique<RecordingAlgorithm>(SpaceChargeSolveResult{});
++            const auto* observer = algorithm.get();
++            SpaceChargeSolver solver(std::move(algorithm), 1);
++            const std::vector<std::uint8_t> activity{1};
++            unsigned preparations = 0;
++            const auto prepare    = [&] {
++                ++preparations;
++                return SpaceChargeSolveContext(activity, {});
++            };
++            EXPECT_FALSE(solver.solveForPopulation(0, 10, prepare));
++            EXPECT_FALSE(solver.solveForPopulation(10, 10, prepare));
++            EXPECT_EQ(preparations, 0u);
++            EXPECT_EQ(observer->calls, 0u);
++            EXPECT_TRUE(solver.solveForPopulation(11, 10, prepare));
++            EXPECT_EQ(preparations, 1u);
++            EXPECT_EQ(observer->calls, 1u);
++        }
++
+         TEST(SpaceChargeSolverTest, PropagatesAlgorithmFailures) {
+             SpaceChargeSolver solver(std::make_unique<ThrowingAlgorithm>(), 1);
+             const std::vector<std::uint8_t> activity{1};
+             SpaceChargeSolveContext context(activity, {});
+-            EXPECT_THROW(solver.solve(context), std::runtime_error);
++            EXPECT_THROW(
++                    solver.solveForPopulation(
++                            11, 10,
++                            [&] {
++                                return context;
++                            }),
++                    std::runtime_error);
+             EXPECT_EQ(solver.backendSolveCount(), 0u);
+         }
+ 
+diff --git a/unit_tests/Track/TestMatchCmd.cpp b/unit_tests/Track/TestMatchCmd.cpp
+index 914e17211..a27f34654 100644
+--- a/unit_tests/Track/TestMatchCmd.cpp
++++ b/unit_tests/Track/TestMatchCmd.cpp
+@@ -4,12 +4,18 @@
+ #include <limits>
+ #include <vector>
+ #include "../TemporaryDirectory.h"
++#include "AbsBeamline/EndFieldModel/AsymmetricEnge.h"
+ #include "AbsBeamline/EndFieldModel/EndFieldModelManager.h"
++#include "AbsBeamline/EndFieldModel/Tanh.h"
++#include "AbsBeamline/ScalingFFAMagnet.h"
+ #include "AbstractObjects/OpalData.h"
+ #include "Attributes/Attributes.h"
++#include "BeamlineCore/MultipoleRep.h"
++#include "BeamlineCore/RBendRep.h"
+ #include "BeamlineCore/SBendRep.h"
+ #include "Distribution/Distribution.h"
+ #include "Ippl.h"
++#include "Lines/EmissionSourceList.h"
+ #include "Lines/Ring.h"
+ #include "OpalConfigure/Configure.h"
+ #include "OpalParser/FileStream.h"
+@@ -20,6 +26,7 @@
+ #include "Track/CofCmd.h"
+ #include "Track/MatchCmd.h"
+ #include "Track/MatchedSource.h"
++#include "Track/TrackCmd.h"
+ #include "Utilities/ResultJson.h"
+ #include "Utility/Inform.h"
+ #include "gtest/gtest.h"
+@@ -239,16 +246,31 @@ TEST_F(MatchCommandTest, AtomicReplacementAndFailureKeepPreviousFile) {
+             std::filesystem::remove_all(path, ignored);
+         }
+     } cleanup{directory};
++    const auto probe = directory / "creation-mode";
++    write(probe, "probe");
++    struct stat normal{}, published{};
++    ASSERT_EQ(::stat(probe.c_str(), &normal), 0);
+     opalx::report::writeResult("TEST", target.string(), "old");
++    ASSERT_EQ(::stat(target.c_str(), &published), 0);
++    EXPECT_EQ(published.st_mode & 0777, normal.st_mode & 0777);
++    EXPECT_EQ(published.st_gid, normal.st_gid);
++    std::filesystem::permissions(
++            target, std::filesystem::perms::owner_read | std::filesystem::perms::group_read);
+     opalx::report::writeResult("TEST", target.string(), "new");
+     EXPECT_EQ(read(target), "new");
++    ASSERT_EQ(::stat(target.c_str(), &published), 0);
++    EXPECT_EQ(published.st_mode & 0777, 0440);
++    EXPECT_EQ(published.st_gid, normal.st_gid);
+     EXPECT_THROW(
+             opalx::report::writeResult("TEST", (target / "impossible").string(), "lost"),
+             OpalException);
+     EXPECT_EQ(read(target), "new");
+     EXPECT_THROW(opalx::report::writeResult("TEST", directory.string(), "lost"), OpalException);
++    const auto longName = directory / std::string(250, 'x');
++    EXPECT_NO_THROW(opalx::report::writeResult("MATCH", longName.string(), "long name"));
++    EXPECT_EQ(read(longName), "long name");
+     for (const auto& entry : std::filesystem::directory_iterator(directory))
+-        EXPECT_EQ(entry.path().filename(), "old.json");
++        EXPECT_TRUE(entry.path() == target || entry.path() == probe || entry.path() == longName);
+ }
+ 
+ TEST_F(MatchCommandTest, CofOutputProtectsInputAliasesBeforeTracking) {
+@@ -288,6 +310,43 @@ TEST_F(MatchCommandTest, CofOutputProtectsInputAliasesBeforeTracking) {
+     MPI_Barrier(MPI_COMM_WORLD);
+ }
+ 
++TEST_F(MatchCommandTest, MatchOutputProtectsMainAndCompletedCallInputAliases) {
++    namespace fs = std::filesystem;
++    const NativeKvCommands commands;
++    opalx::test::TemporaryDirectory directory;
++    const auto path = directory.create("match-input-protection", MPI_COMM_WORLD);
++    const auto main = path / "main.in", called = path / "called.in";
++    const auto symbolic = path / "symbolic.in", hard = path / "hard.in";
++    onRoot([&] {
++        write(main, "main input\n");
++        write(called, "completed CALL input\n");
++        fs::create_symlink(called, symbolic);
++        fs::create_hard_link(called, hard);
++    });
++    OpalData::getInstance()->storeInputFn(main.string());
++    {
++        FileStream stream(called.string());
++    }
++    for (const auto& output : {main, path / "." / "main.in", called, symbolic, hard}) {
++        Attributes::setString(*commands.match->findAttribute("OUTPUT"), output.string());
++        try {
++            commands.match->execute();
++            ADD_FAILURE() << "MATCH accepted an input alias: " << output;
++        } catch (const OpalException& error) {
++            EXPECT_NE(
++                    std::string(error.what()).find("MATCH OUTPUT resolves to an input file"),
++                    std::string::npos);
++        }
++        EXPECT_THROW(MatchCmd::findResult("KV_MATCH"), OpalException);
++        EXPECT_EQ(read(main), "main input\n");
++        EXPECT_EQ(read(called), "completed CALL input\n");
++    }
++    // The writer also enforces the guard independently of the command's early check.
++    EXPECT_THROW(opalx::report::writeResult("MATCH", hard.string(), "lost"), OpalException);
++    EXPECT_EQ(read(called), "completed CALL input\n");
++    MPI_Barrier(MPI_COMM_WORLD);
++}
++
+ TEST_F(MatchCommandTest, MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs) {
+     auto* model = dynamic_cast<Distribution*>(OpalData::getInstance()->find("DISTRIBUTION"));
+     ASSERT_NE(model, nullptr);
+@@ -377,8 +436,14 @@ TEST_F(MatchCommandTest, CoastingKvPreservesRetainedCofSnapshot) {
+         auto* beam  = commands.beam;
+         auto* ring  = commands.ring;
+         auto* match = commands.match;
++        Attributes::setString(*match->findAttribute("OUTPUT"), output.string());
+         ASSERT_NO_THROW(executeCommand(*match));
+         const auto first = MatchCmd::findResult("KV_MATCH");
++        struct stat matched{};
++        ASSERT_EQ(::stat(output.c_str(), &matched), 0);
++        EXPECT_EQ(matched.st_mode & 0777, previous.st_mode & 0777);
++        EXPECT_EQ(matched.st_gid, previous.st_gid);
++        EXPECT_EQ(read(output), first.json);
+         ASSERT_TRUE(first.kv);
+         EXPECT_GT(first.kv->iterations, 1u);
+         EXPECT_LE(first.transverse.periodicResidual, 1e-8);
+@@ -398,8 +463,12 @@ TEST_F(MatchCommandTest, CoastingKvPreservesRetainedCofSnapshot) {
+         EXPECT_DOUBLE_EQ(low, high);
+         // Mutate both the parser lattice and BEAM after COF. The retained prepared
+         // occurrences/species must remain independent, not merely their result matrix.
++        ASSERT_NO_THROW(first.source.launch.validateLattice(*ring->line()));
++        ring->prepareForTracking();  // Cloning occurrences is not a lattice edit.
++        ASSERT_NO_THROW(first.source.launch.validateLattice(*ring->line()));
+         auto& geometry = ring->line()->front().getElement()->getGeometry();
+         geometry.setElementLength(.9 * geometry.getElementLength());
++        EXPECT_THROW(first.source.launch.validateLattice(*ring->line()), OpalException);
+         Attributes::setReal(*beam->findAttribute("PC"), .3);
+         ASSERT_NO_THROW(executeCommand(*match));
+         const auto second = MatchCmd::findResult("KV_MATCH");
+@@ -453,3 +522,207 @@ TEST_F(MatchCommandTest, CoastingKvFailedRerunsInvalidateResults) {
+         FAIL() << error.where() << ": " << error.what();
+     }
+ }
++
++TEST_F(MatchCommandTest, TrackRejectsSameNameLatticeEditsBeforeAllocating) {
++    try {
++        const NativeKvCommands commands;
++        auto* data  = OpalData::getInstance();
++        auto* match = dynamic_cast<MatchCmd*>(data->find("MATCH"))->clone("ZERO_MATCH");
++        data->define(match);
++        Attributes::setString(*match->findAttribute("ORBIT"), "KV_ORBIT");
++        Attributes::setRealArray(*match->findAttribute("MODEEMITTANCES_N"), {1e-6, 2e-6});
++        executeCommand(*match);
++        const auto accepted = MatchCmd::findResult("ZERO_MATCH");
++        auto* distribution =
++                dynamic_cast<Distribution*>(data->find("DISTRIBUTION"))->clone("SHAPE");
++        data->define(distribution);
++        Attributes::setPredefinedString(*distribution->findAttribute("TYPE"), "MULTIVARIATEGAUSS");
++        Attributes::setString(*distribution->findAttribute("MOMENTS"), "ZERO_MATCH");
++        Attributes::setReal(*distribution->findAttribute("NPARTDIST"), 4);
++        Attributes::setReal(*distribution->findAttribute("SIGMAZ"), .001);
++        Attributes::setReal(*distribution->findAttribute("SIGMAPZ"), .002);
++        auto* source = dynamic_cast<EmissionSource*>(data->find("EMISSIONSOURCE"))->clone("SOURCE");
++        data->define(source);
++        Attributes::setString(*source->findAttribute("DISTRIBUTION"), "SHAPE");
++        auto* sources = dynamic_cast<EmissionSourceList*>(data->find("EMISSIONSOURCELIST"))
++                                ->clone("SOURCES");
++        data->define(sources);
++        StringStream input("=(SOURCE)");
++        SimpleStatement statement("TestMatchCmd", 1);
++        for (Token token = input.readToken(); !token.isEOF(); token = input.readToken())
++            statement.append(token);
++        statement.start();
++        sources->parse(statement);
++        Attributes::setString(*commands.beam->findAttribute("SOURCES"), "SOURCES");
++        std::unique_ptr<TrackCmd> track(
++                dynamic_cast<TrackCmd*>(data->find("TRACK"))->clone("TRY_TRACK"));
++        Attributes::setString(*track->findAttribute("LINE"), "KV_RING");
++        Attributes::setString(*track->findAttribute("BEAM"), "KV_BEAM");
++        auto* bend = dynamic_cast<SBend*>(commands.ring->line()->front().getElement());
++        ASSERT_NE(bend, nullptr);
++        const double field = bend->getB();
++        bend->setB(field * 1.01);
++        try {
++            track->execute();
++            FAIL() << "TRACK accepted stale MOMENTS";
++        } catch (const OpalException& error) {
++            EXPECT_NE(error.what().find("fresh COF and MATCH"), std::string::npos);
++        }
++        EXPECT_FALSE(data->hasBunchAllocated());
++        // Restoring exactly the captured lattice restores compatibility; the
++        // immutable result itself remains available for diagnostics throughout.
++        bend->setB(field);
++        EXPECT_NO_THROW(accepted.source.launch.validateLattice(*commands.ring->line()));
++        bend->setFieldComponents({field, -.1, .03}, {.01, .02, .04});
++        EXPECT_THROW(accepted.source.launch.validateLattice(*commands.ring->line()), OpalException);
++        // A fresh capture belongs to the new configuration, never the old one.
++        auto fresh = accepted.source.launch;
++        fresh.captureLattice(*commands.ring->line());
++        EXPECT_NO_THROW(fresh.validateLattice(*commands.ring->line()));
++        EXPECT_THROW(accepted.source.launch.validateLattice(*commands.ring->line()), OpalException);
++        // Refreshing COF/MATCH on the edited ring yields a compatible handoff.
++        bend->setFieldComponents({field, -.4 * field}, {});
++        bend->setAperture(ApertureType::RECTANGULAR, {.014, .014, 1});
++        executeCommand(*commands.cof);
++        executeCommand(*match);
++        EXPECT_NO_THROW(
++                MatchCmd::findResult("ZERO_MATCH")
++                        .source.launch.validateLattice(*commands.ring->line()));
++    } catch (const OpalException& error) {
++        FAIL() << error.where() << ": " << error.what();
++    }
++}
++
++TEST_F(MatchCommandTest, LatticeHandoffIncludesNestedPlacementApertureAndMemberOrder) {
++    FlaggedBeamline line("R");
++    line.setBeamlineMembership(BeamlineTopology::RING, "R");
++    auto nested         = std::make_shared<FlaggedBeamline>("CELL");
++    auto bend           = std::make_shared<SBendRep>("B");
++    bend->getGeometry() = Geometry::makeSBend(1., .2);
++    bend->setFieldComponents({.2, .03, .004}, {.01, .002});
++    auto multipole = std::make_shared<MultipoleRep>("Q");
++    multipole->getGeometry().setElementLength(.3);
++    multipole->setNormalComponent(1, .1);
++    nested->push_back(FlaggedElmPtr(ElmPtr(bend)));
++    nested->push_back(FlaggedElmPtr(ElmPtr(multipole)));
++    line.push_back(FlaggedElmPtr(ElmPtr(nested)));
++    ClosedOrbitInitialState snapshot;
++    const auto rejectsEdit = [&](auto edit, auto restore) {
++        snapshot.captureLattice(line);
++        edit();
++        EXPECT_THROW(snapshot.validateLattice(line), OpalException);
++        restore();
++        EXPECT_NO_THROW(snapshot.validateLattice(line));
++    };
++    rejectsEdit(
++            [&] {
++                line.setOrigin3D({.01, 0, 0});
++            },
++            [&] {
++                line.setOrigin3D({0, 0, 0});
++            });
++    rejectsEdit(
++            [&] {
++                nested->setRelativeFlag(true);
++            },
++            [&] {
++                nested->setRelativeFlag(false);
++            });
++    rejectsEdit(
++            [&] {
++                bend->setMisalignment(CoordinateSystemTrafo({.001, 0, 0}, Quaternion()));
++            },
++            [&] {
++                bend->setMisalignment(CoordinateSystemTrafo());
++            });
++    const auto aperture = bend->getAperture();
++    rejectsEdit(
++            [&] {
++                bend->setAperture(ApertureType::RECTANGULAR, {.02, .03});
++            },
++            [&] {
++                bend->setAperture(aperture.first, aperture.second);
++            });
++    rejectsEdit(
++            [&] {
++                bend->getGeometry().setEntranceAngle(.1);
++            },
++            [&] {
++                bend->getGeometry().setEntranceAngle(0);
++            });
++    const double originalGap = 0;
++    bend->setFullGap(originalGap);
++    rejectsEdit(
++            [&] {
++                bend->setFullGap(.02);
++            },
++            [&] {
++                bend->setFullGap(originalGap);
++            });
++    rejectsEdit(
++            [&] {
++                multipole->setSkewComponent(0, .01);
++            },
++            [&] {
++                multipole->setSkewComponent(0, 0);
++            });
++    rejectsEdit(
++            [&] {
++                nested->front().setReflectionFlag(true);
++            },
++            [&] {
++                nested->front().setReflectionFlag(false);
++            });
++    rejectsEdit(
++            [&] {
++                nested->reverse();
++            },
++            [&] {
++                nested->reverse();
++            });
++    snapshot.captureLattice(line);
++    nested->front().setElement(bend->clone());
++    EXPECT_NO_THROW(snapshot.validateLattice(line));  // Equal values, different ownership.
++    auto* replaced = dynamic_cast<SBend*>(nested->front().getElement());
++    replaced->setFieldComponents({.2, .03, .005}, {.01, .002});
++    EXPECT_THROW(snapshot.validateLattice(line), OpalException);  // Same name, changed sextupole.
++}
++
++TEST_F(MatchCommandTest, LatticeHandoffIncludesRectangularBendsAndBothEndFieldEdges) {
++    FlaggedBeamline line("R");
++    auto bend           = std::make_shared<RBendRep>("B");
++    bend->getGeometry() = Geometry::makeRBend(.4, .1);
++    bend->setFieldComponents({.2, .03}, {.01});
++    line.push_back(FlaggedElmPtr(ElmPtr(bend)));
++    ClosedOrbitInitialState snapshot;
++    snapshot.captureLattice(line);
++    bend->setFringeIntegral(.6);
++    EXPECT_THROW(snapshot.validateLattice(line), OpalException);
++    snapshot.captureLattice(line);
++    EXPECT_NO_THROW(snapshot.validateLattice(line));
++    auto ffa = std::make_shared<ScalingFFAMagnet>("FFA");
++    ffa->setR0(2.);
++    auto endField = std::make_shared<endfieldmodel::AsymmetricEnge>(
++            std::vector<double>{0, 1}, .1, .01, std::vector<double>{0, 1}, .2, .02);
++    ffa->setEndField(endField);
++    line.push_back(FlaggedElmPtr(ElmPtr(ffa)));
++    snapshot.captureLattice(line);
++    // Exit parameters must be included independently of the entrance parameters.
++    endField->setX0End(.21);
++    EXPECT_THROW(snapshot.validateLattice(line), OpalException);
++    endField->setX0End(.2);
++    EXPECT_NO_THROW(snapshot.validateLattice(line));
++    ffa->setDipoleConstant(.9);
++    EXPECT_THROW(snapshot.validateLattice(line), OpalException);
++    ffa->setEndField(std::make_shared<endfieldmodel::Tanh>(.1, .01, 2));
++    snapshot.captureLattice(line);
++    EXPECT_NO_THROW(snapshot.validateLattice(line));
++    ffa->getEndField()->rescale(1.1);
++    EXPECT_THROW(snapshot.validateLattice(line), OpalException);
++    const auto manager = endfieldmodel::EndFieldModelManager::getEFMManager();
++    manager->setEndFieldModel("review-profile", std::make_shared<endfieldmodel::Tanh>(.1, .01, 2));
++    ffa->setEndFieldName("review-profile");
++    snapshot.captureLattice(line);
++    manager->setEndFieldModel("review-profile", std::make_shared<endfieldmodel::Tanh>(.1, .02, 2));
++    EXPECT_THROW(snapshot.validateLattice(line), OpalException);
++}
+diff --git a/src/Algorithms/ClosedOrbitInitialState.cpp b/src/Algorithms/ClosedOrbitInitialState.cpp
+new file mode 100644
+index 000000000..14b215fc9
+--- /dev/null
++++ b/src/Algorithms/ClosedOrbitInitialState.cpp
+@@ -0,0 +1,232 @@
++#include "Algorithms/ClosedOrbitInitialState.h"
++
++#include <bit>
++#include <cstdint>
++#include <typeinfo>
++#include "AbsBeamline/CyclotronSector.h"
++#include "AbsBeamline/EndFieldModel/AsymmetricEnge.h"
++#include "AbsBeamline/EndFieldModel/EndFieldModelManager.h"
++#include "AbsBeamline/EndFieldModel/Enge.h"
++#include "AbsBeamline/EndFieldModel/Tanh.h"
++#include "AbsBeamline/Multipole.h"
++#include "AbsBeamline/RBend.h"
++#include "AbsBeamline/SBend.h"
++#include "AbsBeamline/ScalingFFAMagnet.h"
++#include "Beamlines/FlaggedBeamline.h"
++
++/** Collision-free encoding of native COF input values, not runtime caches.
++ * Kept beside the launch handoff so both INITIALORBIT and MOMENTS use one policy.
++ * A new COF-supported field model must add its complete configuration here.
++ */
++struct LatticeConfiguration {
++    std::string values;
++    std::vector<std::shared_ptr<const void>> tokens;
++
++    void word(std::uint64_t value) {
++        for (unsigned shift = 0; shift < 64; shift += 8)
++            values.push_back(static_cast<char>((value >> shift) & 0xff));
++    }
++    void real(double value) { word(std::bit_cast<std::uint64_t>(value == 0 ? 0. : value)); }
++    void text(const std::string& value) {
++        word(value.size());
++        values += value;
++    }
++    template <class View>
++    void coefficients(const View& device) {
++        const auto host = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), device);
++        word(host.extent(0));
++        for (std::size_t i = 0; i < host.extent(0); ++i)
++            real(host(i));
++    }
++    void frame(const CoordinateSystemTrafo& transform) {
++        const auto origin   = transform.getOrigin();
++        const auto rotation = transform.getRotationMatrix();
++        for (unsigned i = 0; i < 3; ++i) {
++            real(origin(i));
++            for (unsigned j = 0; j < 3; ++j)
++                real(rotation(i, j));
++        }
++    }
++    void enge(const endfieldmodel::EngeConfig& config) {
++        real(config.x0_m);
++        real(config.lambda_m);
++        coefficients(config.a_m);
++    }
++    void endField(const endfieldmodel::EndFieldModel* model) {
++        word(model != nullptr);
++        if (!model) return;
++        // Do not use print(): its descriptions need not contain every parameter.
++        text(typeid(*model).name());
++        if (const auto* engeModel = dynamic_cast<const endfieldmodel::Enge*>(model)) {
++            enge(engeModel->getConfig());
++        } else if (
++                const auto* asymmetric =
++                        dynamic_cast<const endfieldmodel::AsymmetricEnge*>(model)) {
++            const auto config = asymmetric->getConfig();
++            enge(config.engeStart_m);
++            enge(config.engeEnd_m);
++        } else if (const auto* tanhModel = dynamic_cast<const endfieldmodel::Tanh*>(model)) {
++            real(tanhModel->getX0());
++            real(tanhModel->getLambda());
++        } else {
++            throw OpalException("COF lattice", "Unsupported end-field configuration comparison.");
++        }
++    }
++    template <class Bend>
++    void bend(const Bend& magnet) {
++        real(magnet.gap_m);
++        real(magnet.fringeIntegral_m);
++        real(magnet.designEnergy_m);
++        word(magnet.designEnergyChangeable_m);
++        coefficients(magnet.normalComponentsHost_m);
++        coefficients(magnet.skewComponentsHost_m);
++    }
++    void profile(const RBendProfile::Profile& p) {
++        word(p.order);
++        real(p.begin);
++        real(p.origin);
++        real(p.end);
++        for (double value : p.coefficients)
++            real(value);
++    }
++    void element(const ElementBase& e) {
++        text(e.getName());
++        text(typeid(e).name());
++        word(static_cast<unsigned>(e.getType()));
++        word(static_cast<unsigned>(e.getBeamlineTopology()));
++        const auto& g = e.getGeometry();
++        word(static_cast<unsigned>(g.kind()));
++        for (double value :
++             {g.getElementLength(), g.getStartZ(), g.getCurvature(), g.getBendAngle(),
++              g.getEntranceAngle(), g.getExitAngle()})
++            real(value);
++        word(g.hasPoleFaceAngles());
++        frame(e.getCSTrafoGlobal2Local());
++        frame(e.getMisalignment());
++        word(e.isPositioned());
++        word(e.elemedgeSet_m);
++        if (e.elemedgeSet_m) real(e.elementPosition_m);
++        real(e.getRotationAboutZ());
++        const auto aperture = e.getAperture();
++        word(static_cast<unsigned>(aperture.first));
++        word(aperture.second.size());
++        for (double value : aperture.second)
++            real(value);
++        word(e.getFlagDeleteOnTransverseExit());
++
++        if (const auto* line = dynamic_cast<const FlaggedBeamline*>(&e)) {
++            const auto origin = line->getOrigin3D();
++            for (unsigned i = 0; i < 3; ++i)
++                real(origin(i));
++            frame(CoordinateSystemTrafo(Vector_t<double, 3>(0), line->getInitialDirection()));
++            word(line->getRelativeFlag());
++            word(line->size());
++            for (const auto& member : *line) {
++                word(member.getReflectionFlag());
++                const auto* child = member.getElement();
++                word(child != nullptr);
++                if (child) element(*child);
++            }
++            return;
++        }
++        switch (e.getType()) {
++            case ElementType::DRIFT:
++            case ElementType::MARKER:
++            case ElementType::MONITOR:
++            case ElementType::PROBE:
++                break;  // Passive diagnostics do not affect the COF magnetic transport.
++            case ElementType::MULTIPOLE: {
++                const auto& magnet = dynamic_cast<const Multipole&>(e);
++                word(magnet.getMaxNormalComponentIndex());
++                for (std::size_t i = 0; i < magnet.getMaxNormalComponentIndex(); ++i)
++                    real(magnet.getNormalComponent(static_cast<int>(i)));
++                word(magnet.getMaxSkewComponentIndex());
++                for (std::size_t i = 0; i < magnet.getMaxSkewComponentIndex(); ++i)
++                    real(magnet.getSkewComponent(static_cast<int>(i)));
++                break;
++            }
++            case ElementType::SBEND:
++                bend(dynamic_cast<const SBend&>(e));
++                break;
++            case ElementType::RBEND: {
++                const auto& magnet = dynamic_cast<const RBend&>(e);
++                bend(magnet);
++                real(magnet.referenceMomentum_m);
++                real(magnet.fieldScale_m);
++                real(magnet.placementLength_m);
++                const auto& p = magnet.profile_m;
++                word(p.enabled);
++                real(p.length);
++                real(p.gap);
++                real(p.amplitude);
++                profile(p.entrance);
++                profile(p.exit);
++                break;
++            }
++            case ElementType::SCALINGFFAMAGNET: {
++                const auto& magnet = dynamic_cast<const ScalingFFAMagnet&>(e);
++                const auto config  = magnet.getConfig();
++                word(config.maxOrder_m);
++                for (double value :
++                     {config.tanDelta_m, config.r0_m, config.rMin_m, config.rMax_m,
++                      config.phiStart_m, config.azimuthalExtent_m, config.verticalExtent_m,
++                      config.k_m, config.Bz_m})
++                    real(value);
++                for (double value : config.dfCoefficients_m)
++                    real(value);
++                endField(magnet.getEndField().get());
++                const auto name = magnet.getEndFieldName();
++                text(name);
++                if (!name.empty())
++                    endField(
++                            endfieldmodel::EndFieldModelManager::getEFMManager()
++                                    ->getEndFieldModel(name)
++                                    .get());
++                break;
++            }
++            case ElementType::CYCLOTRONSECTOR: {
++                const auto& magnet = dynamic_cast<const CyclotronSector&>(e);
++                // Map storage is immutable and shared across occurrence clones. The
++                // snapshot pins a plain-memory token, preventing address reuse even
++                // after a COF rerun releases the old runtime. It owns no device grid.
++                // A cached file edit alone changes neither COF nor TRACK fields.
++                const auto token = magnet.map ? magnet.map->identity_m : nullptr;
++                word(reinterpret_cast<std::uintptr_t>(token.get()));
++                if (token) tokens.push_back(token);
++                for (double value :
++                     {magnet.radius, magnet.angle, magnet.vmin, magnet.vmax, magnet.scale})
++                    real(value);
++                word(magnet.hostCoils.extent(0));
++                for (std::size_t i = 0; i < magnet.hostCoils.extent(0); ++i) {
++                    const auto coil = magnet.hostCoils(i);
++                    for (double value : {coil.rmin, coil.rmax, coil.bmax, coil.slope})
++                        real(value);
++                }
++                break;
++            }
++            default:
++                throw OpalException(
++                        "COF lattice",
++                        "Unsupported lattice configuration comparison: " + e.getName());
++        }
++    }
++    static LatticeConfiguration capture(const Beamline& line) {
++        LatticeConfiguration configuration;
++        configuration.element(line);
++        return configuration;
++    }
++};
++
++void ClosedOrbitInitialState::captureLattice(const Beamline& lattice) {
++    auto configuration     = LatticeConfiguration::capture(lattice);
++    latticeConfiguration_m = std::move(configuration.values);
++    latticeTokens_m        = std::move(configuration.tokens);
++}
++
++void ClosedOrbitInitialState::validateLattice(const Beamline& lattice) const {
++    if (latticeConfiguration_m.empty()
++        || latticeConfiguration_m != LatticeConfiguration::capture(lattice).values)
++        throw OpalException(
++                "INITIALORBIT/MOMENTS",
++                "The lattice changed after COF. Run a fresh COF and MATCH before TRACK/RUN.");
++}
+diff --git a/src/Utilities/ResultJson.cpp b/src/Utilities/ResultJson.cpp
+new file mode 100644
+index 000000000..f5f1c2511
+--- /dev/null
++++ b/src/Utilities/ResultJson.cpp
+@@ -0,0 +1,123 @@
++#include "Utilities/ResultJson.h"
++#include <fcntl.h>
++#include <sys/stat.h>
++#include <unistd.h>
++#include <cerrno>
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <filesystem>
++#include <memory>
++#include <random>
++#include "AbstractObjects/OpalData.h"
++
++namespace opalx::report {
++    namespace {
++        void require(const std::string& command, bool ok, const std::string& message) {
++            if (!ok) throw OpalException(command, message);
++        }
++    }  // namespace
++    // Protect the top-level deck and every disk input opened during this run.
++    // Canonical paths cover spelling/symlink aliases; equivalent also covers hard links.
++    void validateResultOutput(const std::string& command, const std::string& output) {
++        namespace fs = std::filesystem;
++        std::error_code error;
++        const auto destination = fs::weakly_canonical(output, error);
++        require(command, !error,
++                "Cannot resolve " + command + " OUTPUT " + output + ": " + error.message());
++        const bool destinationExists = fs::exists(output, error);
++        require(command, !error,
++                "Cannot inspect " + command + " OUTPUT " + output + ": " + error.message());
++        auto inputs          = OpalData::getInstance()->getInputFiles();
++        const auto mainInput = OpalData::getInstance()->getInputFn();
++        if (!mainInput.empty()) inputs.push_back(mainInput);
++        for (const auto& input : inputs) {
++            const auto source = fs::weakly_canonical(input, error);
++            require(command, !error,
++                    "Cannot resolve " + command + " input " + input + ": " + error.message());
++            const auto message = command + " OUTPUT resolves to an input file: " + output;
++            require(command, destination != source, message);
++            if (destinationExists) {
++                const bool sourceExists = fs::exists(input, error);
++                require(command, !error,
++                        "Cannot inspect " + command + " input " + input + ": " + error.message());
++                if (sourceExists) {
++                    const bool same = fs::equivalent(output, input, error);
++                    require(command, !error,
++                            "Cannot compare " + command + " OUTPUT " + output + " with input "
++                                    + input + ": " + error.message());
++                    require(command, !same, message);
++                }
++            }
++        }
++    }
++    // Keep the previous result intact until a complete replacement is closed.
++    // Exclusive creation applies the umask without changing process-global state;
++    // the short sibling name does not consume the destination basename's NAME_MAX.
++    void writeResult(
++            const std::string& command, const std::string& output, const std::string& json) {
++        validateResultOutput(command, output);
++        namespace fs    = std::filesystem;
++        const auto fail = [&](const char* operation, int error) {
++            throw OpalException(
++                    command, std::string(operation) + " " + command + " OUTPUT " + output + ": "
++                                     + std::strerror(error));
++        };
++        const fs::path directory = fs::path(output).parent_path();
++        std::random_device random;
++        fs::path temporary;
++        int fd = -1;
++        for (unsigned attempt = 0; attempt < 64; ++attempt) {
++            std::ostringstream name;
++            name << ".optics-" << std::hex << std::setfill('0') << std::setw(8)
++                 << static_cast<std::uint32_t>(random());
++            temporary = directory / name.str();
++            fd        = ::open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0666);
++            if (fd >= 0) break;
++            if (errno != EEXIST) fail("Cannot create temporary", errno);
++        }
++        require(command, fd >= 0,
++                "Cannot create a unique temporary " + command + " OUTPUT for " + output);
++        struct Cleanup {
++            const fs::path& path;
++            int descriptor;
++            bool remove = true;
++            ~Cleanup() {
++                if (descriptor >= 0) ::close(descriptor);
++                std::error_code ignored;
++                if (remove) fs::remove(path, ignored);
++            }
++        } cleanup{temporary, fd};
++        struct stat created;
++        if (::fstat(fd, &created) != 0) fail("Cannot inspect temporary", errno);
++        // Write privately, then restore the creation mode or existing destination mode.
++        if (::fchmod(fd, 0600) != 0) fail("Cannot secure temporary", errno);
++        struct FileCloser {
++            void operator()(FILE* value) const noexcept { (void)std::fclose(value); }
++        };
++        std::unique_ptr<FILE, FileCloser> file(::fdopen(fd, "w"));
++        if (!file) fail("Cannot open temporary", errno);
++        cleanup.descriptor = -1;  // The FILE now owns the descriptor.
++        if (std::fwrite(json.data(), 1, json.size(), file.get()) != json.size())
++            fail("Error writing", errno);
++        if (std::fflush(file.get()) != 0) fail("Error flushing", errno);
++        mode_t mode = created.st_mode & 0777;
++        struct stat existing;
++        if (::stat(output.c_str(), &existing) == 0) {
++            // chown can clear permission bits, so restore the mode afterwards.
++            if (existing.st_gid != created.st_gid
++                && ::fchown(fd, static_cast<uid_t>(-1), existing.st_gid) != 0)
++                fail("Cannot preserve group for", errno);
++            mode = existing.st_mode & 0777;
++        } else if (errno != ENOENT)
++            fail("Cannot inspect existing", errno);
++        if (::fchmod(fd, mode) != 0) fail("Cannot set permissions for", errno);
++        if (std::fclose(file.release()) != 0) fail("Error closing", errno);
++        validateResultOutput(command, output);  // Recheck aliases immediately before publication.
++        std::error_code error;
++        fs::rename(temporary, output, error);
++        require(command, !error,
++                "Cannot replace " + command + " OUTPUT " + output + ": " + error.message());
++        cleanup.remove = false;
++    }
++}  // namespace opalx::report
+diff --git a/unit_tests/Algorithms/support/CanonicalModes6D.cpp b/unit_tests/Algorithms/support/CanonicalModes6D.cpp
+new file mode 100644
+index 000000000..8b3ac8feb
+--- /dev/null
++++ b/unit_tests/Algorithms/support/CanonicalModes6D.cpp
+@@ -0,0 +1,536 @@
++#include "support/CanonicalModes6D.h"
++// Match the existing real-LAPACKE C++ interface on host, CUDA and HIP compilers.
++#define lapack_complex_float std::complex<float>
++#define lapack_complex_double std::complex<double>
++#if defined(__clang__)
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wreturn-type-c-linkage"
++#endif
++#include <lapacke.h>
++#if defined(__clang__)
++#pragma clang diagnostic pop
++#endif
++#undef lapack_complex_float
++#undef lapack_complex_double
++#include <algorithm>
++#include <cmath>
++#include <limits>
++#include "Utilities/OpalException.h"
++
++namespace opalx::maps::modes6d {
++    namespace {
++        using Dense          = std::array<double, 36>;
++        using LongMatrix     = std::array<std::array<long double, 6>, 6>;
++        constexpr unsigned n = 6;
++        void require(bool condition, const std::string& message) {
++            if (!condition) throw OpalException("CanonicalModes6D", message);
++        }
++        void checkInfo(lapack_int info, const char* routine) {
++            require(info == 0, std::string(routine) + " failed with INFO=" + std::to_string(info));
++        }
++        double checked(long double x) {
++            const double value = static_cast<double>(x);
++            require(std::isfinite(value) && (x == 0 || value != 0),
++                    "Numerical result is not representable as double.");
++            return value;
++        }
++        void validate(const Settings& s) {
++            for (double d : s.scales)
++                require(std::isfinite(d) && d > 0, "Invalid coordinate scale.");
++            for (double t :
++                 {s.modulusTolerance, s.eigenResidualTolerance, s.symplecticTolerance,
++                  s.covarianceTolerance, s.minimumBasisRcond, s.minimumRelativeSymplecticNorm})
++                require(std::isfinite(t) && t > 0 && t < 1, "Invalid numerical tolerance.");
++            require(std::isfinite(s.minimumPhaseSeparation) && s.minimumPhaseSeparation > 0
++                            && s.minimumPhaseSeparation < 0.25,
++                    "Invalid phase separation.");
++            require(std::isfinite(s.minimumSubspaceOverlap) && s.minimumSubspaceOverlap > 0
++                            && s.minimumSubspaceOverlap <= 1
++                            && std::isfinite(s.minimumAssignmentGap) && s.minimumAssignmentGap > 0
++                            && s.minimumAssignmentGap < 3,
++                    "Invalid mode assignment policy.");
++        }
++        void finite(const Matrix& a) {
++            for (const auto& row : a)
++                for (double x : row)
++                    require(std::isfinite(x), "Nonfinite matrix.");
++        }
++        struct Scaling {
++            long double action = 0;
++            std::array<double, 3> weight{};
++            explicit Scaling(const Settings& s) {
++                for (unsigned k = 0; k < 3; ++k)
++                    action = std::max(
++                            action,
++                            static_cast<long double>(s.scales[2 * k]) * s.scales[2 * k + 1]);
++                for (unsigned k = 0; k < 3; ++k)
++                    weight[k] =
++                            checked(static_cast<long double>(s.scales[2 * k]) * s.scales[2 * k + 1]
++                                    / action);
++            }
++        };
++        // Columns a,b in numerical coordinates. G=D^T J D / max_k(D_q D_p).
++        long double area(const Dense& a, unsigned i, unsigned j, const Scaling& scale) {
++            if (i == j) return 0;  // Exact skew diagonal; avoid a contracted x*y-y*x residual.
++            long double value = 0;
++            for (unsigned k = 0; k < 3; ++k)
++                value +=
++                        scale.weight[k]
++                        * (static_cast<long double>(a[n * (2 * k) + i]) * a[n * (2 * k + 1) + j]
++                           - static_cast<long double>(a[n * (2 * k + 1) + i]) * a[n * (2 * k) + j]);
++            return value;
++        }
++        double canonicalResidual(const Matrix& basis) {
++            finite(basis);
++            long double sum = 0;
++            for (unsigned i = 0; i < n; ++i)
++                for (unsigned j = i + 1; j < n; ++j) {
++                    long double value = 0;
++                    for (unsigned k = 0; k < 3; ++k)
++                        value += static_cast<long double>(basis[2 * k][i]) * basis[2 * k + 1][j]
++                                 - static_cast<long double>(basis[2 * k + 1][i]) * basis[2 * k][j];
++                    if (i % 2 == 0 && j == i + 1) value -= 1;
++                    sum += 2 * value * value;
++                }
++            return checked(std::sqrt(sum / 6));
++        }
++        Matrix symmetricSPD(const Matrix& input) {
++            finite(input);
++            Matrix result = input;
++            Dense correlation{};
++            for (unsigned i = 0; i < n; ++i)
++                require(input[i][i] > 0, "Covariance diagonal must be positive.");
++            for (unsigned i = 0; i < n; ++i)
++                for (unsigned j = 0; j < n; ++j) {
++                    const long double d = std::sqrt(static_cast<long double>(input[i][i]))
++                                          * std::sqrt(static_cast<long double>(input[j][j]));
++                    require(std::abs(static_cast<long double>(input[i][j]) - input[j][i]) / d
++                                    <= 64 * std::numeric_limits<double>::epsilon(),
++                            "Covariance must be symmetric.");
++                    result[i][j] =
++                            checked((static_cast<long double>(input[i][j]) + input[j][i]) / 2);
++                    correlation[n * i + j] = checked(result[i][j] / d);
++                }
++            checkInfo(
++                    LAPACKE_dpotrf(LAPACK_ROW_MAJOR, 'L', n, correlation.data(), n),
++                    "Covariance Cholesky (SPD required)");
++            return result;
++        }
++        double covarianceResidual(const Matrix& a, const Matrix& reference) {
++            long double sum = 0, norm = 0;
++            for (unsigned i = 0; i < n; ++i)
++                for (unsigned j = 0; j < n; ++j) {
++                    const long double d = std::sqrt(static_cast<long double>(reference[i][i]))
++                                          * std::sqrt(static_cast<long double>(reference[j][j]));
++                    const long double r = (static_cast<long double>(a[i][j]) - reference[i][j]) / d;
++                    const long double x = reference[i][j] / d;
++                    sum += r * r;
++                    norm += x * x;
++                }
++            return checked(std::sqrt(sum / norm));
++        }
++        Matrix covariance(const Matrix& basis, const Emittances& eps, const Settings& s) {
++            require(canonicalResidual(basis) <= s.symplecticTolerance, "Basis is not canonical.");
++            for (double e : eps)
++                require(std::isfinite(e) && e > 0, "Emittances must be positive and finite.");
++            LongMatrix weighted{};
++            for (unsigned i = 0; i < n; ++i)
++                for (unsigned k = 0; k < n; ++k)
++                    weighted[i][k] = basis[i][k] * std::sqrt(static_cast<long double>(eps[k / 2]));
++            Matrix result{};
++            for (unsigned i = 0; i < n; ++i)
++                for (unsigned j = i; j < n; ++j) {
++                    long double value = 0;
++                    for (unsigned k = 0; k < n; ++k)
++                        value += weighted[i][k] * weighted[j][k];
++                    result[j][i] = result[i][j] = checked(value);
++                }
++            return symmetricSPD(result);
++        }
++        Matrix transported(const Matrix& m, const Matrix& sigma) {
++            LongMatrix left{};
++            Matrix result{};
++            for (unsigned i = 0; i < n; ++i)
++                for (unsigned j = 0; j < n; ++j)
++                    for (unsigned k = 0; k < n; ++k)
++                        left[i][j] += static_cast<long double>(m[i][k]) * sigma[k][j];
++            for (unsigned i = 0; i < n; ++i)
++                for (unsigned j = i; j < n; ++j) {
++                    long double value = 0;
++                    for (unsigned k = 0; k < n; ++k)
++                        value += left[i][k] * m[j][k];
++                    result[j][i] = result[i][j] = checked(value);
++                }
++            return result;
++        }
++        void stable(const Analysis& a, const Settings& s) {
++            require(a.status == Status::Stable && a.modes.size() == 3,
++                    "Three resolved stable modes required.");
++            finite(a.map);
++            require(canonicalResidual(a.basis) <= s.symplecticTolerance,
++                    "Invalid canonical mode basis.");
++            // Check the public value snapshot before consuming it, including its branch signs.
++            for (unsigned k = 0; k < 3; ++k) {
++                const auto& mode = a.modes[k];
++                require((mode.kreinSign == 1 || mode.kreinSign == -1) && std::isfinite(mode.phase)
++                                && mode.phase > 0 && mode.phase < 0.5
++                                && std::isfinite(mode.eigenvalue.real())
++                                && std::isfinite(mode.eigenvalue.imag())
++                                && mode.eigenvalue.imag() > 0
++                                && std::abs(
++                                           mode.phase
++                                           - std::arg(mode.eigenvalue) / (2 * std::acos(-1.0)))
++                                           <= s.eigenResidualTolerance
++                                && std::abs(std::abs(mode.eigenvalue) - 1) <= s.modulusTolerance,
++                        "Invalid mode metadata.");
++                long double error = 0, norm = 0;
++                for (unsigned i = 0; i < n; ++i) {
++                    std::complex<long double> mv{};
++                    for (unsigned j = 0; j < n; ++j)
++                        mv += static_cast<long double>(a.map[i][j])
++                              * std::complex<long double>(
++                                      a.basis[j][2 * k], mode.kreinSign * a.basis[j][2 * k + 1]);
++                    const std::complex<long double> v(
++                            a.basis[i][2 * k], mode.kreinSign * a.basis[i][2 * k + 1]);
++                    const auto lv       = std::complex<long double>(mode.eigenvalue) * v;
++                    const auto mvScaled = mv / static_cast<long double>(s.scales[i]);
++                    const auto lvScaled = lv / static_cast<long double>(s.scales[i]);
++                    error += std::norm(mvScaled - lvScaled);
++                    norm += std::norm(mvScaled) + std::norm(lvScaled);
++                }
++                require(norm > 0 && std::isfinite(norm) && std::isfinite(error)
++                                && std::sqrt(error / norm) <= s.symplecticTolerance,
++                        "Mode basis does not represent the supplied map.");
++            }
++        }
++    }  // namespace
++
++    Analysis analyze(const Matrix& input, const Settings& s) {
++        validate(s);
++        finite(input);
++        Scaling scale(s);
++        Dense original{}, a{}, vr{};
++        double matrixNorm = 0;
++        for (unsigned i = 0; i < n; ++i)
++            for (unsigned j = 0; j < n; ++j) {
++                original[n * i + j] =
++                        checked(static_cast<long double>(input[i][j]) * s.scales[j] / s.scales[i]);
++                matrixNorm = std::hypot(matrixNorm, original[n * i + j]);
++            }
++        require(std::isfinite(matrixNorm), "Scaled matrix norm overflow.");
++        Analysis result;
++        result.map       = input;
++        long double symp = 0, metricNorm = 0;
++        for (double w : scale.weight)
++            metricNorm += 2 * static_cast<long double>(w) * w;
++        for (unsigned i = 0; i < n; ++i)
++            for (unsigned j = 0; j < n; ++j) {
++                auto r = area(original, i, j, scale);
++                if (i % 2 == 0 && j == i + 1) r -= scale.weight[i / 2];
++                if (j % 2 == 0 && i == j + 1) r += scale.weight[j / 2];
++                symp += r * r;
++            }
++        result.symplecticResidual = checked(std::sqrt(symp / metricNorm));
++        a                         = original;
++        std::array<double, n> wr{}, wi{};
++        double unused = 0;
++        checkInfo(
++                LAPACKE_dgeev(
++                        LAPACK_ROW_MAJOR, 'N', 'V', n, a.data(), n, wr.data(), wi.data(), &unused,
++                        1, vr.data(), n),
++                "LAPACKE_dgeev");
++        bool growing = false, offCircle = false, marginal = false;
++        std::vector<unsigned> pairs;
++        for (unsigned j = 0; j < n; ++j) {
++            const std::complex<double> lambda(wr[j], wi[j]);
++            require(std::isfinite(wr[j]) && std::isfinite(wi[j]), "Nonfinite eigenvalue.");
++            result.eigenvalues[j] = lambda;
++            growing |= std::abs(lambda) > 1 + s.modulusTolerance;
++            offCircle |= std::abs(std::abs(lambda) - 1) > s.modulusTolerance;
++            const double phase = std::abs(std::arg(lambda)) / (2 * std::acos(-1.0));
++            marginal |= wi[j] == 0 || phase <= s.minimumPhaseSeparation
++                        || 0.5 - phase <= s.minimumPhaseSeparation;
++            std::array<std::complex<double>, n> v{};
++            double vn = 0;
++            for (unsigned i = 0; i < n; ++i) {
++                if (wi[j] > 0) {
++                    require(j + 1 < n, "Malformed conjugate pair.");
++                    v[i] = {vr[n * i + j], vr[n * i + j + 1]};
++                } else if (wi[j] < 0) {
++                    require(j > 0, "Malformed conjugate pair.");
++                    v[i] = {vr[n * i + j - 1], -vr[n * i + j]};
++                } else
++                    v[i] = vr[n * i + j];
++                vn = std::hypot(vn, std::abs(v[i]));
++            }
++            require(vn > 0 && std::isfinite(vn), "Invalid eigenvector norm.");
++            double error = 0;
++            for (unsigned i = 0; i < n; ++i) {
++                auto r = -lambda * v[i] / vn;
++                for (unsigned k = 0; k < n; ++k)
++                    r += original[n * i + k] * (v[k] / vn);
++                error = std::hypot(error, std::abs(r));
++            }
++            const double denominator = std::max(matrixNorm, std::abs(lambda));
++            if (denominator > 0) error /= denominator;
++            require(std::isfinite(error) && error <= s.eigenResidualTolerance,
++                    "Eigenpair residual exceeds tolerance.");
++            result.maximumEigenResidual = std::max(result.maximumEigenResidual, error);
++            if (wi[j] > 0) pairs.push_back(j);
++        }
++        a = vr;
++        std::array<double, n> singular{};
++        std::array<double, n - 1> superb{};
++        checkInfo(
++                LAPACKE_dgesvd(
++                        LAPACK_ROW_MAJOR, 'N', 'N', n, n, a.data(), n, singular.data(), &unused, 1,
++                        &unused, 1, superb.data()),
++                "LAPACKE_dgesvd");
++        result.basisReciprocalCondition = singular[0] > 0 ? singular[n - 1] / singular[0] : 0;
++        require(std::isfinite(result.basisReciprocalCondition), "Nonfinite eigenbasis condition.");
++        if (result.symplecticResidual > s.symplecticTolerance)
++            result.status = Status::NonSymplectic;
++        else if (growing)
++            result.status = Status::Unstable;
++        else if (offCircle)
++            result.status = Status::NonUnitCircle;
++        else if (marginal || pairs.size() != 3)
++            result.status = Status::Marginal;
++        else if (result.basisReciprocalCondition < s.minimumBasisRcond)
++            result.status = Status::IllConditioned;
++        else {
++            std::sort(pairs.begin(), pairs.end(), [&](unsigned i, unsigned j) {
++                return std::arg(result.eigenvalues[i]) < std::arg(result.eigenvalues[j]);
++            });
++            for (unsigned k = 1; k < 3; ++k)
++                if (std::abs(
++                            std::arg(result.eigenvalues[pairs[k]])
++                            - std::arg(result.eigenvalues[pairs[k - 1]]))
++                            / (2 * std::acos(-1.0))
++                    <= s.minimumPhaseSeparation) {
++                    result.status = Status::Degenerate;
++                    return result;
++                }
++            for (unsigned k = 0; k < 3; ++k) {
++                const unsigned j             = pairs[k];
++                const long double signedArea = area(vr, j, j + 1, scale);
++                long double absolute         = 0;
++                for (unsigned p = 0; p < 3; ++p)
++                    absolute += scale.weight[p]
++                                * (std::abs(
++                                           static_cast<long double>(vr[n * (2 * p) + j])
++                                           * vr[n * (2 * p + 1) + j + 1])
++                                   + std::abs(
++                                           static_cast<long double>(vr[n * (2 * p + 1) + j])
++                                           * vr[n * (2 * p) + j + 1]));
++                if (absolute == 0
++                    || std::abs(signedArea) / absolute < s.minimumRelativeSymplecticNorm) {
++                    result.status = Status::IllConditioned;
++                    result.basis  = {};
++                    result.modes.clear();
++                    return result;
++                }
++                const int sign                = signedArea > 0 ? 1 : -1;
++                const long double denominator = std::sqrt(scale.action * std::abs(signedArea));
++                for (unsigned i = 0; i < n; ++i) {
++                    result.basis[i][2 * k] = checked(
++                            s.scales[i] * static_cast<long double>(vr[n * i + j]) / denominator);
++                    result.basis[i][2 * k + 1] =
++                            checked(sign * s.scales[i] * static_cast<long double>(vr[n * i + j + 1])
++                                    / denominator);
++                }
++                result.modes.push_back(
++                        {result.eigenvalues[j],
++                         std::arg(result.eigenvalues[j]) / (2 * std::acos(-1.0)), sign});
++            }
++            result.normalizationResidual = canonicalResidual(result.basis);
++            result.status                = result.normalizationResidual <= s.symplecticTolerance
++                                                   ? Status::Stable
++                                                   : Status::IllConditioned;
++        }
++        if (result.status != Status::Stable) {
++            result.basis = {};
++            result.modes.clear();
++        }
++        return result;
++    }
++
++    Analysis analyze(const tps::Map<double>& map, const Settings& s) {
++        const auto& context = map.context();
++        const auto& chart   = context.input();
++        require(context.order() == 1 && chart.coordinates.size() == n && chart == context.output()
++                        && chart.convention == tps::CoordinateConvention::canonical
++                        && chart.canonicalPairs
++                                   == std::vector<std::pair<
++                                           std::size_t, std::size_t>>{{0, 1}, {2, 3}, {4, 5}},
++                "Requires a first-order same-chart interleaved canonical 6D TPS map.");
++        for (unsigned i = 0; i < n; ++i) {
++            require(chart.coordinates[i].unit == (i % 2 ? "p/(mc)" : "m"),
++                    "Invalid canonical coordinate units.");
++            const auto& component = map.polynomial()[i];
++            for (int j = 0; j < component.getSize(); ++j)
++                require(std::isfinite(component[j]), "Nonfinite TPS coefficient.");
++            require(component[0] == 0, "Affine map requires an explicit reference recentering.");
++        }
++        const auto jacobian = map.jacobian(std::array<double, n>{});
++        Matrix physical{};
++        for (unsigned i = 0; i < n; ++i)
++            for (unsigned j = 0; j < n; ++j)
++                physical[i][j] =
++                        checked(static_cast<long double>(jacobian(i, j))
++                                * chart.coordinates[i].scale / chart.coordinates[j].scale);
++        return analyze(physical, s);
++    }
++
++    Matrix invariantCovariance(const Analysis& a, const Emittances& eps, const Settings& s) {
++        validate(s);
++        stable(a, s);
++        auto result = covariance(a.basis, eps, s);
++        require(covarianceResidual(transported(a.map, result), result) <= s.covarianceTolerance,
++                "Constructed covariance is not periodic within tolerance.");
++        return result;
++    }
++
++    Williamson williamson(const Matrix& input, const Settings& s) {
++        validate(s);
++        const auto sigma = symmetricSPD(input);
++        const Scaling scale(s);
++        long double covarianceScale = 0;
++        for (unsigned i = 0; i < n; ++i)
++            covarianceScale = std::max(
++                    covarianceScale,
++                    sigma[i][i] / (static_cast<long double>(s.scales[i]) * s.scales[i]));
++        Dense l{};
++        for (unsigned i = 0; i < n; ++i)
++            for (unsigned j = 0; j < n; ++j)
++                l[n * i + j] = checked(
++                        sigma[i][j]
++                        / (static_cast<long double>(s.scales[i]) * s.scales[j] * covarianceScale));
++        checkInfo(LAPACKE_dpotrf(LAPACK_ROW_MAJOR, 'L', n, l.data(), n), "LAPACKE_dpotrf");
++        for (unsigned i = 0; i < n; ++i)
++            for (unsigned j = i + 1; j < n; ++j)
++                l[n * i + j] = 0;
++        Dense skew{}, q{};
++        for (unsigned i = 0; i < n; ++i)
++            for (unsigned j = i + 1; j < n; ++j) {
++                skew[n * i + j] = checked(area(l, i, j, scale));
++                skew[n * j + i] = -skew[n * i + j];
++            }
++        std::array<double, n> wr{}, wi{};
++        lapack_int selected = 0;
++        checkInfo(
++                LAPACKE_dgees(
++                        LAPACK_ROW_MAJOR, 'V', 'N', nullptr, n, skew.data(), n, &selected,
++                        wr.data(), wi.data(), q.data(), n),
++                "LAPACKE_dgees");
++        std::array<unsigned, 3> pairs{};
++        unsigned count = 0;
++        for (unsigned j = 0; j < n;) {
++            require(j + 1 < n && wi[j] > 0 && wi[j + 1] < 0 && std::isfinite(wi[j]),
++                    "Unresolved positive symplectic eigenemittance.");
++            pairs[count++] = j;
++            j += 2;
++        }
++        require(count == 3, "Three Williamson pairs required.");
++        std::sort(pairs.begin(), pairs.end(), [&](unsigned i, unsigned j) {
++            return wi[i] < wi[j];
++        });
++        Williamson result;
++        for (unsigned k = 0; k < 3; ++k) {
++            unsigned j               = pairs[k];
++            const long double action = scale.action * wi[j];
++            result.emittances[k]     = checked(covarianceScale * action);
++            const int orientation    = skew[n * j + j + 1] > 0 ? 1 : -1;
++            for (unsigned i = 0; i < n; ++i)
++                for (unsigned side = 0; side < 2; ++side) {
++                    long double value = 0;
++                    for (unsigned r = 0; r < n; ++r)
++                        value += static_cast<long double>(l[n * i + r]) * q[n * r + j + side];
++                    result.basis[i][2 * k + side] = checked(
++                            s.scales[i] * value / std::sqrt(action) * (side ? orientation : 1));
++                }
++        }
++        result.normalizationResidual = canonicalResidual(result.basis);
++        require(result.normalizationResidual <= s.symplecticTolerance,
++                "Williamson basis normalization failed.");
++        const auto reconstructed      = covariance(result.basis, result.emittances, s);
++        result.reconstructionResidual = covarianceResidual(reconstructed, sigma);
++        require(result.reconstructionResidual <= s.covarianceTolerance,
++                "Williamson covariance reconstruction failed.");
++        return result;
++    }
++
++    Matrix withEmittances(const Williamson& w, const Emittances& target, const Settings& s) {
++        validate(s);
++        return covariance(w.basis, target, s);
++    }
++
++    Analysis trackModes(const Analysis& current, const Analysis& reference, const Settings& s) {
++        validate(s);
++        stable(current, s);
++        stable(reference, s);
++        // Two-pass modified Gram-Schmidt makes the overlap independent of eigenvector phase
++        // and normalization. Both bases use the SAME numerical coordinate metric.
++        auto orthonormal = [&](const Matrix& basis) {
++            LongMatrix q{};
++            for (unsigned k = 0; k < 3; ++k)
++                for (unsigned side = 0; side < 2; ++side) {
++                    const unsigned j = 2 * k + side;
++                    for (unsigned i = 0; i < n; ++i)
++                        q[i][j] = basis[i][j] / static_cast<long double>(s.scales[i]);
++                    for (unsigned pass = 0; side && pass < 2; ++pass) {
++                        long double dot = 0;
++                        for (unsigned i = 0; i < n; ++i)
++                            dot += q[i][j] * q[i][j - 1];
++                        for (unsigned i = 0; i < n; ++i)
++                            q[i][j] -= dot * q[i][j - 1];
++                    }
++                    long double norm = 0;
++                    for (unsigned i = 0; i < n; ++i)
++                        norm = std::hypot(norm, q[i][j]);
++                    require(norm > 0 && std::isfinite(norm), "Unresolved mode subspace.");
++                    for (unsigned i = 0; i < n; ++i)
++                        q[i][j] /= norm;
++                }
++            return q;
++        };
++        const auto a = orthonormal(reference.basis), b = orthonormal(current.basis);
++        std::array<std::array<double, 3>, 3> overlap{};
++        for (unsigned k = 0; k < 3; ++k)
++            for (unsigned l = 0; l < 3; ++l)
++                for (unsigned i = 0; i < 2; ++i)
++                    for (unsigned j = 0; j < 2; ++j) {
++                        long double dot = 0;
++                        for (unsigned r = 0; r < n; ++r)
++                            dot += a[r][2 * k + i] * b[r][2 * l + j];
++                        overlap[k][l] += static_cast<double>(dot * dot / 2);
++                    }
++        std::array<unsigned, 3> permutation{0, 1, 2}, best{};
++        double first = -1, second = -1;
++        do {
++            double score = 0;
++            for (unsigned k = 0; k < 3; ++k)
++                score += overlap[k][permutation[k]];
++            if (score > first) {
++                second = first;
++                first  = score;
++                best   = permutation;
++            } else
++                second = std::max(second, score);
++        } while (std::next_permutation(permutation.begin(), permutation.end()));
++        require(first - second >= s.minimumAssignmentGap, "Ambiguous mode subspace assignment.");
++        Analysis result = current;
++        for (unsigned k = 0; k < 3; ++k) {
++            const unsigned l = best[k];
++            require(overlap[k][l] >= s.minimumSubspaceOverlap,
++                    "Insufficient mode subspace overlap.");
++            require(current.modes[l].kreinSign == reference.modes[k].kreinSign,
++                    "Mode Krein sign changed.");
++            result.modes[k] = current.modes[l];
++            for (unsigned i = 0; i < n; ++i)
++                for (unsigned side = 0; side < 2; ++side)
++                    result.basis[i][2 * k + side] = current.basis[i][2 * l + side];
++        }
++        return result;
++    }
++}  // namespace opalx::maps::modes6d
+diff --git a/unit_tests/Algorithms/support/CanonicalModes6D.h b/unit_tests/Algorithms/support/CanonicalModes6D.h
+new file mode 100644
+index 000000000..f21e6f6e5
+--- /dev/null
++++ b/unit_tests/Algorithms/support/CanonicalModes6D.h
+@@ -0,0 +1,147 @@
++// Test-only prototype: promote when a production 6D matching caller is added.
++/** @file CanonicalModes6D.h
++ * @brief Host normal modes and Williamson normalization for canonical 6D RMS covariances.
++ */
++#ifndef OPALX_CANONICAL_MODES_6D_H
++#define OPALX_CANONICAL_MODES_6D_H
++
++#include <array>
++#include <complex>
++#include <vector>
++#include "Algorithms/SpaceChargeMap.h"
++
++namespace opalx::maps::modes6d {
++    using Matrix     = SpaceChargeMatrix;
++    using Emittances = std::array<double, 3>;
++
++    /** @brief Numerical acceptance criteria, not physical stability margins.
++     * scales equilibrate z=D*z_scaled; they are positive and need not be symplectic.
++     * The scaled canonical form is D^T*J*D, never bare J. Phase distances use turns.
++     * Residuals use Frobenius norms; covariance residuals use diagonal equilibration.
++     * The symplectic residual is ||N^T G N-G||_F/||G||_F for N=D^-1 M D and
++     * G=D^T J D/max_k(D_qk D_pk). Basis normalization uses ||S^T J S-J||_F/sqrt(6).
++     * Eigenpair residuals divide ||N v-lambda v||_2 by max(||N||_F,|lambda|)*||v||_2.
++     * The reciprocal condition uses singular values of LAPACK's real packed eigenbasis.
++     */
++    struct Settings {
++        std::array<double, 6> scales{1, 1, 1, 1, 1, 1};
++        double modulusTolerance              = 1e-8;
++        double eigenResidualTolerance        = 1e-10;
++        double symplecticTolerance           = 1e-7;
++        double covarianceTolerance           = 1e-7;
++        double minimumPhaseSeparation        = 1e-6;
++        double minimumBasisRcond             = 1e-10;
++        double minimumRelativeSymplecticNorm = 1e-10;
++        double minimumSubspaceOverlap        = 0.5;  ///< Mode-tracking policy, not a physics error.
++        double minimumAssignmentGap = 1e-3;  ///< Best-minus-next total overlap of three modes.
++    };
++
++    enum class Status {
++        Stable,         ///< Three separated, resolved elliptic canonical pairs.
++        NonSymplectic,  ///< Canonical-form residual exceeds tolerance.
++        Unstable,       ///< At least one growing eigenvalue.
++        NonUnitCircle,  ///< Nonconservative spectrum without a growing eigenvalue.
++        Marginal,       ///< Real unit eigenvalue or phase close to zero/half a turn.
++        Degenerate,     ///< Oscillatory phases are unresolved; no unique mode assignment.
++        IllConditioned  ///< Eigenbasis or symplectic normalization is unreliable.
++    };
++
++    struct Mode {
++        std::complex<double> eigenvalue;  ///< Positive-imaginary member, not a full tune.
++        double phase  = 0;                ///< Principal phase in (0,1/2), in turns.
++        int kreinSign = 0;                ///< sign(Re(v)^T J Im(v)), either +1 or -1.
++    };
++
++    /** @brief Spectrum and accepted real canonical basis S, with S^T J S=J.
++     * J=diag([0,1;-1,0],...). For mode k, the eigenvector is S[:,2k]+i*sign*S[:,2k+1].
++     * Only Stable results have modes/basis; other statuses retain spectral diagnostics.
++     * Initial order is increasing principal phase, with no x/y/z or full-tune assignment.
++     * For an eigenvector v=a+i b, normalize by sqrt(|a^T J b|), and multiply the
++     * second real basis column by sign(a^T J b). Both Krein signs are accepted.
++     * Repeated phases are conservatively unsupported even when the map is semisimple.
++     */
++    struct Analysis {
++        Status status = Status::Marginal;
++        Matrix map{}, basis{};
++        std::array<std::complex<double>, 6> eigenvalues{};
++        std::vector<Mode> modes;
++        double maximumEigenResidual     = 0;
++        double basisReciprocalCondition = 0;
++        double symplecticResidual       = 0;
++        double normalizationResidual    = 0;
++    };
++
++    /** @brief Analyze a physical canonical matrix in (q1,p1,q2,p2,q3,p3).
++     * q uses metres; p uses species p/(mc), hence action/emittance uses metres, without pi.
++     * Real LAPACK on host values; no Kokkos runtime, MPI collectives or device work.
++     * Spectral stability of this frozen particle map is NOT collective envelope stability.
++     * Degenerate/marginal cases are unsupported, not proof of physical instability.
++     * No eigenvalue snapping, symplectification or longitudinal constraint is imposed.
++     * NonSymplectic takes precedence over spectral statuses. NonStable results never
++     * expose a partial normalized basis. Finite inputs may still fail if chosen scales
++     * make intermediate values unrepresentable; use appropriate numerical scales.
++     * @throws OpalException Invalid inputs/settings, LAPACK failure or inaccurate eigenpairs.
++     * @test TestCanonicalModes6D checks coupled canonical similarities, both Krein signs,
++     * extreme scales, instability, marginal/degenerate spectra and one/two-rank agreement.
++     */
++    Analysis analyze(const Matrix& map, const Settings& settings = {});
++
++    /** @brief First-order, origin-preserving, same-chart canonical TPS adapter.
++     * Requires exact boundary metadata equality, interleaved canonical pairs, q [m], p [p/(mc)].
++     * Removes local coordinate scales exactly once. Requires active Kokkos/serialized TPS use.
++     * The caller must establish periodic orbit/time/frame/gauge identification explicitly;
++     * an ordinary transit map with different boundary reference times is rejected.
++     */
++    Analysis analyze(const tps::Map<double>& map, const Settings& settings = {});
++
++    /** @brief Sigma=S diag(eps1,eps1,eps2,eps2,eps3,eps3) S^T.
++     * Three strictly positive normalized RMS mode emittances [m], without pi; ordered by the
++     * supplied analysis, not by laboratory planes. Checks SPD and M Sigma M^T=Sigma.
++     * A negative Krein sign still contributes a positive covariance. Neutral longitudinal
++     * motion cannot supply a unique stable 6D covariance and is rejected.
++     */
++    Matrix invariantCovariance(const Analysis&, const Emittances&, const Settings& settings = {});
++
++    /** @brief Williamson decomposition Sigma=S diag(eps_k,eps_k) S^T, S^T J S=J.
++     * eps_k [m] are sorted increasingly. Equal emittances are supported but their basis is
++     * nonunique. No physical mode labels or continuation identity are implied.
++     */
++    struct Williamson {
++        Matrix basis{};
++        Emittances emittances{};
++        double normalizationResidual  = 0;
++        double reconstructionResidual = 0;
++    };
++
++    /** @brief Cholesky + real skew-Schur decomposition of a finite symmetric SPD covariance.
++     * Carries D^T J D through numerical equilibration; no mixed-unit eigenvalue floor or
++     * clipping of nonpositive emittances. Unresolvable/nonrepresentable results throw.
++     * With Sigma=D c L L^T D and G=D^T J D/w, form A=L^T G L. Real Schur vectors
++     * Q are paired/oriented so Q^T A Q=diag(kappa_k J2), kappa_k>0. Then
++     * S=D L Q diag(1/sqrt(w kappa_k)) and eps_k=c w kappa_k. The repeated factor
++     * for each pair ensures S^T J S=J and reconstructs Sigma. c and w are positive
++     * numerical normalization factors; no physical action is discarded.
++     * Covariance symmetry/SPD checks use diagonal equilibration before Cholesky;
++     * reconstruction checks use the same diagonal metric. Equal eps do not require
++     * a unique Q. This factorization is independent of the particle-map spectrum.
++     * @test TestCanonicalModes6D checks reconstruction, trace invariants of (J Sigma)^2p,
++     * prescribed-action restoration, equal emittances and covariance mixing.
++     */
++    Williamson williamson(const Matrix& covariance, const Settings& settings = {});
++    /** @brief Restore prescribed eigenemittances in the supplied Williamson basis.
++     * Targets correspond to its three basis pairs. This preserves SPD and canonical actions;
++     * it is not a periodic fixed-point solver or an automatic physical mode assignment.
++     */
++    Matrix withEmittances(const Williamson&, const Emittances&, const Settings& settings = {});
++
++    /** @brief Reorder current modes/basis into reference identity using 2D subspace overlap.
++     * Overlap is phase independent in the fixed numerical scales. Enumerates all six
++     * assignments, requires adequate overlap, a unique best assignment and matching Krein
++     * signs. Ambiguous crossings throw rather than silently exchange prescribed emittances.
++     * Only permutes the current mode pairs. A prescribed emittance array subsequently
++     * follows reference identity, so it must not be re-sorted by principal phase.
++     */
++    Analysis trackModes(
++            const Analysis& current, const Analysis& reference, const Settings& settings = {});
++}  // namespace opalx::maps::modes6d
++#endif
+diff --git a/unit_tests/Algorithms/support/FiniteBunchTransport.cpp b/unit_tests/Algorithms/support/FiniteBunchTransport.cpp
+new file mode 100644
+index 000000000..45caa1e65
+--- /dev/null
++++ b/unit_tests/Algorithms/support/FiniteBunchTransport.cpp
+@@ -0,0 +1,43 @@
++#include "support/FiniteBunchTransport.h"
++#include <optional>
++#include <stdexcept>
++#include <utility>
++#include "Utilities/OpalException.h"
++namespace opalx::maps {
++    namespace {
++        using Chart = SpaceChargeChart;
++        void require(bool condition, const char* message) {
++            if (!condition) throw OpalException("transportSpaceCharge", message);
++        }
++    }  // namespace
++    SpaceChargeTransportResult transportSpaceCharge(
++            const SpaceChargeTransportPlan& plan, const SpaceChargeMatrix& input,
++            opalx::spacecharge::analytic3d::Profile profile, double charge,
++            const opalx::spacecharge::analytic3d::IntegrationSettings& quadrature) {
++        require(!plan.slices().empty(), "Empty transport plan.");
++        auto covariance = plan.entrance().convertCovariance(
++                input, Chart::CommonTimeCanonical, Chart::CommonTimeCanonical);
++        std::vector<SpaceChargeTransportStep> steps;
++        steps.reserve(plan.slices().size());
++        std::optional<tps::Map<double>> product;
++        try {
++            for (std::size_t i = 0; i < plan.slices().size(); ++i) {
++                const auto& slice   = plan.slices()[i];
++                const auto midpoint = transportSpaceChargeCovariance(slice.left, covariance);
++                auto kick           = makeSpaceChargeKick(
++                        slice.midpoint, midpoint, Chart::CommonTimeCanonical, profile, charge,
++                        slice.integrationLength,
++                        plan.id() + "/slice:" + std::to_string(i) + "/kick", quadrature);
++                const auto afterKick = transportSpaceChargeCovariance(kick.polynomial, midpoint);
++                covariance           = transportSpaceChargeCovariance(slice.right, afterKick);
++                auto interval =
++                        tps::compose(slice.right, tps::compose(kick.polynomial, slice.left), 1);
++                product = product ? tps::compose(interval, *product, 1) : std::move(interval);
++                steps.push_back({midpoint, covariance, std::move(kick)});
++            }
++        } catch (const std::invalid_argument& error) {
++            throw OpalException("transportSpaceCharge", error.what());
++        }
++        return {covariance, std::move(*product), std::move(steps)};
++    }
++}  // namespace opalx::maps
+diff --git a/unit_tests/Algorithms/support/FiniteBunchTransport.h b/unit_tests/Algorithms/support/FiniteBunchTransport.h
+new file mode 100644
+index 000000000..3c68bb33e
+--- /dev/null
++++ b/unit_tests/Algorithms/support/FiniteBunchTransport.h
+@@ -0,0 +1,56 @@
++/** @file FiniteBunchTransport.h
++ * Test-only finite-bunch RMS prototype; not part of the installed coasting KV API.
++ * Retained with its numerical studies until finite-bunch MATCH is integrated.
++ */
++#ifndef OPALX_TEST_FINITE_BUNCH_TRANSPORT_H
++#define OPALX_TEST_FINITE_BUNCH_TRANSPORT_H
++#include "Algorithms/SpaceChargeTransport.h"
++namespace opalx::maps {
++    /** @brief Density and kick diagnostics from one actual covariance propagation. */
++    struct SpaceChargeTransportStep {
++        SpaceChargeMatrix midpointCovariance, exitCovariance;  ///< Common-time canonical charts.
++        SpaceChargeKick kick;  ///< Recomputed from this pass's midpoint covariance, never cached.
++    };
++    struct SpaceChargeTransportResult {
++        SpaceChargeMatrix covariance;  ///< Common-time canonical covariance at plan exit.
++        tps::Map<double>
++                polynomial;  ///< Frozen-along-this-pass product, canonical entrance to exit.
++        std::vector<SpaceChargeTransportStep> steps;
++    };
++
++    /**
++     * @brief Propagate full 6D covariance with midpoint-density analytic RMS Strang kicks.
++     *
++     * For each h, column-vector ordering is M_right*K(h,Sigma_mid)*M_left:
++     * \f[\Sigma_{mid}=M_L\Sigma_{in}M_L^T,\quad
++     *     \Sigma_{kick}=K\Sigma_{mid}K^T,\quad
++     *     \Sigma_{out}=M_R\Sigma_{kick}M_R^T.\f]
++     * Every kick recomputes the 3D density/rest tensor from the transported full covariance;
++     * neither transverse nor longitudinal widths are frozen across slices. During the pure
++     * momentum kick positions do not change, so its spatial density is constant. No implicit
++     * inner iteration is needed for that subflow. Charge is the signed physical total [C].
++     *
++     * The result polynomial holds the self-field coefficients along THIS covariance trajectory;
++     * it is not the derivative of the nonlinear covariance evolution and is not valid for a
++     * different input distribution without rerunning this function. External half-maps are cached
++     * in the plan; density/kicks are not. This is a single pass, not a periodic matching solve.
++     * For smooth sufficiently accurate external maps/quadrature, NS refinement is second order
++     * for the closed RMS model; FD, reference tracking and model errors set separate floors.
++     * Initial covariance must be SPD in plan.entrance()'s common-time canonical chart. All outputs
++     * are local values; exceptions publish no partial result. Active Kokkos, serialized host.
++     * @param plan Cached actual external half-maps and midpoint coordinate systems.
++     * @param initialCanonicalCovariance Full centered 6D covariance at the plan entrance.
++     * @param profile Uniform spatial ellipsoid or Gaussian RMS closure.
++     * @param totalCharge Signed physical bunch charge [C], constant across all slices.
++     * @param quadrature Dimensionless tensor integration controls, independent of NS.
++     * @return Exit covariance, frozen-along-this-pass polynomial and slice diagnostics.
++     * @test TestSpaceChargeTransport checks actual half-maps, midpoint density, independent
++     * moment-ODE convergence, provenance, zero current, rejection paths and MPI consistency.
++     */
++    SpaceChargeTransportResult transportSpaceCharge(
++            const SpaceChargeTransportPlan& plan,
++            const SpaceChargeMatrix& initialCanonicalCovariance,
++            opalx::spacecharge::analytic3d::Profile profile, double totalCharge,
++            const opalx::spacecharge::analytic3d::IntegrationSettings& quadrature = {});
++}  // namespace opalx::maps
++#endif

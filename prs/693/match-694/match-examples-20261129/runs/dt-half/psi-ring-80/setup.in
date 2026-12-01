@@ -1,0 +1,40 @@
+// PSI Ring: 80 MeV kinetic energy, fixed S03AV magnetic field.
+// One instantaneous bunch; RF off, self fields off, transverse 4D matching.
+// Phase coordinates (x,px,y,py): positions [m], mechanical momenta p/(mc).
+// MODEEMITTANCES_N are normalized RMS mode emittances [m], without pi.
+// MOMENTS supplies the transverse block and COF launch automatically.
+// Longitudinal SIGMAZ [m] and SIGMAPZ [p/(mc)] are prescribed, uncorrelated.
+// These inputs do not define a longitudinal or space-charge equilibrium.
+OPTION, ECHO=FALSE, VERSION=10900, ENABLEHDF5=FALSE, ASCIIDUMP=FALSE,
+    ENABLELINEARTRANSFERMAPS=FALSE, PSDUMPFREQ=0, STATDUMPFREQ=0,
+    SEED=20261129, REPARTFREQ=0, STEPINFOFQ=1000;
+
+REAL N_PARTICLES=256;
+REAL COF_DT=2e-11;
+REAL TRACK_DT=1e-11;
+REAL EKIN_MEV=80;
+CALL, FILE="../psi-ring-lattice.in";
+
+DIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=N_PARTICLES,
+    MOMENTS=MATCHED, SIGMAZ=1e-3, SIGMAPZ=1e-5;
+SOURCE: EMISSIONSOURCE, DISTRIBUTION=DIST;
+SOURCES: EMISSIONSOURCELIST=(SOURCE);
+
+// ENERGY is total energy [GeV]; PMASS is the proton rest mass [GeV/c^2].
+BEAM1: BEAM, PARTICLE=PROTON, ENERGY=PMASS+EKIN_MEV*1e-3,
+    NALLOC=N_PARTICLES, BCHARGE=1e-12, SOURCES=SOURCES;
+FS: FIELDSOLVER, TYPE=NONE, NX=16, NY=16, NZ=16;
+
+// Section at azimuth 0.3 rad inside SM0. The 72 MeV orbit is used only
+// to estimate the starting X/PX seed, scaled by reference momentum.
+// The field and sector geometry are identical in the 80/100 MeV cases.
+ORBIT: COF, LINE=MYCYCL, BEAM=BEAM1, DT=COF_DT,
+    TIMEINTEGRATOR="DOP853", MAXSTEPS=30000, MAXPATH=25,
+    SECTION={2.0362041929223169, 0, 0.62987176847797921, -0.3, 0, 0},
+    X=0.033344916171795802, PX=-0.036990663992650746, Y=0, PY=0,
+    FDSTEP={1e-5, 1e-6, 1e-5, 1e-6},
+    SCALES={1e-3, 1e-4, 1e-3, 1e-4}, OUTPUT="cof.json";
+
+// MATCH acceptance tolerances are the unchanged implementation defaults.
+MATCHED: MATCH, ORBIT=ORBIT,
+    MODEEMITTANCES_N={2e-6, 7e-6}, OUTPUT="matched.json";

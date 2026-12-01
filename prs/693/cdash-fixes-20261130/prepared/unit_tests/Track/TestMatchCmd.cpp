@@ -1,0 +1,347 @@
+#include <filesystem>
+#include <fstream>
+#include <limits>
+#include <vector>
+#include "AbsBeamline/EndFieldModel/EndFieldModelManager.h"
+#include "AbstractObjects/OpalData.h"
+#include "Attributes/Attributes.h"
+#include "BeamlineCore/DriftRep.h"
+#include "BeamlineCore/MultipoleRep.h"
+#include "BeamlineCore/SBendRep.h"
+#include "Distribution/Distribution.h"
+#include "Ippl.h"
+#include "Lines/Ring.h"
+#include "OpalConfigure/Configure.h"
+#include "OpalParser/SimpleStatement.h"
+#include "OpalParser/StringStream.h"
+#include "Physics/Physics.h"
+#include "Structure/Beam.h"
+#include "Track/CofCmd.h"
+#include "Track/MatchCmd.h"
+#include "Track/MatchedSource.h"
+#include "Utilities/ResultJson.h"
+#include "Utility/Inform.h"
+#include "gtest/gtest.h"
+
+extern Inform* gmsg;
+
+namespace {
+    std::string read(const std::filesystem::path& path) {
+        std::ifstream input(path);
+        return {std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+    }
+    class MatchCommandTest : public ::testing::Test {
+    protected:
+        static void SetUpTestSuite() {
+            int argc    = 0;
+            char** argv = nullptr;
+            ippl::initialize(argc, argv);
+            gmsg = new Inform(nullptr, -1);
+        }
+        static void TearDownTestSuite() {
+            // Match Main.cpp: Configure registers Kokkos-backed field models.
+            endfieldmodel::EndFieldModelManager::clearEFMManager();
+            delete gmsg;
+            gmsg = nullptr;
+            ippl::finalize();
+        }
+        void SetUp() override { Configure::configure(); }
+        void TearDown() override { OpalData::deleteInstance(); }
+    };
+    class NativeRing : public Ring {
+    public:
+        FlaggedBeamline* line() { return fetchLine(); }
+    };
+    // OpalData owns the commands/elements. Each test gets an independent setup;
+    // the fixture never shares mutable parser state across test cases.
+    struct NativeKvCommands {
+        Beam* beam;
+        NativeRing* ring;
+        CofCmd* cof;
+        MatchCmd* match;
+        NativeKvCommands() {
+        // Native six-cell DBA fixture; no input files, parser runs or field-map files.
+        auto* data = OpalData::getInstance();
+        beam = dynamic_cast<Beam*>(data->find("BEAM"))->clone("KV_BEAM");
+        data->define(beam);
+        Attributes::setPredefinedString(*beam->findAttribute("PARTICLE"), "ELECTRON");
+        Attributes::setReal(*beam->findAttribute("CHARGE"), -1);
+        Attributes::setReal(*beam->findAttribute("PC"), .2505104781131461);
+        Attributes::setReal(*beam->findAttribute("NALLOC"), 1);
+        beam->execute();
+        ring = new NativeRing;
+        ring->setOpalName("KV_RING");
+        data->define(ring);
+        using V = Vector_t<double, 3>;
+        V position(0);
+        double angle = 0;
+        const std::array<double, 5> lengths{Physics::pi / 3, 1, .2, 1, Physics::pi / 3};
+        const double rigidity = beam->getReference().getP() / Physics::c;
+        for (unsigned cell = 0; cell < 6; ++cell)
+            for (unsigned body = 0; body < 5; ++body) {
+                std::shared_ptr<ElementBase> element;
+                const auto name = "C" + std::to_string(cell) + "B" + std::to_string(body);
+                const CoordinateSystemTrafo pose(
+                        position, Quaternion(std::cos(angle / 2), 0, std::sin(angle / 2), 0));
+                if (body == 0 || body == 4) {
+                    auto bend           = std::make_shared<SBendRep>(name);
+                    bend->getGeometry() = Geometry::makeSBend(lengths[body], .5);
+                    bend->setFullGap(0);
+                    bend->setFringeIntegral(0);
+                    bend->setFieldComponents({rigidity / 2}, {});
+                    element           = bend;
+                    const double turn = lengths[body] / 2;
+                    position += pose.rotateFrom(V(2 * (std::cos(turn) - 1), 0, 2 * std::sin(turn)));
+                    angle += turn;
+                } else {
+                    if (body == 2) {
+                        auto quad           = std::make_shared<MultipoleRep>(name);
+                        quad->getGeometry() = Geometry::makeStraight(lengths[body]);
+                        quad->setNormalComponent(1, rigidity * 2.84);
+                        element = quad;
+                    } else {
+                        auto drift           = std::make_shared<DriftRep>(name);
+                        drift->getGeometry() = Geometry::makeStraight(lengths[body]);
+                        element              = drift;
+                    }
+                    position += pose.rotateFrom(V(0, 0, lengths[body]));
+                }
+                element->setAperture(ApertureType::RECTANGULAR, {.05, .05, 1});
+                element->setCSTrafoGlobal2Local(pose);
+                element->fixPosition();
+                ring->line()->push_back(FlaggedElmPtr(ElmPtr(element)));
+            }
+        cof = dynamic_cast<CofCmd*>(data->find("COF"))->clone("KV_ORBIT");
+        data->define(cof);
+        Attributes::setString(*cof->findAttribute("LINE"), "KV_RING");
+        Attributes::setString(*cof->findAttribute("BEAM"), "KV_BEAM");
+        Attributes::setReal(*cof->findAttribute("DT"), 1.25e-11);
+        Attributes::setReal(*cof->findAttribute("MAXPATH"), 35);
+        Attributes::setPredefinedString(*cof->findAttribute("TIMEINTEGRATOR"), "DOP853");
+        Attributes::setRealArray(
+                *cof->findAttribute("SECTION"),
+                {-.5179491924311226, 0, 1.4330127018922192, -Physics::pi / 6, 0, 0});
+        Attributes::setRealArray(
+                *cof->findAttribute("FDSTEP"),
+                {3e-5, .014707103299124946, 3e-5, .014707103299124946});
+        Attributes::setRealArray(
+                *cof->findAttribute("SCALES"), {1, 490.23677597553325, 1, 490.23677597553325});
+        cof->execute();
+        match = dynamic_cast<MatchCmd*>(data->find("MATCH"))->clone("KV_MATCH");
+        data->define(match);
+        Attributes::setString(*match->findAttribute("ORBIT"), "KV_ORBIT");
+        Attributes::setPredefinedString(*match->findAttribute("SPACECHARGE"), "KV");
+        Attributes::setReal(*match->findAttribute("CURRENT"), 1000);
+        Attributes::setRealArray(*match->findAttribute("EMITTANCES_N"), {2e-6, 7e-6});
+        Attributes::setReal(*match->findAttribute("NS"), 2);
+        }
+    };
+}  // namespace
+
+TEST_F(MatchCommandTest, RegistrationAttributesAndUnexecutedClones) {
+    auto* data  = OpalData::getInstance();
+    auto* model = dynamic_cast<MatchCmd*>(data->find("MATCH"));
+    ASSERT_NE(model, nullptr);
+    for (const char* name : {"ORBIT", "MODEEMITTANCES_N", "OUTPUT"})
+        EXPECT_NE(model->findAttribute(name), nullptr) << name;
+    EXPECT_TRUE(model->findAttribute("OUTPUT")->defaultUsed());
+    EXPECT_TRUE(Attributes::getString(*model->findAttribute("OUTPUT")).empty());
+    EXPECT_TRUE(Attributes::getRealArray(*model->findAttribute("MODEEMITTANCES_N")).empty());
+    auto* first = model->clone("M1");
+    data->define(first);
+    Attributes::setString(*first->findAttribute("ORBIT"), "UNSOLVED");
+    Attributes::setRealArray(*first->findAttribute("MODEEMITTANCES_N"), {2e-6, 7e-6});
+    auto* copy = first->clone("M2");
+    data->define(copy);
+    Attributes::setRealArray(*copy->findAttribute("MODEEMITTANCES_N"), {3e-6, 8e-6});
+    EXPECT_EQ(
+            Attributes::getRealArray(*first->findAttribute("MODEEMITTANCES_N")),
+            (std::vector<double>{2e-6, 7e-6}));
+    EXPECT_THROW(MatchCmd::findResult("MATCH"), OpalException);
+    EXPECT_THROW(MatchCmd::findResult("M1"), OpalException);
+    EXPECT_THROW(MatchCmd::findResult("M2"), OpalException);
+    auto* cof = dynamic_cast<CofCmd*>(data->find("COF"));
+    ASSERT_NE(cof, nullptr);
+    data->define(cof->clone("UNSOLVED"));
+    EXPECT_THROW(CofCmd::findOptics("UNSOLVED"), OpalException);
+    EXPECT_THROW(first->execute(), OpalException);
+    EXPECT_THROW(MatchCmd::findResult("M1"), OpalException);
+    EXPECT_THROW(MatchCmd::findResult("M2"), OpalException);
+}
+
+TEST_F(MatchCommandTest, RejectsMissingWrongTypeAndUnexecutedNamedResults) {
+    auto* data  = OpalData::getInstance();
+    auto* model = dynamic_cast<MatchCmd*>(data->find("MATCH"));
+    ASSERT_NE(model, nullptr);
+    auto* command = model->clone("CANDIDATE");
+    data->define(command);
+    Attributes::setRealArray(*command->findAttribute("MODEEMITTANCES_N"), {2e-6, 7e-6});
+    for (const char* name : {"MISSING", "COF", "MATCH", "CANDIDATE"}) {
+        Attributes::setString(*command->findAttribute("ORBIT"), name);
+        EXPECT_THROW(command->execute(), OpalException) << name;
+        EXPECT_THROW(CofCmd::findOptics(name), OpalException) << name;
+        EXPECT_THROW(MatchCmd::findResult(name), OpalException) << name;
+        EXPECT_THROW(MatchCmd::findResult("CANDIDATE"), OpalException);
+    }
+}
+
+TEST_F(MatchCommandTest, JsonEscapingAndFiniteNumbers) {
+    opalx::report::ResultJsonWriter json;
+    json.object(nullptr, [&] {
+        json.text("quote", "a\"b\\c\n");
+        json.number("value", .12345678901234567);
+    });
+    EXPECT_NE(json.str().find("a\\\"b\\\\c\\u000a"), std::string::npos);
+    EXPECT_NE(json.str().find("0.12345678901234566"), std::string::npos);
+    EXPECT_THROW(json.number("bad", std::numeric_limits<double>::infinity()), OpalException);
+}
+
+TEST_F(MatchCommandTest, AtomicReplacementAndFailureKeepPreviousFile) {
+    // Independent C++ filesystem fixture on each rank; no OPAL input or ray solve.
+    std::string pattern = (std::filesystem::temp_directory_path() / "opalx-match-XXXXXX").string();
+    const auto created  = ::mkdtemp(pattern.data());
+    ASSERT_NE(created, nullptr);
+    const std::filesystem::path directory(created), target = directory / "old.json";
+    struct Cleanup {
+        std::filesystem::path path;
+        ~Cleanup() {
+            std::error_code ignored;
+            std::filesystem::remove_all(path, ignored);
+        }
+    } cleanup{directory};
+    opalx::report::writeResult("TEST", target.string(), "old");
+    opalx::report::writeResult("TEST", target.string(), "new");
+    EXPECT_EQ(read(target), "new");
+    EXPECT_THROW(
+            opalx::report::writeResult("TEST", (target / "impossible").string(), "lost"),
+            OpalException);
+    EXPECT_EQ(read(target), "new");
+    EXPECT_THROW(opalx::report::writeResult("TEST", directory.string(), "lost"), OpalException);
+    for (const auto& entry : std::filesystem::directory_iterator(directory))
+        EXPECT_EQ(entry.path().filename(), "old.json");
+}
+
+TEST_F(MatchCommandTest, MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs) {
+    auto* model = dynamic_cast<Distribution*>(OpalData::getInstance()->find("DISTRIBUTION"));
+    ASSERT_NE(model, nullptr);
+    std::unique_ptr<Distribution> distribution(model->clone("SHAPE"));
+    auto* attribute = distribution->findAttribute("MOMENTS");
+    ASSERT_NE(attribute, nullptr);
+    StringStream stream("future_match");
+    SimpleStatement statement("TestMatchCmd", 1);
+    for (Token token = stream.readToken(); !token.isEOF(); token = stream.readToken())
+        statement.append(token);
+    statement.start();
+    EXPECT_NO_THROW(attribute->parse(statement, true));
+    EXPECT_EQ(distribution->getMomentsName(), "FUTURE_MATCH");
+    EXPECT_EQ(OpalData::getInstance()->find("FUTURE_MATCH"), nullptr);
+    Attributes::setPredefinedString(*distribution->findAttribute("TYPE"), "MULTIVARIATEGAUSS");
+    Attributes::setReal(*distribution->findAttribute("NPARTDIST"), 256);
+    Attributes::setReal(*distribution->findAttribute("SIGMAZ"), .001);
+    Attributes::setReal(*distribution->findAttribute("SIGMAPZ"), .002);
+    Attributes::setRealArray(
+            *distribution->findAttribute("CORR"),
+            {99.});  // Ignored, not a malformed active covariance.
+    Attributes::setReal(*distribution->findAttribute("CORRX"), 99.);
+    EXPECT_NO_THROW(distribution->execute());
+    EXPECT_EQ(distribution->getNumParticles(), 256u);
+    EXPECT_DOUBLE_EQ(distribution->getSigmaR()[2], .001);
+    EXPECT_DOUBLE_EQ(distribution->getSigmaP()[2], .002);
+    Attributes::setReal(*distribution->findAttribute("NPARTDIST"), 256.5);
+    EXPECT_THROW(distribution->execute(), OpalException);
+    Attributes::setReal(*distribution->findAttribute("NPARTDIST"), 256);
+    Attributes::setReal(*distribution->findAttribute("SIGMAZ"), 0);
+    EXPECT_THROW(distribution->execute(), OpalException);
+    Attributes::setReal(*distribution->findAttribute("SIGMAZ"), .001);
+    Attributes::setReal(*distribution->findAttribute("SIGMAPZ"), 0);
+    EXPECT_THROW(distribution->execute(), OpalException);
+    Attributes::setReal(*distribution->findAttribute("SIGMAPZ"), .002);
+    Attributes::setBool(*distribution->findAttribute("EMITTED"), true);
+    EXPECT_THROW(distribution->execute(), OpalException);
+    Attributes::setBool(*distribution->findAttribute("EMITTED"), false);
+    Attributes::setReal(*distribution->findAttribute("NPARTDIST"), 0);
+    EXPECT_THROW(distribution->execute(), OpalException);
+    Attributes::setReal(*distribution->findAttribute("NPARTDIST"), 256);
+    Attributes::setPredefinedString(*distribution->findAttribute("TYPE"), "GAUSS");
+    EXPECT_THROW(distribution->execute(), OpalException);
+}
+
+TEST_F(MatchCommandTest, MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlanes) {
+    auto* model = dynamic_cast<EmissionSource*>(OpalData::getInstance()->find("EMISSIONSOURCE"));
+    ASSERT_NE(model, nullptr);
+    std::unique_ptr<EmissionSource> source(model->clone("S"));
+    EXPECT_NO_THROW(validateMatchedSource(*source));
+    for (const char* name : {"T0", "EKIN", "R0X", "R0Y", "R0Z", "P0X", "P0Y", "P0Z"}) {
+        Attributes::setReal(*source->findAttribute(name), 1.);
+        EXPECT_THROW(validateMatchedSource(*source), OpalException) << name;
+        Attributes::setReal(*source->findAttribute(name), 0.);
+    }
+    Attributes::setPredefinedString(*source->findAttribute("EMISSIONMODEL"), "ASTRA");
+    EXPECT_THROW(validateMatchedSource(*source), OpalException);
+    Attributes::setPredefinedString(*source->findAttribute("EMISSIONMODEL"), "NONE");
+    for (const char* name : {"ZEROFACE_R0Z", "SHIFTED_GREENS_FUNCTION"}) {
+        Attributes::setBool(*source->findAttribute(name), true);
+        EXPECT_THROW(validateMatchedSource(*source), OpalException);
+        Attributes::setBool(*source->findAttribute(name), false);
+    }
+}
+
+TEST_F(MatchCommandTest, CoastingKvPreservesRetainedCofSnapshot) {
+    try {
+        const NativeKvCommands commands;
+        auto* beam = commands.beam;
+        auto* ring = commands.ring;
+        auto* match = commands.match;
+        ASSERT_NO_THROW(match->execute());
+        const auto first = MatchCmd::findResult("KV_MATCH");
+        ASSERT_TRUE(first.kv);
+        EXPECT_GT(first.kv->iterations, 1u);
+        EXPECT_LE(first.transverse.periodicResidual, 1e-8);
+        // Full-ring positive-imaginary eigenphases are folded, not full winding tunes.
+        EXPECT_NEAR(first.transverse.tunes[0], 1 - .6637920064424928, 2e-4);
+        EXPECT_NEAR(first.transverse.tunes[1], 2 - 1.651228326093787, 2e-4);
+        EXPECT_NE(first.json.find("coasting_kv"), std::string::npos);
+        double low = 0, high = 0;
+        MPI_Allreduce(
+                &first.transverse.covariance[0][0], &low, 1, MPI_DOUBLE, MPI_MIN, MPI_COMM_WORLD);
+        MPI_Allreduce(
+                &first.transverse.covariance[0][0], &high, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
+        EXPECT_DOUBLE_EQ(low, high);
+        // Mutate both the parser lattice and BEAM after COF. The retained prepared
+        // occurrences/species must remain independent, not merely their result matrix.
+        ring->line()->front().getElement()->getGeometry().setElementLength(.9 * Physics::pi / 3);
+        Attributes::setReal(*beam->findAttribute("PC"), .3);
+        ASSERT_NO_THROW(match->execute());
+        const auto second = MatchCmd::findResult("KV_MATCH");
+        EXPECT_EQ(first.transverse.covariance, second.transverse.covariance);
+        EXPECT_EQ(first.kv->matrix, second.kv->matrix);
+    } catch (const OpalException& error) {
+        FAIL() << error.where() << ": " << error.what();
+    }
+}
+
+TEST_F(MatchCommandTest, CoastingKvFailedRerunsInvalidateResults) {
+    try {
+        const NativeKvCommands commands;
+        auto* beam = commands.beam;
+        auto* ring = commands.ring;
+        auto* match = commands.match;
+        auto* cof = commands.cof;
+        ASSERT_NO_THROW(match->execute());
+        ASSERT_TRUE(MatchCmd::findResult("KV_MATCH").kv);
+        Attributes::setReal(*match->findAttribute("CURRENT"), -1);
+        EXPECT_THROW(match->execute(), OpalException);
+        EXPECT_THROW(MatchCmd::findResult("KV_MATCH"), OpalException);
+        Attributes::setReal(*match->findAttribute("CURRENT"), 1000);
+        Attributes::setReal(*match->findAttribute("MAXIT"), 1);
+        EXPECT_THROW(match->execute(), OpalException);
+        EXPECT_THROW(MatchCmd::findResult("KV_MATCH"), OpalException);
+        ring->line()->front().getElement()->getGeometry().setElementLength(.9 * Physics::pi / 3);
+        Attributes::setReal(*beam->findAttribute("PC"), .3);
+        EXPECT_THROW(cof->execute(), OpalException);
+        EXPECT_THROW(CofCmd::findOptics("KV_ORBIT"), OpalException);
+        EXPECT_THROW(match->execute(), OpalException);
+    } catch (const OpalException& error) {
+        FAIL() << error.where() << ": " << error.what();
+    }
+}

@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Case & $E_k$ [MeV] & $I>0$ [A] & $N$ & $I=0$ & $I>0$ \\
+\midrule
+DBA & 250 & 1000 & 256 & completed & completed \\
+FFA six-cell & 0.18 & 0.001 & 4096 & completed & field overlap \\
+PSI Ring 80 & 80 & 0.002 & 4096 & completed & sector boundary \\
+PSI Ring 100 & 100 & 0.002 & 4096 & completed & sector boundary \\
+Injector 2, 2 MeV & 2 & 0.002 & 4096 & completed & completed \\
+Injector 2, 5 MeV & 5 & 0.002 & 4096 & completed & completed \\
+Injector 2, 868.5 keV & 0.8685 & 0.002 & 4096 & unstable modes & unstable modes \\
+Injector 2, 870 keV & 0.87 & 0.002 & 4096 & unstable modes & unstable modes \\
+\bottomrule
+\end{tabular}
+\caption{COF, MATCH and one-turn execution on one and two MPI ranks. Every COF converges. ``Completed means all requested stages finish; it does not by itself establish covariance closure. Guarded or unstable cases stop before sampling/tracking.}
+\label{tab:machine-status}
+\end{table}

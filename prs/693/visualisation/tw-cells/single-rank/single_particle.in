@@ -1,0 +1,80 @@
+// CLIC-G X-band structure alone, one electron -- OPALX 1.1.0
+// A 100 keV electron starts on axis at the entrance of CLIC-G (z = 0) and is accelerated at an absolute RF phase
+// of 190 deg (close to maximum gain: about 9.97 MeV out). MON_END, 5 cm after the structure, records it.
+// CLIC-G: ideal 26-cell structure at 60 MV/m, no couplers; field map xband_tw_clic_g.T7 is a MOCK-UP.
+// Same model as the OPAL 2024.1 deck, except: no beam pipe (OPALX has no ECOLLIMATOR), and particle.dat has a
+// header line. Both give 9.971 MeV.
+// Run from this folder with Docker (once: docker pull ghcr.io/opalx-project/opalx:cpu):
+//   docker run --rm --pull=never --user "$(id -u):$(id -g)" -e OPALX_NP=1 -e OMP_NUM_THREADS=1 \
+//     -e OMP_PROC_BIND=false --mount "type=bind,src=$PWD,dst=$PWD" --workdir "$PWD" \
+//     ghcr.io/opalx-project/opalx:cpu --info 1 single_particle.in > single_particle.log 2>&1
+// or natively:  opalx --info 1 single_particle.in > single_particle.log 2>&1
+// Outputs: monitor_end.h5 (electron at the end plane), single_particle.stat (energy etc. against s).
+
+TITLE, STRING = "CLIC-G alone, one 100 keV electron, RF phase 190 deg (mock-up field map)";
+
+// =============================== PARAMETERS TO CHANGE ===============================
+
+// CLIC-G travelling-wave structure
+STRING CAVITY_MAP_FILE = "xband_tw_clic_g.T7";
+REAL CAVITY_MAP_GRADIENT_PER_VOLT = 0.71437;  // on-crest average gradient (beta = 1) per unit VOLT
+REAL CAVITY_FREQUENCY = 11994.2;              // (MHz)
+REAL CAVITY_CELLS = 26;
+REAL CAVITY_GRADIENT = 60.0;                  // average accelerating gradient (MV/m)
+REAL CAVITY_PHASE = 3.3161255787892263;       // (rad) = 190 deg, absolute: field ~ cos(2 pi f t + CAVITY_PHASE)
+
+// Layout (the electron starts at z = 0)
+REAL DRIFT_TO_CAVITY = 0.0;                   // start to the start of the CLIC-G field (m)
+REAL END_AFTER_CAVITY = 0.05;                 // end of the CLIC-G field to the end plane (m)
+
+// Electron
+REAL EKIN = 0.0001;                           // kinetic energy (GeV) = 100 keV; must match particle.dat
+
+// Numerics
+REAL TIME_STEP = 1.0e-12;                     // (s)
+
+// ============================ DERIVED -- no need to edit ============================
+REAL GAMMA = 1.0 + EKIN / EMASS;
+REAL BETA = SQRT(1.0 - 1.0 / GAMMA^2);
+REAL CAVITY_VOLT = CAVITY_GRADIENT / CAVITY_MAP_GRADIENT_PER_VOLT;
+REAL CAVITY_CELL_LENGTH = CLIGHT / (CAVITY_FREQUENCY * 1.0e6) / 3.0;   // 2pi/3 mode (m)
+// The field starts 1.5 cells before ELEMEDGE (TravelingWave.cpp)
+REAL CAVITY_START = DRIFT_TO_CAVITY + 1.5 * CAVITY_CELL_LENGTH;
+REAL CAVITY_END = CAVITY_START + (CAVITY_CELLS + 0.5) * CAVITY_CELL_LENGTH;
+REAL END_POSITION = CAVITY_END + END_AFTER_CAVITY;
+REAL TRACK_END = END_POSITION + 0.01;
+REAL MAX_STEPS = 2.0 * TRACK_END / (BETA * CLIGHT * TIME_STEP);   // ends the run if the electron is turned back
+
+VALUE, {EKIN, BETA, CAVITY_PHASE, CAVITY_VOLT, CAVITY_START, CAVITY_END, END_POSITION, MAX_STEPS};
+
+OPTION, VERSION = 20240100;
+OPTION, AUTOPHASE = 0;                        // no auto-phasing: CAVITY_PHASE is absolute
+OPTION, PSDUMPFREQ = 100000;
+OPTION, STATDUMPFREQ = 10;
+
+// ==================================== BEAMLINE =====================================
+
+CLICG: TRAVELINGWAVE, FMAPFN = CAVITY_MAP_FILE, L = (CAVITY_CELLS + 2) * CAVITY_CELL_LENGTH, ELEMEDGE = CAVITY_START,
+       VOLT = CAVITY_VOLT, FREQ = CAVITY_FREQUENCY, LAG = CAVITY_PHASE, APVETO = TRUE,
+       NUMCELLS = CAVITY_CELLS, MODE = 1.0 / 3.0,
+       APERTURE = "CIRCLE(0.1)";  // 100 mm diameter = 50 mm radius
+
+MON_END: MONITOR, ELEMEDGE = END_POSITION, OUTFN = "monitor_end.h5";
+
+BEAMLINE: LINE = (CLICG, MON_END);
+
+// ================================ BEAM AND TRACKING ================================
+DIST: DISTRIBUTION, TYPE = FROMFILE, FNAME = "particle.dat", NPARTDIST = 1;   // x, bx*g, y, by*g, z, bz*g
+SOURCE: EMISSIONSOURCE, DISTRIBUTION = DIST;
+SOURCES: EMISSIONSOURCELIST = (SOURCE);
+
+// No space charge; a small mesh is still required.
+FS: FIELDSOLVER, TYPE = NONE, NX = 8, NY = 8, NZ = 8;
+
+BEAM1: BEAM, PARTICLE = ELECTRON, NALLOC = 1, SOURCES = SOURCES, BCHARGE = 0.0;
+
+TRACK, LINE = BEAMLINE, BEAM = BEAM1, DT = TIME_STEP, ZSTOP = TRACK_END, MAXSTEPS = MAX_STEPS;
+RUN, METHOD = "PARALLEL", FIELDSOLVER = FS;
+ENDTRACK;
+
+QUIT;

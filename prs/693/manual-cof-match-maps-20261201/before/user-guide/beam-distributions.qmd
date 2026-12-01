@@ -1,0 +1,452 @@
+---
+title: "Beam and Distributions"
+description: "Define OPALX particle distributions, emission sources, and source lists."
+audience: user
+status: current
+last-reviewed: "2026-10-21"
+body-classes: "opalx-sidebar-page-toc"
+---
+
+{{< include ../includes/user-guide-audit.qmd >}}
+
+
+::: {.feature-opalx}
+OPALX separates the sampled phase space from its placement in the simulation:
+
+
+
+:::::: {#ug-17-01}
+
+```text
+Dist: DISTRIBUTION, TYPE=GAUSS, NPARTDIST=10000,
+      SIGMAX=1e-3, SIGMAY=1e-3, SIGMAZ=2e-3,
+      SIGMAPX=1e-4, SIGMAPY=1e-4, SIGMAPZ=1e-4;
+Source: EMISSIONSOURCE, DISTRIBUTION=Dist;
+Sources: EMISSIONSOURCELIST=(Source);
+Beam: BEAM, PARTICLE=ELECTRON, PC=0.1, NALLOC=10000,
+      BCHARGE=1e-9, SOURCES=Sources;
+```
+::::::
+
+
+
+The `DISTRIBUTION` defines the particle sample, `EMISSIONSOURCE` adds source
+offsets and timing, `EMISSIONSOURCELIST` groups sources, and `BEAM.SOURCES`
+selects the group. See [Beam Definitions](beam.qmd) for the complete `BEAM`
+attribute table and its reference-energy rules.
+
+## `EMISSIONSOURCE` {#emissionsource}
+
+```text
+name: EMISSIONSOURCE, DISTRIBUTION=distribution_name, ...;
+```
+
+Offsets are applied after sampling. Position uses metres, momentum uses
+dimensionless normalized momentum $\boldsymbol{p}/mc=\boldsymbol{\beta}\gamma$,
+and time uses seconds.
+
+| Parameter | Default | Meaning and constraints |
+|---|---:|---|
+| `DISTRIBUTION` | required | Previously defined `DISTRIBUTION` name. |
+| `R0X`, `R0Y`, `R0Z` | `0 m` | Position offset added to every sampled particle. |
+| `P0X`, `P0Y`, `P0Z` | `0` | Normalized-momentum offset added after sampling. |
+| `T0` | `0 s` | Source start time. For one-shot types, `T0 > 0` delays injection. |
+| `EMISSIONMODEL` | `NONE` | `NONE` or `ASTRA`; availability depends on distribution type. |
+| `EKIN` | `0 eV` | Thermal kinetic energy for generated emitted particles; OPALX uses its absolute value. |
+| `ZEROFACE_R0Z` | `FALSE` | Apply explicit image-charge Dirichlet correction at $z=\mathrm{R0Z}$. |
+| `SHIFTED_GREENS_FUNCTION` | `FALSE` | Alternative shifted-Green correction; requires `TYPE=OPEN`, or `TYPE=P3M` with all `BCFFT*=OPEN`. |
+| `ZEROFACEPLANEDUMP` | `0` | Non-negative integer dump frequency; requires `ZEROFACE_R0Z=TRUE`. |
+| `ZEROFACE_MAXSTEPS` | `0` | Non-negative correction-step limit; `0` means unlimited. |
+
+: {tbl-colwidths="[30, 15, 55]"}
+
+`ZEROFACE_R0Z` and `SHIFTED_GREENS_FUNCTION` are mutually exclusive. A run can
+activate at most one source plane by either method.
+
+For generated emission, `NONE` adds the momentum corresponding to `EKIN` in
+$+z$. `ASTRA` samples the forward half-sphere with magnitude
+
+$$
+p_{\mathrm{th}}=\sqrt{\left(1+\frac{E_{\mathrm{kin}}}{mc^2}\right)^2-1},
+\qquad p_z\geq 0,
+$$
+
+before adding `P0X`, `P0Y`, and `P0Z`.
+
+## `EMISSIONSOURCELIST` {#emissionsourcelist}
+
+```text
+Sources: EMISSIONSOURCELIST=(Source1, Source2);
+```
+
+The list is ordered and must contain at least one previously defined
+`EMISSIONSOURCE`. Attach it with `SOURCES=Sources` on `BEAM`. Several sources
+may use the same distribution, each with independent offsets and start time.
+
+## `DISTRIBUTION` {#distribution}
+
+```text
+name: DISTRIBUTION, TYPE=distribution_type, ...;
+```
+
+OPALX accepts exactly `UNIFORM`, `GAUSS`, `MULTIVARIATEGAUSS`, `FLATTOP`,
+`OPALFLATTOP`, `FROMFILE`, and `EMITTEDFROMFILE`.
+
+[The legacy OPAL types `BINOMIAL`, `GAUSSMATCHED`, `MULTIGAUSS`, `GUNGAUSSFLATTOPTH`, and `ASTRAFLATTOPTH` are unavailable in the current OPALX version. The legacy `NONEQUIL` emission model and laser-image distribution attributes are also unavailable.]{#ug-17-02}
+
+### Available input parameters {.unnumbered}
+
+| Parameter | Default / unit | Used by | Runtime effect |
+|---|---|---|---|
+| `TYPE` | required | all | Selects one of the seven types above. |
+| `NPARTDIST` | `0`, particles | all | Requested macroparticle count. Use a positive integer except where `EMITTEDFROMFILE` explicitly selects all file records. |
+| `FNAME` | empty, path | file types | [Input particle file. A relative name is first checked in the working directory; if absent, it is checked relative to the OPALX input file directory.]{#ug-17-03} |
+| `SIGMAX`, `SIGMAY`, `SIGMAZ` | `0 m` | `UNIFORM`; Gaussian types; transverse flat-top types | Ellipsoid semi-axes for `UNIFORM`, Gaussian widths, or transverse flat-top semi-axes. |
+| `SIGMAPX`, `SIGMAPY`, `SIGMAPZ` | `0`, $\beta\gamma$ | Gaussian types | RMS normalized-momentum widths. |
+| `CORR` | empty array | `MULTIVARIATEGAUSS` | Fifteen off-diagonal correlation coefficients. |
+| `SIGMAT` | `0 s` | flat-top types; optional emitted-file window | Default RMS width for both pulse edges. |
+| `TPULSEFWHM` | `0 s` | flat-top types; optional emitted-file window | Full pulse width at half maximum. |
+| `TRISE`, `TFALL` | `0 s` | flat-top types; optional emitted-file window | Edge times; a positive value overrides the corresponding `SIGMAT`. |
+| `CUTOFFLONG` | `3`, $\sigma$ | `GAUSS`; flat-top types; optional emitted-file window | Truncates the longitudinal position of `GAUSS` at $\pm\,$`CUTOFFLONG`$\,\sigma_z$ and both Gaussian pulse edges of the flat-top types. Must be positive. |
+| `FTOSCAMPLITUDE` | `0 %` | `OPALFLATTOP` | Sinusoidal modulation amplitude, clamped to 100%. |
+| `FTOSCPERIODS` | `0` | `OPALFLATTOP` | Number of modulation periods across the flat interval. |
+| `EMITTED` | `FALSE` | flat-top types; optional emitted-file window | Enables generated time-dependent emission. |
+| `EMISSIONSTEPS` | `100` | `OPALFLATTOP`, `EMITTEDFROMFILE` | [Defines the number of emission steps.]{#ug-17-04} |
+| `CUTOFFX`, `CUTOFFY` | `3`, $\sigma$ | `GAUSS` | Semi-axes of the elliptical cut on $(x,y)$ in units of $\sigma_x$, $\sigma_y$. `0` disables the cut. Ignored by `MULTIVARIATEGAUSS`. |
+| `CUTOFFPX`, `CUTOFFPY`, `CUTOFFPZ` | `3`, $\sigma$ | `GAUSS` | Semi-axes of the elliptical cut on $(p_x,p_y)$ and the per-axis cut on $p_z$, in units of the momentum widths. `0` disables the cut. Ignored by `MULTIVARIATEGAUSS`. |
+| `CORRX`, `CORRY`, `CORRZ`, `CORRT` | `0` | none currently | [**Accepted but currently ignored; use `CORR` with `MULTIVARIATEGAUSS`.**]{#ug-17-05} |
+
+Non-file distributions require `PC`, `ENERGY`, or `GAMMA` on `BEAM`.
+`FROMFILE` and `EMITTEDFROMFILE` contain absolute normalized momenta and reject
+those three beam-energy attributes.
+
+### `UNIFORM` {#uniform}
+
+`UNIFORM` samples positions uniformly by volume inside an ellipsoid with
+semi-axes $a=\mathrm{SIGMAX}$, $b=\mathrm{SIGMAY}$, and
+$c=\mathrm{SIGMAZ}$:
+
+$$
+\frac{x^2}{a^2}+\frac{y^2}{b^2}+\frac{z^2}{c^2}\leq 1.
+$$
+
+All three semi-axes must be positive. Every particle receives the same
+normalized momentum $(0,0,\bar p_z)$ from the beam reference momentum, so the
+sample has no momentum spread. Source `R0*` and `P0*` offsets are added after
+sampling.
+
+```text
+U: DISTRIBUTION, TYPE=UNIFORM, NPARTDIST=10000,
+   SIGMAX=1e-3, SIGMAY=2e-3, SIGMAZ=3e-3;
+```
+
+[Use `EMISSIONMODEL=NONE` and `T0=0`. Other emission models are not yet supported.]{#ug-17-06}
+
+### `GAUSS` {#gauss}
+
+`GAUSS` samples independent normal coordinates and truncates them with the
+same cuts as OPAL. Each candidate $(x,y,z,p_x,p_y,p_z)$ is drawn in units of
+its width and accepted only if
+
+$$
+\left(\frac{x}{C_x}\right)^2+\left(\frac{y}{C_y}\right)^2\le 1,\qquad
+\left(\frac{p_x}{C_{p_x}}\right)^2+\left(\frac{p_y}{C_{p_y}}\right)^2\le 1,\qquad
+|z|\le C_z,\qquad |p_z|\le C_{p_z},
+$$
+
+where $C_x$, $C_y$, $C_z$ are `CUTOFFX`, `CUTOFFY`, `CUTOFFLONG` and
+$C_{p_x}$, $C_{p_y}$, $C_{p_z}$ are `CUTOFFPX`, `CUTOFFPY`, `CUTOFFPZ`, all
+in units of the corresponding `SIGMA*`. The transverse cuts are ellipses, not
+boxes, so the accepted sample excludes the corners that an independent
+per-axis truncation would keep. Accepted samples are scaled by the widths:
+
+$$
+R_i\sim\mathcal{N}(0,\sigma_{R_i}^2),\qquad
+P_i\sim\mathcal{N}(\bar P_i,\sigma_{P_i}^2),
+$$
+
+with $\bar P=(0,0,\bar p_z)$ taken from the `BEAM` reference momentum.
+
+A cutoff of `0` for `CUTOFFX`, `CUTOFFY`, `CUTOFFPX`, `CUTOFFPY`, or
+`CUTOFFPZ` disables that cut. `CUTOFFLONG` must be positive; `0` is rejected
+with an error. Negative values are used by magnitude.
+
+After sampling, the phase space is adjusted as in OPAL: $x$, $y$, $z$, $p_x$,
+and $p_y$ are shifted so that their sampled means are exactly zero, and $p_z$
+is shifted by a common offset so that the mean of
+$p_z+(p_x^2+p_y^2)/(2p_z)$ equals $\bar p_z$. The source offsets `R0*` and
+`P0*` are added afterwards and are not affected by this adjustment.
+
+Because of the truncation, the sampled RMS widths lie below the requested
+`SIGMA*` values. With the default cutoff of $3$, the transverse RMS widths are
+$0.974\,\sigma$ and the longitudinal ones $0.987\,\sigma$. A zero `SIGMA*`
+collapses that coordinate to an exact point. An omitted spatial width defaults
+to zero; no artificial spread is introduced, and momentum spreads remain as
+specified. Older builds may produce non-finite samples for zero spatial widths
+(see [issue #617](https://github.com/OPALX-project/OPALX/issues/617)).
+
+| Use | Parameters |
+|---|---|
+| Count | `NPARTDIST` (positive integer) |
+| Position | `SIGMAX`, `SIGMAY`, `SIGMAZ` |
+| Momentum | `SIGMAPX`, `SIGMAPY`, `SIGMAPZ` |
+| Cutoffs | `CUTOFFX`, `CUTOFFY`, `CUTOFFLONG`, `CUTOFFPX`, `CUTOFFPY`, `CUTOFFPZ` |
+| Source | `R0*`, `P0*`, `T0`; `EMISSIONMODEL=NONE` only |
+
+```text
+G: DISTRIBUTION, TYPE=GAUSS, NPARTDIST=10000,
+   SIGMAX=1e-3, SIGMAY=1e-3, SIGMAZ=2e-3,
+   SIGMAPX=1e-4, SIGMAPY=1e-4, SIGMAPZ=2e-4,
+   CUTOFFX=3, CUTOFFY=3, CUTOFFLONG=3,
+   CUTOFFPX=3, CUTOFFPY=3, CUTOFFPZ=0;   // no cut on pz
+```
+
+With `T0 > 0`, the complete sample is injected once when a tracker step crosses
+`T0`. The named correlations `CORRX`, `CORRY`, `CORRZ`, `CORRT` do not affect
+this sampler; use `MULTIVARIATEGAUSS` for correlated phase space.
+
+### `MULTIVARIATEGAUSS` {#multivariategauss}
+
+Let
+
+$$
+q=(x,p_x,y,p_y,z,p_z)^T,\qquad
+D=\operatorname{diag}(\sigma_x,\sigma_{p_x},\sigma_y,\sigma_{p_y},
+                      \sigma_z,\sigma_{p_z}).
+$$
+
+`CORR` defines a correlation matrix $C$ and the sampler forms
+$\Sigma=DCD=LL^T$, then applies the Cholesky factor $L$ to independent normal
+samples. $C$ must be symmetric positive definite.
+
+| Use | Parameters |
+|---|---|
+| Count and widths | `NPARTDIST`, all six `SIGMA*` values |
+| Coupling | `CORR` with exactly 15 values |
+| Source | `R0*`, `P0*`, `T0`; `EMISSIONMODEL=NONE` only |
+
+The array is the upper triangle in this order:
+
+```text
+(x,px), (x,y), (x,py), (x,z), (x,pz),
+(px,y), (px,py), (px,z), (px,pz),
+(y,py), (y,z), (y,pz), (py,z), (py,pz), (z,pz)
+```
+
+```text
+MG: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=10000,
+    SIGMAX=1e-3, SIGMAPX=1e-4,
+    SIGMAY=1e-3, SIGMAPY=1e-4,
+    SIGMAZ=2e-3, SIGMAPZ=2e-4,
+    CORR={0.2,0,0,0,0, 0,0,0,0, 0,0,0, 0,0,0};
+```
+
+[Sampling truncates each coordinate independently at internally fixed
+three-sigma bounds; the `CUTOFF*` attributes are ignored, and no phase-space
+adjustment is applied. `T0 > 0` produces one delayed injection, as for `GAUSS`.]{#ug-17-08}
+
+### `FLATTOP` {#flattop}
+
+`FLATTOP` is a time-dependent emitter. Transverse positions are uniform on an
+ellipse with semi-axes $a=\mathrm{SIGMAX}$ and $b=\mathrm{SIGMAY}$:
+
+$$
+x=a\sqrt{u}\cos(2\pi v),\qquad
+y=b\sqrt{u}\sin(2\pi v),\qquad u,v\sim U(0,1).
+$$
+
+| Use | Parameters |
+|---|---|
+| Required | `NPARTDIST>0`, `EMITTED=TRUE`, `SIGMAX`, `SIGMAY` |
+| Pulse | `SIGMAT` or `TRISE`/`TFALL`, `TPULSEFWHM`, `CUTOFFLONG` |
+| Source | `T0`, `R0*`, `P0*`, `EKIN`; `EMISSIONMODEL=NONE` or `ASTRA` |
+
+For a positive `TRISE` or `TFALL`, OPALX converts the corresponding input edge
+time to an RMS width using
+
+$$
+\sigma=\frac{T_{\mathrm{edge}}}
+{\sqrt{2\ln 10}-\sqrt{2\ln(10/9)}}.
+$$
+
+With edge widths $\sigma_r$, $\sigma_f$ and cutoff $C$, the flat interval and
+total emission duration are
+
+$$
+T_{\mathrm{flat}}=\max\!\left(0,T_{\mathrm{FWHM}}
+-\sqrt{2\ln2}(\sigma_r+\sigma_f)\right),\qquad
+T_{\mathrm{emit}}=C(\sigma_r+\sigma_f)+T_{\mathrm{flat}}.
+$$
+
+The rate consists of truncated Gaussian rise and fall edges around a constant
+flat interval. Each tracker step integrates that profile and gives newborn
+particles a random fractional timestep.
+
+```text
+FT: DISTRIBUTION, TYPE=FLATTOP, NPARTDIST=10000, EMITTED=TRUE,
+    SIGMAX=1e-3, SIGMAY=1e-3,
+    TRISE=0.5e-12, TFALL=0.5e-12,
+    TPULSEFWHM=10e-12, CUTOFFLONG=3;
+```
+
+{{< pagebreak >}}
+
+### `OPALFLATTOP` {#opalflattop}
+
+`OPALFLATTOP` uses the same transverse and pulse mathematics as `FLATTOP`, but
+precomputes a globally sorted inventory of particle birth times. This gives an
+exact requested inventory and OPAL-compatible pulse centering.
+
+| Use | Parameters |
+|---|---|
+| Required | All `FLATTOP` parameters; `NPARTDIST>0` and `EMITTED=TRUE` are enforced |
+| Resolution | `EMISSIONSTEPS` |
+| Modulation | `FTOSCAMPLITUDE`, `FTOSCPERIODS` |
+| Source | `T0`, `R0*`, `P0*`, `EKIN`; `EMISSIONMODEL=NONE` or `ASTRA` |
+
+On the flat interval, birth-time density is proportional to
+
+$$
+1+a\sin\!\left(2\pi n\frac{t}{T_{\mathrm{flat}}}\right),\qquad
+a=\min\!\left(1,\frac{|\mathrm{FTOSCAMPLITUDE}|}{100}\right),
+$$
+
+where $n=|\mathrm{FTOSCPERIODS}|$.
+
+```text
+OFT: DISTRIBUTION, TYPE=OPALFLATTOP, NPARTDIST=10000, EMITTED=TRUE,
+     SIGMAX=1e-3, SIGMAY=1e-3,
+     TRISE=0.5e-12, TFALL=0.5e-12,
+     TPULSEFWHM=10e-12, CUTOFFLONG=3,
+     EMISSIONSTEPS=100, FTOSCAMPLITUDE=5, FTOSCPERIODS=3;
+```
+
+### `FROMFILE` {#fromfile}
+
+`FROMFILE` reads an injected 6D sample. Set a positive `NPARTDIST`; OPALX uses
+at most that many records from the beginning of the file.
+
+| Use | Parameters |
+|---|---|
+| Required | `FNAME`, positive `NPARTDIST` |
+| Source | `R0*`, `P0*`, `T0`; `EMISSIONMODEL=NONE` only |
+| Beam | Omit `PC`, `ENERGY`, and `GAMMA` |
+
+The first non-comment line is the declared count, the second is a header, and
+exactly that many data rows must follow. Header order is arbitrary but must
+contain `x`, `y`, `z`, `px`, `py`, and `pz` (case-insensitive). Blank lines and
+lines beginning with `#` are ignored.
+
+```text
+3
+x px y py z pz
+0.0 0.001 0.0 0.000 0.0 1.2
+0.1 0.002 0.0 0.001 0.0 1.2
+-0.1 0.000 0.0 -0.001 0.0 1.2
+```
+
+```text
+FF: DISTRIBUTION, TYPE=FROMFILE, FNAME="particles.txt", NPARTDIST=3;
+```
+
+Positions are metres and file momenta are absolute $\beta\gamma$ values.
+Source offsets are added after reading. `T0 > 0` delays the complete file sample
+to one tracker step.
+
+With several MPI ranks, each rank reads and stores only its own records. The
+ranks split the data part of the file into equal byte ranges, count the data
+lines in their range, and exchange the counts. Each rank then parses only its
+contiguous block of the selected records. No rank holds the whole file, so
+host and device memory per rank scale with that rank's share of the particles,
+and the file is read about twice in total, split over the ranks. Every rank
+opens `FNAME`, so the file must be on a file system that all ranks can read.
+
+{{< pagebreak >}}
+
+### `EMITTEDFROMFILE` {#emittedfromfile}
+
+`EMITTEDFROMFILE` reads either legacy old-OPAL emitted records or explicit
+spacetime records and releases them at per-record birth times.
+
+| Use | Parameters |
+|---|---|
+| Required | `FNAME`; `NPARTDIST=0` selects all records, otherwise it selects a prefix |
+| Resolution | `EMISSIONSTEPS` |
+| Optional window | `EMITTED=TRUE` plus flat-top pulse parameters |
+| Source | `R0*`, `P0*`, `T0`; `EMISSIONMODEL=NONE` only |
+| Beam | Omit `PC`, `ENERGY`, and `GAMMA` |
+
+Legacy rows are positional: `x px y py t pz [bin]`. The positive-integer `bin`
+column is optional. A legacy file may use a leading count and header, or a
+comment header.
+
+```text
+3
+x px y py t pz bin
+0.0 0.001 0.0 0.000 -2e-12 1.2 1
+0.1 0.002 0.0 0.001 -1e-12 1.2 2
+-0.1 0.000 0.0 -0.001 0.0 1.2 3
+```
+
+```text
+EFF: DISTRIBUTION, TYPE=EMITTEDFROMFILE,
+     FNAME="emitted.txt", NPARTDIST=0, EMISSIONSTEPS=100;
+```
+
+Without bins or a configured window, OPALX negates the old-OPAL file times,
+centres their span, and uses
+
+$$
+t_{\mathrm{birth}}=\mathrm{T0}-t_{\mathrm{file}}-t_{\mathrm{centre}}.
+$$
+
+An enabled flat-top window may replace the inferred span, but it must cover the
+latest selected file time. Positions and momenta receive the source offsets;
+the file momenta remain absolute.
+
+For event-generator input, use an explicit named header containing
+`x y z px py pz birth_time`:
+
+```text
+2
+x y z px py pz birth_time
+1e-6 2e-6 -3e-4 0.1 -0.2 0.3 -4e-12
+-1e-6 1e-6 2e-4 -0.1 0.2 -0.3 3e-12
+```
+
+Columns in this format are mapped by name. Positions are metre offsets from
+the emission source `R0`, momenta are absolute normalized values
+$p/(mc)$ plus any source `P0` offset, [and `birth_time` is a time offset in seconds from the source `T0`:]{#ug-17-09}
+
+$$
+t_{\mathrm{birth}}=\mathrm{T0}+t_{\mathrm{file}},\qquad
+\mathbf R_{\mathrm{birth}}=\mathbf R_0+(x,y,z).
+$$
+
+For compatibility with early prototype files, `t` is accepted as an alias for
+`birth_time` only when the named header also contains `z`. Explicit records are
+not negated or recentered, and flat-top window parameters do not override their
+birth times. `EMISSIONSTEPS` controls only the preferred tracker step during
+the span; a particle born inside a step receives the remaining fractional
+step.
+
+{{< pagebreak >}}
+
+## Reproducibility and current limitations {#reproducibility-limitations}
+
+Record the OPALX version, random seed, `NPARTDIST`, `BEAM.NALLOC`, bunch
+charge, source list, and every referenced file. Keep `NALLOC` at least as large
+as the sum of the source distributions' particle counts.
+
+[Current limitations are:]{#ug-17-10}
+
+- only `MULTIVARIATEGAUSS.CORR` affects correlations;
+- [`CUTOFFX`, `CUTOFFY`, `CUTOFFPX`, `CUTOFFPY`, and `CUTOFFPZ` apply to `GAUSS` only; `CUTOFFLONG` also controls the flat-top pulse edges and the optional legacy emitted-file window. `MULTIVARIATEGAUSS` uses internally fixed three-sigma bounds;]{#ug-17-11}
+- `FTOSCAMPLITUDE` and `FTOSCPERIODS` affect only `OPALFLATTOP`;
+- [`ASTRA` is supported only by the generated flat-top distribution]{#ug-17-12} and
+- file distributions take momentum from their files, not from `BEAM` energy.
+:::
+
+::: {.feature-opal}
+{{< include _legacy-distributions.qmd >}}
+:::

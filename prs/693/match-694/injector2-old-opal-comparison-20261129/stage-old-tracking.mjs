@@ -1,0 +1,6 @@
+import fs from 'node:fs';
+const mass=.93827208816,E=.00087,p2=(E/mass)*(2+E/mass),pr=-.0022481098356587383,r=.30661397102058774,pt=Math.sqrt(p2-pr*pr),ptFloat=Math.sqrt(Math.fround(p2-pr*pr));
+const base=fs.readFileSync('runs/old-rguess-325/compare.in','utf8');
+const input=base.replace('CLOTUNEONLY=TRUE','CLOTUNEONLY=FALSE, SPTDUMPFREQ=1, PSDUMPEACHTURN=FALSE, PSDUMPFRAME=GLOBAL').replace('PRINIT=0, RINIT=392',`PRINIT=${pr}, RINIT=${r*1000}`).replace(/DIST: DISTRIBUTION[\s\S]*?DENERGY=0.001;/,'DIST: DISTRIBUTION, TYPE=FROMFILE, FNAME="bunch.dat", INPUTMOUNITS=NONE;').replace('NPART=256','NPART=3').replace('MAXSTEPS=1, STEPSPERTURN=4320','MAXSTEPS=22000, STEPSPERTURN=20000');
+for(let j=0;j<4;j++)for(let s of [-1,1]){let d=[0,0,0,0],eps=j%2===0?1e-5:1e-6;d[j]=s*eps;let dpt=Math.sqrt(p2-(pr+d[1])**2-d[3]**2)-pt;const dir=`runs/old-track-${j}-${s<0?'minus':'plus'}`;fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(`${dir}/compare.in`,input);fs.writeFileSync(`${dir}/bunch.dat`,['3','0 0 0 0 0 0',[d[0],d[1],0,dpt,d[2],d[3]].join(' '),'0 0 0 0 0 0',''].join('\n'));}
+fs.writeFileSync('old-tracking-launch.json',JSON.stringify({r_m:r,pr_mc:pr,pt_mc:pt,legacy_float_pt_mc:ptFloat,pt_difference_mc:ptFloat-pt,position_step_m:1e-5,momentum_step_mc:1e-6,steps_per_design_turn:20000},null,2)+'\n');

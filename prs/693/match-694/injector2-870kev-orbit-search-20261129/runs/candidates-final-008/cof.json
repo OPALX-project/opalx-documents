@@ -1,0 +1,120 @@
+{
+  "schema": "opalx.closed_orbits",
+  "schema_version": 1,
+  "species": [
+    {
+      "id": "proton",
+      "name": "PROTON",
+      "rest_energy_eV": 938272088.15999997,
+      "charge_e": 1
+    }
+  ],
+  "orbits": [
+    {
+      "id": "orbit_beam1",
+      "beam_id": "BEAM1",
+      "cof_id": "ORBIT",
+      "line_id": "INJECTOR2",
+      "reference": {
+        "species_id": "proton",
+        "kinetic_energy_MeV": 0.87000000000011923
+      },
+      "section": {
+        "origin_m": [0.33948195828349997, 0, 0.19599999999999998],
+        "lab_to_section_quaternion_wxyz": [0.96592582628906831, -0, 0.25881904510252074, -0],
+        "coordinate_order": [
+          "x",
+          "px",
+          "y",
+          "py"
+        ],
+        "coordinate_units": [
+          "m",
+          "p/(mc)",
+          "m",
+          "p/(mc)"
+        ]
+      },
+      "solution": {
+        "section_coordinates": [-0.046264499915822051, -0.02079743735238343, 2.563443421367277e-27, -2.9873139055193353e-28],
+        "closure_residual": [-8.2208545526540888e-13, -1.1378051278931878e-13, 1.6315081806014456e-27, 5.3233395124929059e-28],
+        "launch": {
+          "frame": "laboratory",
+          "time_s": 0,
+          "position_m": [0.29941572606301503, 2.563443421367277e-27, 0.17286775004208896],
+          "momentum_mc": [-0.036871113693605642, -2.9873139055193353e-28, 0.022267767544206684]
+        }
+      },
+      "solver": {
+        "status": "converged",
+        "method": "NEWTON",
+        "integrator": "DOP853",
+        "dt_s": 5.0000000000000015e-11,
+        "settings": {
+          "position_tolerance_m": 1e-10,
+          "momentum_tolerance_mc": 1e-10,
+          "max_iterations": 30,
+          "max_steps": 50000,
+          "max_path_m": 8,
+          "initial_coordinates": [-0.046264524979100601, -0.020797434694764628, 2.4545524636536574e-26, -2.8985266395067011e-27],
+          "finite_difference_steps": [1.0000000000000002e-06, 1.0000000000000002e-07, 1.0000000000000002e-06, 1.0000000000000002e-07],
+          "coordinate_scales": [0.001, 0.0001, 0.001, 0.0001],
+          "damping": true,
+          "rank_tolerance": 9.9999999999999998e-13,
+          "max_backtracks": 20,
+          "geometry_tolerance_m": 1.0000000000000001e-09,
+          "angle_tolerance_rad": 1e-10
+        },
+        "iterations": 2,
+        "map_evaluations": 28,
+        "diagnostic": "Closed orbit verified by a fresh map evaluation."
+      },
+      "optics": {
+        "one_turn_matrix": [
+          [-1261.619463811078, -10451.252658600048, 0, 0],
+          [-168.69911737857865, -1397.5027067398419, 0, 0],
+          [-2.4552074296265048e-23, -1.9271444159284369e-22, 348.32994057184663, 2975.0255364508307],
+          [-7.5704062752774623e-24, -6.2110845432935086e-23, 19.466797258684952, 166.26938006010724]
+        ],
+        "stability": "UNSTABLE",
+        "near_integer": false,
+        "eigenvalues": [
+          {
+            "real": 0.00018180987490268308,
+            "imag": 0
+          },
+          {
+            "real": -2659.1223523607946,
+            "imag": 0
+          },
+          {
+            "real": 514.59468724219039,
+            "imag": 0
+          },
+          {
+            "real": 0.004633389763411302,
+            "imag": 0
+          }
+        ],
+        "maximum_relative_eigenpair_residual": 4.0815651133412506e-17,
+        "basis_reciprocal_condition": 0.78733775141390039,
+        "fractional_modes": [],
+        "full_tunes": {
+          "status": "unavailable",
+          "method": "uncoupled_planar_phase_winding",
+          "horizontal_radial": null,
+          "vertical": null,
+          "phase_samples": null,
+          "maximum_phase_step_rad": null,
+          "diagnostic": "One-turn eigenanalysis is not numerically stable."
+        }
+      },
+      "diagnostics": {
+        "relative_energy_drift": 0,
+        "return_duration_s": 2.0841640558071591e-07,
+        "path_length_m": 2.6888153154004542,
+        "section_residual_m": 1.3261456073295447e-16
+      }
+    }
+  ]
+}

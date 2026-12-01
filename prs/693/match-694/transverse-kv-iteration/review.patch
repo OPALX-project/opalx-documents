@@ -1,0 +1,1152 @@
+diff --git a/cmake/Doxyfile.tps.in b/cmake/Doxyfile.tps.in
+index 871ca5218..067b6bd4d 100644
+--- a/cmake/Doxyfile.tps.in
++++ b/cmake/Doxyfile.tps.in
+@@ -18,6 +18,7 @@ INPUT = @PROJECT_SOURCE_DIR@/src/tps \
+         @PROJECT_SOURCE_DIR@/src/Algorithms/MatchedDistributionCovariance.h \
+         @PROJECT_SOURCE_DIR@/src/Algorithms/SpaceChargeMap.h \
+         @PROJECT_SOURCE_DIR@/src/Algorithms/SpaceChargeTransport.h \
++        @PROJECT_SOURCE_DIR@/src/Algorithms/TransverseKvMatcher.h \
+         @PROJECT_SOURCE_DIR@/src/SpaceCharge/Analytic3D/FieldTensor.h \
+         @PROJECT_SOURCE_DIR@/src/Track/MatchCmd.h
+ RECURSIVE = YES
+diff --git a/src/Algorithms/CMakeLists.txt b/src/Algorithms/CMakeLists.txt
+index 7485a40cf..49e62d0eb 100644
+--- a/src/Algorithms/CMakeLists.txt
++++ b/src/Algorithms/CMakeLists.txt
+@@ -16,6 +16,7 @@ set (_SRCS
+     MatchedDistributionCovariance.cpp
+     SpaceChargeMap.cpp
+     SpaceChargeTransport.cpp
++    TransverseKvMatcher.cpp
+     LinearMapEigenAnalysis.cpp
+     TpsClosedOrbitMap.cpp
+     TpsLinearMapAlgebra.cpp
+@@ -68,6 +69,7 @@ set (HDRS
+     MatchedDistributionCovariance.h
+     SpaceChargeMap.h
+     SpaceChargeTransport.h
++    TransverseKvMatcher.h
+     TrackReferenceStep.h
+     PartData.h
+     PolynomialTimeDependence.h
+diff --git a/src/Algorithms/MatchedCovariance.cpp b/src/Algorithms/MatchedCovariance.cpp
+index 0f4057eef..5460191cd 100644
+--- a/src/Algorithms/MatchedCovariance.cpp
++++ b/src/Algorithms/MatchedCovariance.cpp
+@@ -76,17 +76,120 @@ MatchedCovariance::Matrix MatchedCovariance::canonicalTransform(
+     return result;
+ }
+ 
++namespace {
++    void validateMatchingInputs(
++            const std::array<double, 2>& eps, const MatchedCovariance::Settings& settings) {
++        for (double e : eps)
++            require(std::isfinite(e) && e > 0, "Mode emittances must be positive finite metres.");
++        for (double tolerance : {settings.symplecticTolerance, settings.periodicTolerance})
++            require(std::isfinite(tolerance) && tolerance > 0 && tolerance < 1,
++                    "Invalid matching residual tolerance.");
++        require(std::isfinite(settings.minimumModeSeparation) && settings.minimumModeSeparation > 0
++                        && settings.minimumModeSeparation < 0.25,
++                "Invalid mode separation.");
++    }
++
++    MatchedCovariance::Result matchLinearMatrices(
++            const HostMatrix& m, const HostMatrix& canonical, const HostMatrix& inverse,
++            const OneTurnMap::Coordinates& scales, const std::array<double, 2>& eps,
++            const MatchedCovariance::Settings& settings) {
++        LinearMapEigenAnalysis::Settings ev;
++        ev.scales           = scales;
++        const auto spectrum = LinearMapEigenAnalysis::analyze(stored(canonical), ev);
++        require(spectrum.stability == LinearMapEigenAnalysis::Stability::Stable
++                        && spectrum.modes.size() == 2,
++                "MATCH requires two stable, well-conditioned oscillatory modes.");
++        MatchedCovariance::Result result;
++        result.emittances = eps;
++        for (unsigned k = 0; k < 2; ++k) {
++            require(spectrum.modes[k].tune.has_value(), "Missing oscillatory mode phase.");
++            result.tunes[k] = *spectrum.modes[k].tune;
++            require(result.tunes[k] > settings.minimumModeSeparation
++                            && 0.5 - result.tunes[k] > settings.minimumModeSeparation,
++                    "Marginal modes near integer or half-integer phase are unsupported.");
++        }
++        require(result.tunes[1] - result.tunes[0] > settings.minimumModeSeparation,
++                "Degenerate or insufficiently separated mode phases are unsupported.");
++        auto j  = HostMatrix(4, 4, 0.0);
++        j(0, 1) = j(2, 3) = 1;
++        j(1, 0) = j(3, 2) = -1;
++        auto scaled       = canonical;
++        auto form         = j;
++        for (unsigned i = 0; i < 4; ++i)
++            for (unsigned k = 0; k < 4; ++k) {
++                scaled(i, k) *= ev.scales[k] / ev.scales[i];
++                form(i, k) *= ev.scales[i] * ev.scales[k];
++            }
++        result.symplecticResidual = residual(scaled.transpose() * form * scaled, form);
++        require(result.symplecticResidual <= settings.symplecticTolerance,
++                "One-turn symplectic residual exceeds tolerance; refine COF DT/FDSTEP.");
++
++        HostMatrix basis(4, 4, 0.0), target(4, 4, 0.0);
++        for (unsigned k = 0; k < 2; ++k) {
++            unsigned column = 4;
++            for (unsigned n = 0; n < 4; ++n)
++                if (spectrum.eigenvalues[n] == spectrum.modes[k].eigenvalue) column = n;
++            require(column < 4, "Mode eigenvector is missing.");
++            for (unsigned i = 0; i < 4; ++i) {
++                const auto value    = spectrum.eigenvectors[column][i] * ev.scales[i];
++                basis(i, 2 * k)     = value.real();
++                basis(i, 2 * k + 1) = value.imag();
++            }
++            double area = 0;
++            for (unsigned i : {0u, 2u})
++                area += basis(i, 2 * k) * basis(i + 1, 2 * k + 1)
++                        - basis(i + 1, 2 * k) * basis(i, 2 * k + 1);
++            require(std::isfinite(area) && std::abs(area) > std::numeric_limits<double>::min(),
++                    "Vanishing symplectic eigenvector norm.");
++            const double normalization = std::sqrt(std::abs(area));
++            for (unsigned i = 0; i < 4; ++i) {
++                basis(i, 2 * k) /= normalization;
++                basis(i, 2 * k + 1) /= normalization;
++            }
++            target(2 * k, 2 * k + 1) = std::copysign(1.0, area);
++            target(2 * k + 1, 2 * k) = -target(2 * k, 2 * k + 1);
++        }
++        result.normalizationResidual = residual(basis.transpose() * j * basis, target);
++        require(result.normalizationResidual <= settings.symplecticTolerance,
++                "Mode basis is not symplectically orthogonal within tolerance.");
++        auto weighted = basis;
++        for (unsigned i = 0; i < 4; ++i)
++            for (unsigned k = 0; k < 4; ++k)
++                weighted(i, k) *= eps[k / 2];
++        auto sigma = inverse * (weighted * basis.transpose()) * inverse.transpose();
++        // Remove only multiplication roundoff asymmetry, before checking periodicity.
++        sigma                 = (sigma + sigma.transpose()) * 0.5;
++        auto mechanicalScaled = m;
++        auto sigmaScaled      = sigma;
++        for (unsigned i = 0; i < 4; ++i)
++            for (unsigned k = 0; k < 4; ++k) {
++                mechanicalScaled(i, k) *= ev.scales[k] / ev.scales[i];
++                sigmaScaled(i, k) /= ev.scales[i] * ev.scales[k];
++            }
++        result.periodicResidual = residual(
++                mechanicalScaled * sigmaScaled * mechanicalScaled.transpose(), sigmaScaled);
++        require(result.periodicResidual <= settings.periodicTolerance,
++                "Covariance periodicity residual exceeds tolerance; refine COF DT/FDSTEP.");
++        // Test positive definiteness after diagonal equilibration, avoiding mixed units.
++        std::array<double, 16> correlation{};
++        for (unsigned i = 0; i < 4; ++i) {
++            require(std::isfinite(sigma(i, i)) && sigma(i, i) > 0,
++                    "Nonpositive covariance diagonal.");
++            for (unsigned k = 0; k < 4; ++k)
++                correlation[4 * i + k] =
++                        sigma(i, k) / std::sqrt(sigma(i, i)) / std::sqrt(sigma(k, k));
++        }
++        require(LAPACKE_dpotrf(LAPACK_ROW_MAJOR, 'L', 4, correlation.data(), 4) == 0,
++                "Matched covariance is not positive definite.");
++        result.covariance = stored(sigma);
++        return result;
++    }
++}  // namespace
++
+ MatchedCovariance::Result MatchedCovariance::compute(
+         const ClosedOrbitOptics& optics, const std::array<double, 2>& eps,
+         const Settings& settings) {
+-    for (double e : eps)
+-        require(std::isfinite(e) && e > 0, "Mode emittances must be positive finite metres.");
+-    for (double tolerance : {settings.symplecticTolerance, settings.periodicTolerance})
+-        require(std::isfinite(tolerance) && tolerance > 0 && tolerance < 1,
+-                "Invalid matching residual tolerance.");
+-    require(std::isfinite(settings.minimumModeSeparation) && settings.minimumModeSeparation > 0
+-                    && settings.minimumModeSeparation < 0.25,
+-            "Invalid mode separation.");
++    validateMatchingInputs(eps, settings);
+     require(std::isfinite(optics.relativeEnergyDrift)
+                     && std::abs(optics.relativeEnergyDrift) <= 1e-8,
+             "COF energy drift exceeds 1e-8; refine the static-magnetic return map.");
+@@ -105,94 +208,15 @@ MatchedCovariance::Result MatchedCovariance::compute(
+     inverse(1, 2)        = -c(1, 2);
+     inverse(3, 0)        = -c(3, 0);
+     const auto canonical = c * m * inverse;
+-    LinearMapEigenAnalysis::Settings ev;
+-    ev.scales           = optics.scales;
+-    const auto spectrum = LinearMapEigenAnalysis::analyze(stored(canonical), ev);
+-    require(spectrum.stability == LinearMapEigenAnalysis::Stability::Stable
+-                    && spectrum.modes.size() == 2,
+-            "MATCH requires two stable, well-conditioned oscillatory modes.");
+-    Result result;
+-    result.emittances = eps;
+-    for (unsigned k = 0; k < 2; ++k) {
+-        require(spectrum.modes[k].tune.has_value(), "Missing oscillatory mode phase.");
+-        result.tunes[k] = *spectrum.modes[k].tune;
+-        require(result.tunes[k] > settings.minimumModeSeparation
+-                        && 0.5 - result.tunes[k] > settings.minimumModeSeparation,
+-                "Marginal modes near integer or half-integer phase are unsupported.");
+-    }
+-    require(result.tunes[1] - result.tunes[0] > settings.minimumModeSeparation,
+-            "Degenerate or insufficiently separated mode phases are unsupported.");
+-    auto j  = HostMatrix(4, 4, 0.0);
+-    j(0, 1) = j(2, 3) = 1;
+-    j(1, 0) = j(3, 2) = -1;
+-    auto scaled       = canonical;
+-    auto form         = j;
+-    for (unsigned i = 0; i < 4; ++i)
+-        for (unsigned k = 0; k < 4; ++k) {
+-            scaled(i, k) *= ev.scales[k] / ev.scales[i];
+-            form(i, k) *= ev.scales[i] * ev.scales[k];
+-        }
+-    result.symplecticResidual = residual(scaled.transpose() * form * scaled, form);
+-    require(result.symplecticResidual <= settings.symplecticTolerance,
+-            "One-turn symplectic residual exceeds tolerance; refine COF DT/FDSTEP.");
++    return matchLinearMatrices(m, canonical, inverse, optics.scales, eps, settings);
++}
+ 
+-    HostMatrix basis(4, 4, 0.0), target(4, 4, 0.0);
+-    for (unsigned k = 0; k < 2; ++k) {
+-        unsigned column = 4;
+-        for (unsigned n = 0; n < 4; ++n)
+-            if (spectrum.eigenvalues[n] == spectrum.modes[k].eigenvalue) column = n;
+-        require(column < 4, "Mode eigenvector is missing.");
+-        for (unsigned i = 0; i < 4; ++i) {
+-            const auto value    = spectrum.eigenvectors[column][i] * ev.scales[i];
+-            basis(i, 2 * k)     = value.real();
+-            basis(i, 2 * k + 1) = value.imag();
+-        }
+-        double area = 0;
+-        for (unsigned i : {0u, 2u})
+-            area += basis(i, 2 * k) * basis(i + 1, 2 * k + 1)
+-                    - basis(i + 1, 2 * k) * basis(i, 2 * k + 1);
+-        require(std::isfinite(area) && std::abs(area) > std::numeric_limits<double>::min(),
+-                "Vanishing symplectic eigenvector norm.");
+-        const double normalization = std::sqrt(std::abs(area));
+-        for (unsigned i = 0; i < 4; ++i) {
+-            basis(i, 2 * k) /= normalization;
+-            basis(i, 2 * k + 1) /= normalization;
+-        }
+-        target(2 * k, 2 * k + 1) = std::copysign(1.0, area);
+-        target(2 * k + 1, 2 * k) = -target(2 * k, 2 * k + 1);
+-    }
+-    result.normalizationResidual = residual(basis.transpose() * j * basis, target);
+-    require(result.normalizationResidual <= settings.symplecticTolerance,
+-            "Mode basis is not symplectically orthogonal within tolerance.");
+-    auto weighted = basis;
+-    for (unsigned i = 0; i < 4; ++i)
+-        for (unsigned k = 0; k < 4; ++k)
+-            weighted(i, k) *= eps[k / 2];
+-    auto sigma = inverse * (weighted * basis.transpose()) * inverse.transpose();
+-    // Remove only multiplication roundoff asymmetry, before checking periodicity.
+-    sigma                 = (sigma + sigma.transpose()) * 0.5;
+-    auto mechanicalScaled = m;
+-    auto sigmaScaled      = sigma;
+-    for (unsigned i = 0; i < 4; ++i)
+-        for (unsigned k = 0; k < 4; ++k) {
+-            mechanicalScaled(i, k) *= ev.scales[k] / ev.scales[i];
+-            sigmaScaled(i, k) /= ev.scales[i] * ev.scales[k];
+-        }
+-    result.periodicResidual =
+-            residual(mechanicalScaled * sigmaScaled * mechanicalScaled.transpose(), sigmaScaled);
+-    require(result.periodicResidual <= settings.periodicTolerance,
+-            "Covariance periodicity residual exceeds tolerance; refine COF DT/FDSTEP.");
+-    // Test positive definiteness after diagonal equilibration, avoiding mixed units.
+-    std::array<double, 16> correlation{};
+-    for (unsigned i = 0; i < 4; ++i) {
+-        require(std::isfinite(sigma(i, i)) && sigma(i, i) > 0, "Nonpositive covariance diagonal.");
+-        for (unsigned k = 0; k < 4; ++k)
+-            correlation[4 * i + k] = sigma(i, k) / std::sqrt(sigma(i, i)) / std::sqrt(sigma(k, k));
+-    }
+-    require(LAPACKE_dpotrf(LAPACK_ROW_MAJOR, 'L', 4, correlation.data(), 4) == 0,
+-            "Matched covariance is not positive definite.");
+-    result.covariance = stored(sigma);
+-    return result;
++MatchedCovariance::Result MatchedCovariance::computeCanonical(
++        const Matrix& matrix, const std::array<double, 2>& eps,
++        const OneTurnMap::Coordinates& scales, const Settings& settings) {
++    validateMatchingInputs(eps, settings);
++    const auto m = host(matrix);
++    return matchLinearMatrices(m, m, HostMatrix::identity(4), scales, eps, settings);
+ }
+ 
+ void MatchedCovariance::writeCovariance(std::ostream& output, const Matrix& covariance) {
+diff --git a/src/Algorithms/MatchedCovariance.h b/src/Algorithms/MatchedCovariance.h
+index 068b0c152..6b1fb64d9 100644
+--- a/src/Algorithms/MatchedCovariance.h
++++ b/src/Algorithms/MatchedCovariance.h
+@@ -4,10 +4,13 @@
+ #include <iosfwd>
+ #include "Algorithms/ClosedOrbitOptics.h"
+ 
+-/** Host-only zero-current transverse matching of a static magnetic RING.
+- * Requires active Kokkos and serialized host TPS algebra. Uses the retained COF
+- * linearization through TPS and the existing LAPACK eigensolver; no ray retracing,
+- * map projection, eigenvalue snapping, particle generation or 6D equilibrium.
++/** Host-only linear transverse covariance matching.
++ * compute() handles the zero-current static magnetic RING through its retained COF
++ * linearization. computeCanonical() exposes the same linear algebra for a supplied
++ * periodic canonical matrix, including frozen maps inside a density iteration.
++ * Requires active Kokkos and serialized host TPS algebra. Uses TPS and the existing
++ * LAPACK eigensolver; no ray retracing, map projection, eigenvalue snapping,
++ * particle generation or 6D equilibrium.
+  *
+  * On the fixed-energy section dz=dH=0, physical canonical momentum is p+Q*A,
+  * with SI charge Q=q_e*e and u=p/(mc).
+@@ -55,7 +58,8 @@ public:
+         double minimumModeSeparation = 1e-6;
+     };
+     struct Result {
+-        Matrix covariance{};  ///< Mechanical section covariance; units are products of m,p/(mc).
++        /// Mechanical for compute(), canonical for computeCanonical(); products of m,p/(mc).
++        Matrix covariance{};
+         std::array<double, 2> emittances{}, tunes{};
+         double symplecticResidual = 0, periodicResidual = 0, normalizationResidual = 0;
+     };
+@@ -69,5 +73,21 @@ public:
+     static Result compute(const ClosedOrbitOptics& optics, const std::array<double, 2>& eps) {
+         return compute(optics, eps, Settings{});
+     }
++    /** @brief Linear inner solve for an explicitly identified periodic canonical 4D map.
++     * Coordinates are (x,pi_x,y,pi_y), positions [m], momenta p/(mc); eps contains
++     * normalized RMS mode emittances [m] in ascending positive-imaginary phase order.
++     * Reuses the same spectrum, symplectic normalization, SPD and periodicity checks
++     * as compute(), without a COF snapshot or mechanical-to-canonical conversion.
++     * The caller establishes equivalent boundaries, physical validity and map accuracy.
++     * A covariance-dependent map requires an outer self-consistency iteration.
++     * @param matrix Canonical period matrix; the canonical form is interleaved J4.
++     * @param eps Two positive normalized RMS mode emittances, without pi.
++     * @param scales Positive numerical similarity scales; not a coordinate conversion.
++     * @param settings Existing linear matching checks, unchanged from compute().
++     * @throws OpalException Invalid inputs or unsupported/uncertified linear matching.
++     */
++    static Result computeCanonical(
++            const Matrix& matrix, const std::array<double, 2>& eps,
++            const OneTurnMap::Coordinates& scales, const Settings& settings);
+ };
+ #endif
+diff --git a/src/Algorithms/TransverseKvMatcher.cpp b/src/Algorithms/TransverseKvMatcher.cpp
+new file mode 100644
+index 000000000..590a5b6b1
+--- /dev/null
++++ b/src/Algorithms/TransverseKvMatcher.cpp
+@@ -0,0 +1,325 @@
++#include "Algorithms/TransverseKvMatcher.h"
++
++#include <algorithm>
++#include <cmath>
++#include <limits>
++#include <utility>
++#include "Physics/Physics.h"
++#include "Utilities/OpalException.h"
++#include "tps/Algebra/Matrix.h"
++
++namespace opalx::maps {
++    namespace {
++        using Matrix              = TransverseKvMatcher::Matrix;
++        using Host                = tps::Matrix<double>;
++        constexpr double roundoff = 64 * std::numeric_limits<double>::epsilon();
++        void require(bool value, const char* message) {
++            if (!value) throw OpalException("TransverseKvMatcher", message);
++        }
++        Host host(const Matrix& a) {
++            Host h(4, 4);
++            for (unsigned i = 0; i < 4; ++i)
++                for (unsigned j = 0; j < 4; ++j)
++                    h(i, j) = a[i][j];
++            return h;
++        }
++        Matrix derivative(const tps::Map<double>& map) {
++            const auto j = map.jacobian(std::array<double, 4>{});
++            Matrix result{};
++            for (unsigned i = 0; i < 4; ++i)
++                for (unsigned k = 0; k < 4; ++k)
++                    result[i][k] = j(i, k);
++            return result;
++        }
++        Matrix validated(const Matrix& sigma) {
++            Matrix result{};
++            for (unsigned i = 0; i < 4; ++i)
++                require(std::isfinite(sigma[i][i]) && sigma[i][i] > 0,
++                        "Covariance diagonal must be positive finite.");
++            for (unsigned i = 0; i < 4; ++i)
++                for (unsigned j = 0; j < 4; ++j) {
++                    const double scale = std::sqrt(sigma[i][i]) * std::sqrt(sigma[j][j]);
++                    require(std::isfinite(sigma[i][j])
++                                    && std::abs(sigma[i][j] - sigma[j][i]) <= roundoff * scale,
++                            "Covariance must be finite and symmetric.");
++                    result[i][j] = .5 * sigma[i][j] + .5 * sigma[j][i];
++                    if (i / 2 != j / 2) {
++                        require(std::abs(result[i][j]) <= roundoff * scale,
++                                "Coupled transverse covariance is not supported.");
++                        result[i][j] = 0;
++                    }
++                }
++            for (unsigned i : {0u, 2u}) {
++                const double rho = result[i][i + 1] / std::sqrt(result[i][i])
++                                   / std::sqrt(result[i + 1][i + 1]);
++                require(std::isfinite(rho) && std::fma(-rho, rho, 1.) > 0,
++                        "Covariance is not numerically SPD.");
++            }
++            return result;
++        }
++        double action(const Matrix& a, unsigned i) {
++            const double scale  = std::sqrt(a[i][i]) * std::sqrt(a[i + 1][i + 1]);
++            const double rho    = a[i][i + 1] / scale;
++            const double result = scale * std::sqrt(std::fma(-rho, rho, 1.));
++            require(std::isfinite(result) && result > 0, "Unrepresentable transverse emittance.");
++            return result;
++        }
++        Matrix propagate(const Matrix& m, const Matrix& covariance) {
++            const auto sigma = validated(covariance);
++            Matrix factor{};
++            for (unsigned i : {0u, 2u}) {
++                factor[i][i]         = std::sqrt(sigma[i][i]);
++                factor[i + 1][i]     = sigma[i + 1][i] / factor[i][i];
++                factor[i + 1][i + 1] = action(sigma, i) / factor[i][i];
++            }
++            const auto w = host(m) * host(factor);
++            Matrix result{};
++            for (unsigned i = 0; i < 4; ++i)
++                for (unsigned j = i; j < 4; ++j) {
++                    double value = 0;
++                    for (unsigned k = 0; k < 4; ++k)
++                        value = std::fma(w(i, k), w(j, k), value);
++                    result[i][j] = result[j][i] = value;
++                }
++            return validated(result);
++        }
++        double difference(const Matrix& a, const Matrix& b) {
++            double error = 0;
++            for (unsigned i = 0; i < 4; ++i)
++                for (unsigned j = 0; j < 4; ++j)
++                    error = std::hypot(
++                            error, (a[i][j] - b[i][j]) / std::sqrt(b[i][i]) / std::sqrt(b[j][j]));
++            require(std::isfinite(error), "Nonfinite covariance residual.");
++            return error / 2;
++        }
++        tps::Map<double> map(
++                const Matrix& m, const tps::PhaseSpaceChart& input,
++                const tps::PhaseSpaceChart& output, const std::string& id) {
++            tps::VpsMap<double> p(4, 4);
++            for (unsigned i = 0; i < 4; ++i) {
++                p[i] = tps::Tps<double>(1, 4);
++                for (unsigned j = 0; j < 4; ++j) {
++                    require(std::isfinite(m[i][j]), "Nonfinite transverse map.");
++                    p[i][j + 1] = m[i][j];
++                }
++            }
++            return tps::Map<double>(tps::MapContext(input, output, 1, {id}), std::move(p));
++        }
++        tps::PhaseSpaceChart transverse(tps::PhaseSpaceChart chart) {
++            require(chart.coordinates.size() == 6 && chart.referenceMomentum.has_value(),
++                    "Missing canonical source chart.");
++            double fieldScale = 1, normal = 0;
++            bool found = false;
++            for (const auto& parameter : chart.parameters) {
++                if (parameter.name.starts_with("kappa_B_"))
++                    fieldScale = std::max(fieldScale, std::abs(parameter.value));
++                if (parameter.name == "kappa_B_z") {
++                    normal = parameter.value;
++                    found  = true;
++                }
++            }
++            require(found && std::abs(normal) <= roundoff * fieldScale,
++                    "Normal magnetic field/coupling remains unsupported.");
++            chart.name = "coasting KV transverse canonical perturbations";
++            chart.coordinates.resize(4);
++            chart.reference.resize(4);
++            chart.canonicalPairs = {{0, 1}, {2, 3}};
++            return chart;
++        }
++        void station(const LinearTransferMapReference& r, double momentum) {
++            const double u = euclidean_norm(r.momentum);
++            require(std::isfinite(u) && std::abs(u / momentum - 1) <= 1e-8,
++                    "Coasting KV requires constant reference momentum.");
++            require(std::abs(dot(r.xAxis, r.momentum)) / u <= 1e-12
++                            && std::abs(dot(r.yAxis, r.momentum)) / u <= 1e-12
++                            && dot(r.sAxis, r.momentum) > 0,
++                    "Coasting KV requires reference-aligned forward sections.");
++        }
++        tps::Map<double> external(
++                const LinearTransferMapDraft& draft, const tps::PhaseSpaceChart& in,
++                const tps::PhaseSpaceChart& out, double momentum, const std::string& id) {
++            station(draft.entrance, momentum);
++            station(draft.exit, momentum);
++            const double ui = euclidean_norm(draft.entrance.momentum),
++                         uo = euclidean_norm(draft.exit.momentum);
++            double scale    = 1;
++            for (unsigned i = 0; i < 4; ++i)
++                for (unsigned j = 0; j < 4; ++j)
++                    scale = std::max(scale, std::abs(draft.matrix(i, j)));
++            Matrix matrix{};
++            for (unsigned i = 0; i < 4; ++i) {
++                require(std::abs(draft.matrix(i, 4)) <= roundoff * scale,
++                        "Arrival-time-dependent transverse map is unsupported.");
++                for (unsigned j = 0; j < 4; ++j) {
++                    const double value = draft.matrix(i, j);
++                    require(std::isfinite(value), "Nonfinite external map.");
++                    if (i / 2 != j / 2)
++                        require(std::abs(value) <= roundoff * scale,
++                                "Coupled transverse external map is unsupported.");
++                    else
++                        matrix[i][j] = value * (i % 2 ? uo : 1) / (j % 2 ? ui : 1);
++                }
++            }
++            return map(matrix, in, out, id);
++        }
++        Matrix twissUpdate(
++                const Matrix& old, const Matrix& target, const std::array<double, 2>& eps,
++                double weight) {
++            Matrix result{};
++            for (unsigned plane = 0; plane < 2; ++plane) {
++                const unsigned i = 2 * plane;
++                const double beta =
++                        std::lerp(old[i][i] / eps[plane], target[i][i] / eps[plane], weight);
++                const double alpha = std::lerp(
++                        -old[i][i + 1] / eps[plane], -target[i][i + 1] / eps[plane], weight);
++                result[i][i]     = eps[plane] * beta;
++                result[i][i + 1] = result[i + 1][i] = -eps[plane] * alpha;
++                result[i + 1][i + 1]                = eps[plane] * (1 + alpha * alpha) / beta;
++            }
++            return validated(result);
++        }
++        void validCurrent(double current) {
++            require(std::isfinite(current) && current >= 0,
++                    "KV current must be a nonnegative finite magnitude.");
++        }
++    }  // namespace
++
++    TransverseKvMatcher::TransverseKvMatcher(
++            const SpaceChargeTransportPlan& plan, const std::string& boundary)
++        : momentum_m(
++                  *plan.entrance().chart(SpaceChargeChart::CommonTimeCanonical).referenceMomentum),
++          boundaryId_m(boundary) {
++        require(!boundary.empty() && !plan.slices().empty(),
++                "A nonempty plan and explicit periodic boundary are required.");
++        const double charge = std::abs(plan.entrance().chargeE()), mass = plan.entrance().massEV();
++        require(charge > 0, "Coasting KV requires a charged species.");
++        perveancePerAmp_m = 2 * charge / (4 * Physics::pi * Physics::epsilon_0 * mass * Physics::c)
++                            / momentum_m / momentum_m / momentum_m;
++        require(std::isfinite(perveancePerAmp_m) && perveancePerAmp_m > 0,
++                "Unrepresentable KV perveance normalization.");
++        std::optional<tps::Map<double>> product;
++        for (unsigned n = 0; n < plan.slices().size(); ++n) {
++            const auto& slice = plan.slices()[n];
++            const auto in     = transverse(slice.left.context().input());
++            const auto middle = transverse(slice.left.context().output());
++            const auto out    = transverse(slice.right.context().output());
++            const auto id     = plan.id() + "/coasting:" + boundary + "/" + std::to_string(n);
++            auto left         = external(slice.leftExternal, in, middle, momentum_m, id + "/left");
++            auto right    = external(slice.rightExternal, middle, out, momentum_m, id + "/right");
++            auto interval = tps::compose(right, left, 1);
++            product       = product ? tps::compose(interval, *product, 1) : std::move(interval);
++            slices_m.push_back(
++                    {std::move(left), std::move(right), middle, slice.integrationLength});
++        }
++        zeroCurrentMatrix_m = derivative(*product);
++    }
++
++    TransverseKvMatcher::Pass TransverseKvMatcher::transport(
++            const Matrix& input, double current) const {
++        validCurrent(current);
++        auto covariance = validated(input);
++        const double k  = current * perveancePerAmp_m;
++        require(std::isfinite(k) && (current == 0 || k > 0), "Unrepresentable KV perveance.");
++        std::optional<tps::Map<double>> product;
++        for (unsigned n = 0; n < slices_m.size(); ++n) {
++            const auto& slice = slices_m[n];
++            covariance        = propagate(derivative(slice.left), covariance);
++            const double x = std::sqrt(covariance[0][0]), y = std::sqrt(covariance[2][2]);
++            Matrix shear{};
++            for (unsigned i = 0; i < 4; ++i)
++                shear[i][i] = 1;
++            shear[1][0] = slice.length * momentum_m * k / (2 * x * (x + y));
++            shear[3][2] = slice.length * momentum_m * k / (2 * y * (x + y));
++            auto kick =
++                    map(shear, slice.midpoint, slice.midpoint,
++                        slice.left.context().segments()[0] + "/kv-kick");
++            covariance    = propagate(shear, covariance);
++            covariance    = propagate(derivative(slice.right), covariance);
++            auto interval = tps::compose(slice.right, tps::compose(kick, slice.left, 1), 1);
++            product       = product ? tps::compose(interval, *product, 1) : std::move(interval);
++        }
++        return {covariance, std::move(*product)};
++    }
++
++    MatchedCovariance::Result TransverseKvMatcher::linearMatch(
++            const Matrix& matrix, const std::array<double, 2>& eps,
++            const MatchedCovariance::Settings& settings) const {
++        const double x = std::acos(std::clamp((matrix[0][0] + matrix[1][1]) / 2, -1., 1.));
++        const double y = std::acos(std::clamp((matrix[2][2] + matrix[3][3]) / 2, -1., 1.));
++        auto sorted    = eps;
++        if (y < x) std::swap(sorted[0], sorted[1]);
++        auto result = MatchedCovariance::computeCanonical(
++                matrix, sorted, {1, momentum_m, 1, momentum_m}, settings);
++        if (y < x) {
++            std::swap(result.tunes[0], result.tunes[1]);
++            std::swap(result.emittances[0], result.emittances[1]);
++        }
++        return result;
++    }
++
++    TransverseKvMatcher::Result TransverseKvMatcher::match(
++            double current, const std::array<double, 2>& eps, const Settings& settings,
++            const std::optional<Matrix>& initial) const {
++        validCurrent(current);
++        require(settings.maximumIterations > 0 && std::isfinite(settings.damping)
++                        && settings.damping > 0 && settings.damping <= 1,
++                "Invalid KV iteration limit or damping.");
++        for (double value : {settings.periodicTolerance, settings.updateTolerance})
++            require(std::isfinite(value) && value > 0 && value < 1,
++                    "Invalid KV convergence tolerance.");
++        for (double value : eps)
++            require(std::isfinite(value) && value > 0, "Invalid normalized KV emittance.");
++        Result result;
++        Matrix covariance{};
++        if (initial) {
++            covariance = validated(*initial);
++            for (unsigned plane = 0; plane < 2; ++plane) {
++                const unsigned i    = 2 * plane;
++                const double factor = eps[plane] / action(covariance, i);
++                for (unsigned j = i; j < i + 2; ++j)
++                    for (unsigned k = i; k < i + 2; ++k)
++                        covariance[j][k] *= factor;
++            }
++            covariance = validated(covariance);
++        }
++        try {
++            // Also validates all linear settings when an explicit seed is supplied.
++            const auto zero = linearMatch(zeroCurrentMatrix_m, eps, settings.linear);
++            if (!initial) covariance = zero.covariance;
++            for (std::size_t n = 0; n < settings.maximumIterations; ++n) {
++                auto pass = transport(covariance, current);
++                ++result.transportEvaluations;
++                const auto matched = linearMatch(derivative(pass.polynomial), eps, settings.linear);
++                const double periodic = difference(pass.covariance, covariance);
++                const double update   = difference(matched.covariance, covariance);
++                result.iterations.push_back({n, periodic, update});
++                if (periodic <= settings.periodicTolerance && update <= settings.updateTolerance) {
++                    auto fresh = transport(covariance, current);
++                    ++result.transportEvaluations;
++                    const auto freshMatch =
++                            linearMatch(derivative(fresh.polynomial), eps, settings.linear);
++                    const double verified       = difference(fresh.covariance, covariance);
++                    const double verifiedUpdate = difference(freshMatch.covariance, covariance);
++                    if (verified <= settings.periodicTolerance
++                        && verifiedUpdate <= settings.updateTolerance) {
++                        result.status = Status::Converged;
++                        result.solution.emplace(
++                                Solution{
++                                        covariance, std::move(fresh.polynomial), freshMatch.tunes,
++                                        verified, verifiedUpdate});
++                        result.message =
++                                "Fresh transverse KV pass satisfies periodicity and frozen-map "
++                                "consistency.";
++                        return result;
++                    }
++                }
++                covariance = twissUpdate(covariance, matched.covariance, eps, settings.damping);
++            }
++            result.message = "KV iteration limit reached; no converged covariance published.";
++        } catch (const OpalException& error) {
++            result.status  = Status::RejectedMap;
++            result.message = error.where() + ": " + error.what();
++        }
++        return result;
++    }
++}  // namespace opalx::maps
+diff --git a/src/Algorithms/TransverseKvMatcher.h b/src/Algorithms/TransverseKvMatcher.h
+new file mode 100644
+index 000000000..c80570890
+--- /dev/null
++++ b/src/Algorithms/TransverseKvMatcher.h
+@@ -0,0 +1,139 @@
++/** @file TransverseKvMatcher.h @brief Host fixed-current coasting-KV periodic covariance. */
++#ifndef OPALX_TRANSVERSE_KV_MATCHER_H
++#define OPALX_TRANSVERSE_KV_MATCHER_H
++
++#include <array>
++#include <cstddef>
++#include <optional>
++#include <string>
++#include <vector>
++#include "Algorithms/MatchedCovariance.h"
++#include "Algorithms/SpaceChargeTransport.h"
++
++namespace opalx::maps {
++    /**
++     * @brief Outer density iteration around the existing linear covariance solve.
++     *
++     * Initial scope: uncoupled transverse coasting KV in static external fields, at constant
++     * current and reference energy, with aligned sections and zero normal magnetic field. Canonical
++     * coordinates are (x,pi_x,y,pi_y), positions [m], momenta p/(mc). The caller explicitly
++     * identifies equivalent local entrance/exit coordinates (one turn or one symmetry cell).
++     * The caller supplies a static lattice: its Jacobian alone cannot certify time-independent
++     * focusing gradients. No orbit closure, lattice symmetry or longitudinal equilibrium is
++     * inferred.
++     *
++     * Each retained interval uses the existing actual external half-maps. Extract the
++     * fixed-delta, fixed-arrival transverse block from their SECTION-SLOPE drafts and
++     * convert momenta using their reference U=beta*gamma. Do not take the transverse
++     * block of a full common-time 6D map: setting its longitudinal canonical momentum
++     * to zero would impose a different gauge-dependent longitudinal constraint.
++     *
++     * For X=sqrt(Sigma_xx), Y=sqrt(Sigma_yy), current magnitude I [A], and
++     * I_A=4*pi*epsilon_0*massEV*c/abs(chargeE), define
++     * \f[K=2I/(I_A U^3),\quad S_x=K/[2X(X+Y)],\quad S_y=K/[2Y(X+Y)].\f]
++     * At each external midpoint the TPS kick is pi_i += h*U*S_i*q_i. The spatial
++     * density is recomputed from the transported covariance. I stays fixed: no
++     * finite-bunch length, charge conversion, longitudinal reset or 3D equilibrium.
++     *
++     * match() repeatedly solves the frozen period map with MatchedCovariance. Updates
++     * interpolate per-plane Twiss beta/alpha and reconstruct gamma=(1+alpha^2)/beta,
++     * preserving the prescribed normalized RMS emittances exactly in real arithmetic.
++     * Plane labels remain x/y even if eigenphase ordering changes. Convergence requires
++     * both a nonlinear pass residual and a frozen-map update residual, followed by a
++     * fresh transport. A converged result certifies these numerical checks, not collective
++     * envelope stability, particle tracking accuracy or existence/uniqueness of a match.
++     * For D=diag(sqrt(Sigma_ii)), both residuals use
++     * \f[r(A,\Sigma)=\|D^{-1}(A-\Sigma)D^{-1}\|_F/2.\f]
++     * A is the propagated covariance or frozen-map matched covariance, respectively.
++     *
++     * Host-only, active Kokkos and serialized TPS algebra; owns value snapshots and must
++     * be destroyed before runtime finalization. No MPI collectives or MATCH parser wiring.
++     * Overlaps remain deferred: source plans must come from the isolated-field builder.
++     * @test TestDbaKvSpaceCharge checks independent KV solutions, NS convergence,
++     * seeds/damping, failures, fixed actions and exact cross-rank results.
++     */
++    class TransverseKvMatcher {
++    public:
++        using Matrix = MatchedCovariance::Matrix;
++        struct Settings {
++            std::size_t maximumIterations = 128;  ///< Maximum frozen-map inner solves.
++            double damping = .5;  ///< Twiss update fraction in (0,1]; no convergence guarantee.
++            double periodicTolerance = 1e-8;     ///< Diagonally scaled pass residual ceiling.
++            double updateTolerance   = 1e-8;     ///< Same metric for the frozen-map update.
++            MatchedCovariance::Settings linear;  ///< Existing linear acceptance, unchanged.
++        };
++        struct Pass {
++            Matrix covariance;  ///< At physical exit, interpreted through the declared boundary.
++            tps::Map<double> polynomial;  ///< Frozen along THIS covariance trajectory.
++        };
++        struct Iteration {
++            std::size_t index;
++            double periodicResidual, updateResidual;
++        };
++        enum class Status { Converged, IterationLimit, RejectedMap };
++        struct Solution {
++            Matrix covariance;            ///< Entrance canonical covariance, fixed x/y actions.
++            tps::Map<double> polynomial;  ///< Fresh final physical-entrance to physical-exit map.
++            std::array<double, 2> planePhases;  ///< Positive-imaginary fractional phases, x/y.
++            double periodicResidual, updateResidual;
++        };
++        struct Result {
++            Status status = Status::IterationLimit;
++            std::optional<Solution>
++                    solution;  ///< Present ONLY after successful fresh verification.
++            std::vector<Iteration> iterations;
++            std::size_t transportEvaluations = 0;
++            std::string message;
++        };
++
++        /** @brief Cache transverse actual half-maps from a validated isolated-field plan.
++         * @param plan Existing immutable NS plan; no FD rays are retraced here.
++         * @param periodicBoundaryId Explicit declaration that local exit x/y coordinates are
++         * identified with local entrance coordinates, e.g. a verified DBA symmetry cell.
++         * @throws OpalException Empty boundary/plan, coupling, tilted sections, nonconstant
++         * reference momentum, normal B, time-dependent transverse block or nonfinite data.
++         */
++        TransverseKvMatcher(
++                const SpaceChargeTransportPlan& plan, const std::string& periodicBoundaryId);
++        /** @brief One coasting-KV pass with fresh midpoint density and fixed current.
++         * @param covariance SPD uncoupled canonical entrance covariance.
++         * @param current Nonnegative physical current magnitude [A].
++         * @return Exit covariance and its trajectory-dependent TPS map.
++         * @throws OpalException Invalid covariance/current or unrepresentable transport.
++         */
++        Pass transport(const Matrix& covariance, double current) const;
++        /** @brief Match a fixed current with prescribed normalized RMS x/y emittances.
++         * @param current Nonnegative physical current magnitude [A].
++         * @param emittances Positive normalized RMS x/y emittances [m], without pi.
++         * @param settings Damping, resource limits and convergence/linear acceptance.
++         * Linear-setting validation failures are reported as RejectedMap diagnostics.
++         * @param initial Optional SPD uncoupled Twiss-shape seed; its plane blocks are
++         * rescaled to the prescribed emittances. Otherwise start from the zero-current match.
++         * @return Diagnostics and, only on convergence, a fresh verified solution. Iteration
++         * limit/rejected frozen maps are explicit failures, not evidence of nonexistence.
++         * @throws OpalException Invalid current, outer settings, seed or prescribed emittances.
++         */
++        Result match(
++                double current, const std::array<double, 2>& emittances, const Settings& settings,
++                const std::optional<Matrix>& initial = {}) const;
++        Result match(double current, const std::array<double, 2>& emittances) const {
++            return match(current, emittances, Settings{});
++        }
++        const std::string& periodicBoundaryId() const { return boundaryId_m; }
++
++    private:
++        struct Slice {
++            tps::Map<double> left, right;
++            tps::PhaseSpaceChart midpoint;
++            double length;
++        };
++        std::vector<Slice> slices_m;
++        Matrix zeroCurrentMatrix_m{};
++        double momentum_m, perveancePerAmp_m;
++        std::string boundaryId_m;
++        MatchedCovariance::Result linearMatch(
++                const Matrix&, const std::array<double, 2>&,
++                const MatchedCovariance::Settings&) const;
++    };
++}  // namespace opalx::maps
++#endif
+diff --git a/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp b/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp
+index 7a2f9bf3c..8fd45df00 100644
+--- a/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp
++++ b/unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp
+@@ -21,6 +21,7 @@
+ #include "Algorithms/DefaultVisitor.h"
+ #include "Algorithms/PartData.h"
+ #include "Algorithms/SpaceChargeTransport.h"
++#include "Algorithms/TransverseKvMatcher.h"
+ #include "BeamlineCore/DriftRep.h"
+ #include "BeamlineCore/MultipoleRep.h"
+ #include "BeamlineCore/SBendRep.h"
+@@ -106,6 +107,9 @@ namespace {
+                 const double epsilon = plane == 0 ? ex : ey;
+                 result[2 * plane]    = std::sqrt(epsilon * m[1] / std::sin(mu));
+             }
++        } else if (current == 100) {
++            result[0] = 0.00017890858496532897;
++            result[2] = 0.00015871655748729154;
+         } else {
+             // Independent periodic Newton/RK4 reference, 1000 A. The palindromic
+             // B-D-Q-D-B cell has zero envelope slopes at its symmetry plane.
+@@ -272,12 +276,17 @@ namespace {
+             result.external.integrationMethod = ExternalFieldRayTracker::IntegrationMethod::DOP853;
+             return result;
+         }
+-        LinearTransferMapBuilder::Result source() {
++        LinearTransferMapBuilder::Result source(bool swapPlanes = false) {
+             const auto external = settings(1).external;
+             ExternalFieldRayTracker tracker(lattice, species, external.integrationMethod);
+             ExternalFieldRayTracker::State ray;
+             ray.momentum = {0, 0, u0};
+             auto frame   = LinearTransferMapBuilder::initialFrame(lattice, ray.momentum);
++            if (swapPlanes) {
++                const auto horizontal = frame.xAxis;
++                frame.xAxis           = frame.yAxis;
++                frame.yAxis           = -horizontal;
++            }
+             std::vector<LinearTransferMapBuilder::ReferenceSample> samples;
+             const auto append = [&]() {
+                 frame            = LinearTransferMapBuilder::transportFrame(frame, ray.momentum);
+@@ -523,3 +532,282 @@ TEST_F(DbaKvTest, ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport) {
+         FAIL() << stage << ": " << error.where() << ": " << error.what();
+     }
+ }
++
++namespace {
++    using KvMatrix = TransverseKvMatcher::Matrix;
++    KvMatrix canonicalReference(const KvState& state) {
++        KvMatrix result{};
++        for (unsigned plane = 0; plane < 2; ++plane) {
++            const unsigned i = 2 * plane;
++            const double eps = plane == 0 ? ex : ey;
++            result[i][i]     = state[i] * state[i];
++            result[i][i + 1] = result[i + 1][i] = u0 * state[i] * state[i + 1];
++            result[i + 1][i + 1] =
++                    u0 * u0 * (state[i + 1] * state[i + 1] + eps * eps / (state[i] * state[i]));
++        }
++        return result;
++    }
++    double kvDifference(const KvMatrix& actual, const KvMatrix& expected) {
++        double error = 0;
++        for (unsigned i = 0; i < 4; ++i)
++            for (unsigned j = 0; j < 4; ++j)
++                error = std::hypot(
++                        error, (actual[i][j] - expected[i][j])
++                                       / std::sqrt(expected[i][i] * expected[j][j]));
++        return error / 2;
++    }
++    void checkActions(const KvMatrix& covariance, const std::array<double, 2>& eps) {
++        for (unsigned plane = 0; plane < 2; ++plane) {
++            const unsigned i         = 2 * plane;
++            const double determinant = std::fma(
++                    covariance[i][i], covariance[i + 1][i + 1],
++                    -covariance[i][i + 1] * covariance[i][i + 1]);
++            EXPECT_GT(determinant, 0);
++            EXPECT_NEAR(std::sqrt(determinant) / eps[plane], 1, 1e-10);
++        }
++    }
++}  // namespace
++
++TEST_F(DbaKvTest, OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs) {
++    try {
++        DbaCell cell;
++        const auto source = cell.source();
++        const std::array<double, 2> eps{2e-6, 7e-6};
++        const auto reference = canonicalReference(initialKv(1000));
++        double previous      = 0;
++        for (std::size_t ns : {2u, 4u, 8u, 16u, 32u}) {
++            const auto plan = buildSpaceChargeTransportPlan(
++                    cell.lattice, cell.species, *source.pass, rayDt, cell.settings(ns), "outer-kv");
++            const TransverseKvMatcher matcher(plan, "DBA cell local x/y symmetry");
++            const auto zero = matcher.match(0, eps);
++            ASSERT_EQ(zero.status, TransverseKvMatcher::Status::Converged) << zero.message;
++            ASSERT_TRUE(zero.solution);
++            EXPECT_LT(
++                    kvDifference(zero.solution->covariance, canonicalReference(initialKv(0))),
++                    1e-7);
++            EXPECT_EQ(zero.transportEvaluations, 2u);  // Initial evaluation and fresh verification.
++            const auto result = matcher.match(1000, eps);
++            ASSERT_EQ(result.status, TransverseKvMatcher::Status::Converged) << result.message;
++            ASSERT_TRUE(result.solution);
++            EXPECT_GT(result.iterations.size(), 1u);
++            const auto& solution = *result.solution;
++            checkActions(solution.covariance, eps);
++            const auto fresh = matcher.transport(solution.covariance, 1000);
++            EXPECT_LT(kvDifference(fresh.covariance, solution.covariance), 1e-8);
++            EXPECT_LE(solution.periodicResidual, 1e-8);
++            EXPECT_LE(solution.updateResidual, 1e-8);
++            const double error = kvDifference(solution.covariance, reference);
++            std::cout << std::setprecision(17) << "KV_OUTER NS=" << ns
++                      << " iterations=" << result.iterations.size()
++                      << " residual=" << solution.periodicResidual
++                      << " update=" << solution.updateResidual << " covariance_error=" << error
++                      << " Qx=" << 6 * solution.planePhases[0]
++                      << " Qy=" << 6 * solution.planePhases[1] << '\n';
++            if (previous > 0) {
++                EXPECT_GT(previous / error, 3.5);
++                EXPECT_LT(previous / error, 4.5);
++            }
++            previous = error;
++            if (ns == 32) {
++                EXPECT_LT(error, 2e-5);
++                EXPECT_NEAR(6 * solution.planePhases[0], .6637920064424928, 3e-6);
++                EXPECT_NEAR(6 * solution.planePhases[1], 1.651228326093787, 3e-6);
++            }
++            const auto matrix = solution.polynomial.jacobian(std::array<double, 4>{});
++            std::array<double, 36> values{}, minimum{}, maximum{};
++            for (unsigned i = 0; i < 4; ++i)
++                for (unsigned j = 0; j < 4; ++j) {
++                    values[4 * i + j]      = solution.covariance[i][j];
++                    values[16 + 4 * i + j] = matrix(i, j);
++                }
++            values[32] = solution.planePhases[0];
++            values[33] = solution.planePhases[1];
++            values[34] = solution.periodicResidual;
++            values[35] = double(result.iterations.size());
++            MPI_Allreduce(values.data(), minimum.data(), 36, MPI_DOUBLE, MPI_MIN, MPI_COMM_WORLD);
++            MPI_Allreduce(values.data(), maximum.data(), 36, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
++            EXPECT_EQ(minimum, maximum);
++        }
++    } catch (const OpalException& error) {
++        FAIL() << error.where() << ": " << error.what();
++    }
++}
++
++TEST_F(DbaKvTest, OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping) {
++    try {
++        DbaCell cell;
++        const auto source = cell.source();
++        const auto plan   = buildSpaceChargeTransportPlan(
++                cell.lattice, cell.species, *source.pass, rayDt, cell.settings(8), "seeds");
++        const TransverseKvMatcher matcher(plan, "DBA cell symmetry");
++        const std::array<double, 2> eps{2e-6, 7e-6};
++        const auto baseline = matcher.match(1000, eps);
++        ASSERT_TRUE(baseline.solution) << baseline.message;
++        auto seed = canonicalReference(initialKv(0));
++        for (unsigned plane = 0; plane < 2; ++plane) {
++            const unsigned i   = 2 * plane;
++            const double beta  = seed[i][i] / eps[plane] * (plane == 0 ? 1.5 : .7);
++            const double alpha = plane == 0 ? .3 : -.2;
++            seed[i][i]         = 3 * eps[plane] * beta;
++            seed[i][i + 1] = seed[i + 1][i] = -3 * eps[plane] * alpha;
++            seed[i + 1][i + 1]              = 3 * eps[plane] * (1 + alpha * alpha) / beta;
++        }
++        for (double damping : {1., .25}) {
++            TransverseKvMatcher::Settings settings;
++            settings.damping  = damping;
++            const auto result = matcher.match(1000, eps, settings, seed);
++            ASSERT_TRUE(result.solution) << result.message;
++            checkActions(result.solution->covariance, eps);
++            EXPECT_LT(
++                    kvDifference(result.solution->covariance, baseline.solution->covariance), 1e-7);
++        }
++        const int order = tps::Tps<double>::getGlobalTruncOrder();
++        for (int ambient : {0, 1, 4, tps::Tps<double>::EXACT}) {
++            tps::Tps<double>::setGlobalTruncOrder(ambient);
++            const auto result = matcher.match(1000, eps);
++            ASSERT_TRUE(result.solution) << result.message;
++            EXPECT_EQ(tps::Tps<double>::getGlobalTruncOrder(), ambient);
++            EXPECT_LT(
++                    kvDifference(result.solution->covariance, baseline.solution->covariance),
++                    1e-12);
++        }
++        tps::Tps<double>::setGlobalTruncOrder(order);
++    } catch (const OpalException& error) {
++        FAIL() << error.where() << ": " << error.what();
++    }
++}
++
++TEST_F(DbaKvTest, OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed) {
++    try {
++        DbaCell cell;
++        const auto source = cell.source(true);  // x is now vertical; y is minus horizontal.
++        const auto plan   = buildSpaceChargeTransportPlan(
++                cell.lattice, cell.species, *source.pass, rayDt, cell.settings(16), "swapped-axes");
++        const TransverseKvMatcher matcher(plan, "DBA symmetry in swapped local axes");
++        const std::array<double, 2> eps{7e-6, 2e-6};
++        const auto result = matcher.match(1000, eps);
++        ASSERT_TRUE(result.solution) << result.message;
++        checkActions(result.solution->covariance, eps);
++        EXPECT_GT(result.solution->planePhases[0], result.solution->planePhases[1]);
++        EXPECT_NEAR(6 * result.solution->planePhases[0], 1.651228326093787, 1e-5);
++        EXPECT_NEAR(6 * result.solution->planePhases[1], .6637920064424928, 1e-5);
++    } catch (const OpalException& error) {
++        FAIL() << error.where() << ": " << error.what();
++    }
++}
++
++TEST_F(DbaKvTest, OuterIterationRejectsInvalidInputsAndNeverPublishesUnconvergedCovariance) {
++    DbaCell cell;
++    const auto source = cell.source();
++    const auto plan   = buildSpaceChargeTransportPlan(
++            cell.lattice, cell.species, *source.pass, rayDt, cell.settings(2), "failures");
++    EXPECT_THROW((void)TransverseKvMatcher(plan, ""), OpalException);
++    const TransverseKvMatcher matcher(plan, "DBA cell symmetry");
++    const std::array<double, 2> eps{2e-6, 7e-6};
++    for (double invalid :
++         {-1., std::numeric_limits<double>::infinity(), std::numeric_limits<double>::quiet_NaN()}) {
++        EXPECT_THROW((void)matcher.match(invalid, eps), OpalException);
++        EXPECT_THROW(
++                (void)matcher.transport(canonicalReference(initialKv(0)), invalid), OpalException);
++    }
++    EXPECT_THROW((void)matcher.match(1000, {0, 7e-6}), OpalException);
++    for (unsigned invalid = 0; invalid < 5; ++invalid) {
++        TransverseKvMatcher::Settings settings;
++        if (invalid == 0) settings.maximumIterations = 0;
++        if (invalid == 1) settings.damping = 0;
++        if (invalid == 2) settings.damping = 1.1;
++        if (invalid == 3) settings.periodicTolerance = 0;
++        if (invalid == 4) settings.updateTolerance = std::numeric_limits<double>::quiet_NaN();
++        EXPECT_THROW((void)matcher.match(1000, eps, settings), OpalException);
++    }
++    auto bad  = canonicalReference(initialKv(0));
++    bad[0][0] = 0;
++    EXPECT_THROW(
++            (void)matcher.match(1000, eps, TransverseKvMatcher::Settings{}, bad), OpalException);
++    bad       = canonicalReference(initialKv(0));
++    bad[0][2] = bad[2][0] = .01 * std::sqrt(bad[0][0] * bad[2][2]);
++    EXPECT_THROW((void)matcher.transport(bad, 1000), OpalException);
++    bad       = canonicalReference(initialKv(0));
++    bad[0][1] = bad[1][0] = 2 * std::sqrt(bad[0][0] * bad[1][1]);
++    EXPECT_THROW((void)matcher.transport(bad, 1000), OpalException);
++    bad       = canonicalReference(initialKv(0));
++    bad[0][1] = 1e-6;
++    EXPECT_THROW((void)matcher.transport(bad, 1000), OpalException);
++    TransverseKvMatcher::Settings limited;
++    limited.maximumIterations = 1;
++    const auto unfinished     = matcher.match(1000, eps, limited);
++    EXPECT_EQ(unfinished.status, TransverseKvMatcher::Status::IterationLimit);
++    EXPECT_FALSE(unfinished.solution);
++    EXPECT_EQ(unfinished.iterations.size(), 1u);
++    TransverseKvMatcher::Settings rejected;
++    rejected.linear.minimumModeSeparation = .2;
++    const auto unsupported                = matcher.match(1000, eps, rejected);
++    EXPECT_EQ(unsupported.status, TransverseKvMatcher::Status::RejectedMap);
++    EXPECT_FALSE(unsupported.solution);
++    rejected.linear.periodicTolerance = 0;
++    const auto invalidLinear          = matcher.match(1000, eps, rejected);
++    EXPECT_EQ(invalidLinear.status, TransverseKvMatcher::Status::RejectedMap);
++    EXPECT_FALSE(invalidLinear.solution);
++}
++
++TEST_F(DbaKvTest, KvIterationDoesNotEnableOverlappingElements) {
++    DbaCell cell;
++    const auto source = cell.source();
++    DummyLine line;
++    DefaultVisitor visitor(line, false, false);
++    const auto elements = cell.lattice.getElements();
++    const auto bend     = std::find_if(elements.begin(), elements.end(), [](const auto& element) {
++        return element->getType() == ElementType::SBEND;
++    });
++    ASSERT_NE(bend, elements.end());
++    cell.lattice.visit(**bend, visitor, cell.bunch);
++    cell.lattice.prepareSections();
++    EXPECT_THROW(
++            (void)buildSpaceChargeTransportPlan(
++                    cell.lattice, cell.species, *source.pass, rayDt, cell.settings(2),
++                    "overlap-rejected"),
++            OpalException);
++}
++
++TEST_F(DbaKvTest, OuterIterationChecksLowerCurrentAgainstIndependentKvInsteadOfFittingOneCurrent) {
++    try {
++        DbaCell cell;
++        const auto source = cell.source();
++        const auto plan   = buildSpaceChargeTransportPlan(
++                cell.lattice, cell.species, *source.pass, rayDt, cell.settings(16),
++                "lower-current");
++        const TransverseKvMatcher matcher(plan, "DBA cell symmetry");
++        const std::array<double, 2> eps{2e-6, 7e-6};
++        const auto reference = kvReference(100, .0025);
++        EXPECT_LT(
++                kvDifference(canonicalReference(reference), canonicalReference(initialKv(100))),
++                1e-8);
++        const auto result = matcher.match(100, eps);
++        ASSERT_TRUE(result.solution) << result.message;
++        EXPECT_LT(
++                kvDifference(result.solution->covariance, canonicalReference(initialKv(100))),
++                3e-6);
++        EXPECT_NEAR(6 * result.solution->planePhases[0], .7590578186134008, 5e-7);
++        EXPECT_NEAR(6 * result.solution->planePhases[1], 1.6855700324740055, 5e-7);
++        checkActions(result.solution->covariance, eps);
++        std::cout << std::setprecision(17)
++                  << "KV_OUTER_LOWER I=100 NS=16 iterations=" << result.iterations.size()
++                  << " residual=" << result.solution->periodicResidual
++                  << " Qx=" << 6 * result.solution->planePhases[0]
++                  << " Qy=" << 6 * result.solution->planePhases[1] << '\n';
++    } catch (const OpalException& error) {
++        FAIL() << error.where() << ": " << error.what();
++    }
++}
++
++TEST_F(DbaKvTest, UncoupledKvMatcherRejectsAResolvedSkewQuadrupole) {
++    DbaCell cell;
++    for (const auto& element : cell.lattice.getElements()) {
++        if (auto* quad = dynamic_cast<MultipoleRep*>(element.get()))
++            quad->setSkewComponent(1, momentumEV / Physics::c * .1);
++    }
++    const auto source = cell.source();
++    const auto plan   = buildSpaceChargeTransportPlan(
++            cell.lattice, cell.species, *source.pass, rayDt, cell.settings(2), "skew-unsupported");
++    EXPECT_THROW((void)TransverseKvMatcher(plan, "DBA cell symmetry"), OpalException);
++}
+diff --git a/unit_tests/Algorithms/TestMatchedCovariance.cpp b/unit_tests/Algorithms/TestMatchedCovariance.cpp
+index 69098162b..fc5e6a2da 100644
+--- a/unit_tests/Algorithms/TestMatchedCovariance.cpp
++++ b/unit_tests/Algorithms/TestMatchedCovariance.cpp
+@@ -282,3 +282,25 @@ TEST_F(MatchedCovarianceTest, SamplingProjectionIncludesReferenceForceAndRejects
+     bad[0][0] = -1;
+     EXPECT_THROW(MatchedDistributionCovariance::compute(source, bad, .001, .001), OpalException);
+ }
++
++TEST_F(MatchedCovarianceTest, ReferenceFreeCanonicalEntryReusesTheExistingLinearSolve) {
++    const double c = std::cos(.4), s = std::sin(.4);
++    const Matrix coupling{{{c, 0, s, 0}, {0, c, 0, s}, {-s, 0, c, 0}, {0, -s, 0, c}}};
++    auto source   = optics(product(product(coupling, rotations()), transpose(coupling)));
++    source.scales = {.01, .4, .02, .2};
++    const std::array<double, 2> eps{2e-6, 7e-6};
++    const auto old    = matched(source, eps);
++    const auto actual = MatchedCovariance::computeCanonical(source.matrix, eps, source.scales, {});
++    expectMatrix(actual.covariance, old.covariance);
++    EXPECT_EQ(actual.tunes, old.tunes);
++    EXPECT_EQ(actual.symplecticResidual, old.symplecticResidual);
++    EXPECT_EQ(actual.periodicResidual, old.periodicResidual);
++    EXPECT_THROW(
++            (void)MatchedCovariance::computeCanonical(source.matrix, {0, 7e-6}, source.scales, {}),
++            OpalException);
++    auto invalid = source.scales;
++    invalid[0]   = 0;
++    EXPECT_THROW(
++            (void)MatchedCovariance::computeCanonical(source.matrix, eps, invalid, {}),
++            OpalException);
++}

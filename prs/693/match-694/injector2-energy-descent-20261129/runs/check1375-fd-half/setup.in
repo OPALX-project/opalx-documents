@@ -1,0 +1,43 @@
+// PSI Injector 2, 1.375 MeV protons: zero-current transverse 4D matching.
+// One instantaneous bunch, static magnetic field, no RF or self fields.
+// Coordinates (x,px,y,py): positions [m], mechanical momenta p/(mc).
+// MODEEMITTANCES_N are normalized RMS mode emittances [m], without pi,
+// ordered by increasing positive-imaginary fractional mode phase.
+// MOMENTS supplies the transverse block and COF launch. Longitudinal widths
+// below are prescribed and initially uncorrelated: this is not a 6D equilibrium.
+OPTION, ECHO=FALSE, VERSION=10900, ENABLEHDF5=FALSE, ASCIIDUMP=FALSE,
+    ENABLELINEARTRANSFERMAPS=FALSE, PSDUMPFREQ=0, STATDUMPFREQ=0,
+    SEED=20261129, REPARTFREQ=0, STEPINFOFQ=1000;
+
+REAL N_PARTICLES=256;
+REAL EKIN_MEV=1.3750000000000000;
+REAL BG=SQRT((1+EKIN_MEV/(1000*PMASS))^2-1);
+REAL COF_DT=5e-11;
+REAL TRACK_DT=1e-11;
+CALL, FILE="lattice.in";
+
+DIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=N_PARTICLES,
+    MOMENTS=MATCHED, SIGMAZ=1e-3, SIGMAPZ=BG*1e-5;
+SOURCE: EMISSIONSOURCE, DISTRIBUTION=DIST;
+SOURCES: EMISSIONSOURCELIST=(SOURCE);
+
+// BEAM ENERGY is total energy [GeV]; EKIN_MEV is kinetic energy [MeV].
+BEAM1: BEAM, PARTICLE=PROTON, ENERGY=PMASS+EKIN_MEV*1e-3,
+    NALLOC=N_PARTICLES, BCHARGE=1e-12, SOURCES=SOURCES;
+FS: FIELDSOLVER, TYPE=NONE, NX=16, NY=16, NZ=16;
+
+// Section at 30 degrees, with tangential forward direction.
+// Seed offsets are in that section frame; momenta are normalized by mc.
+ORBIT: COF, LINE=INJECTOR2, BEAM=BEAM1, DT=COF_DT,
+    TIMEINTEGRATOR="DOP853", MAXSTEPS=50000, MAXPATH=12,
+    SECTION={R_SEED*COS(PHI_SECTION), 0, R_SEED*SIN(PHI_SECTION),
+             -PHI_SECTION, 0, 0},
+    X=-0.4133087425332697, PX=-0.008304659329497754, Y=0, PY=0,
+    // These steps pass independent DT/2 and FDSTEP/2 consistency checks.
+    FDSTEP={2e-6, 2e-7, 2e-6, 2e-7},
+    SCALES={1e-3, 1e-4, 1e-3, 1e-4}, MAXIT=30,
+    OUTPUT="cof.json";
+
+// MATCH acceptance tolerances are the unchanged implementation defaults.
+MATCHED: MATCH, ORBIT=ORBIT,
+    MODEEMITTANCES_N={2e-6, 7e-6}, OUTPUT="matched.json";

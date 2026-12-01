@@ -1,0 +1,42 @@
+rho=2 m, theta=pi/6, E1=E2=0. k_y/edge solves 2k + k^2 L = R43; g*K_eff = atan(k/h)/h in metres.
+== hard edge
+analytic                                                   R21=-0.250000000 R33=1.000000000 R34=1.047197551 R43=+0.000000e+00 R44=1.000000000 k_y/edge=+0.000000e+00 g*K_eff=0.00000 m
+MAD-X twiss_hardedge.tfs                                   R21=-0.250000000 R33=1.000000000 R34=1.047197551 R43=+0.000000e+00 R44=1.000000000 k_y/edge=+0.000000e+00 g*K_eff=0.00000 m
+COSY INFINITY FR 0                                         R21=-0.250000000 R33=1.000000000 R34=1.047197551 R43=+0.000000e+00 R44=1.000000000 k_y/edge=+0.000000e+00 g*K_eff=0.00000 m
+OPALX hardedge (HGAP=0)                                    R21=-0.250000000 R33=1.000000000 R34=1.047197551 R43=+0.000000e+00 R44=1.000000000 k_y/edge=+0.000000e+00 g*K_eff=0.00000 m
+== case A: HGAP=0.1 m (g=0.2 m), FINT=0.1
+analytic thin edge, psi=h*2*HGAP*FINT                      R21=-0.250000000 R33=1.005236162 R34=1.047197551 R43=+1.002652e-02 R44=1.005236162 k_y/edge=+5.000167e-03 g*K_eff=0.02000 m
+MAD-X twiss_caseA_hgap0.1_fint0.1.tfs                      R21=-0.250000000 R33=1.005236162 R34=1.047197551 R43=+1.002652e-02 R44=1.005236162 k_y/edge=+5.000167e-03 g*K_eff=0.02000 m
+analytic thin edge, psi=h*HGAP*FINT                        R21=-0.250000000 R33=1.002618016 R34=1.047197551 R43=+5.006587e-03 R44=1.002618016 k_y/edge=+2.500021e-03 g*K_eff=0.01000 m
+analytic thin edge, psi=h*g*K_Enge                         R21=-0.250000000 R33=1.019353608 R34=1.047197551 R43=+3.732035e-02 R44=1.019353608 k_y/edge=+1.848133e-02 g*K_eff=0.07389 m
+MAD-X twiss_caseA_fint_eq_Kenge.tfs                        R21=-0.250000000 R33=1.019353608 R34=1.047197551 R43=+3.732035e-02 R44=1.019353608 k_y/edge=+1.848133e-02 g*K_eff=0.07389 m
+COSY INFINITY FR 3 (Enge, d=0.1)                           R21=-0.250000000 R33=1.019411058 R34=1.049941742 R43=+3.733436e-02 R44=1.019411058 k_y/edge=+1.848821e-02 g*K_eff=0.07392 m
+OPALX A-fint0 (HGAP=0.1, FINT=0)                           R21=-0.225375037 R33=1.004979022 R34=1.047079466 R43=+1.002460e-02 R44=1.005490196 k_y/edge=+4.999215e-03 g*K_eff=0.02000 m
+OPALX A-fint0p1 (HGAP=0.1, FINT=0.1)                       R21=-0.225375037 R33=1.007600243 R34=1.046991069 R43=+1.505518e-02 R44=1.008100831 k_y/edge=+7.498154e-03 g*K_eff=0.02999 m
+OPALX A-fint0p1-dthalf (same, DT/2)                        R21=-0.225375037 R33=1.007600243 R34=1.046991069 R43=+1.505518e-02 R44=1.008100831 k_y/edge=+7.498154e-03 g*K_eff=0.02999 m
+== case B: HGAP=0.01 m (g=0.02 m), FINT=0.5
+analytic thin edge, psi=h*2*HGAP*FINT                      R21=-0.250000000 R33=1.002618016 R34=1.047197551 R43=+5.006587e-03 R44=1.002618016 k_y/edge=+2.500021e-03 g*K_eff=0.01000 m
+MAD-X twiss_caseB_hgap0.01_fint0.5.tfs                     R21=-0.250000000 R33=1.002618016 R34=1.047197551 R43=+5.006587e-03 R44=1.002618016 k_y/edge=+2.500021e-03 g*K_eff=0.01000 m
+analytic thin edge, psi=h*HGAP*FINT                        R21=-0.250000000 R33=1.001309000 R34=1.047197551 R43=+2.501641e-03 R44=1.001309000 k_y/edge=+1.250003e-03 g*K_eff=0.00500 m
+analytic thin edge, psi=h*g*K_Enge                         R21=-0.250000000 R33=1.001934489 R34=1.047197551 R43=+3.698175e-03 R44=1.001934489 k_y/edge=+1.847301e-03 g*K_eff=0.00739 m
+COSY INFINITY FR 3 (Enge, d=0.01)                          R21=-0.249999999 R33=1.001934516 R34=1.047228983 R43=+3.698114e-03 R44=1.001934514 k_y/edge=+1.847270e-03 g*K_eff=0.00739 m
+OPALX B-fint0 (HGAP=0.01, FINT=0)                          R21=-0.247615552 R33=1.000498611 R34=1.047196903 R43=+9.581558e-04 R44=1.000504515 k_y/edge=+4.789578e-04 g*K_eff=0.00192 m
+OPALX B-fint0p5 (HGAP=0.01, FINT=0.5)                      R21=-0.247615552 R33=1.001807641 R34=1.047196468 R43=+3.461059e-03 R44=1.001813489 k_y/edge=+1.728964e-03 g*K_eff=0.00692 m
+== OPALX FINT increment per edge, R43: (FINT run - FINT=0 run)/2
+A-fint0p1 - A-fint0: 2.515291e-03 1/m; h*tan(h*HGAP*FINT)=2.500021e-03; h*tan(h*2*HGAP*FINT)=5.000167e-03
+  R43 difference=5.030581e-03 1/m; k_y/edge difference=2.498939e-03 1/m; K_eff=atan(k/h)/(h g): 0.1000 (FINT=0), 0.1500 (FINT=0.1)
+B-fint0p5 - B-fint0: 1.251452e-03 1/m; h*tan(h*HGAP*FINT)=1.250003e-03; h*tan(h*2*HGAP*FINT)=2.500021e-03
+  R43 difference=2.502903e-03 1/m; k_y/edge difference=1.250006e-03 1/m; K_eff=atan(k/h)/(h g): 0.0958 (FINT=0), 0.3458 (FINT=0.5)
+== first-order estimate for radial iso-field lines inside the body: k = h^2 g I_in, I_in = Int_inside (1-F) du
+A-fint0: h^2 g I_in=1.371146e-02; OPALX horizontal k_x/edge=1.410241e-02; h^2 g (K-I_in)=4.761460e-03; OPALX vertical k_y/edge=4.999215e-03
+B-fint0: h^2 g I_in=1.371146e-03; OPALX horizontal k_x/edge=1.375569e-03; h^2 g (K-I_in)=4.761460e-04; OPALX vertical k_y/edge=4.789578e-04
+== independent integration of the field model read from the OPALX source (analytic/track_field_model.out)
+Bend between nominal faces (1 m drifts removed); rho=2 m, theta=pi/6, E1=E2=0.
+mode arc = OPALX chart (design arc length inside the body); perp = distance normal to the face.
+ref: reference ray at the end plane, 1 m behind the exit face; path = its length minus the design 3.047197551 m.
+arc  A g=0.2 FINT=0                     R21=-0.225375305 R33=1.004957059 R34=1.044876475 R43=+1.002461e-02 R44=1.005490715 ref x=+1.557e-03 m x'=+1.016e-03 path=-2.190e-03 m
+arc  A g=0.2 FINT=0.1 (half-gap psi)    R21=-0.225375305 R33=1.007567258 R34=1.044782358 R43=+1.505519e-02 R44=1.008101347 ref x=+1.557e-03 m x'=+1.016e-03 path=-2.190e-03 m
+arc  B g=0.02 FINT=0                    R21=-0.247615548 R33=1.000498589 R34=1.047173820 R43=+9.581553e-04 R44=1.000504512 ref x=+1.737e-05 m x'=+1.131e-05 path=-2.307e-05 m
+arc  B g=0.02 FINT=0.5 (half-gap psi)   R21=-0.247615548 R33=1.001807561 R34=1.047173355 R43=+3.461058e-03 R44=1.001813486 ref x=+1.737e-05 m x'=+1.131e-05 path=-2.307e-05 m
+perp A g=0.2 FINT=0                     R21=-0.250000503 R33=1.019371161 R34=1.047753257 R43=+3.792684e-02 R44=1.019980433 ref x=+1.777e-03 m x'=+1.158e-03 path=-2.173e-03 m
+perp B g=0.02 FINT=0                    R21=-0.250000000 R33=1.001934511 R34=1.047205931 R43=+3.703924e-03 R44=1.001940504 ref x=+1.758e-05 m x'=+1.145e-05 path=-2.305e-05 m

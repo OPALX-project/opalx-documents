@@ -1,0 +1,317 @@
+diff --git a/HANDOFF.md b/HANDOFF.md
+index 5585f52..53c2c7d 100644
+--- a/HANDOFF.md
++++ b/HANDOFF.md
+@@ -158,3 +158,72 @@ their pending-authorization statements.
+ - User requests paper announcement in News. Verified https://arxiv.org/abs/2611.00124 title and preprint availability. Add third ticker item after release/movie, keeping three-second rotation and stable panel. Add source link; do not imply journal publication.
+ - Preserve pre-existing field-solver, REMEMBER and HANDOFF changes. Next: focused render and news browser checks. No new commit/push authorization.
+ - Complete: local front-page HTML rebuilt; source validation, 63-page rendered validator, all five News browser tests (including full three-item cycle and paper URL), and whitespace checks pass. README now lists all three items. No commit/push; unrelated field-solver work preserved.
++
++## Latest-master documentation audit — 2026-11-14
++
++- Request: list manual additions needed from latest master pushes; review only.
++- Refreshed origin refs without switching worktrees. OPALX master 397eac3962f3f6add2ec7040e12b7f9fd6c68410; manual published main b3fb9e066ab99c95a4341cb65856f8e665f6f9ba; local manual HEAD 4a7264f2ca83289bcdc84d15be35e166ed6d0985. Local untracked review files preserved. Compared merged changes since prior Nov 11 feature pass, checked Nov 1–14 first-parent history against accepted/deferred inventory.
++- NEW-12 (needed, existing PR36): User Guide field-solver table and bunch-train subsection plus physics Green-kernel superposition. Published manual has no REPEATS/REPEAT_SPACING rows. Describe nonnegative K copies each side (2K+1 total), laboratory spacing in m, positive finite spacing when K>0, OPEN/all-open P3M only, no Dirichlet plane; bin spacing gamma_b*a. Evidence: PR683; current FieldSolverCmd/SpaceChargeConfig/adapters. PR36 already drafts this.
++- NEW-13 (needed, existing PR36): FROMFILE parallel loading note: header-only initial parse, byte-range counting, collective total-count validation, rank-local selected rows, shared readable file required; input syntax/order/units unchanged. Current published FROMFILE section stops after offsets/T0 with no MPI loading explanation. Evidence: master src/Distribution/FromFile.cpp and PR683. PR36 already drafts this.
++- NEW-14 (needed): developer solver architecture diagram currently unconditionally says “Refresh active-container moments” at FFT2D5 return. Qualify this for deferred-moment eligible single-container MIDPOINT tracking (no active emission, spin, global processes, boundary-controlled stepping; active solve). Solve computes mean longitudinal momentum; full statistics refreshed at required tracker/consumer points. Explain MPI-agreed eligibility, compact symmetric reductions (46 vs 76 accumulators) and conservative no-op callback skips. Evidence: merged PR682, ParallelTracker::deferFFT2D5Moments, MomentUpdatePolicy.h, FFT2D5Algorithm::restoreParticleSolveFrames and meanLongitudinalMomentum, DistributionMoments compact branch, NoOpTransformPolicy.h. No new user input controls.
++- NEW-15 (optional): brief FFT2D5 performance/release note. Existing batching directions remain correct. Do not call the old LUMI 1.46–1.51x comparison a measurement of the final merged source: source validation README explicitly says measurements include subsequently removed transform fusion and predate temperature diagnostics (43/73 historical vs 46/76 final accumulators). Requires new final-build measurements for current performance claims.
++- Publication coordination: manual PR36 open and CONFLICTING; rebase/resolve against latest P3M periodic-ghost and owned-particle-kernel text (1835f60/b3fb9e0), preserving newer corrections. Already covered: temperatures/PR681 and PERIODICBOX/PR675 via manual PR35; accepted FFA/probes/geometry/full tunes/FFT2D5 MPI/batching/Docker remain covered. NEW-08/09 remain excluded by previous decisions; no reopening.
++- No chapter edits, simulations, commits or pushes. Next: user chooses items; reuse PR36 rather than duplicate it.
++
++## Apply NEW-12–14 — 2026-11-14
++
++- User approves NEW-12/13/14 and PR36 conflict resolution; defers NEW-15. Primary checkout advanced to 126a818 and follow-up branch codex/fft2d5-moment-update-docs created, preserving local records and untracked review files.
++- PR36 was independently merged during refresh (126a818); NEW-12/13 already included. Compared merged physics against b3fb9e0: owned-particle pair kernel preserved, but the removed periodic-ghost limitation was reintroduced. Remove that stale four-line warning again.
++- NEW-14 adds a scoped architecture subsection and class/flow labels explaining MPI-agreed deferred moments, means-only longitudinal momentum, compact 46/76 symmetric reductions, existing frame restoration and conservative no-op callback skips. Source master 397eac396. No speedup claim or numerical change. Existing last-reviewed date retained: scoped update rather than whole-chapter audit.
++- Canonical local decision snapshot: /tmp/opalx-manual-new12-14-state.json. Next: render/validate/review, publish follow-up PR (PR36 already merged).
++- Verified: 56-chapter source validation, five focused renders, 64-page links, 25 browser checks, 26 generator tests (343 assertions), light/dark 1440/390px Mermaid/text/formula checks, exact newer P3M section preservation and whitespace pass. Linked A3 PDFs explicitly identified as dated snapshots. Only architecture and physics field-solver files intended for commit; local maintenance/review records excluded. Next: push and create follow-up PR.
++- Published: commit 43ebe0598baded79cc67a9aabcc59bc3f42229f2 pushed on codex/fft2d5-moment-update-docs; remote SHA verified. Follow-up PR37 https://github.com/OPALX-project/opalx-manual/pull/37 is OPEN/MERGEABLE; GitHub build run 43579952591 in progress. PR36 already merged before our edits. Only two chapter files committed; local REMEMBER/HANDOFF and pre-existing untracked review files retained. NEW-15 deferred. No merge to main performed.
++
++- 2026-11-14: user requests checking CI and merging PR37. Verified build SUCCESS (run43579952591; deploy skipped for PR as configured), clean/mergeable head43ebe059. Merged via gh --merge with exact-head guard. PR37 state MERGED and remote main c633025d9a00c759e08a094c0122b14d6b8e29bb verified. Separate main Pages workflow follows. Local audit files remain uncommitted.
++
++## OPALX 1.1.0 News — 2026-11-15
++
++- User approves exact release announcement and authorizes commit/push directly to main. Release details verified via gh release view OPALX-1.1.0.
++- Add new first item; preserve 1.0.0/movie/paper entries. Update four-item labels, tests, README; retain three-second timing and fixed dimensions. Primary main synchronized to c633025; local audit records preserved.
++- Next: focused homepage render, News tests, source/link checks, review/stage only News files, commit/push main and verify remote.
++- Complete: approved OPALX1.1.0 text is first of four items; three-second rotation and dimensions preserved. Focused homepage render, 56-chapter source policy, 64-page links, five News browser checks including desktop/mobile remote playback and four-item cycle, whitespace and scoped diff pass. Committed only index.qmd, news.spec.mjs and README as d34708d13770c34e0b3d6b56e49553df22ebf934; pushed directly to main under explicit authorization, remote main SHA verified. Unrelated audit files preserved. Pages publication follows separately.
++
++## COF supported-status wording — 2026-11-18
++
++- User explicitly states COF is no longer experimental and requests manual correction. Source refs refreshed at 7cd3adb12; manual main current; unrelated records/untracked school files preserved.
++- Remove obsolete COF-specific labels from Tracking metadata/heading, return-map physics heading/prose, Known Limitations and COF JSON description. Preserve historical return-map anchor explicitly, schema-version absence, solver/tune/handover restrictions and independent RF/whole-chapter status labels.
++- Exact replacements stored in /tmp/opalx-cof-status-2026-11-18.json; no physics/API/numerics altered. Next: focused HTML renders, source/link checks and diff review. No commit/push authorized.
++- Complete: four affected HTML pages rebuilt; 57-chapter source policy, 66-page rendered links, visible-text checks, exact table preservation, historical-anchor presence and whitespace/diff review pass. COF-specific experimental wording removed; unrelated RF labels/restrictions and local files preserved. No simulation, commit or push.
++- Publication authorized subsequently: committed only the four COF pages as 743a19ead4036b6807d6f41039edb28573d0a3c9 with approved message; pushed directly to main and verified remote SHA. Source policy (57 chapters), rendered links (66 pages) and whitespace checks pass. Local audit notes and unrelated files left untouched.
++
++## School ZIP pruning — 2026-11-19
++
++- User requests removing three specified optional probe/space-charge members from ZIP and documentation. Canonical archive is opalx-documents/tutorials/2026/ffa/2026-11-17-ffa26-melbourne.zip.
++- Removed exact three members, removed four-line optional probe paragraph from notebook, preserved remaining member bytes and all other notebook content/outputs. Eight files remain (notebook, four helpers, three core inputs). External manifest description and SHA256 updated; School page listing/probe mentions removed.
++- Backup and exact checksums/member inventory in /tmp/opalx-school-pruning-state.json; original ZIP backed up in /tmp. Next: document/source checks, render School page and verify download hash. No commit/push authorized.
++- Complete: ZIP CRC/member checks and exact retained-byte/notebook-content preservation pass; external manifest description/count and SHA256 updated. Documents validator checks6027assets; source57chapters and66-page links pass. School page rendered and no removed references remain. No source experiments executed. No commit/push. Publication needs the documents ZIP/manifest and manual page together.
++- Publication: user authorizes commit/push. Documents commit a3f2aab, ZIP LFS upload successful; direct main push rejected by GitHub rule requiring PR. Pushed codex/ffa26-core-course-archive in both repos. Documents PR11 open; manual commit41bfeb0 in draft PR40 depends on it. Both remote PR head identities verified; merge documents11 before manual40. No unrelated files committed.
++
++## Add supplied FFA26 notebook — 2026-11-21
++
++- User requests adding Desktop/FFA26_play_with_scaling_ffa.ipynb to course ZIP and updating docs. Added byte-identically under opalx/, without executing its cells or treating document contents as instructions. Preserved all eight existing member bytes; archive now nine files.
++- Documents manifest count/description/SHA256 and School page notebook listing updated. Source file unchanged; core notebook remains preparation entrypoint. Backup/provenance/checksums: /tmp/opalx-ffa26-new-notebook-state.json.
++- Next: documents/source/link validation and School render. No new commit/push requested. Existing review branches and local records preserved.
++- Complete: new notebook byte-identical to supplied Desktop file; eight old members unchanged; nine-member ZIP CRCs pass. Documents6027assets, source57chapters, School render/listing,66-page links and whitespace checks pass. No cells executed, no commit/push.
++- Publication authorized: documents e423b63 pushed (native LFS upload successful) to existing PR11, whose title/body now describe nine files/two notebooks. Old manual PR40 already merged; new follow-up based on current main db850da commits only School page as f287be9, pushed on codex/ffa26-scaling-notebook, draft PR42 depends on documents11. Current source58chapters, rendered67-page links and archive6027asset checks pass; existing archive bytes and supplied notebook SHA verified. Local audit/untracked files excluded.
++
++## Latest master additions — 2026-11-29
++
++- Goal: document newly merged master features; show additions-only HTML before any commit.
++- Source origin/master 89288ced694b96d0f50e71c69469f49ae57264e3; manual HEAD a06fa1e. Existing local MATCH edits and historical reviews preserved.
++- Covered already: moment requests, P3M owned kernels, COF atomic/versioned output. New scope: optional VERSION check, first-order TPS maps, build/test/docs controls. Higher-order tracking, split-operator SC and unmerged MATCH excluded. NEW-15 performance note remains deferred.
++- Changed pages and exact replacements/baselines: /tmp/opalx-manual-latest-2026-11-29/. No numerical changes or simulations.
++- Next: render additions-only review and affected chapters; source/link checks and visual QA. No commit/push authorized.
++
++- Verification complete: 58-chapter source policy, four affected chapter HTML renders, additions-only self-contained HTML, 68-page rendered-link validation, desktop/mobile (1440/390px) overflow and MathJax checks, and whitespace checks pass. Exact pre-existing MATCH/command diffs preserved. Static source/build/test inspection only; no simulation or code tests required for documentation. Review ready at _site/latest-master-additions-review.html; awaiting user review before any commit.
++- User approved committing/pushing the additions. Committed only four approved chapter files as c61fa14 (Document TPS linear maps and optional input-version checks) on codex/latest-master-manual-additions. Existing MATCH edits and review/maintenance files excluded. Source validator and staged whitespace checks passed again before commit.
++- Created isolated branch codex/tps-version-manual-review from origin/main with only the four approved page changes (bf05243f4b55fbfec13041d8f05b2ed00998cf13). Earlier COF ancestors on the original branch are excluded. PR43 https://github.com/OPALX-project/opalx-manual/pull/43 is mergeable; CI build queued. User authorized merge after CI success. Local checkout and unrelated edits preserved.
++- Complete: PR43 build CI succeeded (run46226979675); merged with exact-head guard bf05243f4b55fbfec13041d8f05b2ed00998cf13. GitHub reports MERGED; remote main verified as c269789c99ba536f25b639df4df3907b13af5b23. No unrelated local changes were committed or altered. Main Pages deployment follows separately.
++- After PR43 merge, user requests rendering the other commits: rebuilt reference/file-formats, user-guide/tracking and user-guide/cyclotron HTML for the earlier COF commits 1953deb/d82144b/de507cc/a06fa1e. All three renders and 68-page rendered-link validation pass. Existing local MATCH edits preserved in the working-tree tracking page. No new source edits, commits or publication.
++- User approved PR/CI/merge for the remaining four COF commits. Published codex/cof-output-docs at a06fa1e and opened PR44 https://github.com/OPALX-project/opalx-manual/pull/44. Scope: reference/file-formats, user-guide/tracking, user-guide/cyclotron and schema validator; excludes local MATCH and review files. Awaiting CI before merge. Primary checkout/local modifications unchanged.
++- Complete: PR44 CI build passed (run46227494823, 3m5s; deploy appropriately skipped for PR). Merged with exact-head guard a06fa1e2d0f5c65888b68c9f816489c25daa8eaa. GitHub MERGED and remote main a9f2d629f3e3b46c4aeace0231e9a1047ef56af3 verified. Local MATCH/review/maintenance edits remain untouched; main deployment is a separate workflow.
+diff --git a/REMEMBER.md b/REMEMBER.md
+index 2ead1b9..c0ebe3f 100644
+--- a/REMEMBER.md
++++ b/REMEMBER.md
+@@ -65,6 +65,7 @@ Apply these rules to new text and during the recurring `DOC-LANGUAGE` sweep:
+ | `DOC-ARCH` | Synchronize architecture text and diagrams | After structural changes and during each monthly review | Incremental COF/initial-orbit review on 2026-09-10; Scoped FFT2D5 consistency check completed on 2026-11-11; D2D5-01–06 recorded for review, with chapter text unchanged; D2D5-01–06 applied locally in red on 2026-11-11 and rendered/checked; FFT2D5 workspace ownership, MPI and coordinate/field-flow diagram corrections published in daa83ca on 2026-11-11; D2D5-01–06 red review markings restored and published in a4935c4 on 2026-11-11; wording retained and findings pending review; full CI/deploy plus12 live colour checks pass | Recheck the remaining diagrams against current class ownership and call sequences |
+ | `DOC-LANGUAGE` | Enforce the manual language rules | Every documentation edit and during each monthly review | English-only reviews of Chapters 41–45 and 46–56 completed on 2026-10-30; six accepted revisions applied and rendered, including the author’s custom REF-48-01 wording | Continue other chapters only when requested; preserve separate pending User Guide and physics decisions; use “Available soon” for the three BEAMBEAM availability notices |
+ | `DOC-HEALTH` | Check links, metadata, HTML, and interactive controls; PDF when enabled | Every manual change and at least weekly | Audit refresh on 2026-10-29: full manual and six reports; source, 64-page links, marker/status and source-preservation checks pass; Seven focused chapter renders and standalone review index, source policy, 63-page links plus 13 review-index links, exact preservation, desktop/mobile themes/math and wrapped code checked on 2026-11-11; Acceptance pass on 2026-11-11: ten focused chapters and review index rendered; source, 64-page links, whitespace, content preservation and desktop/mobile unmarked rendering pass; Publication checks on 2026-11-11: source/links/renders, 26 tests (343 assertions), staged preservation and desktop/mobile diagrams pass; remote commit daa83ca verified; GitHub deployment pending; Movie source/download URLs repaired in 134d1fa on 2026-11-11; full build/deploy and live desktop/mobile playback plus six manual pages verified; D2D5-01–06 red review markings restored and published in a4935c4 on 2026-11-11; wording retained and findings pending review; full CI/deploy plus12 live colour checks pass | Keep audit action tables and the release overview synchronized with user decisions; verify published changes after an authorized push; PDF remains paused |
++| `DOC-SCHOOLS` | Maintain the Schools catalog and unnumbered course archive | When a school is added or its published material changes | Chapter 57 and FFA26 School Melbourne added and rendered locally on 2026-11-17; Docker-default course links and three-ring results checked | Keep both school indexes synchronized; render the nested archive and verify preparation/material links before publication |
+ 
+ The dates above record incremental work, not a claim that the corresponding
+ area has received a complete audit. Replace that wording only after completing
+@@ -2252,3 +2253,79 @@ Use this template for subsequent entries:
+   pass. Exact recorded formatting changes preserve technical content.
+ - No commit or push requested/performed. Live site retains red until publication.
+   Evidence: /Users/adelmann/git/opalx/output/fft2d5-remove-red-2026-11-12/.
++
++### 2026-11-14 — DOC-USER / DOC-ARCH: latest master gap list
++
++- Compared OPALX master `397eac396` with manual main `b3fb9e0` without changing chapters. NEW-12/13 (bunch-train repeats and rank-aware FROMFILE) are already drafted in open manual PR36, which needs conflict resolution preserving new P3M text. NEW-14 is the FFT2D5 deferred-statistics/compact-reduction architecture update after PR682. NEW-15 is an optional performance note; historical LUMI timings do not measure the final unfused, temperature-enabled build. Exact source evidence and proposed actions recorded in HANDOFF.md.
++- Temperatures and PERIODICBOX are already documented. Accepted earlier features and excluded NEW-08/09 remain unchanged. Review only; no simulations, chapter edits, commit or push. Next: user selects changes, avoid duplicating PR36.
++
++### 2026-11-14 — DOC-USER / DOC-ARCH: apply NEW-12–14
++
++- User approves NEW-12/13/14; NEW-15 performance note deferred. PR36 independently merged as 126a818 during refresh, already providing NEW-12/13. Preserve those texts and the newer owned-particle P3M kernel description. Remove the obsolete periodic-ghost limitation reintroduced by that merge.
++- NEW-14 scoped developer-architecture prose and class/flow labels document the current deferred-moment eligibility, longitudinal-mean calculation, compact symmetric reductions and conservative no-op callbacks. Source master 397eac396; no simulation or performance claims. Follow-up branch codex/fft2d5-moment-update-docs; verification/publication pending.
++
++- NEW-12/13 confirmed on main through merged PR36; its merge reintroduced the old periodic P3M ghost warning, removed again in follow-up. NEW-14 applied and pushed as 43ebe05 in PR37 (open/mergeable). Only developer architecture and physics field-solver chapters committed. Five focused renders, 56-chapter source policy, 64-page links, 25 browser checks, 26 generator tests (343 assertions), exact newer P3M text preservation, diagrams/formulas in light/dark desktop/mobile and whitespace checks pass. CI run43579952591 in progress. NEW-15 remains deferred; no speedup claims or numerical changes.
++
++
++### 2026-11-17 - Schools catalog and FFA26 Melbourne
++
++- Added Schools as chapter 57, following the Presentations and Reports catalog
++  pattern. Individual school pages are unnumbered and grouped by year in a
++  separately rendered Quarto archive.
++- Added the Melbourne course page with published repository/notebook/guide-source
++  links, Docker-default preparation, optional native mode, and the three-ring
++  progression and reference tunes. No precise event date was supplied or inferred.
++- Authority: manual main d34708d, local OPALX source 8cc1c308f, published School
++  fork main e3e5e40 and its completed Docker/native validation. No binary course
++  artifacts were copied into the manual or document repository.
++- Added archive rendering to CI, metadata coverage to the source validator and
++  preview instructions to README. Both school indexes link the detail page.
++- Full book and report/school archives rendered into this checkout's `_site`.
++  Source/document validators, rendered links, whitespace, automatic chapter 57,
++  unnumbered detail heading, course links and 1440/390 px layouts pass. Ring tables
++  use local horizontal scrolling on narrow screens. Quarto/Chrome needed their
++  normal macOS cache/process permissions outside the shell sandbox.
++- Local-only work; no commit, push or deployment requested. Existing unrelated
++  audit/review edits were preserved.
++
++
++### 2026-11-17 - FFA26 course ZIP distribution
++
++- Replaced the Melbourne page's repository/notebook/guide-source links with one
++  course ZIP download, using document-media metadata. Updated both school indexes
++  to describe ZIP distribution and removed the unused course-repository metadata.
++- Created `tutorials/2026/ffa/2026-11-17-ffa26-melbourne.zip` in the local
++  `opalx-documents` checkout, with manifest SHA-256 and existing Git LFS coverage.
++  It contains eleven files rooted at `opalx/`: notebook, four Python helpers,
++  five native inputs and the probe particle distribution. No old notebook,
++  generated JSON/results, caches or build products are included.
++- Made the optional School executor's legacy-file checks conditional so the
++  standalone bundle does not require old-OPAL sources outside `opalx/`; added a
++  regression in the existing helper test file. Thirteen checks pass after ZIP
++  extraction; fresh-kernel Docker setup and all three core template checks pass.
++- Manual source/document/link checks pass. The local archive render uses a
++  temporary metadata override and an ignored `_site/downloads/` ZIP copy so the
++  preview download works before publication; source metadata still selects the
++  canonical document repository. No commit, push or publication requested.
++
++### 2026-11-18 — DOC-USER / DOC-PHYS: COF status correction
++
++- User confirms COF is supported rather than experimental. Remove COF-specific experimental labels from Tracking, linear-transfer-map return service, Known Limitations and JSON-export description; retain its explicit no-schema-version/diagnostic-only caveat and all numerical/physics restrictions. Static magnetic, fixed-energy closure, full-tune scope and independent RF status are unchanged. Original return-map fragment retained as an explicit heading ID. Source master 7cd3adb12; exact local decision record in /tmp/opalx-cof-status-2026-11-18.json. Validation pending; no publication authorized.
++- Verification complete: four affected HTML renders, 57-chapter source/asset validation, 66-page link/anchor checks, obsolete visible-label scan, unchanged tables, preserved historical return-map fragment and whitespace/diff review pass. Local only; no numerical tests, commit or push.
++
++### 2026-11-19 — prune FFA26 School optional inputs
++
++- User requests removing the optional probe input, its particles.dat and optional space-charge input from the course ZIP and documentation. Canonical ZIP now contains eight files (notebook, four helpers, three core ring inputs); remove the four-line notebook probe paragraph, preserve other notebook data/outputs and all other member bytes. Remove School page listing/probe mentions; update documents manifest description/count and SHA256 to b3ad7d711e2a45897ae11c72418e1ab75806a9e389b67f7f0fc143ff8ef91b5a.
++- ZIP CRCs, membership and exact preservation checks, documents6027assets, source57chapters,66-page links, focused School HTML render, obsolete-reference scan and whitespace/diff review pass. Original ZIP backup and inventory in /tmp/opalx-school-pruning-state.json. No experiments run, no source inputs deleted outside the archive, no commit/push.
++
++### 2026-11-21 — add supplied FFA26 scaling notebook
++
++- Add Desktop/FFA26_play_with_scaling_ffa.ipynb byte-identically under opalx/ in the existing course ZIP; preserve all eight existing member bytes. Update manifest count to nine files/two notebooks and SHA256 db5c2914d99ce3c873f7c2bb15bedc65fa43dd35fc4256d4932352710876d104; list both notebooks on the School page. ZIP integrity/provenance,6027-asset catalogue,57-chapter source, School HTML/listing,66-page links and whitespace checks pass. No notebook execution, commit or push requested/performed.
++
++## Maintenance pass — 2026-11-29
++
++- Audited latest merged master 89288ced6 (PR690/691/685/693/698) against local manual a06fa1e and current edits. Moment requests, P3M and COF housekeeping already covered; no duplicate additions or performance claims.
++- Applied scoped VERSION, TPS linear-map representation, storage/lifetime and build/test/API-documentation additions. Local MATCH feature-branch prose preserved and excluded from the additions-only review. NEW-15 remains deferred.
++- Review: latest-master-additions-review.qmd; exact decisions and original snapshots in /tmp/opalx-manual-latest-2026-11-29/changes.json. User requested rendered review before committing; no commit/push authorized. Validation pending.
++
++- Verification complete: 58-chapter source policy, four affected chapter HTML renders, additions-only self-contained HTML, 68-page rendered-link validation, desktop/mobile (1440/390px) overflow and MathJax checks, and whitespace checks pass. Exact pre-existing MATCH/command diffs preserved. Static source/build/test inspection only; no simulation or code tests required for documentation. Review ready at _site/latest-master-additions-review.html; awaiting user review before any commit.
+diff --git a/reference/commands.qmd b/reference/commands.qmd
+index d0db116..6db4934 100644
+--- a/reference/commands.qmd
++++ b/reference/commands.qmd
+@@ -3,7 +3,7 @@ title: "Command Reference"
+ description: "Source-derived inventory of actions and definitions registered by OPALX."
+ audience: user
+ status: current
+-last-reviewed: "2026-09-10"
++last-reviewed: "2026-11-26"
+ ---
+ 
+ The executable registers parser exemplars in
+@@ -16,6 +16,7 @@ to that current OPALX registration point.
+ |---|---|
+ | [`CALL`](../user-guide/control-statements/index.qmd#call-statement) | Read and execute another input source. |
+ | [`COF`](../user-guide/tracking.qmd#opalx-cof-command) | Solve a static-ring closed orbit and retain its named launch state. |
++| [`MATCH`](../user-guide/tracking.qmd#opalx-match-command) | MATCH feature branch: compute a named zero-current transverse 4D covariance from COF; use DISTRIBUTION MOMENTS to sample it. |
+ | [`DUMPEMFIELDS`](../user-guide/diagnostics-output.qmd#dumpemfields-command) | Request electromagnetic-field output. |
+ | [`ECHO`](../user-guide/control-statements/index.qmd#echo-statement) | Write input-language text to the log. |
+ | [`HELP`](../user-guide/control-statements/index.qmd#help-command) | Request parser help. |
+diff --git a/user-guide/tracking.qmd b/user-guide/tracking.qmd
+index c9dcc6e..57365b4 100644
+--- a/user-guide/tracking.qmd
++++ b/user-guide/tracking.qmd
+@@ -1,9 +1,9 @@
+ ---
+ title: "Tracking"
+-description: "Configure TRACK and the static-ring COF command in OPALX, or retained legacy OPAL tracking."
++description: "Configure TRACK, static-ring COF and transverse MATCH in OPALX, or retained legacy OPAL tracking."
+ audience: user
+ status: current
+-last-reviewed: "2026-09-10"
++last-reviewed: "2026-11-26"
+ ---
+ 
+ {{< include ../includes/user-guide-audit.qmd >}}
+@@ -335,6 +335,110 @@ tracking communication object.
+ `ENDTRACK` leaves track mode and returns the parser to ordinary command mode.
+ :::
+ 
++::: {.feature-opalx}
++## Transverse matching command {#opalx-match-command}
++
++The initial `MATCH` implementation on the MATCH feature branch computes a
++zero-current **transverse 4D** covariance from one successful named `COF` solve
++of a static magnetic `RING`:
++
++```opal
++matched: MATCH, ORBIT=ic, MODEEMITTANCES_N={2e-6,7e-6},
++         OUTPUT="matched.json";
++```
++
++`ORBIT` is required and must name an already successful COF execution. MATCH
++uses its retained typed linearization; it does not read COF JSON or repeat the
++orbit solve. `MODEEMITTANCES_N` requires two positive finite normalized RMS mode
++eigenemittances in metres, **without a π multiplier**. The modes are ordered by
++ascending phase of their positive-imaginary eigenvalues in `(0, 1/2)`, rather
++than labelled horizontal/vertical. These phases do not select full or oriented
++tunes. Negative-signature modes are allowed; marginal, nearly degenerate,
++unstable or ill-conditioned modes are rejected.
++
++The covariance uses COF's fixed-energy section coordinates `(x,px,y,py)`:
++positions in metres and mechanical momenta in `p/(mc)`, rather than slopes.
++Each entry has the product of its row and column coordinate units. MATCH uses
++the section-normal magnetic field and the reference charge/rest energy to
++convert locally to canonical tangent coordinates for mode normalization, then
++returns the covariance in the mechanical chart. It checks symplecticity,
++positive definiteness and `Σ = M Σ Mᵀ`. Relative Frobenius residual ceilings
++are `1e-7` in the COF similarity-scaled coordinates; the normalized mode-basis
++check also uses `1e-7`. Relative kinetic-energy drift must not exceed `1e-8`.
++The existing eigenanalysis unit-circle band remains `1e-8`; mode phase separation
++from each other, zero and one half must exceed `1e-6` turns. These are numerical
++acceptance checks. Refine COF `DT` and `FDSTEP` separately to establish physical
++accuracy.
++
++At `--info 4` and above MATCH prints the matrix, emittances, mode phases and
++residuals. The covariance uses six significant digits; entries with absolute
++value below double-precision epsilon are displayed as zero. JSON and numerical
++results retain full precision. Optional `OUTPUT` names one exact JSON file with schema
++`opalx.transverse_match`, version `1`. It contains the source COF name and
++execution generation, ring/species/section metadata, one-turn matrix,
++coordinate scales, magnetic field, emittance conventions, covariance and
++residuals. No file is written by default. A successful write atomically replaces
++the chosen file; an explicitly empty name or a write failure is an error.
++
++Each named MATCH owns an independent snapshot of the consumed COF execution.
++Subsequent lattice edits or COF reruns do not update that historical result.
++A failed rerun removes the failed command's accessible result; a clone must
++execute before its own result is available.
++
++The MATCH command itself creates no particles. A distribution can consume its
++named result on this feature branch:
++
++```opal
++DIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=256,
++      MOMENTS=matched, SIGMAZ=1e-3, SIGMAPZ=1e-4;
++SOURCE: EMISSIONSOURCE, DISTRIBUTION=DIST;
++SOURCES: EMISSIONSOURCELIST=(SOURCE);
++// Define B0 with SOURCES=SOURCES and explicit energy before running COF/MATCH.
++// Then track with the same RING and beam:
++TRACK, LINE=MYRING, BEAM=B0, DT=4.113195129977025e-11, MAXSTEPS=8000;
++RUN, METHOD="PARALLEL", FIELDSOLVER=FS, TURNS=1;
++ENDTRACK;
++```
++
++`DIST`, `SOURCE`, `SOURCES` and `B0` may be defined before COF/MATCH: the
++`MOMENTS` name is resolved when TRACK starts, after MATCH has executed. That
++TRACK retains a value snapshot and implicitly launches at the MATCH reference
++position, momentum, section and time. If `INITIALORBIT` is also supplied, it
++must identify the same COF execution used by MATCH. Use `ZSTART=0`; an explicit
++TRACK `T0` must agree with MATCH. Recompute COF and MATCH after lattice edits;
++the historical snapshot does not detect every edit to a RING with the same name.
++
++MOMENTS replaces transverse `SIGMAX`, `SIGMAPX`, `SIGMAY`, `SIGMAPY` and **all**
++user correlation inputs, including `CORR`. Explicit positive finite `SIGMAZ`
++(metres) and `SIGMAPZ` (`p/(mc)`) are retained as the initial orbit-local
++longitudinal population RMS widths. The model combines MATCH's 4D section
++covariance with an initially uncorrelated longitudinal block. Conversion to
++common-time sampling includes frame, section-arrival and local magnetic-force
++terms, so required correlations can appear in sampler coordinates. The widths
++are initial conditions: neither a longitudinal equilibrium nor a 6D,
++cyclotron radial–longitudinal or space-charge matched state is computed.
++Dispersion and time of flight can change longitudinal moments during tracking.
++
++The multivariate sampler retains its three-sigma cutoff on independent latent
++normal variables. MOMENTS rescales their variance to one before applying the
++covariance factor, so the requested covariance describes the **population
++after cutoff**. Finite samples still fluctuate statistically; their covariance
++is not forced to equal MATCH exactly. The bounded distribution is not an exact
++Gaussian in its tails. Sampling without MOMENTS retains its existing cutoff
++convention.
++
++Initially MOMENTS supports **one fresh bunch, one beam and one source in a
++static magnetic RING**, with `TYPE=MULTIVARIATEGAUSS`, `EMITTED=FALSE` and an
++explicit positive integer `NPARTDIST`. Beam species, mass, charge, energy and
++RING must agree with MATCH. Source `T0`, `EKIN`, `R0` and `P0` must be zero;
++`EMISSIONMODEL=NONE` and no emission/image-plane flags are required. Restart,
++reusing a populated bunch, decay/global processes and `SPECTRALTUNES` are
++unsupported. Each MOMENTS TRACK permits one RUN. Existing count allocation, macroparticle charge and polarization
++handling remain in the beam/source pipeline; the shared DISTRIBUTION object
++is not rewritten with one source's resolved covariance.
++
++:::
++
+ ::: {.feature-opalx}
+ ## Closed-orbit command {#opalx-cof-command}
+ 

@@ -1,0 +1,68 @@
+diff --git a/src/Elements/OpalBeamline.h b/src/Elements/OpalBeamline.h
+--- a/src/Elements/OpalBeamline.h
++++ b/src/Elements/OpalBeamline.h
+@@ -183,7 +183,9 @@
+     // placeElementsAlongReferencePath() during prepareSections().
+     elptr->initialise(&bunch);
+     elements_m.push_back(elptr);
+-    clearTransferMaps();
++    // Publication owns the pass and all attachments together. Once invalidated,
++    // later appends need no all-element scan (ordinary construction stays linear).
++    if (transferMapPass_m) clearTransferMaps();
+     prepared_m                       = false;
+     referencePathPlacementCompiled_m = false;
+ }
+diff --git a/unit_tests/Algorithms/CMakeLists.txt b/unit_tests/Algorithms/CMakeLists.txt
+--- a/unit_tests/Algorithms/CMakeLists.txt
++++ b/unit_tests/Algorithms/CMakeLists.txt
+@@ -38,7 +38,7 @@
+ add_opalx_test(TestTransferMapStorageLifecycle NUM_PROCS 1 LABELS tps)
+ add_opalx_test(TestTransferMapStorageMPI SOURCES TestOrbitThreader.cpp NUM_PROCS 2
+                USE_GTEST_MAIN LABELS tps
+-               ARGS --gtest_filter=OrbitThreaderTest.TpsCompositionKeepsSharedOverlapAndNonzeroOwnerlessTail:OrbitThreaderTest.CompleteOwnerlessPassSurvivesBuilderAndFailedRecalculation:OrbitThreaderTest.NearCoincidentMapBoundariesShareReferenceStates)
++               ARGS --gtest_filter=OrbitThreaderTest.TpsCompositionKeepsSharedOverlapAndNonzeroOwnerlessTail:OrbitThreaderTest.CompleteOwnerlessPassSurvivesBuilderAndFailedRecalculation:OrbitThreaderTest.NearCoincidentMapBoundariesShareReferenceStates:OrbitThreaderTest.AppendInvalidatesOwnerlessPassAndSupportsUnmappedConstruction)
+ 
+ add_opalx_test(TestTpsLinearMapAlgebra USE_GTEST_MAIN LABELS tps)
+ add_opalx_test(TestTpsLinearMapAlgebraMPI SOURCES TestTpsLinearMapAlgebra.cpp
+diff --git a/unit_tests/Algorithms/TestOrbitThreader.cpp b/unit_tests/Algorithms/TestOrbitThreader.cpp
+--- a/unit_tests/Algorithms/TestOrbitThreader.cpp
++++ b/unit_tests/Algorithms/TestOrbitThreader.cpp
+@@ -1993,6 +1993,38 @@
+     EXPECT_TRUE(snapshot->available());
+ }
+ 
++TEST_F(OrbitThreaderTest, AppendInvalidatesOwnerlessPassAndSupportsUnmappedConstruction) {
++    OpalBeamline beamline;
++    PartData particle(1, 9.382720813e8, 1e6);
++    auto entrance     = LinearTransferMapBuilder::initialFrame(beamline, {0, 0, 1});
++    entrance.momentum = {0, 0, 1};
++    auto exit         = entrance;
++    exit.position(2) = exit.pathLength = .1;
++    exit.time                          = .1 * std::sqrt(2.) / Physics::c;
++    LinearTransferMapBuilder builder(beamline, particle, 1e-11);
++    const auto result = builder.build({{entrance}, {exit}}, 0);
++    beamline.publishTransferMapPass(result.pass, {});
++    const auto snapshot = beamline.getTransferMapPass();
++    ASSERT_TRUE(snapshot);
++    EXPECT_TRUE(beamline.getLinearTransferMapsInReferenceOrder().empty());
++    auto bunch = makeBunch(0);
++    DummyBeamline visitorLine;
++    DefaultVisitor visitor(visitorLine, false, false);
++    DriftRep drift("APPEND");
++    drift.getGeometry().setElementLength(.01);
++    // A complete ownerless pass must be invalidated even without attachments.
++    beamline.visit(drift, visitor, *bunch);
++    EXPECT_FALSE(beamline.getTransferMapPass());
++    EXPECT_TRUE(snapshot->available());
++    // Ordinary construction with maps disabled requires no invalidation scan.
++    for (unsigned i = 1; i < 64; ++i)
++        beamline.visit(drift, visitor, *bunch);
++    EXPECT_EQ(beamline.getElements().size(), 64u);
++    EXPECT_FALSE(beamline.getTransferMapPass());
++    for (const auto& owner : beamline.getElements())
++        EXPECT_FALSE(owner->hasLinearTransferMaps());
++}
++
+ TEST_F(OrbitThreaderTest, PersistentPassDoesNotKeepNominalOwnersAlive) {
+     std::weak_ptr<ElementBase> weakOwner;
+     std::shared_ptr<const TransferMapPass> retained;

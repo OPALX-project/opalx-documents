@@ -1,0 +1,23 @@
+{
+  "base": "7f4e13f18620d30761448483a409f66a5998e82b",
+  "patches": [
+    "01-owner-snapshot.patch",
+    "02-filter-precision.patch",
+    "03-scalar-alias.patch",
+    "04-stream-delimiters.patch"
+  ],
+  "reconstructs_working_changes": true,
+  "files": [
+    "src/AbsBeamline/ElementBase.h",
+    "src/Elements/OpalBeamline.cpp",
+    "src/Elements/OpalBeamline.h",
+    "src/tps/Algebra/Tps.h",
+    "src/tps/Algebra/Tps.hpp",
+    "unit_tests/Algorithms/CMakeLists.txt",
+    "unit_tests/Algorithms/TestOrbitThreader.cpp",
+    "unit_tests/tps/CMakeLists.txt",
+    "unit_tests/tps/filter_precision.cpp",
+    "unit_tests/tps/scalar_aliasing.cpp",
+    "unit_tests/tps/stream_roundtrip.cpp"
+  ]
+}

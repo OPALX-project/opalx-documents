@@ -1,0 +1,156 @@
+{
+  "data": {
+    "build": {
+      "id": "4638542",
+      "name": "PR-693-cpu-zen2-openmp-Debug-1-rank",
+      "sourceDirectory": null,
+      "compilerName": "",
+      "compilerVersion": "",
+      "buildWarningsCount": 14,
+      "buildWarnings": {
+        "edges": [
+          {
+            "node": {
+              "id": "28892098",
+              "sourceFile": "unit_tests/Structure/TestLossDataSink.cpp",
+              "sourceLine": 307,
+              "stdOutput": "[3150/3431] Building CXX object unit_tests/Steppers/CMakeFiles/TestSpinTBMTPusher.dir/TestSpinTBMTPusher.cpp.o\n[3151/3431] Building CXX object unit_tests/BeamlineGeometry/CMakeFiles/TestGeometry.dir/TestGeometry.cpp.o\n[3152/3431] Building CXX object unit_tests/Algorithms/CMakeFiles/TestPassiveProbe.dir/TestPassiveProbe.cpp.o\n[3153/3431] Building CXX object unit_tests/AbsBeamline/EndFieldModel/CMakeFiles/TestEndFieldModelManager.dir/TestEndFieldModelManager.cpp.o\n[3154/3431] Building CXX object unit_tests/Structure/CMakeFiles/TestDirichletPlaneWriter.dir/TestDirichletPlaneWriter.cpp.o\n[3155/3431] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalDrift.dir/TestOpalDrift.cpp.o\n[3156/3431] Building CXX object unit_tests/Algorithms/CMakeFiles/TestIndexMap.dir/TestIndexMap.cpp.o\n[3157/3431] Building CXX object unit_tests/Algorithms/CMakeFiles/TestTpsLinearMapAlgebra.dir/TestTpsLinearMapAlgebra.cpp.o\n[3158/3431] Building CXX object unit_tests/Structure/CMakeFiles/TestLossDataSink.dir/TestLossDataSink.cpp.o\n/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp: In member function 'virtual void {anonymous}::LossDataSinkTest_EmptySinkDestructionIsRankLocal_Test::TestBody()':\n/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:307:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  307 |             if (rank < 2) EXPECT_EQ(completed, 1);\n      |                ^\n/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp: In member function 'virtual void {anonymous}::LossDataSinkTest_EmptySinkUnwindingIsRankLocal_Test::TestBody()':\n",
+              "stdError": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:307:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892099",
+              "sourceFile": "unit_tests/Structure/TestLossDataSink.cpp",
+              "sourceLine": 332,
+              "stdOutput": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:332:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  332 |             if (rank < 2) EXPECT_EQ(caught, 1);\n      |                ^\n[3159/3431] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalMultipole.dir/TestOpalMultipole.cpp.o\n[3160/3431] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalMultipoleT.dir/TestOpalMultipoleT.cpp.o\n[3161/3431] Building CXX object unit_tests/AbsBeamline/EndFieldModel/CMakeFiles/TestTanh.dir/TestTanh.cpp.o\n[3162/3431] Building CXX object unit_tests/PartBunch/CMakeFiles/TestBunchStateHandler.dir/TestBunchStateHandler.cpp.o\n[3163/3431] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalSinusoidalTimeDependence.dir/TestOpalSinusoidalTimeDependence.cpp.o\n[3164/3431] Building CXX object unit_tests/Algorithms/CMakeFiles/TestQuaternion.dir/TestQuaternion.cpp.o\n[3165/3431] Building CXX object unit_tests/Algorithms/CMakeFiles/TestBorisMidpoint.dir/TestBorisMidpoint.cpp.o\n[3166/3431] Building CXX object unit_tests/Lines/CMakeFiles/TestRing.dir/TestRing.cpp.o",
+              "stdError": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:332:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892100",
+              "sourceFile": "unit_tests/Structure/TestLossDataSink.cpp",
+              "sourceLine": 307,
+              "stdOutput": "[3168/3431] Building CXX object unit_tests/tps/CMakeFiles/tps_kokkos_linear_algebra.dir/kokkos_linear_algebra.cpp.o\n[3169/3431] Building CXX object unit_tests/Fields/CMakeFiles/TestAstra1DDynamic.dir/TestAstra1DDynamic.cpp.o\n[3170/3431] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalAsymmetricEnge.dir/TestOpalAsymmetricEnge.cpp.o\n[3171/3431] Building CXX object unit_tests/PartBunch/CMakeFiles/TestBCHandler.dir/TestBCHandler.cpp.o\n[3172/3431] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalScalingFFAMagnet.dir/TestOpalScalingFFAMagnet.cpp.o\n[3173/3431] Building CXX object unit_tests/Structure/CMakeFiles/TestMeshGenerator.dir/TestMeshGenerator.cpp.o\n[3174/3431] Building CXX object unit_tests/Algorithms/CMakeFiles/TestClosedOrbitInitialState.dir/TestClosedOrbitInitialState.cpp.o\n[3175/3431] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalEnge.dir/TestOpalEnge.cpp.o\n[3176/3431] Building CXX object unit_tests/Structure/CMakeFiles/TestLossDataSinkMPI.dir/TestLossDataSink.cpp.o\n/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp: In member function 'virtual void {anonymous}::LossDataSinkTest_EmptySinkDestructionIsRankLocal_Test::TestBody()':\n/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:307:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  307 |             if (rank < 2) EXPECT_EQ(completed, 1);\n      |                ^\n/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp: In member function 'virtual void {anonymous}::LossDataSinkTest_EmptySinkUnwindingIsRankLocal_Test::TestBody()':\n",
+              "stdError": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:307:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892101",
+              "sourceFile": "unit_tests/Structure/TestLossDataSink.cpp",
+              "sourceLine": 332,
+              "stdOutput": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:332:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  332 |             if (rank < 2) EXPECT_EQ(caught, 1);\n      |                ^\n[3177/3431] Building CXX object unit_tests/Utilities/CMakeFiles/TestPredefinedString.dir/TestPredefinedString.cpp.o\n[3178/3431] Building CXX object unit_tests/Fields/CMakeFiles/TestFM2DMagnetoStatic.dir/TestFM2DMagnetoStatic.cpp.o\n[3179/3431] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalSplineTimeDependence.dir/TestOpalSplineTimeDependence.cpp.o\n[3180/3431] Building CXX object unit_tests/BasicActions/CMakeFiles/TestDumpEMFields.dir/TestDumpEMFields.cpp.o\n[3181/3431] Building CXX object unit_tests/Algorithms/CMakeFiles/TestTpsClosedOrbitMap.dir/TestTpsClosedOrbitMap.cpp.o\n[3182/3431] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalCollimator.dir/TestOpalCollimator.cpp.o\n[3183/3431] Building CXX object unit_tests/Algorithms/CMakeFiles/TestTrackReferenceStep.dir/TestTrackReferenceStep.cpp.o\n[3184/3431] Building CXX object unit_tests/AbsBeamline/EndFieldModel/CMakeFiles/TestAsymmetricEnge.dir/TestAsymmetricEnge.cpp.o",
+              "stdError": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:332:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892102",
+              "sourceFile": "unit_tests/Distribution/TestGaussian.cpp",
+              "sourceLine": 479,
+              "stdOutput": "[3382/3431] Building CXX object unit_tests/AbsBeamline/CMakeFiles/TestFieldmapVsAnalytic.dir/TestFieldmapVsAnalytic.cpp.o\n[3383/3431] Linking CXX executable bin/TestCartesianDomainUpdaterORB\n[3384/3431] Building CXX object unit_tests/Algorithms/CMakeFiles/TestPassiveRingProbe.dir/TestPassiveRingProbe.cpp.o\n[3385/3431] Linking CXX executable bin/TestPionDecaySpectrum\n[3386/3431] Building CXX object unit_tests/AbsBeamline/CMakeFiles/TestCyclotronSector.dir/TestCyclotronSector.cpp.o\n[3387/3431] Linking CXX executable bin/TestEmittedFromFile\n[3388/3431] Linking CXX executable bin/TestCyclotronSectorMPI\n[3389/3431] Linking CXX executable bin/TestFieldmapElement\n[3390/3431] Building CXX object unit_tests/Distribution/CMakeFiles/TestGaussian.dir/TestGaussian.cpp.o\n/.../694321096757983/unit_tests/Distribution/TestGaussian.cpp: In member function 'virtual void GaussianTest_ZeroWidthAxesPreserveCountOffsetsAndFiniteMomenta_Test::TestBody()':\n/.../694321096757983/unit_tests/Distribution/TestGaussian.cpp:479:24: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  479 |                     if (mask & (1u << d)) EXPECT_EQ(r(i)[d], offset[d]);\n      |                        ^\n",
+              "stdError": "/.../694321096757983/unit_tests/Distribution/TestGaussian.cpp:479:24: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892103",
+              "sourceFile": "unit_tests/Distribution/TestGaussian.cpp",
+              "sourceLine": 494,
+              "stdOutput": "/.../694321096757983/unit_tests/Distribution/TestGaussian.cpp:494:24: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  494 |                     if (!(mask & (1u << d))) EXPECT_NEAR(sd[d], sigma[d], 5e-5);\n      |                        ^\n[3391/3431] Building CXX object unit_tests/Distribution/CMakeFiles/TestFromFile.dir/TestFromFile.cpp.o\n[3392/3431] Linking CXX executable bin/TestFieldmapVsAnalytic\n[3393/3431] Linking CXX executable bin/TestPassiveRingProbe\n[3394/3431] Building CXX object unit_tests/Processes/GlobalProcesses/CMakeFiles/TestDecay.dir/TestDecay.cpp.o\n[3395/3431] Linking CXX executable bin/TestCyclotronSector\n[3396/3431] Building CXX object unit_tests/Physics/CMakeFiles/TestMuonDecaySpectrum.dir/TestMuonDecaySpectrum.cpp.o\n[3397/3431] Building CXX object unit_tests/PartBunch/CMakeFiles/TestMultiContainerPartBunch.dir/TestMultiContainerPartBunch.cpp.o\n[3398/3431] Linking CXX executable bin/TestGaussian",
+              "stdError": "/.../694321096757983/unit_tests/Distribution/TestGaussian.cpp:494:24: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892104",
+              "sourceFile": "unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp",
+              "sourceLine": 152,
+              "stdOutput": "[3399/3431] Linking CXX executable bin/TestFromFile\n[3400/3431] Linking CXX executable bin/TestDecay\n[3401/3431] Linking CXX executable bin/TestMuonDecaySpectrum\n[3402/3431] Linking CXX executable bin/TestMultiContainerPartBunch\n[3403/3431] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestFFT2D5Parallel.dir/TestFFT2D5Parallel.cpp.o\n/.../694321096757983/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp: In member function 'virtual void opalx::spacecharge::{anonymous}::FFT2D5ParallelTest_MigrationHalosAndFieldsMatchDirectConvolution_Test::TestBody()':\n/.../694321096757983/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp:152:47: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]\n  152 |                             for (int k = 0; k < local[2].length(); ++k)\n      |                                             ~~^~~~~~~~~~~~~~~~~~~\n[3404/3431] Building CXX object unit_tests/PartBunch/CMakeFiles/TestParticleContainer.dir/TestParticleContainer.cpp.o\n[3405/3431] Building CXX object unit_tests/Moments/CMakeFiles/TestBeamMoments.dir/TestBeamMoments.cpp.o\n[3406/3431] Linking CXX executable bin/TestFFT2D5Parallel\n[3407/3431] Linking CXX executable bin/TestParticleContainer\n[3408/3431] Linking CXX executable bin/TestBeamMoments\n[3409/3431] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestParticleBinTraversal.dir/TestParticleBinTraversal.cpp.o\n[3410/3431] Linking CXX executable bin/TestParticleBinTraversal\n[3411/3431] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestFFT2D5Algorithm.dir/TestFFT2D5Algorithm.cpp.o",
+              "stdError": "/.../694321096757983/unit_tests/SpaceCharge/TestFFT2D5Parallel.cpp:152:47: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892105",
+              "sourceFile": "unit_tests/SpaceCharge/TestFFT2D5Algorithm.cpp",
+              "sourceLine": 734,
+              "stdOutput": "/.../694321096757983/unit_tests/SpaceCharge/TestFFT2D5Algorithm.cpp: In member function 'virtual void opalx::spacecharge::{anonymous}::FFT2D5AlgorithmTest_HierarchyMatchesExhaustiveSegmentAndCoordinatesExactly_Test::TestBody()':\n/.../694321096757983/unit_tests/SpaceCharge/TestFFT2D5Algorithm.cpp:734:24: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  734 |                     if (scenario == 5)\n      |                        ^\n[3412/3431] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestPoissonSolver.dir/TestPoissonSolver.cpp.o\n[3413/3431] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestCartesianPIC3DComponents.dir/TestCartesianPIC3DComponents.cpp.o\n[3414/3431] Building CXX object unit_tests/Algorithms/CMakeFiles/TestCyclotronProbe.dir/TestCyclotronProbe.cpp.o\n/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp: In member function 'virtual void CyclotronProbeTest_CapacityGrowthPreservesArmedHistoryAndNewParticleIds_Test::TestBody()':\n",
+              "stdError": "/.../694321096757983/unit_tests/SpaceCharge/TestFFT2D5Algorithm.cpp:734:24: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892106",
+              "sourceFile": "unit_tests/Algorithms/TestCyclotronProbe.cpp",
+              "sourceLine": 426,
+              "stdOutput": "/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp:426:8: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  426 |     if (ippl::Comm->rank() == 0) EXPECT_GT(pc->R.size(), oldCapacity);\n      |        ^\n/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp: In member function 'virtual void CyclotronProbeTest_FailedCollectiveReferenceTrialFlushesOnlyAcceptedProbeHits_Test::TestBody()':\n",
+              "stdError": "/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp:426:8: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892107",
+              "sourceFile": "unit_tests/Algorithms/TestCyclotronProbe.cpp",
+              "sourceLine": 615,
+              "stdOutput": "/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp:615:8: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  615 |     if (ippl::Comm->rank() == 0) EXPECT_EQ(rows(c.output + \".loss\").size(), 1u);\n      |        ^\n[3415/3431] Building CXX object unit_tests/Algorithms/CMakeFiles/TestCyclotronProbeMPI.dir/TestCyclotronProbe.cpp.o\n/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp: In member function 'virtual void CyclotronProbeTest_CapacityGrowthPreservesArmedHistoryAndNewParticleIds_Test::TestBody()':\n",
+              "stdError": "/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp:615:8: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892108",
+              "sourceFile": "unit_tests/Algorithms/TestCyclotronProbe.cpp",
+              "sourceLine": 426,
+              "stdOutput": "/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp:426:8: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  426 |     if (ippl::Comm->rank() == 0) EXPECT_GT(pc->R.size(), oldCapacity);\n      |        ^\n/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp: In member function 'virtual void CyclotronProbeTest_FailedCollectiveReferenceTrialFlushesOnlyAcceptedProbeHits_Test::TestBody()':\n",
+              "stdError": "/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp:426:8: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892109",
+              "sourceFile": "unit_tests/Algorithms/TestCyclotronProbe.cpp",
+              "sourceLine": 615,
+              "stdOutput": "/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp:615:8: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  615 |     if (ippl::Comm->rank() == 0) EXPECT_EQ(rows(c.output + \".loss\").size(), 1u);\n      |        ^\n[3416/3431] Linking CXX executable bin/TestFFT2D5Algorithm\n[3417/3431] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestCartesianPIC3DAlgorithms.dir/TestCartesianPIC3DAlgorithms.cpp.o\n[3418/3431] Linking CXX executable bin/TestPoissonSolver\n[3419/3431] Linking CXX executable bin/TestCartesianPIC3DComponents\n[3420/3431] Linking CXX executable bin/TestCyclotronProbe\n[3421/3431] Linking CXX executable bin/TestCyclotronProbeMPI\n[3422/3431] Building CXX object unit_tests/PartBunch/Binning/CMakeFiles/TestBinning.dir/TestBinning.cpp.o\n[3423/3431] Linking CXX executable bin/TestCartesianPIC3DAlgorithms",
+              "stdError": "/.../694321096757983/unit_tests/Algorithms/TestCyclotronProbe.cpp:615:8: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892110",
+              "sourceFile": "unit_tests/SpaceCharge/TestFFT2D5Numerics.cpp",
+              "sourceLine": 1585,
+              "stdOutput": "[3424/3431] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestP3MShortRangeParallel.dir/TestP3MShortRangeParallel.cpp.o\n[3425/3431] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestFFT2D5Numerics.dir/TestFFT2D5Numerics.cpp.o\n/.../694321096757983/unit_tests/SpaceCharge/TestFFT2D5Numerics.cpp: In member function 'virtual void {anonymous}::TestSolve2d5_SmoothGaussianSlicesConvergeWithoutParticleNoise_Test::TestBody()':\n/.../694321096757983/unit_tests/SpaceCharge/TestFFT2D5Numerics.cpp:1585:20: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n 1585 |                 if (cells > 64) EXPECT_LT(error, 0.35 * previousError);\n      |                    ^\n",
+              "stdError": "/.../694321096757983/unit_tests/SpaceCharge/TestFFT2D5Numerics.cpp:1585:20: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28892111",
+              "sourceFile": "unit_tests/SpaceCharge/TestFFT2D5Numerics.cpp",
+              "sourceLine": 1586,
+              "stdOutput": "/.../694321096757983/unit_tests/SpaceCharge/TestFFT2D5Numerics.cpp:1586:20: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n 1586 |                 if (cells == 512) EXPECT_LT(error, 0.002);\n      |                    ^\n[3426/3431] Linking CXX executable bin/TestBinning\n[3427/3431] Linking CXX executable bin/TestFFT2D5Numerics\n[3428/3431] Linking CXX executable bin/TestP3MShortRangeParallel\n[3429/3431] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestCartesianPIC3DFields.dir/TestCartesianPIC3DFields.cpp.o\n[3430/3431] Linking CXX executable bin/TestCartesianPIC3DFields\n",
+              "stdError": "/.../694321096757983/unit_tests/SpaceCharge/TestFFT2D5Numerics.cpp:1586:20: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          }
+        ]
+      }
+    }
+  }
+}

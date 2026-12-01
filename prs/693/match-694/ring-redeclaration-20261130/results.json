@@ -1,0 +1,52 @@
+{
+  "release": {
+    "passed": 211,
+    "failed": 0,
+    "skipped_ctest_targets": 0,
+    "two_rank_targets": 26,
+    "elapsed_s": 33.68,
+    "conditional_gtest_skips": [
+      "BunchStateHandlerTest.AggressiveSync_OffDoesNotSynchronize",
+      "BunchStateHandlerTest.AggressiveSync_UnitlessPositionsConverge",
+      "CartesianDomainLoadBalancingTest.PairWeightEvensOutPairCounts",
+      "CartesianDomainLoadBalancingTest.PairWeightFallsBackWhenTheCutoffDoesNotFit",
+      "OrbitThreaderTest.Cyclotron72ClosedOrbitBenchmark",
+      "P3MShortRangeParallelTest.GhostPartnerUsesItsChargeAndMomentum",
+      "TestSolve2d5.Configuration_MultipleRanksRequireZDecomposition"
+    ],
+    "TestMatchCmd_s": 1.12896,
+    "TestMatchCmdMPI_s": 0.755977,
+    "targets_over_30s": {}
+  },
+  "debug": {
+    "passed": 211,
+    "failed": 0,
+    "skipped_ctest_targets": 0,
+    "two_rank_targets": 26,
+    "elapsed_s": 281.29,
+    "conditional_gtest_skips": [
+      "BunchStateHandlerTest.AggressiveSync_OffDoesNotSynchronize",
+      "BunchStateHandlerTest.AggressiveSync_UnitlessPositionsConverge",
+      "CartesianDomainLoadBalancingTest.PairWeightEvensOutPairCounts",
+      "CartesianDomainLoadBalancingTest.PairWeightFallsBackWhenTheCutoffDoesNotFit",
+      "OrbitThreaderTest.Cyclotron72ClosedOrbitBenchmark",
+      "P3MShortRangeParallelTest.GhostPartnerUsesItsChargeAndMomentum",
+      "TestSolve2d5.Configuration_MultipleRanksRequireZDecomposition"
+    ],
+    "TestMatchCmd_s": 4.4717,
+    "TestMatchCmdMPI_s": 4.10055,
+    "targets_over_30s": {
+      "TestFFT2D5Numerics": 66.6765,
+      "TestCartesianPIC3DAlgorithms": 36.0241
+    }
+  },
+  "source_hashes_verified": true,
+  "formatting_and_doxygen_clean": true,
+  "branch": "694-add-named-match-command-part1",
+  "base": "899ee1893f7ac387f01521e87c58e91342194002",
+  "uncommitted_files": [
+    "src/Algorithms/ClosedOrbitInitialState.cpp",
+    "src/Algorithms/ClosedOrbitInitialState.h",
+    "unit_tests/Track/TestMatchCmd.cpp"
+  ]
+}

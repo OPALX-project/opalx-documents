@@ -1,0 +1,470 @@
+diff --git a/src/Track/CofCmd.cpp b/src/Track/CofCmd.cpp
+index 9a64c7dd6..3bbe53474 100644
+--- a/src/Track/CofCmd.cpp
++++ b/src/Track/CofCmd.cpp
+@@ -1,21 +1,13 @@
+ // Copyright (c) 2026, Paul Scherrer Institute, Villigen PSI, Switzerland
+ #include "Track/CofCmd.h"
+-#include <fcntl.h>
+-#include <sys/stat.h>
+-#include <unistd.h>
+ #include <algorithm>
+ #include <array>
+ #include <cctype>
+-#include <cerrno>
+ #include <cmath>
+ #include <cstdint>
+-#include <cstdio>
+-#include <cstring>
+-#include <filesystem>
+ #include <iomanip>
+ #include <limits>
+ #include <memory>
+-#include <random>
+ #include <set>
+ #include <sstream>
+ #include <vector>
+@@ -78,100 +70,6 @@ namespace {
+         });
+         return text;
+     }
+-    // Protect the top-level deck and every disk input opened during this run.
+-    // Canonical paths cover spelling/symlink aliases; equivalent also covers hard links.
+-    void validateOutput(const std::string& output) {
+-        namespace fs = std::filesystem;
+-        std::error_code error;
+-        const auto destination = fs::weakly_canonical(output, error);
+-        require(!error, "Cannot resolve COF OUTPUT " + output + ": " + error.message());
+-        const bool destinationExists = fs::exists(output, error);
+-        require(!error, "Cannot inspect COF OUTPUT " + output + ": " + error.message());
+-        auto inputs          = OpalData::getInstance()->getInputFiles();
+-        const auto mainInput = OpalData::getInstance()->getInputFn();
+-        if (!mainInput.empty()) inputs.push_back(mainInput);
+-        for (const auto& input : inputs) {
+-            const auto source = fs::weakly_canonical(input, error);
+-            require(!error, "Cannot resolve COF input " + input + ": " + error.message());
+-            const auto message = "COF OUTPUT resolves to an input file: " + output;
+-            require(destination != source, message);
+-            if (destinationExists) {
+-                const bool sourceExists = fs::exists(input, error);
+-                require(!error, "Cannot inspect COF input " + input + ": " + error.message());
+-                if (sourceExists) {
+-                    const bool same = fs::equivalent(output, input, error);
+-                    require(!error, "Cannot compare COF OUTPUT " + output + " with input " + input
+-                                            + ": " + error.message());
+-                    require(!same, message);
+-                }
+-            }
+-        }
+-    }
+-    // Keep the previous result intact until a complete replacement is closed.
+-    // Exclusive creation applies the umask without changing process-global state;
+-    // the short sibling name does not consume the destination basename's NAME_MAX.
+-    void writeResult(const std::string& output, const std::string& json) {
+-        namespace fs    = std::filesystem;
+-        const auto fail = [&](const char* operation, int error) {
+-            throw OpalException(
+-                    "COF",
+-                    std::string(operation) + " COF OUTPUT " + output + ": " + std::strerror(error));
+-        };
+-        const fs::path directory = fs::path(output).parent_path();
+-        std::random_device random;
+-        fs::path temporary;
+-        int fd = -1;
+-        for (unsigned attempt = 0; attempt < 64; ++attempt) {
+-            std::ostringstream name;
+-            name << ".cof-" << std::hex << std::setfill('0') << std::setw(8)
+-                 << static_cast<std::uint32_t>(random());
+-            temporary = directory / name.str();
+-            fd        = ::open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0666);
+-            if (fd >= 0) break;
+-            if (errno != EEXIST) fail("Cannot create temporary", errno);
+-        }
+-        require(fd >= 0, "Cannot create a unique temporary COF OUTPUT for " + output);
+-        struct Cleanup {
+-            const fs::path& path;
+-            int descriptor;
+-            bool remove = true;
+-            ~Cleanup() {
+-                if (descriptor >= 0) ::close(descriptor);
+-                std::error_code ignored;
+-                if (remove) fs::remove(path, ignored);
+-            }
+-        } cleanup{temporary, fd};
+-        struct stat created;
+-        if (::fstat(fd, &created) != 0) fail("Cannot inspect temporary", errno);
+-        // Write privately, then restore the creation mode or existing destination mode.
+-        if (::fchmod(fd, 0600) != 0) fail("Cannot secure temporary", errno);
+-        struct FileCloser {
+-            void operator()(FILE* value) const noexcept { (void)std::fclose(value); }
+-        };
+-        std::unique_ptr<FILE, FileCloser> file(::fdopen(fd, "w"));
+-        if (!file) fail("Cannot open temporary", errno);
+-        cleanup.descriptor = -1;  // The FILE now owns the descriptor.
+-        if (std::fwrite(json.data(), 1, json.size(), file.get()) != json.size())
+-            fail("Error writing", errno);
+-        if (std::fflush(file.get()) != 0) fail("Error flushing", errno);
+-        mode_t mode = created.st_mode & 0777;
+-        struct stat existing;
+-        if (::stat(output.c_str(), &existing) == 0) {
+-            // chown can clear permission bits, so restore the mode afterwards.
+-            if (existing.st_gid != created.st_gid
+-                && ::fchown(fd, static_cast<uid_t>(-1), existing.st_gid) != 0)
+-                fail("Cannot preserve group for", errno);
+-            mode = existing.st_mode & 0777;
+-        } else if (errno != ENOENT)
+-            fail("Cannot inspect existing", errno);
+-        if (::fchmod(fd, mode) != 0) fail("Cannot set permissions for", errno);
+-        if (std::fclose(file.release()) != 0) fail("Error closing", errno);
+-        validateOutput(output);  // Recheck aliases immediately before publication.
+-        std::error_code error;
+-        fs::rename(temporary, output, error);
+-        require(!error, "Cannot replace COF OUTPUT " + output + ": " + error.message());
+-        cleanup.remove = false;
+-    }
+     struct Report {
+         std::string details;
+         std::string optics;
+@@ -544,7 +442,7 @@ namespace {
+             const RunSettings& s, ClosedOrbitOptics& snapshot, double& pathLength) {
+         auto& state = snapshot.launch;
+         require(!ordered.empty(), "RING must contain magnetic/transport elements.");
+-        if (!s.output.empty()) validateOutput(s.output);
++        if (!s.output.empty()) opalx::report::validateResultOutput("COF", s.output);
+         std::ostringstream out;
+         validateClosure(lattice, ordered, c, sequence.getOpalName(), beam.getOpalName(), out);
+         ExternalFieldRayTracker tracker(lattice, beam.getReference(), c.integrator);
+@@ -627,7 +525,7 @@ namespace {
+         state.json                   = serializeResult(
+                 state, c, s, beam.getOpalName(), result, reference, spectrum, fullTunes, returned,
+                 drift);
+-        if (!s.output.empty()) writeResult(s.output, state.json);
++        if (!s.output.empty()) opalx::report::writeResult("COF", s.output, state.json);
+         return {out.str(), optics.str()};
+     }
+ 
+diff --git a/src/Track/MatchCmd.cpp b/src/Track/MatchCmd.cpp
+index 4b00b4198..29c9b584c 100644
+--- a/src/Track/MatchCmd.cpp
++++ b/src/Track/MatchCmd.cpp
+@@ -238,6 +238,7 @@ void MatchCmd::execute() {
+     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+     std::string error;
+     if (rank == 0) try {
++            if (!output.empty()) opalx::report::validateResultOutput("MATCH", output);
+             if (kv) {
+                 // Preserve COF energy/chart acceptance before constructing a coasting plan.
+                 (void)MatchedCovariance::compute(candidate.source, eps);
+diff --git a/src/Utilities/CMakeLists.txt b/src/Utilities/CMakeLists.txt
+index c1895f321..0095861a7 100644
+--- a/src/Utilities/CMakeLists.txt
++++ b/src/Utilities/CMakeLists.txt
+@@ -1,5 +1,6 @@
+ set (_SRCS
+     ExpressionRandom.cpp
++    ResultJson.cpp
+     ComplexErrorFun.cpp
+     ConvergenceError.cpp
+     GeneralOpalException.cpp
+diff --git a/src/Utilities/ResultJson.h b/src/Utilities/ResultJson.h
+index 11d20ad7b..ae272d3b1 100644
+--- a/src/Utilities/ResultJson.h
++++ b/src/Utilities/ResultJson.h
+@@ -1,16 +1,9 @@
+ #ifndef OPAL_RESULT_JSON_H
+ #define OPAL_RESULT_JSON_H
+-#include <unistd.h>
+-#include <cerrno>
+ #include <cmath>
+-#include <cstdio>
+-#include <cstdlib>
+-#include <cstring>
+-#include <filesystem>
+ #include <iomanip>
+ #include <limits>
+ #include <locale>
+-#include <memory>
+ #include <sstream>
+ #include <string>
+ #include <vector>
+@@ -108,42 +101,18 @@ namespace opalx::report {
+         }
+         std::string str() const { return out.str() + '\n'; }
+     };
+-    // Keep the previous result intact until a complete replacement is closed.
+-    // A unique sibling file also avoids collisions between independent runs.
+-    inline void writeResult(
+-            const std::string& command, const std::string& output, const std::string& json) {
+-        const auto require = [&](bool ok, const std::string& message) {
+-            if (!ok) throw OpalException(command, message);
+-        };
+-        std::string temporary = output + ".tmp.XXXXXX";
+-        const int fd          = ::mkstemp(temporary.data());
+-        if (fd < 0)
+-            throw OpalException(
+-                    command,
+-                    "Cannot create temporary OUTPUT for " + output + ": " + std::strerror(errno));
+-        struct Cleanup {
+-            const std::string& path;
+-            ~Cleanup() {
+-                std::error_code ignored;
+-                std::filesystem::remove(path, ignored);
+-            }
+-        } cleanup{temporary};
+-        struct FileCloser {
+-            void operator()(FILE* value) const noexcept { (void)std::fclose(value); }
+-        };
+-        std::unique_ptr<FILE, FileCloser> file(::fdopen(fd, "w"));
+-        if (!file) {
+-            const std::string message = std::strerror(errno);
+-            ::close(fd);
+-            throw OpalException(
+-                    command, "Cannot open temporary OUTPUT for " + output + ": " + message);
+-        }
+-        require(std::fwrite(json.data(), 1, json.size(), file.get()) == json.size(),
+-                "Error writing OUTPUT: " + output);
+-        require(std::fclose(file.release()) == 0, "Error closing OUTPUT: " + output);
+-        std::error_code error;
+-        std::filesystem::rename(temporary, output, error);
+-        require(!error, "Cannot replace OUTPUT " + output + ": " + error.message());
+-    }
++    /** Reject OUTPUT aliases of the main deck or any opened disk input, including
++     * completed CALL files. Canonical paths and filesystem identity cover spelling,
++     * symbolic links and hard links. Call before numerical work for an early error.
++     */
++    void validateResultOutput(const std::string& command, const std::string& output);
++
++    /** Publish complete optics JSON atomically using a short exclusive sibling.
++     * Applies the creation umask for new files and preserves existing mode/group.
++     * Protects registered inputs before writing and immediately before publication.
++     * The caller owns its JSON schema; command only identifies diagnostics.
++     */
++    void writeResult(
++            const std::string& command, const std::string& output, const std::string& json);
+ }  // namespace opalx::report
+ #endif
+diff --git a/unit_tests/Track/TestMatchCmd.cpp b/unit_tests/Track/TestMatchCmd.cpp
+index 914e17211..1eef277f1 100644
+--- a/unit_tests/Track/TestMatchCmd.cpp
++++ b/unit_tests/Track/TestMatchCmd.cpp
+@@ -239,16 +239,31 @@ TEST_F(MatchCommandTest, AtomicReplacementAndFailureKeepPreviousFile) {
+             std::filesystem::remove_all(path, ignored);
+         }
+     } cleanup{directory};
++    const auto probe = directory / "creation-mode";
++    write(probe, "probe");
++    struct stat normal{}, published{};
++    ASSERT_EQ(::stat(probe.c_str(), &normal), 0);
+     opalx::report::writeResult("TEST", target.string(), "old");
++    ASSERT_EQ(::stat(target.c_str(), &published), 0);
++    EXPECT_EQ(published.st_mode & 0777, normal.st_mode & 0777);
++    EXPECT_EQ(published.st_gid, normal.st_gid);
++    std::filesystem::permissions(
++            target, std::filesystem::perms::owner_read | std::filesystem::perms::group_read);
+     opalx::report::writeResult("TEST", target.string(), "new");
+     EXPECT_EQ(read(target), "new");
++    ASSERT_EQ(::stat(target.c_str(), &published), 0);
++    EXPECT_EQ(published.st_mode & 0777, 0440);
++    EXPECT_EQ(published.st_gid, normal.st_gid);
+     EXPECT_THROW(
+             opalx::report::writeResult("TEST", (target / "impossible").string(), "lost"),
+             OpalException);
+     EXPECT_EQ(read(target), "new");
+     EXPECT_THROW(opalx::report::writeResult("TEST", directory.string(), "lost"), OpalException);
++    const auto longName = directory / std::string(250, 'x');
++    EXPECT_NO_THROW(opalx::report::writeResult("MATCH", longName.string(), "long name"));
++    EXPECT_EQ(read(longName), "long name");
+     for (const auto& entry : std::filesystem::directory_iterator(directory))
+-        EXPECT_EQ(entry.path().filename(), "old.json");
++        EXPECT_TRUE(entry.path() == target || entry.path() == probe || entry.path() == longName);
+ }
+ 
+ TEST_F(MatchCommandTest, CofOutputProtectsInputAliasesBeforeTracking) {
+@@ -288,6 +303,43 @@ TEST_F(MatchCommandTest, CofOutputProtectsInputAliasesBeforeTracking) {
+     MPI_Barrier(MPI_COMM_WORLD);
+ }
+ 
++TEST_F(MatchCommandTest, MatchOutputProtectsMainAndCompletedCallInputAliases) {
++    namespace fs = std::filesystem;
++    const NativeKvCommands commands;
++    opalx::test::TemporaryDirectory directory;
++    const auto path = directory.create("match-input-protection", MPI_COMM_WORLD);
++    const auto main = path / "main.in", called = path / "called.in";
++    const auto symbolic = path / "symbolic.in", hard = path / "hard.in";
++    onRoot([&] {
++        write(main, "main input\n");
++        write(called, "completed CALL input\n");
++        fs::create_symlink(called, symbolic);
++        fs::create_hard_link(called, hard);
++    });
++    OpalData::getInstance()->storeInputFn(main.string());
++    {
++        FileStream stream(called.string());
++    }
++    for (const auto& output : {main, path / "." / "main.in", called, symbolic, hard}) {
++        Attributes::setString(*commands.match->findAttribute("OUTPUT"), output.string());
++        try {
++            commands.match->execute();
++            ADD_FAILURE() << "MATCH accepted an input alias: " << output;
++        } catch (const OpalException& error) {
++            EXPECT_NE(
++                    std::string(error.what()).find("MATCH OUTPUT resolves to an input file"),
++                    std::string::npos);
++        }
++        EXPECT_THROW(MatchCmd::findResult("KV_MATCH"), OpalException);
++        EXPECT_EQ(read(main), "main input\n");
++        EXPECT_EQ(read(called), "completed CALL input\n");
++    }
++    // The writer also enforces the guard independently of the command's early check.
++    EXPECT_THROW(opalx::report::writeResult("MATCH", hard.string(), "lost"), OpalException);
++    EXPECT_EQ(read(called), "completed CALL input\n");
++    MPI_Barrier(MPI_COMM_WORLD);
++}
++
+ TEST_F(MatchCommandTest, MomentsAllowsForwardNamesAndOverwritesAllCorrelationInputs) {
+     auto* model = dynamic_cast<Distribution*>(OpalData::getInstance()->find("DISTRIBUTION"));
+     ASSERT_NE(model, nullptr);
+@@ -377,8 +429,14 @@ TEST_F(MatchCommandTest, CoastingKvPreservesRetainedCofSnapshot) {
+         auto* beam  = commands.beam;
+         auto* ring  = commands.ring;
+         auto* match = commands.match;
++        Attributes::setString(*match->findAttribute("OUTPUT"), output.string());
+         ASSERT_NO_THROW(executeCommand(*match));
+         const auto first = MatchCmd::findResult("KV_MATCH");
++        struct stat matched{};
++        ASSERT_EQ(::stat(output.c_str(), &matched), 0);
++        EXPECT_EQ(matched.st_mode & 0777, previous.st_mode & 0777);
++        EXPECT_EQ(matched.st_gid, previous.st_gid);
++        EXPECT_EQ(read(output), first.json);
+         ASSERT_TRUE(first.kv);
+         EXPECT_GT(first.kv->iterations, 1u);
+         EXPECT_LE(first.transverse.periodicResidual, 1e-8);
+diff --git a/src/Utilities/ResultJson.cpp b/src/Utilities/ResultJson.cpp
+new file mode 100644
+index 000000000..f5f1c2511
+--- /dev/null
++++ b/src/Utilities/ResultJson.cpp
+@@ -0,0 +1,123 @@
++#include "Utilities/ResultJson.h"
++#include <fcntl.h>
++#include <sys/stat.h>
++#include <unistd.h>
++#include <cerrno>
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <filesystem>
++#include <memory>
++#include <random>
++#include "AbstractObjects/OpalData.h"
++
++namespace opalx::report {
++    namespace {
++        void require(const std::string& command, bool ok, const std::string& message) {
++            if (!ok) throw OpalException(command, message);
++        }
++    }  // namespace
++    // Protect the top-level deck and every disk input opened during this run.
++    // Canonical paths cover spelling/symlink aliases; equivalent also covers hard links.
++    void validateResultOutput(const std::string& command, const std::string& output) {
++        namespace fs = std::filesystem;
++        std::error_code error;
++        const auto destination = fs::weakly_canonical(output, error);
++        require(command, !error,
++                "Cannot resolve " + command + " OUTPUT " + output + ": " + error.message());
++        const bool destinationExists = fs::exists(output, error);
++        require(command, !error,
++                "Cannot inspect " + command + " OUTPUT " + output + ": " + error.message());
++        auto inputs          = OpalData::getInstance()->getInputFiles();
++        const auto mainInput = OpalData::getInstance()->getInputFn();
++        if (!mainInput.empty()) inputs.push_back(mainInput);
++        for (const auto& input : inputs) {
++            const auto source = fs::weakly_canonical(input, error);
++            require(command, !error,
++                    "Cannot resolve " + command + " input " + input + ": " + error.message());
++            const auto message = command + " OUTPUT resolves to an input file: " + output;
++            require(command, destination != source, message);
++            if (destinationExists) {
++                const bool sourceExists = fs::exists(input, error);
++                require(command, !error,
++                        "Cannot inspect " + command + " input " + input + ": " + error.message());
++                if (sourceExists) {
++                    const bool same = fs::equivalent(output, input, error);
++                    require(command, !error,
++                            "Cannot compare " + command + " OUTPUT " + output + " with input "
++                                    + input + ": " + error.message());
++                    require(command, !same, message);
++                }
++            }
++        }
++    }
++    // Keep the previous result intact until a complete replacement is closed.
++    // Exclusive creation applies the umask without changing process-global state;
++    // the short sibling name does not consume the destination basename's NAME_MAX.
++    void writeResult(
++            const std::string& command, const std::string& output, const std::string& json) {
++        validateResultOutput(command, output);
++        namespace fs    = std::filesystem;
++        const auto fail = [&](const char* operation, int error) {
++            throw OpalException(
++                    command, std::string(operation) + " " + command + " OUTPUT " + output + ": "
++                                     + std::strerror(error));
++        };
++        const fs::path directory = fs::path(output).parent_path();
++        std::random_device random;
++        fs::path temporary;
++        int fd = -1;
++        for (unsigned attempt = 0; attempt < 64; ++attempt) {
++            std::ostringstream name;
++            name << ".optics-" << std::hex << std::setfill('0') << std::setw(8)
++                 << static_cast<std::uint32_t>(random());
++            temporary = directory / name.str();
++            fd        = ::open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0666);
++            if (fd >= 0) break;
++            if (errno != EEXIST) fail("Cannot create temporary", errno);
++        }
++        require(command, fd >= 0,
++                "Cannot create a unique temporary " + command + " OUTPUT for " + output);
++        struct Cleanup {
++            const fs::path& path;
++            int descriptor;
++            bool remove = true;
++            ~Cleanup() {
++                if (descriptor >= 0) ::close(descriptor);
++                std::error_code ignored;
++                if (remove) fs::remove(path, ignored);
++            }
++        } cleanup{temporary, fd};
++        struct stat created;
++        if (::fstat(fd, &created) != 0) fail("Cannot inspect temporary", errno);
++        // Write privately, then restore the creation mode or existing destination mode.
++        if (::fchmod(fd, 0600) != 0) fail("Cannot secure temporary", errno);
++        struct FileCloser {
++            void operator()(FILE* value) const noexcept { (void)std::fclose(value); }
++        };
++        std::unique_ptr<FILE, FileCloser> file(::fdopen(fd, "w"));
++        if (!file) fail("Cannot open temporary", errno);
++        cleanup.descriptor = -1;  // The FILE now owns the descriptor.
++        if (std::fwrite(json.data(), 1, json.size(), file.get()) != json.size())
++            fail("Error writing", errno);
++        if (std::fflush(file.get()) != 0) fail("Error flushing", errno);
++        mode_t mode = created.st_mode & 0777;
++        struct stat existing;
++        if (::stat(output.c_str(), &existing) == 0) {
++            // chown can clear permission bits, so restore the mode afterwards.
++            if (existing.st_gid != created.st_gid
++                && ::fchown(fd, static_cast<uid_t>(-1), existing.st_gid) != 0)
++                fail("Cannot preserve group for", errno);
++            mode = existing.st_mode & 0777;
++        } else if (errno != ENOENT)
++            fail("Cannot inspect existing", errno);
++        if (::fchmod(fd, mode) != 0) fail("Cannot set permissions for", errno);
++        if (std::fclose(file.release()) != 0) fail("Error closing", errno);
++        validateResultOutput(command, output);  // Recheck aliases immediately before publication.
++        std::error_code error;
++        fs::rename(temporary, output, error);
++        require(command, !error,
++                "Cannot replace " + command + " OUTPUT " + output + ": " + error.message());
++        cleanup.remove = false;
++    }
++}  // namespace opalx::report

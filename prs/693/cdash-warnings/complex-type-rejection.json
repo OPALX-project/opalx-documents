@@ -1,0 +1,26 @@
+[
+  {
+    "container": "Vector",
+    "real": "float",
+    "rejected": true,
+    "diagnostic": "In file included from <stdin>:1:\nIn file included from /Users/adelmann/git/opalx-tps/src/tps/Algebra/Matrix.h:9:\n/Users/adelmann/git/opalx-tps/src/tps/Algebra/Vector.h:20:17: error: static assertion failed: TPS Vector complex scalars must use Kokkos::complex\n   20 |                 LinearAlgebraScalar<T>, \"TPS Vector complex scalars must use Kokkos::complex\");\n      |                 ^~~~~~~~~~~~~~~~~~~~~~\n<stdin>:2:46: note: in instantiation of template class 'tps::Vector<std::complex<float>>' requested here\n    2 | int main() {tps::Vector<std::complex<float>> x(2);}\n      |                                              ^\n/Users/adelmann/git/opalx-tps/src/tps/Algebra/Vector.h:20:17: note: because 'std::complex<float>' does not satisfy 'LinearAlgebraScalar'\n   20 |                 LinearAlgebraScalar<T>, \"TPS Vector complex scalars must use Kokkos::complex\");\n      |                 ^\n/Users/adelmann/git/opalx-tps/src/tps/KernelScalar.hpp:23:35: note: because '!detail::isStdComplex<std::remove_cv_t<std::complex<float>>>' evaluated to false\n   23 |     concept LinearAlgebraScalar = !detail::isStdComplex<std::remove_cv_t<T>>;\n      |                                   ^\n1 error generated.\n"
+  },
+  {
+    "container": "Vector",
+    "real": "double",
+    "rejected": true,
+    "diagnostic": "In file included from <stdin>:1:\nIn file included from /Users/adelmann/git/opalx-tps/src/tps/Algebra/Matrix.h:9:\n/Users/adelmann/git/opalx-tps/src/tps/Algebra/Vector.h:20:17: error: static assertion failed: TPS Vector complex scalars must use Kokkos::complex\n   20 |                 LinearAlgebraScalar<T>, \"TPS Vector complex scalars must use Kokkos::complex\");\n      |                 ^~~~~~~~~~~~~~~~~~~~~~\n<stdin>:2:47: note: in instantiation of template class 'tps::Vector<std::complex<double>>' requested here\n    2 | int main() {tps::Vector<std::complex<double>> x(2);}\n      |                                               ^\n/Users/adelmann/git/opalx-tps/src/tps/Algebra/Vector.h:20:17: note: because 'std::complex<double>' does not satisfy 'LinearAlgebraScalar'\n   20 |                 LinearAlgebraScalar<T>, \"TPS Vector complex scalars must use Kokkos::complex\");\n      |                 ^\n/Users/adelmann/git/opalx-tps/src/tps/KernelScalar.hpp:23:35: note: because '!detail::isStdComplex<std::remove_cv_t<std::complex<double>>>' evaluated to false\n   23 |     concept LinearAlgebraScalar = !detail::isStdComplex<std::remove_cv_t<T>>;\n      |                                   ^\n1 error generated.\n"
+  },
+  {
+    "container": "Matrix",
+    "real": "float",
+    "rejected": true,
+    "diagnostic": "In file included from <stdin>:1:\n/Users/adelmann/git/opalx-tps/src/tps/Algebra/Matrix.h:20:17: error: static assertion failed: TPS Matrix complex scalars must use Kokkos::complex\n   20 |                 LinearAlgebraScalar<T>, \"TPS Matrix complex scalars must use Kokkos::complex\");\n      |                 ^~~~~~~~~~~~~~~~~~~~~~\n<stdin>:2:46: note: in instantiation of template class 'tps::Matrix<std::complex<float>>' requested here\n    2 | int main() {tps::Matrix<std::complex<float>> x(2,2);}\n      |                                              ^\n/Users/adelmann/git/opalx-tps/src/tps/Algebra/Matrix.h:20:17: note: because 'std::complex<float>' does not satisfy 'LinearAlgebraScalar'\n   20 |                 LinearAlgebraScalar<T>, \"TPS Matrix complex scalars must use Kokkos::complex\");\n      |                 ^\n/Users/adelmann/git/opalx-tps/src/tps/KernelScalar.hpp:23:35: note: because '!detail::isStdComplex<std::remove_cv_t<std::complex<float>>>' evaluated to false\n   23 |     concept LinearAlgebraScalar = !detail::isStdComplex<std::remove_cv_t<T>>;\n      |                                   ^\n1 error generated.\n"
+  },
+  {
+    "container": "Matrix",
+    "real": "double",
+    "rejected": true,
+    "diagnostic": "In file included from <stdin>:1:\n/Users/adelmann/git/opalx-tps/src/tps/Algebra/Matrix.h:20:17: error: static assertion failed: TPS Matrix complex scalars must use Kokkos::complex\n   20 |                 LinearAlgebraScalar<T>, \"TPS Matrix complex scalars must use Kokkos::complex\");\n      |                 ^~~~~~~~~~~~~~~~~~~~~~\n<stdin>:2:47: note: in instantiation of template class 'tps::Matrix<std::complex<double>>' requested here\n    2 | int main() {tps::Matrix<std::complex<double>> x(2,2);}\n      |                                               ^\n/Users/adelmann/git/opalx-tps/src/tps/Algebra/Matrix.h:20:17: note: because 'std::complex<double>' does not satisfy 'LinearAlgebraScalar'\n   20 |                 LinearAlgebraScalar<T>, \"TPS Matrix complex scalars must use Kokkos::complex\");\n      |                 ^\n/Users/adelmann/git/opalx-tps/src/tps/KernelScalar.hpp:23:35: note: because '!detail::isStdComplex<std::remove_cv_t<std::complex<double>>>' evaluated to false\n   23 |     concept LinearAlgebraScalar = !detail::isStdComplex<std::remove_cv_t<T>>;\n      |                                   ^\n1 error generated.\n"
+  }
+]

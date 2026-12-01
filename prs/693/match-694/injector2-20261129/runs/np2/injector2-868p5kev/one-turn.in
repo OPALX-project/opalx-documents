@@ -1,0 +1,13 @@
+// At 868.5 keV the selected periodic branch is unstable: MATCH rejects it.
+// Run from this directory (use -n 2 for the two-rank MPI check):
+// OMP_NUM_THREADS=1 OMP_PROC_BIND=false mpiexec -n 1 --oversubscribe --bind-to none \
+//   /Users/adelmann/git/opalx-match/build_openmp/src/opalx --input one-turn.in --info 2
+// Recompute COF/MATCH, sample MOMENTS=MATCHED, then native Boris tracking.
+// TURNS controls termination; the tracker derives the directed-return step budget.
+// HDF5 is at common time in the moving frame, not fixed-section MATCH covariance.
+CALL, FILE="setup.in";
+OPTION, ENABLEHDF5=TRUE, PSDUMPFREQ=1000000000, STATDUMPFREQ=1000000000;
+TRACK, LINE=INJECTOR2, BEAM=BEAM1, DT=TRACK_DT, MAXSTEPS=100000;
+    RUN, METHOD="PARALLEL", FIELDSOLVER=FS, TURNS=1;
+ENDTRACK;
+QUIT;

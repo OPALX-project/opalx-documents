@@ -1,0 +1,92 @@
+{
+  "status": "COMPLETE",
+  "build_job": "24122445",
+  "source_fingerprint": "37807714b18542934ec76a1474ac602c2eb023ec5607ac472c195f4cb3aacfb0",
+  "gates": {
+    "build-gate": "24122446",
+    "smoke-gate": "24122471",
+    "production-gate": "24122800"
+  },
+  "smokes": {
+    "50": "24122468",
+    "70": "24122469",
+    "90": "24122470"
+  },
+  "production": {
+    "50": "24122797",
+    "70": "24122798",
+    "90": "24122799"
+  },
+  "user_authorisation": "Build+GPUtests;3smokes;productiononlyafterallsmokesPASS;runtime/full-recordNAFFcomparison with previous RF.",
+  "created_UTC": "2026-11-29T09:31:08.097187+00:00",
+  "updated_UTC": "2026-11-29T13:34:04.267580+00:00",
+  "build_attempts": [
+    {
+      "job": "24122206",
+      "gate": "24122285",
+      "reason": "CompilationPASS; launch path assumption failed before any physics test. Corrected test/executable discovery, no numerical-source changes."
+    }
+  ],
+  "active_gate": "24122800",
+  "phase": "after-production",
+  "binary_sha256": "fc0d5a65ae0fc72c5356ac1f1a36887cf45ec5be4d36b1627bcb21c7eb699217",
+  "build_tests": "PASS",
+  "smoke_physics": "PASS",
+  "production_validation": "PASS",
+  "comparison": [
+    {
+      "emittance": 50,
+      "job": "24122797",
+      "macroparticles": 131072,
+      "nominal_turns": 10.000002336973854,
+      "previous_RF_wall_s_per_turn": 1199.9997195632031,
+      "new_RF_wall_s_per_turn": 1185.9997228349657,
+      "speedup": 1.0118043844856661,
+      "runtime_change_percent": -1.1666666666666714,
+      "paper_delta_Qx": -0.4913000000000003,
+      "paper_delta_Qy_visible_hull_approx": -0.5333319502074692,
+      "new_RF_delta_Qx": -0.5219916109680258,
+      "previous_RF_delta_Qx": -0.5219916122766084,
+      "change_delta_Qx": 1.3085825756320446e-09,
+      "new_RF_delta_Qy": -0.5496619120738542,
+      "previous_RF_delta_Qy": -0.5496619271376542,
+      "change_delta_Qy": 1.5063799985171045e-08
+    },
+    {
+      "emittance": 70,
+      "job": "24122798",
+      "macroparticles": 131072,
+      "nominal_turns": 10.000002336973854,
+      "previous_RF_wall_s_per_turn": 1191.9997214327818,
+      "new_RF_wall_s_per_turn": 1196.999720264295,
+      "speedup": 0.9958228905597327,
+      "runtime_change_percent": 0.4194630872483174,
+      "paper_delta_Qx": -0.35050000000000026,
+      "paper_delta_Qy_visible_hull_approx": -0.3839543568464734,
+      "new_RF_delta_Qx": -0.38952099701694776,
+      "previous_RF_delta_Qx": -0.38952099415636576,
+      "change_delta_Qx": -2.8605819935023646e-09,
+      "new_RF_delta_Qy": -0.3912683356933515,
+      "previous_RF_delta_Qy": -0.3912683532392931,
+      "change_delta_Qy": 1.7545941588537062e-08
+    },
+    {
+      "emittance": 90,
+      "job": "24122799",
+      "macroparticles": 131072,
+      "nominal_turns": 10.000002336973854,
+      "previous_RF_wall_s_per_turn": 1184.9997230686631,
+      "new_RF_wall_s_per_turn": 1184.9997230686631,
+      "speedup": 1.0,
+      "runtime_change_percent": 0.0,
+      "paper_delta_Qx": -0.2636000000000003,
+      "paper_delta_Qy_visible_hull_approx": -0.3009668049792529,
+      "new_RF_delta_Qx": -0.3259506782867745,
+      "previous_RF_delta_Qx": -0.3259506825706553,
+      "change_delta_Qx": 4.283880805644458e-09,
+      "new_RF_delta_Qy": -0.342210691587721,
+      "previous_RF_delta_Qy": -0.34221066982428994,
+      "change_delta_Qy": -2.1763431057308935e-08
+    }
+  ]
+}

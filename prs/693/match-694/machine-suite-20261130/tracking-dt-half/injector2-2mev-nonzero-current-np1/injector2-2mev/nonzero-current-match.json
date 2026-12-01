@@ -1,0 +1,77 @@
+{
+  "schema": "opalx.transverse_match",
+  "schema_version": 2,
+  "match_id": "MATCHED",
+  "scope": "static_magnetic_ring_coasting_kv_transverse_4d",
+  "source": {
+    "cof_id": "ORBIT",
+    "cof_generation": "1",
+    "ring": "INJECTOR2",
+    "species": "PROTON",
+    "mass_eV": 938272088.15999997,
+    "charge_e": 1,
+    "time_s": 0,
+    "launch_position_m": [0.47540168977803088, 0, 0.27447329356654915],
+    "launch_momentum_p_mc": [-0.042991088474473062, 0, 0.049188063949161802],
+    "reference_momentum_p_mc": 0.065327630626610067,
+    "section_coordinates": [0, 0, 0, 0],
+    "closure_residual": [-7.6413826109398633e-16, 5.5957499520507783e-16, 0, 0],
+    "section_origin_m": [0.47540168977803088, 0, 0.27447329356654915],
+    "laboratory_to_section_rotation": [
+      [0.75294425157256362, 0, 0.65808430616740288],
+      [-0, 1, 0],
+      [-0.65808430616740288, -0, 0.75294425157256362]
+    ],
+    "one_turn_matrix": [
+      [0.86155252238490931, 6.7362552035781285, 0, 0],
+      [-0.20990051383657429, -0.48046221322712079, 0, 0],
+      [0, 0, -0.2353579404321795, 5.5031725112534531],
+      [0, 0, -0.13768210112721133, -1.0295452330395731]
+    ],
+    "coordinate_scales": [0.001, 0.0001, 0.001, 0.0001],
+    "normal_magnetic_field_T": 0,
+    "section_magnetic_field_T": [0, 0.053921474911817147, 0],
+    "relative_energy_drift": 0
+  },
+  "coordinate_order": "x,px,y,py",
+  "coordinate_units": "m,p/(mc),m,p/(mc)",
+  "coordinate_convention": "mechanical_fixed_energy_section",
+  "covariance_units": "products_of_coordinate_units",
+  "emittance_convention": "normalized_rms_plane_emittances_m_no_pi",
+  "mode_order": "x_y_planes",
+  "mode_emittances_n_m": [2.0000000000000003e-06, 6.999999999999999e-06],
+  "mode_fractional_phases": [0.21863949691225312, 0.35856066600163822],
+  "covariance": [
+    [1.3735483313312491e-05, -1.3675497106329246e-06, 0, 0],
+    [-1.3675497106329246e-06, 4.2737427414460048e-07, 0, 0],
+    [0, 0, 4.9751929064353416e-05, -3.5913937352673213e-06],
+    [0, 0, -3.5913937352673213e-06, 1.2441348531763063e-06]
+  ],
+  "coasting_kv": {
+    "current_A": 0.002,
+    "ns": 16,
+    "outer_iterations": 18,
+    "transport_evaluations": 19,
+    "update_residual": 4.8003599936139057e-09,
+    "periodic_tolerance": 1e-08,
+    "update_tolerance": 1e-08,
+    "residual_metric": "diagonally_scaled_covariance_frobenius_divided_by_two",
+    "density": "infinite_coasting_uniform_transverse_ellipse",
+    "tracking_force_model": "reference_velocity_transverse_force_only_no_physical_self_field_diagnostics",
+    "phase_convention": "positive_imaginary_fractional_eigenphases_not_full_tunes",
+    "frozen_one_turn_matrix": [
+      [0.86631477891268416, 6.7348480870951501, 0, 0],
+      [-0.2095522024979769, -0.47477228823508488, 0, 0],
+      [0, 0, -0.23217180486705918, 5.5171070302246923],
+      [0, 0, -0.13796500453896385, -1.0286878015609346]
+    ]
+  },
+  "diagnostics": {
+    "symplectic_residual": 1.5827072477595062e-10,
+    "periodic_residual": 8.9179609372164638e-09,
+    "normalization_residual": 1.762003407454664e-16,
+    "symplectic_tolerance": 9.9999999999999995e-08,
+    "periodic_tolerance": 1e-08,
+    "minimum_mode_separation": 9.9999999999999995e-07
+  }
+}

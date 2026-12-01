@@ -1,0 +1,213 @@
+{
+  "source": "https://my.cdash.org/index.php?project=OPALX",
+  "snapshot": "Sunday, November 29 2026 22:34:31",
+  "dashboardDay": "2026-11-29",
+  "commit": "27a4f6d1a862d4d6ba4c33644d54262aeed897b6",
+  "current": [
+    {
+      "id": 4659037,
+      "name": "PR-699-cpu-zen2-openmp-Debug-1-rank",
+      "date": "Nov 29, 2026 - 21:51 EST",
+      "compileErrors": 0,
+      "compileWarnings": 5,
+      "passed": 190,
+      "failed": 5
+    },
+    {
+      "id": 4659003,
+      "name": "PR-699-cpu-zen2-openmp-Release-4-ranks",
+      "date": "Nov 29, 2026 - 21:51 EST",
+      "compileErrors": 0,
+      "compileWarnings": 5,
+      "passed": 195,
+      "failed": 0
+    },
+    {
+      "id": 4659004,
+      "name": "PR-699-cpu-zen2-openmp-Release-1-rank",
+      "date": "Nov 29, 2026 - 21:51 EST",
+      "compileErrors": 0,
+      "compileWarnings": 5,
+      "passed": 195,
+      "failed": 0
+    },
+    {
+      "id": 4659025,
+      "name": "PR-699-gpu-cuda-gh200-Debug-",
+      "date": "Nov 29, 2026 - 21:51 EST",
+      "compileErrors": 4,
+      "compileWarnings": 3
+    },
+    {
+      "id": 4659000,
+      "name": "PR-699-gpu-rocm-mi300-Debug-",
+      "date": "Nov 29, 2026 - 21:51 EST",
+      "compileErrors": 2,
+      "compileWarnings": 5
+    },
+    {
+      "id": 4659024,
+      "name": "PR-699-gpu-cuda-gh200-Release-",
+      "date": "Nov 29, 2026 - 21:51 EST",
+      "compileErrors": 4,
+      "compileWarnings": 3
+    },
+    {
+      "id": 4659001,
+      "name": "PR-699-gpu-rocm-mi300-Release-",
+      "date": "Nov 29, 2026 - 21:51 EST",
+      "compileErrors": 2,
+      "compileWarnings": 5
+    }
+  ],
+  "errors": [
+    {
+      "build": 4659024,
+      "name": "PR-699-gpu-cuda-gh200-Release-",
+      "sourceRevision": [
+        "27a4f6d1"
+      ],
+      "errors": [
+        {
+          "file": "unit_tests/Distribution/TestKv.cpp",
+          "line": 113,
+          "message": "/.../694321096757981/unit_tests/Distribution/TestKv.cpp(113): error: The enclosing parent function (\"TestBody\") for an extended __host__ __device__ lambda cannot have private or protected access within its class"
+        },
+        {
+          "file": "unit_tests/Distribution/TestKv.cpp",
+          "line": 142,
+          "message": "/.../694321096757981/unit_tests/Distribution/TestKv.cpp(142): error: The enclosing parent function (\"TestBody\") for an extended __host__ __device__ lambda cannot have private or protected access within its class"
+        },
+        {
+          "file": "unit_tests/Distribution/TestKv.cpp",
+          "line": 113,
+          "message": "/.../694321096757981/unit_tests/Distribution/TestKv.cpp(113): error: The enclosing parent function (\"TestBody\") for an extended __host__ __device__ lambda cannot have private or protected access within its class"
+        },
+        {
+          "file": "unit_tests/Distribution/TestKv.cpp",
+          "line": 142,
+          "message": "/.../694321096757981/unit_tests/Distribution/TestKv.cpp(142): error: The enclosing parent function (\"TestBody\") for an extended __host__ __device__ lambda cannot have private or protected access within its class"
+        }
+      ]
+    },
+    {
+      "build": 4659025,
+      "name": "PR-699-gpu-cuda-gh200-Debug-",
+      "sourceRevision": [
+        "27a4f6d1"
+      ],
+      "errors": [
+        {
+          "file": "unit_tests/Distribution/TestKv.cpp",
+          "line": 113,
+          "message": "/.../694321096757981/unit_tests/Distribution/TestKv.cpp(113): error: The enclosing parent function (\"TestBody\") for an extended __host__ __device__ lambda cannot have private or protected access within its class"
+        },
+        {
+          "file": "unit_tests/Distribution/TestKv.cpp",
+          "line": 142,
+          "message": "/.../694321096757981/unit_tests/Distribution/TestKv.cpp(142): error: The enclosing parent function (\"TestBody\") for an extended __host__ __device__ lambda cannot have private or protected access within its class"
+        },
+        {
+          "file": "unit_tests/Distribution/TestKv.cpp",
+          "line": 113,
+          "message": "/.../694321096757981/unit_tests/Distribution/TestKv.cpp(113): error: The enclosing parent function (\"TestBody\") for an extended __host__ __device__ lambda cannot have private or protected access within its class"
+        },
+        {
+          "file": "unit_tests/Distribution/TestKv.cpp",
+          "line": 142,
+          "message": "/.../694321096757981/unit_tests/Distribution/TestKv.cpp(142): error: The enclosing parent function (\"TestBody\") for an extended __host__ __device__ lambda cannot have private or protected access within its class"
+        }
+      ]
+    },
+    {
+      "build": 4659000,
+      "name": "PR-699-gpu-rocm-mi300-Debug-",
+      "sourceRevision": [
+        "27a4f6d1"
+      ],
+      "errors": [
+        {
+          "file": "src/Track/MatchCmd.cpp",
+          "line": 252,
+          "message": "/.../694321096757982/src/Track/MatchCmd.cpp:252:30: error: no matching member function for call to 'emplace'"
+        },
+        {
+          "file": "src/Track/MatchCmd.cpp",
+          "line": 329,
+          "message": "/.../694321096757982/src/Track/MatchCmd.cpp:329:22: error: no matching member function for call to 'emplace'"
+        }
+      ]
+    },
+    {
+      "build": 4659001,
+      "name": "PR-699-gpu-rocm-mi300-Release-",
+      "sourceRevision": [
+        "27a4f6d1"
+      ],
+      "errors": [
+        {
+          "file": "src/Track/MatchCmd.cpp",
+          "line": 252,
+          "message": "/.../694321096757982/src/Track/MatchCmd.cpp:252:30: error: no matching member function for call to 'emplace'"
+        },
+        {
+          "file": "src/Track/MatchCmd.cpp",
+          "line": 329,
+          "message": "/.../694321096757982/src/Track/MatchCmd.cpp:329:22: error: no matching member function for call to 'emplace'"
+        }
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "id": "617963248",
+      "name": "TestDbaKvSpaceCharge",
+      "seconds": 300.12,
+      "reason": "Completed (Timeout)",
+      "revision": "27a4f6d1",
+      "slurmBusy": false,
+      "lastCase": "DbaKvTest.UncoupledKvMatcherRejectsAResolvedSkewQuadrupole",
+      "gtestFailureMarkers": 0
+    },
+    {
+      "id": "617963249",
+      "name": "TestDbaKvSpaceChargeMPI",
+      "seconds": 300.13,
+      "reason": "Completed (Timeout)",
+      "revision": "27a4f6d1",
+      "slurmBusy": false,
+      "lastCase": "DbaKvTest.UncoupledKvMatcherRejectsAResolvedSkewQuadrupole",
+      "gtestFailureMarkers": 0
+    },
+    {
+      "id": "617963320",
+      "name": "TestMatchCmd",
+      "seconds": 300.22,
+      "reason": "Completed (Timeout)",
+      "revision": "27a4f6d1",
+      "slurmBusy": false,
+      "lastCase": "MatchCommandTest.CoastingKvUsesRetainedCofSnapshotAndPublishesOnlyConvergedValues",
+      "gtestFailureMarkers": 0
+    },
+    {
+      "id": "617963321",
+      "name": "TestMatchCmdMPI",
+      "seconds": 300.2,
+      "reason": "Completed (Timeout)",
+      "revision": "27a4f6d1",
+      "slurmBusy": false,
+      "lastCase": "MatchCommandTest.CoastingKvUsesRetainedCofSnapshotAndPublishesOnlyConvergedValues",
+      "gtestFailureMarkers": 0
+    },
+    {
+      "id": "617963352",
+      "name": "TestTPSIntegrationMPI",
+      "seconds": 300.09,
+      "reason": "Completed (Timeout)",
+      "revision": "27a4f6d1",
+      "slurmBusy": true,
+      "gtestFailureMarkers": 0
+    }
+  ],
+  "noSourceChanges": true
+}

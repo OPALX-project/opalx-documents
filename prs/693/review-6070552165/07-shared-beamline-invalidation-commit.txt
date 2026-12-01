@@ -1,0 +1,7 @@
+Invalidate map attachments across shared beamline owners
+
+Track potential shared occurrences through copy construction, assignment, merge and swap. Appends conservatively clear attachments for aliases even without a local pass; ordinary fresh unmapped construction keeps its fast guard. Preserve alias knowledge through clearing, and snapshot self-merge input.
+
+Regress seven sharing paths in both publication directions, including clear/republish and repeated append. Retained immutable pass snapshots remain readable.
+
+Validation of the final combined tree: all 173 committed-suite entries pass, including nine two-rank MPI entries. The final local 174-entry suite also passes with the separate uncommitted comprehensive TPS test. Full Clang/OpenMP build, formatting and TPS Doxygen checks pass with zero documentation warnings.

@@ -1,0 +1,53 @@
+#!/bin/bash -l
+#SBATCH --job-name=prab-baseline-build
+#SBATCH --account=project_465002453
+#SBATCH --partition=small-g
+#SBATCH --nodes=1
+#SBATCH --ntasks=4
+#SBATCH --cpus-per-task=7
+#SBATCH --gpus-per-node=4
+#SBATCH --mem=100G
+#SBATCH --time=02:00:00
+#SBATCH --chdir=/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/master-89288ced6-20261129
+#SBATCH --output=/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/master-89288ced6-20261129/logs/build-%j.log
+set -euo pipefail
+root=$PWD
+sha256sum --check workflow.sha256
+python3 verify_dependencies.py
+sha256sum --check source-files.sha256 > "logs/source-check-${SLURM_JOB_ID}.log"
+export OMP_NUM_THREADS=1 OMP_PROC_BIND=false OPENBLAS_NUM_THREADS=1
+export MPICH_GPU_SUPPORT_ENABLED=1 MPICH_GPU_IPC_ENABLED=0
+module list > "logs/build-modules-${SLURM_JOB_ID}.txt" 2>&1
+bash configure.sh > "logs/configure-${SLURM_JOB_ID}.log" 2>&1
+targets=(opalx_exe TestSpaceChargeConfig TestFFT2D5Algorithm TestFFT2D5Numerics TestSpaceChargeSolver TestFFT2D5Parallel TestMultiContainerPartBunch TestBeamMoments)
+cmake --build build --target "${targets[@]}" --parallel 12 > "logs/compile-${SLURM_JOB_ID}.log" 2>&1
+mkdir -p build-validation
+test_path() {
+    local target=$1 binary="$root/build/bin/$1"
+    if [ ! -x "$binary" ]; then
+        case "$target" in
+            TestMultiContainerPartBunch) binary="$root/build/unit_tests/PartBunch/$target" ;;
+            TestBeamMoments) binary="$root/build/unit_tests/Moments/$target" ;;
+            *) binary="$root/build/unit_tests/SpaceCharge/$target" ;;
+        esac
+    fi
+    test -x "$binary"
+    printf '%s\n' "$binary"
+}
+single=(TestSpaceChargeConfig TestFFT2D5Algorithm TestFFT2D5Numerics TestSpaceChargeSolver TestFFT2D5Parallel TestMultiContainerPartBunch TestBeamMoments)
+for target in "${single[@]}"; do
+    binary=$(test_path "$target")
+    mkdir -p "build-validation/$target-n1"
+    (cd "build-validation/$target-n1" && srun --ntasks=1 --gpus-per-task=1 --gpu-bind=single:1 --cpu-bind=cores \
+      "$binary" > run.log 2>&1)
+done
+for ranks in 2 4; do
+    for target in TestFFT2D5Parallel TestMultiContainerPartBunch TestBeamMoments; do
+        binary=$(test_path "$target")
+        mkdir -p "build-validation/$target-n$ranks"
+        (cd "build-validation/$target-n$ranks" && srun --ntasks="$ranks" --gpus-per-task=1 --gpu-bind=single:1 --cpu-bind=cores \
+          "$binary" > run.log 2>&1)
+    done
+done
+sha256sum --check source-files.sha256 > "logs/source-check-after-${SLURM_JOB_ID}.log"
+python3 publish_build.py

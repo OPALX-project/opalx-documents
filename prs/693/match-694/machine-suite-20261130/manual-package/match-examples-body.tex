@@ -1,0 +1,224 @@
+\section{Purpose and scope}
+These examples exercise the sequence \texttt{COF $\rightarrow$ MATCH $\rightarrow$
+MOMENTS $\rightarrow$ RUN} in static magnetic rings. Each machine directory contains
+two entry files, \texttt{zero-current.in} and \texttt{nonzero-current.in}, with the
+complete lattice and a request for one directed reference turn. Field-map inputs
+refer only to the adjacent \texttt{fieldmap/} directory. Historical inputs are
+retained in the working checkout; the download package contains the selected pairs.
+
+The calculation matches transverse motion at fixed reference energy. With
+$\xi=(x,u_x,y,u_y)$ and $\mathbf u=\mathbf p/(mc)$, the covariance satisfies
+\begin{equation}
+ \Sigma=M(\Sigma)\,\Sigma\,M(\Sigma)^T.
+\end{equation}
+Positions are in metres; the prescribed normalized RMS transverse emittances are
+$(2,7)\,\mu\mathrm m$, without a factor of $\pi$. Zero-current Gaussian sampling
+uses mode emittances in ascending eigenphase order, reordered to assign the same
+horizontal and vertical actions. Finite-current sampling uses a transverse KV shell
+and the coasting KV force model. The current $I$ is a prescribed model density;
+\texttt{BCHARGE} assigns macroparticle weights and does not set $I$. The chosen
+currents are benchmark parameters, not claims about machine operating currents.
+
+The longitudinal inputs prescribe $\sigma_z=10^{-9}\,\mathrm m$ and
+$\sigma_{u_z}/u_0=10^{-8}$. Transverse momenta contribute to total momentum at
+second order, so the latter is an imposed axial width, not an exact total-momentum
+spread. These inputs do not establish longitudinal equilibrium, RF matching or
+radial--longitudinal cyclotron matching. Periodic dispersion and population-scale
+boundary-refinement validation remain deferred to
+\href{https://github.com/OPALX-project/OPALX/issues/701}{MATCH Part 2 (\#701)}.
+
+\section{Inputs and execution}
+Every input recomputes its orbit and covariance. The section passes through a
+previous orbit seed and is aligned with its forward momentum; no stored orbit or
+map is loaded. COF and map construction use DOP853. Particle tracking uses OPALX's
+Boris integrator. Finite-current MATCH uses \texttt{NS=16}, one Richardson level
+and starting perturbations $10^{-5}$ in $(x,x',y,y',\zeta,\delta)$: metres for
+$x,y,\zeta$ and dimensionless values for the other coordinates. Acceptance
+tolerances are unchanged.
+
+The DBA example retains default all-particle boundary subdivision and uses 256
+particles. The other examples use 4,096 particles and the existing
+checkpoint-compatible fixed-step path: \texttt{CHECKPOINTFREQ=1000000000} disables
+boundary retries in this implementation; no checkpoint is reached. This setting
+is recorded explicitly because it changes the tracking policy. It is not an
+independent numerical error tolerance or a validation of the default policy.
+The input files specify the COF and tracking time steps independently of NS.
+
+Run from a selected machine directory, replacing \texttt{/path/to/opalx} with the
+built executable:
+\begin{lstlisting}
+OMP_NUM_THREADS=1 OMP_PROC_BIND=false mpiexec -n 1 \
+  --oversubscribe --bind-to none /path/to/opalx \
+  --input zero-current.in --info 2
+\end{lstlisting}
+\begin{minipage}{\linewidth}
+For example, the Injector 2 finite-current file defines a KV distribution with
+\texttt{MOMENTS=MATCHED} and a KV field solver with the same current, then uses:
+\begin{lstlisting}
+MATCHED: MATCH, ORBIT=ORBIT, SPACECHARGE=KV, CURRENT=0.002,
+    EMITTANCES_N={2e-6,7e-6}, NS=16, RICHARDSON=1,
+    FDSTEP={1e-5,1e-5,1e-5,1e-5,1e-5,1e-5};
+TRACK, LINE=INJECTOR2, BEAM=BEAM1, DT=TRACK_DT, MAXSTEPS=100000;
+    RUN, METHOD="PARALLEL", FIELDSOLVER=FS, TURNS=1;
+ENDTRACK;
+\end{lstlisting}
+The distributed file includes the lattice, beam/source definitions and COF.
+\end{minipage}
+
+Use \texttt{nonzero-current.in} for the finite-current case and \texttt{-n 2} for
+the MPI comparison. Use a fresh run directory when retaining the probe outputs;
+probe files are protected against overwriting. Outputs include COF/MATCH JSON,
+particle HDF5 and a section-probe HDF5 file. All experiments run outside
+\texttt{unit\_tests}; no Python scripts are needed to execute the downloaded inputs.
+
+\input{tables/machine-status}
+
+The FFA is a six-cell numerical reconstruction with field index 1.16 and a reused
+harmonic shape originally fitted at another index. Its field-support bounds are
+not a chamber model; the reference orbit extends beyond the historical
+$0.55\,\mathrm m$ chamber radius. The Injector 2 input retains the original
+asymmetric full-azimuth map with \texttt{SYM=1}. The PSI Ring retains its eight
+sectors and sector map. Neither field map is rescaled or symmetrized for these tests.
+
+\section{Particle tunes}
+COF reports the full zero-current tunes $Q_{x,0},Q_{y,0}$ from phase winding
+along the orbit. These describe the external lattice, also in the finite-current
+input. Finite-current particle tunes instead follow from the frozen map of the
+self-consistent KV density returned by MATCH. They are not frequencies measured
+from the one-turn particle sample, nor collective envelope-mode frequencies.
+
+For each supported uncoupled plane, $M_{12}=\beta_T\sin(2\pi Q)$ with
+$\beta_T>0$. The trace gives the magnitude of the eigenphase and the sign of
+$M_{12}$ fixes its orientation. This determines the fractional tune
+$\nu=Q\bmod 1$, but not the integer part. The positive-imaginary eigenphase
+stored in MATCH JSON can be $\nu$ or $1-\nu$; its ordering also differs between
+the zero-current and KV modes. Table~\ref{tab:tunes} uses physical x/y labels
+and oriented fractional tunes. All 32 run results, including rejection reasons,
+are included in the companion tune CSV.
+\input{tables/tunes}
+
+\FloatBarrier
+\section{DBA KV tune depression}
+The earlier DBA reference is repeated with the same 250 MeV electron momentum,
+emittances and six identical hard-edge cells. Sector bends have
+$(\kappa_x,\kappa_y)=(0.25,0)\,\mathrm m^{-2}$; the quadrupole has
+$(-2.84,2.84)\,\mathrm m^{-2}$. Drifts have zero focusing. The analytic
+Hill maps give $Q_{x,0}=0.770107569133$ and $Q_{y,0}=1.689536397020$.
+
+For RMS widths $R_x=X$, $R_y=Y$, the free-space coasting-KV equations are
+\begin{equation}
+ R_i''+\kappa_i(s)R_i-\frac{\epsilon_i^2}{R_i^3}
+       -\frac{K}{2(X+Y)}=0,\qquad
+ K=\frac{2I}{I_A(\beta\gamma)^3},\qquad
+ \epsilon_i=\frac{\epsilon_{N,i}}{\beta\gamma},
+\end{equation}
+where primes denote path-length derivatives and $I_A=4\pi\epsilon_0mc^3/|q|$.
+The KV boundary radii are $2X,2Y$; the emittances above are RMS values. Periodic
+envelopes are found numerically. Their particle tunes and depression ratios are
+\begin{equation}
+ Q_i=\frac{6}{2\pi}\int_{\mathrm{cell}}\frac{\epsilon_i}{R_i(s)^2}\,ds,
+ \qquad \eta_i=\frac{Q_i(I)}{Q_i(0)}.
+\end{equation}
+The analytic force law is therefore tested through an independent periodic-envelope
+calculation, without using TPS transport. Recompiling the unchanged historical
+C++ reference reproduces all 101 tune pairs exactly. Halving its RK4 step
+from 5 to 2.5 mm changes either tune by at most $5.51\times10^{-11}$.
+
+The supplemental OPALX scan recomputes COF and KV MATCH at each current, with
+NS=16 and 32, on one and two MPI ranks. It performs no particle tracking.
+The integer tune branch starts at COF and follows the converged current points;
+their changes are below half a turn. This branch assignment is specific to this
+scan and does not add a general finite-current phase-winding algorithm.
+\input{tables/dba-tunes}
+
+\input{tables/dba-tune-accuracy}
+
+At 5,000 and 10,000 A the outer solve rejects an intermediate frozen map after
+three and four iterations, respectively, for both NS values and rank counts.
+This is a solver-path rejection, not evidence that no periodic KV solution exists.
+The independent reference has stable particle maps at both currents. At
+10,000 A its one-cell envelope spectral radius is 1.037225: that periodic
+solution is collectively unstable. Frozen particle stability, envelope periodicity
+and collective stability are distinct tests.
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=0.9\linewidth]{figures/dba-kv-tune-depression.pdf}
+ \caption{DBA coasting-KV tune depression. Curves use independently computed
+ periodic RMS envelopes; symbols are successful full-ring OPALX MATCH solutions
+ at NS=16 and 32. The lower panel gives the spectral radius of the linearized
+ one-cell envelope map; values above one indicate collective instability.
+ OPALX iterations reject the 5 and 10 kA points, so no native tune is plotted
+ there. Currents are formal benchmark densities.}
+ \label{fig:dba-kv-tunes}
+\end{figure}
+The ten supplemental inputs are in \texttt{dba/kv-tune-scan/}, separate from
+the two main one-turn inputs. The companion scan CSV retains reference and native
+tunes, depression ratios, errors, iteration counts and rejected results.
+
+\FloatBarrier
+\section{One-turn measurements}
+A reference return can occur before some particles cross the observation plane.
+Consequently, the terminal common-time particle snapshot and a partial set of
+probe crossings must not be treated as a complete section covariance. The input
+pairs request one reference turn. For the covariance measurements below, separate
+diagnostic copies request two reference turns and retain only each particle's
+first complete return near the COF period. Every reported return sample contains
+all injected IDs exactly once. Probe coordinates and momenta are transformed from
+the laboratory frame to the COF section before calculating centered population
+moments; no sample whitening is applied.
+
+For target RMS scales $D=\operatorname{diag}(\sqrt{\Sigma_{ii}})$, report
+\begin{equation}
+ E(C,\Sigma)=\frac12\left\|D^{-1}(C-\Sigma)D^{-1}\right\|_F.
+\end{equation}
+The initial finite-sample covariance $C_0$ is taken from the printed moments;
+$C_1$ uses individual first-return probe samples. The input emittances describe the
+population, so neither error is expected to vanish for a finite draw. The largest
+RMS departure also includes finite sampling and is not a pure integration error.
+The projected plane emittances are $\epsilon_x=\sqrt{\det C_{x,u_x}}$ and
+$\epsilon_y=\sqrt{\det C_{y,u_y}}$. Their change relative to the same initial
+sample tests preservation of projected phase-space area, independently of its
+initial sampling error. These are projected mechanical-momentum emittances,
+not six-dimensional eigenemittances.
+
+\input{tables/covariance}
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.93\linewidth]{figures/rms-departures.pdf}
+ \caption{First-return RMS departures from MATCH targets. Each cell gives the
+ largest absolute departure among the one- and two-rank runs for the indicated
+ coordinate; $u_x,u_y$ are mechanical momenta normalized by $mc$. The particle
+ count is shown for each case. Unwhitened finite-sample fluctuations remain.
+ Only complete first-return populations are included; rejected cases are omitted.}
+ \label{fig:match-rms}
+\end{figure}
+
+\FloatBarrier
+\section{Numerical limits and reuse}
+The Injector 2 examples return RMS widths within 3\% of the targets, but their
+projected emittances change by up to 6.81\% at 2 MeV and 3.86\% at 5 MeV.
+Repeating all four Injector 2 cases on one rank with a 5 ps tracking step
+instead of 10 ps changes the maximum emittance departure by less than
+$1.1\times10^{-4}$ percentage points. The discrepancy therefore persists under
+this step refinement. Its cause is not established by these tests; neither a
+linear covariance match nor small RMS errors establish periodicity of a
+finite-amplitude particle distribution. The FFA zero-current sample also has
+up to 1.06\% projected-emittance change. These are validation limits, not
+acceptance thresholds.
+
+The selected 868.5 and 870 keV Injector 2 orbit branches fail the stable-mode
+requirement. Their inputs deliberately stop at MATCH rather than generating a
+spurious matched distribution. FFA finite-current transport rejects overlapping
+field supports. PSI Ring finite-current transport rejects simultaneous sector
+claims at a seam. These rejections are retained; no overlap guard, field or
+acceptance tolerance is changed to obtain a result.
+
+\input{tables/convergence}
+\input{tables/dba-control}
+
+The source/field-map hashes, full rank-specific results, work counters and run logs
+are companion evidence. The package separates the standalone LaTeX wrapper from
+this body, generated tables, vector figures and runnable inputs. A prepared manual
+page references the PDF, input archive and CSV results through the manual's
+\texttt{documents-base-url} metadata. It can be installed after review; no manual
+upload or source-code change is included in this experiment.

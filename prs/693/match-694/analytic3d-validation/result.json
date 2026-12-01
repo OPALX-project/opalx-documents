@@ -1,0 +1,48 @@
+{
+  "branch": "694-add-named-match-command-part1",
+  "base_commit": "32663868ebd99e3bae8944b18e4f6acdcaea5f28",
+  "committed": true,
+  "pushed": true,
+  "implementation_scope": "Host rest-frame uniform-ellipsoid and Gaussian-RMS electric-gradient tensors",
+  "new_gtest_cases": 12,
+  "ctest_passed": 180,
+  "ctest_failed": 0,
+  "multi_rank_tests_passed": [
+    "TestCyclotronSectorMPI",
+    "TestMultiVariateGaussianMPI",
+    "TestLossDataSinkMPI",
+    "TestTpsLinearTransferMapMPI",
+    "TestRFEventStepMPI",
+    "TestMatchedCovarianceMPI",
+    "TestTpsClosedOrbitMapMPI",
+    "TestCyclotronProbeMPI",
+    "TestTransferMapStorageMPI",
+    "TestTpsLinearMapAlgebraMPI",
+    "TestMatchCmdMPI",
+    "TestTPSIntegrationMPI"
+  ],
+  "ctest_elapsed_seconds": 70.61,
+  "build": "Release/OpenMP, Clang 21.1.8, existing build_openmp",
+  "compiler_warnings": 0,
+  "analytic_doxygen_warnings": 0,
+  "format_check": "PASS",
+  "diff_check": "PASS",
+  "source_sha256": {
+    "src/SpaceCharge/Analytic3D/FieldTensor.h": "19cd7b576eca971ebc137b4db54fce79c5c3ed375c464c59f87cb1ec7bc0daa7",
+    "src/SpaceCharge/Analytic3D/FieldTensor.cpp": "77757b8e8de5d32d2c48a7caa6d7c2f49813607fb9d0551f31500bcdde54dfe4",
+    "src/SpaceCharge/CMakeLists.txt": "f4af9aefd015ee16e65778f39e009970b3dc864f45d0ce93bc71e63c6f96cc6a",
+    "unit_tests/SpaceCharge/TestAnalytic3DFieldTensor.cpp": "12228485c968ab6bbc1c0faa7426044fdad4aa2dab427b84045d76380e60013f",
+    "unit_tests/SpaceCharge/CMakeLists.txt": "896b08fd6bcc97442106d8ec98253fd0e7fd1148eccae2b602cf21d93584be97"
+  },
+  "deferred": [
+    "TPS kicks and 6D chart conversions",
+    "NS/Strang transport",
+    "overlap scheduling",
+    "periodic matching iteration",
+    "particle field adapter"
+  ],
+  "published_commit": "bff2b3632169f566351ec1b3382b5bb97f28be6c",
+  "remote_head_verified": "bff2b3632169f566351ec1b3382b5bb97f28be6c",
+  "issue_updated_and_read_back": true,
+  "working_tree_clean": true
+}

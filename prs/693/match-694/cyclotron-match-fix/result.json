@@ -1,0 +1,109 @@
+{
+  "base_commit": "d5d49543bf8fcf392395543997d4173050b4dab3",
+  "working_tree_uncommitted": true,
+  "ctest_targets": 188,
+  "multi_rank_targets": 16,
+  "multi_rank_names": [
+    "TestCyclotronSectorMPI",
+    "TestMultiVariateGaussianMPI",
+    "TestLossDataSinkMPI",
+    "TestCyclotronMapCellsMPI",
+    "TestSpaceChargeTransportMPI",
+    "TestSpaceChargeMapMPI",
+    "TestTpsLinearTransferMapMPI",
+    "TestRFEventStepMPI",
+    "TestMatchedCovarianceMPI",
+    "TestCanonicalModes6DMPI",
+    "TestTpsClosedOrbitMapMPI",
+    "TestCyclotronProbeMPI",
+    "TestTransferMapStorageMPI",
+    "TestTpsLinearMapAlgebraMPI",
+    "TestMatchCmdMPI",
+    "TestTPSIntegrationMPI"
+  ],
+  "new_gtest_cases": 5,
+  "new_tests_on_ranks": [
+    1,
+    2
+  ],
+  "existing_skipped_cases": [
+    "BunchStateHandlerTest.AggressiveSync_OffDoesNotSynchronize",
+    "BunchStateHandlerTest.AggressiveSync_UnitlessPositionsConverge",
+    "CartesianDomainLoadBalancingTest.PairWeightEvensOutPairCounts",
+    "CartesianDomainLoadBalancingTest.PairWeightFallsBackWhenTheCutoffDoesNotFit",
+    "OrbitThreaderTest.Cyclotron72ClosedOrbitBenchmark",
+    "P3MShortRangeParallelTest.GhostPartnerUsesItsChargeAndMomentum",
+    "TestSolve2d5.Configuration_MultipleRanksRequireZDecomposition"
+  ],
+  "tps_doxygen_warnings": 0,
+  "native_cases": [
+    {
+      "case": "original",
+      "ranks": 1,
+      "dt_ps": 40.0,
+      "fd_x_m": 1e-05,
+      "max_modulus_error": 4.384874685570139e-09,
+      "symplectic_residual": 6.201153950809676e-09,
+      "periodic_residual": 8.56243728130213e-09,
+      "exit": 0
+    },
+    {
+      "case": "mpi2",
+      "ranks": 2,
+      "dt_ps": 40.0,
+      "fd_x_m": 1e-05,
+      "max_modulus_error": 4.384874685570139e-09,
+      "symplectic_residual": 6.201153950809676e-09,
+      "periodic_residual": 8.56243728130213e-09,
+      "exit": 0
+    },
+    {
+      "case": "dt20",
+      "ranks": 1,
+      "dt_ps": 20.0,
+      "fd_x_m": 1e-05,
+      "max_modulus_error": 1.518151604429363e-09,
+      "symplectic_residual": 2.1470029382280695e-09,
+      "periodic_residual": 2.964527017483015e-09,
+      "exit": 0
+    },
+    {
+      "case": "fd2x",
+      "ranks": 1,
+      "dt_ps": 40.0,
+      "fd_x_m": 2e-05,
+      "max_modulus_error": 5.2386541771198836e-09,
+      "symplectic_residual": 7.408633759096303e-09,
+      "periodic_residual": 1.0229633817268125e-08,
+      "exit": 0
+    }
+  ],
+  "distribution": {
+    "particles": 4096,
+    "unique_ids": 4096,
+    "charge_C": 1e-12,
+    "global_steps": 11867,
+    "time_s": 1.186675058063192e-07,
+    "path_m": 13.189717917010634,
+    "rms_native_moving_frame": [
+      0.005524100324851423,
+      0.0012307130499797552,
+      0.003389250533323907,
+      0.0005866651304227433,
+      0.0050986292979023256,
+      1.0618180757577943e-05
+    ],
+    "coordinate_order": [
+      "x",
+      "ux",
+      "y",
+      "uy",
+      "z",
+      "uz"
+    ],
+    "sigma_z_prescribed_m": 0.001,
+    "sigma_uz_prescribed": 1e-05,
+    "turns": 1,
+    "scope": "Zero-current transverse 4D match; final common-time samples do not prove 6D equilibrium."
+  }
+}

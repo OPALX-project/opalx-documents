@@ -1,0 +1,5 @@
+Fixed in [890654224f43](https://github.com/OPALX-project/OPALX/commit/890654224f434bd276f20b8fc76b1b3a364a2be9), with the general interval handling completed separately in [0e366e7a201f](https://github.com/OPALX-project/OPALX/commit/0e366e7a201f44019cb26e2938aac9f50d15cbd6). Filters including order zero retain scalar coefficients; composing quadratic and linear components with 0, 2 and -3 now returns the expected constants.
+
+The follow-up also intersects the requested range with the stored degree, returns a variable/precision-preserving zero for an empty intersection, and validates negative/reversed bounds before indexing. Regressions exercise cold/warm caches, mixed-degree vectors, finite precision and extreme bounds.
+
+The full committed suite passed: **173/173 CTest entries**, including **nine two-rank MPI entries**, on macOS with Clang 21.1.8/OpenMP.

@@ -1,0 +1,6 @@
+// 870 keV: the selected zero-current periodic orbit is unstable.
+// MATCH is deliberately attempted with unchanged acceptance thresholds.
+// Use cof-only.in or one-turn-reference.in to inspect orbit transport alone.
+CALL, FILE="orbit.in";
+MATCHED: MATCH, ORBIT=ORBIT,
+    MODEEMITTANCES_N={2e-6, 7e-6}, OUTPUT="matched.json";

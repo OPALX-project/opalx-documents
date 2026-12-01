@@ -1,0 +1,39 @@
+Kernel_Name,calls,gpu_ns,mean_ns,private_bytes,gpu_share_percent,category
+rotateBunchTo,66015,694015522,10512.997379383474,0,13.78507965520091,Frame transforms (all callers)
+PROBE accepted endpoints,4110,618709058,150537.48369829683,84,12.289283708447549,Particle-probe diagnostics
+Kokkos::Initialization Complete,16355,512989333,31365.902354020174,0,10.189395760623038,Generic profiler label (unresolved)
+Enge::functionHost(),4025,475123065,118042.99751552795,448,9.43726629942464,Enge fringe derivatives
+Boris::spatialCandidates,412,470060280,1140923.009708738,0,9.336705300009188,External-field candidate scan / flags
+FFT2D5::prepareParticleProjections,411,348906004,848919.7177615572,528,6.930244216235048,2D5 solver (all named kernels)
+transformBunchTo,22690,233446950,10288.539003966504,0,4.636906090716663,Frame transforms (all callers)
+ElementBase::markOutsideAperture,14784,224670362,15196.858901515152,0,4.462578628512034,Aperture marking
+Kokkos::ViewFill-1D,1233,204817397,166113.05515004054,48,4.068243494438598,Generic view fill (caller unresolved)
+ScalingFFAMagnet::getFieldValue(),4025,181557471,45107.446211180126,0,3.6062366336121072,Other magnet and RF field kernels
+FFT2D5Batch::pack,822,144332581,175587.0815085158,0,2.866846724396083,2D5 solver (all named kernels)
+FFT2D5Batch::field,822,110229576,134099.24087591242,0,2.189466139229985,2D5 solver (all named kernels)
+opalx::moments::firstOrder,1644,98541455,59940.05778588808,0,1.9573075290877948,Particle moments
+Solve2d5::solvePoissons::occupancy,411,91179017,221846.75669099757,0,1.8110690213466407,2D5 solver (all named kernels)
+FFT2D5Batch::columns,822,90248444,109791.29440389294,0,1.7925852518582988,2D5 solver (all named kernels)
+FFT2D5Batch::rows,822,81182132,98761.71776155716,0,1.612503064735539,2D5 solver (all named kernels)
+Solve2d5::scatterToGrid::scale,411,79797638,194154.8369829684,0,1.5850031609622803,2D5 solver (all named kernels)
+ScalingFFAMagnet::getCylindricalCoordinates(),4025,74559508,18524.10136645963,0,1.480959321876074,Other magnet and RF field kernels
+FFT2D5Batch::applyGreen,822,66449210,80838.45498783456,0,1.3198662333018727,2D5 solver (all named kernels)
+Solve2d5::scatterToGrid::scatter,411,61333797,149230.6496350365,0,1.218259895347013,2D5 solver (all named kernels)
+Solver2d5::GatherFromGrid,411,38428159,93499.17031630172,0,0.7632901801549703,2D5 solver (all named kernels)
+ScalingFFAMagnet::phiSpiral,4025,37359009,9281.741366459628,0,0.7420538857982022,Other magnet and RF field kernels
+ParticleAttrib::operator=(),2466,18410073,7465.560827250608,48,0.3656752835033329,Other kernels
+FFT2D5::preparePathHierarchyLevel,6165,17178529,2786.460502838605,0,0.3412133923773809,2D5 solver (all named kernels)
+pushParticles,822,11016422,13401.973236009731,0,0.2188167987189596,Other kernels
+ParticleContainer::switchToUnitlessPositions,822,8968544,10910.637469586374,0,0.1781402425624339,Other kernels
+kickParticles,411,8062005,19615.58394160584,0,0.1601338551987429,Other kernels
+ParticleContainer::switchOffUnitlessPositions,822,5837003,7100.976885644769,0,0.1159391234806513,Other kernels
+VariableRFCavity::computeField(),411,4793963,11664.143552311436,0,0.0952214463858719,Other magnet and RF field kernels
+FFT2D5::preparePathSegments,411,3618746,8804.734793187348,0,0.0718783662333415,2D5 solver (all named kernels)
+ParticleContainer::scaleDtByCharge(single),411,2560177,6229.141119221411,0,0.0508522399826286,Other kernels
+FFT2D5Batch::green,411,2518901,6128.712895377129,0,0.0500323837549057,2D5 solver (all named kernels)
+Solve2d5::solvePoissons::ghostClosed,411,2498742,6079.664233576642,0,0.049631969914062,2D5 solver (all named kernels)
+Kokkos::View::initialization [Boris::activeElements] via memset,822,2426744,2952.2433090024333,0,0.0482018892695326,External-field candidate scan / flags
+Solve2d5::scatterToGrid::boundaries,411,2421781,5892.411192214112,0,0.0481033102779106,2D5 solver (all named kernels)
+ParticleContainer::unscaleDtByCharge(single),411,2397305,5832.858880778589,0,0.0476171488032099,Other kernels
+Kokkos::View::initialization [FFT2D5OccupiedSlices] via memset,822,1972335,2399.434306569343,0,0.039176061946552,2D5 solver (all named kernels)
+FFT2D5::storePathPrefix,411,1924015,4681.301703163017,0,0.0382162922759548,2D5 solver (all named kernels)

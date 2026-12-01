@@ -1,0 +1,434 @@
+---
+title: "File Formats"
+description: "OPALX output inventory, availability, controls, and input and diagnostic file formats."
+audience: user
+status: experimental
+last-reviewed: "2026-08-26"
+---
+
+{{< include ../includes/feature-example-wrapping.qmd >}}
+
+OPALX consumes statement-oriented `.in` files plus model-specific field maps
+and particle distributions. It produces statistics, particle, field, loss,
+and diagnostic data through several writers.
+
+The audited formats currently documented are:
+
+- [OPALX field-map types and retained OPAL formats](../user-guide/appendix/field-maps/index.qmd)
+- [`FROMFILE` and `EMITTEDFROMFILE` distribution records](../user-guide/beam-distributions.qmd#fromfile)
+- [`DUMPEMFIELDS` output](../user-guide/diagnostics-output.qmd#dumpemfields-command)
+- [Spectral tune CSV files](#spectral-tune-files)
+- [COF result JSON](#cof-result-json)
+- [Checkpoint and restart HDF5](#checkpoint-restart)
+
+The output inventory below separates current availability from format-documentation
+coverage. Complete format references remain to be written for several implemented
+outputs. A legacy OPAL variant is not an OPALX compatibility guarantee.
+
+For the main `.stat` files, the [bunch moments and RMS emittance
+conventions](../user-guide/conventions/index.qmd#bunch-moments-emittance) define
+the position, momentum-spread, correlation, and emittance columns. Beams with
+`POLARIZATION` add the spin columns listed in
+[Spin Tracking](../physics/spin-tracking/index.qmd#sec-spin-pol-vector). The full
+statistics schema remains to be documented.
+
+Each completed format page will specify:
+
+- File extension and text or binary encoding.
+- Units, coordinate frame, and column ordering.
+- Required and optional metadata.
+- Parallel write behavior.
+- Versioning and backward-compatibility policy.
+- A minimal reader and writer example.
+
+## Output inventory {#output-inventory}
+
+Default names use `<base>` for the input basename. Main statistics and
+phase-space files add `_c0`, `_c1`, and so on when multiple particle containers
+are present. Auxiliary files normally use the `data/` directory; explicit
+filename controls are described in the relevant row.
+
+Frequencies below count global tracking steps unless another event or counter
+is named. **Available** means implemented; file creation still depends on the
+listed controls, the selected model, and the presence of data. The final column
+identifies both existing documentation and remaining format-reference work.
+
+```{=html}
+<style>
+#quarto-document-content #output-inventory-table table {
+  width: 100%;
+  min-width: 42rem;
+  table-layout: fixed;
+  font-size: 0.9rem;
+}
+#quarto-document-content #output-inventory-table th,
+#quarto-document-content #output-inventory-table td {
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#quarto-document-content #output-inventory-table code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#quarto-document-content #output-inventory-table th:nth-child(1) { width: 22%; }
+#quarto-document-content #output-inventory-table th:nth-child(2) { width: 16%; }
+#quarto-document-content #output-inventory-table th:nth-child(3) { width: 27%; }
+#quarto-document-content #output-inventory-table th:nth-child(4) { width: 35%; }
+</style>
+```
+
+::: {.feature-opalx}
+Scroll horizontally on narrow screens to read all columns.
+
+::: {#output-inventory-table .table-responsive tabindex="0" role="region" aria-label="OPALX output inventory"}
+| Output and default filename | Availability | Controls, defaults and timing | Contents, units and format details |
+|---|---|---|---|
+| **Bunch statistics:** `<base>.stat` or `<base>_cN.stat` | Available | `OPTION, STATDUMPFREQ=N`<br>Default `10`; `0` disables. Enabled runs also write a final record if needed. | Particle counts, bunch moments, energy, emittances and rest-frame temperatures [K]. Column headers specify units.<br>[Statistics conventions](../user-guide/conventions/index.qmd#statistics-columns), [rest-frame temperatures](../user-guide/conventions/index.qmd#rest-frame-temperatures) and [spin columns](../physics/spin-tracking/index.qmd#sec-spin-pol-vector). Complete column reference pending. |
+| **Particle phase space:** `<base>.h5` or `<base>_cN.h5` | Available | `PSDUMPFREQ`, `ENABLEHDF5`; optional `EBDUMP` and `RANKDUMP`<br>Requested interval defaults to `10`; `0` disables. HDF5 is enabled by default. | Positions [m], momentum normalized by `mc`, IDs and step time [s]. Optional spin, rank and particle E/B samples.<br>[Output options](../user-guide/options.qmd#output-and-diagnostics) and [spin datasets](../physics/spin-tracking/index.qmd#sec-spin-pol-vector). Complete dataset/metadata reference pending. |
+| **Restart state:** `<base>_checkpoint.h5` | Available | `OPTION, CHECKPOINTFREQ=N`<br>Default `0` disables; positive `N` writes every `N` completed steps. | Versioned particle, tracker and RF state for continuation.<br>[Checkpoint and restart](#checkpoint-restart). |
+| **Monitor particles:** `<OUTFN>.h5` or `<OUTFN>.loss` | Available | Included `MONITOR`; `OUTFN`, `TYPE`, `ASCIIDUMP`, `ENABLEHDF5`<br>Event-driven. Default output stem is the element name; default collection is spatial and output is HDF5. | Sampled positions [m], normalized momentum, IDs and times [s]; optional spin.<br>[Monitor files and timestamps](../user-guide/elements.qmd#monitor-output-times). |
+| **External-field samples:** `data/<FILE_NAME>` for a relative name, or the supplied absolute path | Available | `DUMPEMFIELDS`<br>Explicit request; the configured space/time grid is written once before tracking. Existing files are overwritten. | Cartesian or cylindrical coordinates and time; B [T], E [MV/m].<br>[Field-output command and columns](../user-guide/diagnostics-output.qmd#dumpemfields-command). |
+| **Binning snapshots:** `DUMPBINSFILE` (`.json` appended when missing) | Available | `BINNING, DUMPBINSFILE=..., DUMPBINSFREQ=N`<br>Filename defaults to `NONE` (disabled); frequency defaults to `1` when enabled. | Step, time [s], merge stage, bin counts and widths in the selected binning variable.<br>[Binning](../user-guide/field-solver/index.qmd#binning). Complete JSON reference pending. |
+| **Dirichlet-plane potential:** `data/dirichletplanedumps/phi_dirichlet_legacy_step-NNNNNNNN.dat` | Available for unbinned explicit-image mode; single-rank output only | `EMISSIONSOURCE.ZEROFACEPLANEDUMP=N`<br>Default `0` disables; positive `N` samples every `N` steps while the plane is active. | Grid indices, plane x/y [m] and potential [V]; header includes time [s] and plane position [m].<br>[Explicit image-charge diagnostics](../user-guide/field-solver/index.qmd#explicit-image-charges). |
+| **Spectral tunes:** `<base>-tunes.csv`, `<base>-tune-<row>-samples.csv`, `<base>-tune-<row>-spectrum.csv` | Available | `RUN, SPECTRALTUNES=TRUE`<br>Disabled by default; one analysis per `TUNEINITIAL` row. | Tune summary, sampled transverse signals and spectra. Units are identified by the column names.<br>[Spectral tune files](#spectral-tune-files). |
+| **Closed-orbit result:** exact `OUTPUT` filename | Available | `COF, OUTPUT=...`<br>No file by default; one JSON object after successful convergence when requested. | Converged section coordinates, return matrix, tunes and convergence metadata.<br>[COF result JSON](#cof-result-json). |
+| **Reference trajectory:** `data/<base>_DesignPath.dat` | Available; rank zero outside optimization | Automatic design-reference threading output<br>During the OrbitThreader pass, with a sampling stride derived from the reference timestep and 10 ps. | Reference path, position, momentum, fields, energy and time.<br>[OrbitThreader](../physics/overview/index.qmd#sec.opalt.sec.orbitthreader). Complete output schema pending. |
+| **Element support map:** `data/<base>_ElementPositions.sdds` | Available | Automatic design-reference support-map export<br>After threading. | Element names, types and occupied reference-path intervals.<br>[OrbitThreader](../physics/overview/index.qmd#sec.opalt.sec.orbitthreader). SDDS column reference pending. |
+| **Lattice geometry:** `data/<base>_ElementPositions.txt`, `data/<base>_ElementPositions.py`, `data/<base>_3D.opal` | Available; rank zero outside optimization | Automatic lattice preparation<br>Before particle tracking; no `ENABLEVTK` gate on these files. | Element placement data, a geometry helper and a spatially placed input representation.<br>[Geometry exports](#geometry-exports). Detailed export schemas pending. |
+| **Geometry visualizations:** `<base>_ElementPositions.vtk`, `<base>_ElementPositions.html`, `<base>_ElementPositions.gpl` | Post-processing output | Run the generated `_ElementPositions.py` with its export options<br>Created on request by the helper. | Visualization and plotting exports from the generated geometry helper.<br>[Geometry exports](#geometry-exports). |
+| **Autophasing trace:** `data/<element-name>_AP.dat` | Available; rank-zero output | A non-vetoed automatic RF phase search<br>Per search, outside optimization; vetoed and DC cases produce no trace. | Cavity-local z [m] and kinetic energy [MeV].<br>[Autophasing outputs](../user-guide/appendix/autophase/index.qmd#outputs-and-persistence). |
+| **Timings:** `timing.dat` | Available | Runtime information level (`--info`)<br>At normal termination; standalone COF-only inputs omit it. Information level zero suppresses its content. | Runtime and OrbitThreader timing measurements.<br>[Performance diagnostics](../user-guide/options.qmd#orbitthreader-performance-diagnostics). |
+| **Runtime messages:** stdout/stderr; conditional `errormsg.txt` | Available | Command-line verbosity and message options<br>During the run. The warning file is cleared at startup. | Status, warnings and diagnostic reports. `errormsg.txt` records certain RF-frequency warnings.<br>[Output and logging](../user-guide/introduction/index.qmd#output-and-logging). Redirect stdout/stderr to retain a run log. |
+| **Poisson debug fields:** `data/<base>-rho_scalar-NNNNNN.dat`, `...-phi_scalar-...`, `...-ef_vector-...` | Debug output; single-rank only | Build with `OPALX_FIELD_DEBUG=ON`<br>Default build setting is `OFF`; files use a Poisson-solve counter, not a tracking-step frequency. | Grid charge density, potential and electric-field diagnostics. Complete format/unit reference pending.<br>[Build feature flags](configuration.qmd#opalx-feature-flags). |
+| **Passive ring observations:** configured CSV filename | Internal test diagnostic for eligible bare rings | Internal `OPALX_TEST_PASSIVE_RING_PROBES` configuration<br>Disabled unless configured; observations follow accepted steps. | Selected-particle observations and section-crossing diagnostics.<br>[Passive observations](../physics/overview/index.qmd#passive-ring-probes). Configuration/CSV reference pending. |
+| **Charge-density HDF5:** requested by `RHODUMP` | **Not available** | `OPTION, RHODUMP=TRUE`<br>Option defaults to `FALSE`; enabling it does not add a `rho` dataset. | No charge-density dataset is currently written.<br>[Output options](../user-guide/options.qmd#output-and-diagnostics). |
+| **Particle `PROBE`:** `<OUTFN>.h5` or `.loss`; cyclotron-only `.hist` and `.peaks` | Available for fresh cyclotron and supported `RING` particle tracking | Included `PROBE`; `ASCIIDUMP`, `ENABLEHDF5`<br>Collective flush every 100 steps and at completion. Fresh basenames required. | Crossing records [m, normalized momentum, s] in cyclotrons and FFAs; radial summaries [mm] only for cyclotrons.<br>[Probe interface](../user-guide/elements.qmd#probe) and [crossing model](../physics/overview/index.qmd#cyclotron-probe-diagnostics). |
+| **Retained statistics names:** `.lbal`, `_Monitors.stat` | **Not available** | No active output control<br>No current data-row cadence. | No active data-row output in the current tracker.<br>Legacy/restart references to these names do not establish an active statistics output. |
+:::
+:::
+
+`RHODUMP` is **not available in the current OPALX version**. Enabling it does
+not add a charge-density dataset to the phase-space HDF5 files.
+
+Main statistics and phase-space files are written during tracking, without an
+initial snapshot. A positive dump frequency also requests final output when
+the last step did not already produce it. Phase-space scheduling currently
+also depends on the statistics/status-output calls; keep those enabled when
+using periodic phase-space dumps. Monitor sampling is independent of these
+periodic frequencies. HDF5 monitor mode requires `ENABLEHDF5=TRUE`; select
+`ASCIIDUMP=TRUE` for ASCII monitor records when HDF5 is disabled.
+
+A monitor `.loss` file contains sampled particles. The current tracker reports
+particle-deletion counts without writing a general file of every removed
+particle.
+
+[]{#geometry-exports}
+
+The simulation writes the `_ElementPositions.py` geometry helper. Running that
+helper separately can create the VTK, HTML and Gnuplot exports listed above
+in the directory where the helper is run.
+The `.txt`, `.py`, `_3D.opal` and support-map SDDS exports do not require
+`ENABLEVTK=TRUE`.
+
+
+
+### Lattice visualization {#lattice-visualization}
+
+The geometry helper includes `SCALINGFFAMAGNET` bodies using their nominal arc
+length, radial extents, height and spiral geometry. Zero-field FFA gap arcs
+appear as lines in VTK exports. Passive `PROBE` segments appear as grey planes
+with a 1 m display height. That height does not limit vertical acceptance in
+tracking. These display representations do not alter fields, placement or
+tracking apertures.
+
+For an input named `case.in` and the default auxiliary directory, run the
+generated helper from the simulation working directory:
+
+```bash
+python3 data/case_ElementPositions.py --export-vtk
+python3 data/case_ElementPositions.py --export-web
+python3 data/case_ElementPositions.py --show
+```
+
+The first two commands create `case_ElementPositions.vtk` and
+`case_ElementPositions.html` in the directory where the helper is invoked.
+Use separate commands for separate operations. VTK and web export use Python's
+standard library. The interactive viewer needs NumPy and PyVista and creates
+or refreshes the VTK file when needed. Open the HTML export in a browser;
+geometry is embedded, while renderer scripts load from a public CDN.
+
+For projected outlines:
+
+```bash
+python3 data/case_ElementPositions.py --project-to-plane --normal 0 1 0
+```
+
+This creates `case_ElementPositions.gpl`. The normal defaults to `{0,1,0}`;
+`--normal nx ny nz` selects another plane. The source geometry coordinates
+are laboratory Cartesian metres. These exports do not require `ENABLEVTK=TRUE`.
+
+
+## Spectral tune files {#spectral-tune-files}
+
+::: {.feature-opalx}
+
+`RUN,SPECTRALTUNES=TRUE` writes one summary CSV and two detailed CSV files for
+each `TUNEINITIAL` row. The basename is the input basename used by the run. Row
+indices start at zero.
+
+::: {.table-responsive tabindex="0" role="region" aria-label="Spectral tune files"}
+| File | Rows | Columns |
+|---|---|---|
+| `<base>-tunes.csv` | One row per `TUNEINITIAL` triple. | `energy_MeV`, `radius_m`, `pr`, `nu_r`, `nu_y`, `grid_spacing`, `legacy_turns`, `samples`, `max_relative_energy_drift` |
+| `<base>-tune-<row>-samples.csv` | One row per retained sample for that tune row. | `time_s`, `delta_r_m`, `y_m`, `reference_angle_rad` |
+| `<base>-tune-<row>-spectrum.csv` | One row per tune grid point. | `tune`, `radial_power`, `vertical_power` |
+:::
+
+The summary energy is written in MeV even though `BEAM.TUNEINITIAL` uses GeV.
+`pr` is radial momentum in units of `mc`. `legacy_turns` is the nominal turn
+count used by the spectral analysis, and `samples` is the number of sampled
+signal values. Sample rows contain pre-step signal values and the accumulated
+reference angle used for turn-context diagnostics.
+
+These files are rank-zero text diagnostics for the spectral tune calculation.
+They are independent of normal particle phase-space output.
+
+:::
+
+## COF result JSON {#cof-result-json}
+
+::: {.feature-opalx}
+
+The [closed-orbit command](../user-guide/tracking.qmd#opalx-cof-command) writes
+one JSON document when `OUTPUT="closed_orbits.json"` is specified. `OUTPUT` is the exact
+filename: no extension is added, and an explicitly empty filename is invalid.
+The user chooses the filename; `closed_orbits.json` is a suggested convention,
+not a default or a reserved name. Beam-derived IDs inside the file do not select
+its filename.
+Omitting `OUTPUT` produces no result file. Only rank zero writes, after successful
+convergence. A complete result is written and closed in a unique temporary file
+beside the destination, then replaces the destination atomically. A failed solve
+or write preserves the previous result. The destination directory must allow
+creation and replacement. There are no text or orbit-CSV sidecars.
+
+An output that resolves to the main input deck or any input deck successfully
+opened during the run is rejected, including relative-path, symbolic-link and
+hard-link aliases. `CALL` files remain protected after parsing has finished.
+Existing results retain their group and ordinary read/write/execute permission
+bits on replacement. If the group cannot be preserved, the write fails and the
+previous result remains intact.
+New exports use mode `0666` filtered by the process umask. The temporary file has
+a short independent basename, so a valid long output basename is not extended.
+
+The document identifies `schema` as `opalx.closed_orbits` and `schema_version` as
+`1`. It is indented by two spaces; finite numbers retain round-trip binary64
+precision. Readers should select a supported schema version before reading the
+fields. This version replaces the previous unversioned, flat JSON layout.
+
+The top-level `species` and `orbits` arrays contain one species definition and one
+solved orbit per COF execution. Their array form permits future collections;
+COF does not accumulate earlier results or append to an existing file. Use a
+distinct explicit filename for each result that must be retained, for example
+`closed_orbit_beam1.json` and `closed_orbit_beam2.json`.
+
+An orbit has `id="orbit_"` followed by its lower-case BEAM name: `BEAM1` produces
+`orbit_beam1`, while `B1` produces `orbit_b1`. `beam_id` preserves that BEAM name,
+`cof_id` identifies the named COF command used by `TRACK.INITIALORBIT`, and
+`line_id` identifies the `RING`. Repeated solves for the same beam share the
+beam-derived orbit ID; use `cof_id` to distinguish them when collecting results.
+A collection must have unique orbit IDs: retain one result for each beam-derived
+ID, or assign distinct IDs and update references when retaining several solves
+for the same beam. The line name is a label, not a fingerprint of field settings
+or geometry.
+
+::: {.table-responsive tabindex="0" role="region" aria-label="COF species fields"}
+| Species key | Meaning |
+|---|---|
+| `id` | Lower-case particle species name; referenced by an orbit's `reference.species_id`. |
+| `name` | OPALX particle species name. |
+| `rest_energy_eV` | Rest-mass energy, in eV. |
+| `charge_e` | Signed charge in units of the elementary charge. |
+:::
+
+When collecting exports, preserve each orbit's mass and charge definition.
+Species names alone do not establish that two custom species or charge states
+are identical; a collector must resolve conflicting IDs explicitly. The current
+single-result writer does not merge species definitions.
+
+Let $u=(x,p_x,y,p_y)$ be the section coordinates and $T(u)$ the directed
+fixed-energy return map. Positions use metres; momenta are mechanical $p/(mc)$,
+where $m$ is the rest mass of the referenced species, rather than slopes.
+
+::: {.table-responsive tabindex="0" role="region" aria-label="COF orbit fields"}
+| Orbit path | Shape or value | Meaning |
+|---|---|---|
+| `reference.species_id` | String | Reference to one species definition. |
+| `reference.kinetic_energy_MeV` | Number | Reference kinetic energy in MeV; energy belongs to this orbit, not to the species definition. |
+| `section.origin_m` | Three numbers | Laboratory position of the section origin. |
+| `section.lab_to_section_quaternion_wxyz` | Four numbers | Unit quaternion `(w,x,y,z)` rotating laboratory vectors into the section frame. |
+| `section.coordinate_order` | `['x','px','y','py']` | Order used by the section coordinates, residual, matrix rows and matrix columns. |
+| `section.coordinate_units` | `['m','p/(mc)','m','p/(mc)']` | Units for that order. |
+| `solution.section_coordinates` | Four numbers | Solved section coordinates $u$. |
+| `solution.closure_residual` | Four numbers | $T(u)-u$, in the same order and units. |
+| `solution.launch.frame` | `laboratory` | Frame of the launch vectors below. |
+| `solution.launch.time_s` | Number | Laboratory launch time, not return time or revolution period. |
+| `solution.launch.position_m` | Three numbers | Full laboratory launch position $(X,Y,Z)$. |
+| `solution.launch.momentum_mc` | Three numbers | Full laboratory launch momentum $(p_X,p_Y,p_Z)/(mc)$. |
+| `solver.status` | `converged` | Only successful solves are exported. |
+| `solver.method`, `solver.integrator` | Strings | Newton solver and selected ray integrator. |
+| `solver.dt_s` | Number | Configured ray timestep in seconds. |
+| `solver.settings` | Object | `position_tolerance_m`, `momentum_tolerance_mc`, `max_iterations`, `max_steps`, `max_path_m`, `initial_coordinates`, `finite_difference_steps`, `coordinate_scales`, `damping`, `rank_tolerance`, `max_backtracks`, `geometry_tolerance_m`, `angle_tolerance_rad`. Coordinate arrays use the section order and units; rank tolerance is dimensionless. |
+| `solver.iterations` | Nonnegative integer | Accepted Newton correction count. |
+| `solver.map_evaluations` | Nonnegative integer | Solver map evaluations, including derivative probes and failed trials; excludes later reporting and tune traversals. |
+| `solver.diagnostic` | String | Convergence message. |
+| `optics.one_turn_matrix` | Four rows of four numbers | $M=\partial T/\partial u$ at the solution, not the Newton matrix $M-I$. Entry $(i,j)$ has units $u_i/u_j$. |
+| `optics.stability` | String | `STABLE`, `UNSTABLE`, `NON_UNIT_CIRCLE`, or `MARGINAL`. |
+| `optics.near_integer` | Boolean | Eigenanalysis phase-near-integer flag. |
+| `optics.eigenvalues` | Four objects | Each has `real` and `imag` components. |
+| `optics.maximum_relative_eigenpair_residual` | Number | Maximum relative eigenpair residual. |
+| `optics.basis_reciprocal_condition` | Number | Reciprocal condition estimate of the scaled real-packed eigenvector basis. |
+| `optics.fractional_modes` | Array of objects | Each has `tune` and `complement`, both `null` for an off-unit-circle mode. No integer branch or transverse-plane label is assigned. |
+| `optics.full_tunes` | Object | Availability, method, tune values, diagnostic and sampling data; see below. |
+| `diagnostics.relative_energy_drift` | Number | Signed relative kinetic-energy change from launch to return. |
+| `diagnostics.return_duration_s` | Number | Elapsed time from launch to the directed return, in seconds. |
+| `diagnostics.path_length_m` | Number | Path length to that return, in metres. |
+| `diagnostics.section_residual_m` | Number | Signed local longitudinal displacement from the section at the return. |
+:::
+
+`optics.full_tunes.method` is `uncoupled_planar_phase_winding`. Its `status` is
+`available` or `unavailable`; `diagnostic` explains the result in either case.
+When available, `horizontal_radial` and `vertical` give oscillations per turn,
+including the integer branch. `phase_samples` includes launch and final samples;
+`maximum_phase_step_rad` is the largest absolute wrapped phase increment between
+successive samples across both planes. When unavailable, all four numerical
+fields are `null`; the converged orbit and its fractional-mode diagnostics remain
+valid. See the [full-tune interface](../user-guide/tracking.qmd#cof-full-ring-tunes)
+for applicability restrictions.
+
+This format separates orbit reference data from bunch properties. Compatible
+bunches may share one reference orbit; different species or reference energies
+require compatible orbit results of their own. Bunch population, total bunch
+charge, distributions and emittances do not belong to the orbit solution. COF
+has no tracking-time bunch assignments and does not emit a `bunches` array;
+future simulation-level collections may add explicit `beam_id`/`orbit_id`
+assignments. This export does not add multi-bunch TRACK support or describe a
+self-consistent collective equilibrium.
+
+The section frame differs from the orbit-local bunch frame used by
+`TRACK.INITIALORBIT`, which is centred at the solved launch and aligned with its
+momentum. JSON remains a diagnostic export, not a checkpoint or an import
+interface: handover uses the named result held in memory.
+
+To migrate an older reader, replace flat lookups with the paths above and resolve
+`reference.species_id` through `species`. In particular, `converged` becomes
+`solver.status`, `energy_MeV` becomes `reference.kinetic_energy_MeV`, `coordinates`
+and `residual` move to `solution`, `matrix` becomes `optics.one_turn_matrix`, and
+`mass_eV` becomes the species' `rest_energy_eV`. Full-tune diagnostics and samples
+are grouped under `optics.full_tunes`; eigenvalues use named real/imaginary
+components. When reading older archived files, use their legacy layout rather
+than interpreting an absent version field as schema version 1.
+
+:::
+
+## Checkpoint and restart {#checkpoint-restart}
+
+::: {.feature-opalx}
+
+Enable periodic checkpoints in the input file:
+
+```opal
+OPTION, CHECKPOINTFREQ=1000;
+```
+
+After each 1000 completed global tracking steps, OPALX writes
+`<input-basename>_checkpoint.h5`. It first writes a same-directory `.tmp` file
+and replaces the checkpoint only after every MPI rank closes it. Each new
+checkpoint replaces the previous one.
+
+Restart with the input file that defines the continuation and the saved
+checkpoint:
+
+```sh
+opalx --restart simulation_checkpoint.h5 simulation.in
+```
+
+The checkpoint file may be given either before or after the input file. For
+example, the following forms are equivalent:
+
+```sh
+opalx simulation.in --restart simulation_checkpoint.h5
+opalx --restart simulation_checkpoint.h5 simulation.in
+opalx --restart simulation_checkpoint.h5 simulation.in --info 1
+```
+
+If `--restart` is given without a checkpoint filename, OPALX derives the
+checkpoint name from the input filename by removing the extension and appending
+`_checkpoint.h5`. For example, `opalx simulation.in --restart` reads
+`simulation_checkpoint.h5`.
+
+The input file still defines the beamline, beams, field solver, emission-source
+lists, and complete `TRACK` step-size schedule. OPALX restores the saved
+particle and tracker state instead of sampling the initial distributions. A
+restart may use a different number of MPI ranks; saved global particle tables
+are repartitioned over the ranks in the new run.
+
+The checkpointed step-size segment and completed-step offset within that
+segment are the authoritative restart position. OPALX selects that segment
+directly and executes only the part of its `MAXSTEPS` budget that remains. This
+is distinct from the completed global step: an earlier segment may reach its
+`ZSTOP` without consuming all of its `MAXSTEPS`, so the global step alone
+cannot identify the current segment. The global step remains the cumulative
+counter used for diagnostics and checkpoint frequency.
+
+The restart input must provide a compatible `TRACK` schedule. The saved segment
+must exist, its completed-step offset must be valid for that segment's
+`MAXSTEPS`, and its `DT` must match the time step stored in the checkpoint.
+Changing `MAXSTEPS` in an earlier segment does not remap the checkpoint to a
+different schedule position.
+
+The checkpoint contains:
+
+- Format version, completed global step, simulation time, and time step.
+- Current step-size segment and the completed-step offset within it. Restart
+  positioning uses these values directly.
+- Every particle container's position, momentum, per-particle time step, ID,
+  bin, charge, mass, species, and optional spin. On restart, `POLARIZATION`
+  must be set on the same beams as in the checkpointed run; each particle's
+  saved spin is restored, not the `BEAM` value.
+- Per-container path position, reference position and momentum,
+  reference-to-lab transform, and current segment-stop state.
+- Autophased RF-cavity phases.
+
+Checkpoint writing does not depend on phase-space output:
+`ENABLEHDF5=FALSE` and `PSDUMPFREQ=0` do not disable it. On restart, OPALX
+rewinds the original per-container `.stat` files to the saved path positions
+and appends the continuation. Existing `.lbal` files also retain restart rewind support. The current
+tracker does not write new load-balancing rows. Existing phase-space `.h5` files are likewise
+rewound to the saved simulation time and appended under their original names.
+If an original output file is unavailable, OPALX creates it and writes the
+restarted portion. Restart also selects the process-wide `APPEND` output mode,
+which is used by monitor, loss, design-path, and other output writers that
+support continued output.
+
+Current restrictions:
+
+- A restart cannot execute `COF`, use `TRACK.INITIALORBIT`, or enable explicit
+  turn-count stopping or `EKINSTOP`. See [Tracking](../user-guide/tracking.qmd).
+- Time-dependent emission, delayed one-shot sources, and
+  `EMITTEDFROMFILE` cannot yet be restarted because sampler progress and random
+  state are not stored.
+- Stochastic global processes such as `DECAY` cannot yet be restarted because
+  their random-pool state is not stored.
+- Iterative field-solver history is rebuilt after restart. Results remain a
+  valid continuation, but the last bits can differ from those of an
+  uninterrupted run or a run with a different MPI rank count because reduction
+  order and solver initial guesses can change.
+- Checkpoint schema compatibility is explicit: an unsupported format version
+  is rejected instead of being interpreted as a normal diagnostic HDF5 file.
+
+OPALX reports the saved global step and time after a successful restore. A
+checkpoint already at the end of the configured step schedule is accepted as
+a completed run with no remaining integration steps.
+
+:::

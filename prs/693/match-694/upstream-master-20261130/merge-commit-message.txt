@@ -1,0 +1,14 @@
+Merge upstream master into MATCH branch
+
+Take master's COF input protection and atomic export handling, including
+completed CALL inputs and output mode/group preservation. Keep MATCH's
+retained lattice/species and typed optics interfaces around that policy.
+Retain the named FILE deleter to avoid reintroducing a portability warning.
+
+Add regressions for input aliases, output creation/replacement permissions,
+and failed rerun preservation, reusing the existing native orbit solves.
+
+Validation: Clang Release and Debug 199/199 CTest targets each, including
+20 two-rank targets per configuration. Focused COF/MATCH 6/6; formatting
+and whitespace checks pass; TPS Doxygen has no warnings. Seven existing
+conditional GTest skips remain. GPU execution awaits CI.

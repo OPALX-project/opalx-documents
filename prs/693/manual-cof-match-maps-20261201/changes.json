@@ -1,0 +1,308 @@
+[
+  {
+    "id": "CM-01",
+    "path": "_quarto.yml",
+    "original": "        - user-guide/tracking.qmd\n",
+    "replacement": "        - user-guide/tracking.qmd\n        - user-guide/matching.qmd\n",
+    "reason": "Add the new matching chapter immediately after Tracking.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-02",
+    "path": "user-guide/tracking.qmd",
+    "original": "The initial `MATCH` implementation on the MATCH feature branch computes a\nzero-current **transverse 4D** covariance from one successful named `COF` solve\nof a static magnetic `RING`:\n\n```opal\nmatched: MATCH, ORBIT=ic, MODEEMITTANCES_N={2e-6,7e-6},\n         OUTPUT=\"matched.json\";\n```\n\n`ORBIT` is required and must name an already successful COF execution. MATCH\nuses its retained typed linearization; it does not read COF JSON or repeat the\norbit solve. `MODEEMITTANCES_N` requires two positive finite normalized RMS mode\neigenemittances in metres, **without a π multiplier**. The modes are ordered by\nascending phase of their positive-imaginary eigenvalues in `(0, 1/2)`, rather\nthan labelled horizontal/vertical. These phases do not select full or oriented\ntunes. Negative-signature modes are allowed; marginal, nearly degenerate,\nunstable or ill-conditioned modes are rejected.\n\nThe covariance uses COF's fixed-energy section coordinates `(x,px,y,py)`:\npositions in metres and mechanical momenta in `p/(mc)`, rather than slopes.\nEach entry has the product of its row and column coordinate units. MATCH uses\nthe section-normal magnetic field and the reference charge/rest energy to\nconvert locally to canonical tangent coordinates for mode normalization, then\nreturns the covariance in the mechanical chart. It checks symplecticity,\npositive definiteness and `Σ = M Σ Mᵀ`. Relative Frobenius residual ceilings\nare `1e-7` in the COF similarity-scaled coordinates; the normalized mode-basis\ncheck also uses `1e-7`. Relative kinetic-energy drift must not exceed `1e-8`.\nThe existing eigenanalysis unit-circle band remains `1e-8`; mode phase separation\nfrom each other, zero and one half must exceed `1e-6` turns. These are numerical\nacceptance checks. Refine COF `DT` and `FDSTEP` separately to establish physical\naccuracy.\n\nAt `--info 4` and above MATCH prints the matrix, emittances, mode phases and\nresiduals. The covariance uses six significant digits; entries with absolute\nvalue below double-precision epsilon are displayed as zero. JSON and numerical\nresults retain full precision. Optional `OUTPUT` names one exact JSON file with schema\n`opalx.transverse_match`, version `1`. It contains the source COF name and\nexecution generation, ring/species/section metadata, one-turn matrix,\ncoordinate scales, magnetic field, emittance conventions, covariance and\nresiduals. No file is written by default. A successful write atomically replaces\nthe chosen file; an explicitly empty name or a write failure is an error.\n\nEach named MATCH owns an independent snapshot of the consumed COF execution.\nSubsequent lattice edits or COF reruns do not update that historical result.\nA failed rerun removes the failed command's accessible result; a clone must\nexecute before its own result is available.\n\nThe MATCH command itself creates no particles. A distribution can consume its\nnamed result on this feature branch:\n\n```opal\nDIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=256,\n      MOMENTS=matched, SIGMAZ=1e-3, SIGMAPZ=1e-4;\nSOURCE: EMISSIONSOURCE, DISTRIBUTION=DIST;\nSOURCES: EMISSIONSOURCELIST=(SOURCE);\n// Define B0 with SOURCES=SOURCES and explicit energy before running COF/MATCH.\n// Then track with the same RING and beam:\nTRACK, LINE=MYRING, BEAM=B0, DT=4.113195129977025e-11, MAXSTEPS=8000;\nRUN, METHOD=\"PARALLEL\", FIELDSOLVER=FS, TURNS=1;\nENDTRACK;\n```\n\n`DIST`, `SOURCE`, `SOURCES` and `B0` may be defined before COF/MATCH: the\n`MOMENTS` name is resolved when TRACK starts, after MATCH has executed. That\nTRACK retains a value snapshot and implicitly launches at the MATCH reference\nposition, momentum, section and time. If `INITIALORBIT` is also supplied, it\nmust identify the same COF execution used by MATCH. Use `ZSTART=0`; an explicit\nTRACK `T0` must agree with MATCH. Recompute COF and MATCH after lattice edits;\nthe historical snapshot does not detect every edit to a RING with the same name.\n\nMOMENTS replaces transverse `SIGMAX`, `SIGMAPX`, `SIGMAY`, `SIGMAPY` and **all**\nuser correlation inputs, including `CORR`. Explicit positive finite `SIGMAZ`\n(metres) and `SIGMAPZ` (`p/(mc)`) are retained as the initial orbit-local\nlongitudinal population RMS widths. The model combines MATCH's 4D section\ncovariance with an initially uncorrelated longitudinal block. Conversion to\ncommon-time sampling includes frame, section-arrival and local magnetic-force\nterms, so required correlations can appear in sampler coordinates. The widths\nare initial conditions: neither a longitudinal equilibrium nor a 6D,\ncyclotron radial–longitudinal or space-charge matched state is computed.\nDispersion and time of flight can change longitudinal moments during tracking.\n\nThe multivariate sampler retains its three-sigma cutoff on independent latent\nnormal variables. MOMENTS rescales their variance to one before applying the\ncovariance factor, so the requested covariance describes the **population\nafter cutoff**. Finite samples still fluctuate statistically; their covariance\nis not forced to equal MATCH exactly. The bounded distribution is not an exact\nGaussian in its tails. Sampling without MOMENTS retains its existing cutoff\nconvention.\n\nInitially MOMENTS supports **one fresh bunch, one beam and one source in a\nstatic magnetic RING**, with `TYPE=MULTIVARIATEGAUSS`, `EMITTED=FALSE` and an\nexplicit positive integer `NPARTDIST`. Beam species, mass, charge, energy and\nRING must agree with MATCH. Source `T0`, `EKIN`, `R0` and `P0` must be zero;\n`EMISSIONMODEL=NONE` and no emission/image-plane flags are required. Restart,\nreusing a populated bunch, decay/global processes and `SPECTRALTUNES` are\nunsupported. Each MOMENTS TRACK permits one RUN. Existing count allocation, macroparticle charge and polarization\nhandling remain in the beam/source pipeline; the shared DISTRIBUTION object\nis not rewritten with one source's resolved covariance.\n",
+    "replacement": "`MATCH` computes a periodic transverse covariance from a successful named COF.\nIt supports zero current and the restricted coasting KV model at prescribed\ncurrent. The [Transverse Matching chapter](matching.qmd) gives all attributes,\ncoordinate conventions, distribution initialization and tracking restrictions.\n\nCOF finds the external closed orbit; MATCH determines second moments; ordinary\nTRACK/RUN advances the sampled particles. These are separate calculations.\n`OPTION, ENABLELINEARTRANSFERMAPS` is not required to run COF or MATCH.",
+    "reason": "Replace the incomplete zero-current-only draft with a stable link to the full dedicated chapter.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-03",
+    "path": "user-guide/tracking.qmd",
+    "original": "### Tracking controls on COF",
+    "replacement": "### Tracking controls on COF {#cof-tracking-controls}",
+    "reason": "Stable link to the complete COF ray-control table.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-04",
+    "path": "user-guide/tracking.qmd",
+    "original": "### Solver controls on COF",
+    "replacement": "### Solver controls on COF {#cof-solver-controls}",
+    "reason": "Stable link to the complete COF solver-control table.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-05",
+    "path": "user-guide/tracking.qmd",
+    "original": "empty `OUTPUT` filename is invalid.",
+    "replacement": "empty `OUTPUT` filename is invalid. Main input files and all successfully opened\n`CALL` files are protected, including relative, symbolic-link and hard-link\naliases. Replacement preserves an existing result's group and ordinary\npermission bits; new files use the process umask. COF and MATCH use the same\n[output-publication rules](../reference/file-formats.qmd#cof-result-json).\n\nCOF's `DT`, `TIMEINTEGRATOR`, `FDSTEP` and solver settings are local to that\ncommand. Global `LINEARTRANSFERMAP*` options select OrbitThreader maps, not COF.\nA converged orbit need not have stable transverse modes: MATCH requires the\nadditional stable-mode and covariance checks.",
+    "reason": "Document shared safe output and independence from global map options.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-06",
+    "path": "user-guide/tracking.qmd",
+    "original": "TRACK checks the lattice name, particle species, mass, charge and reference\nmomentum against the stored result. Keep the lattice and field definitions\nunchanged between solve and handover; recompute COF after changing them. The\nname check does not detect changes to fields or geometry under the same name.",
+    "replacement": "TRACK checks the live lattice configuration as well as the lattice name,\nparticle species, mass, charge and reference momentum. Changes to fields,\ngeometry, placement, apertures or member order require a fresh COF, and a fresh\nMATCH when its covariance is used. Repeating an identical RING declaration is\naccepted; preparation-assigned membership tags do not constitute a lattice edit.\nThe outer sequence must remain a RING. Stored results are snapshots, not live\nviews of later lattice edits.",
+    "reason": "Replace the obsolete same-name-edit warning with the tested comparison and redeclaration policy.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-07",
+    "path": "user-guide/tracking.qmd",
+    "original": "Both values use the same particle deposition,\nPoisson solver, Green function, Boris momentum update, and position drifts.",
+    "replacement": "For PIC solvers both values use the same particle deposition, Poisson solver,\nGreen function, Boris momentum update and position drifts. With\n[`TYPE=KV`](field-solver/index.qmd#solver-kv), the update evaluates the analytic\nRMS force instead of depositing charge and solving Poisson's equation.",
+    "reason": "The new analytic solver is not a mesh Poisson solve.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-08",
+    "path": "user-guide/options.qmd",
+    "original": "## Numerical linear transfer maps",
+    "replacement": "## Numerical linear transfer maps {#numerical-linear-transfer-maps}",
+    "reason": "Stable cross-reference for three independent sets of map controls.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-09",
+    "path": "user-guide/options.qmd",
+    "original": "## Numerical linear transfer maps {#numerical-linear-transfer-maps}\n",
+    "replacement": "## Numerical linear transfer maps {#numerical-linear-transfer-maps}\n\nThese global options calculate external-field maps along the OrbitThreader\nreference. They do not enable particle tracking through a polynomial map and\nare not required by COF or MATCH. The three interfaces have independent controls:\n\n::: {.table-responsive tabindex=\"0\" role=\"region\" aria-label=\"Map and matching control scopes\"}\n| Calculation | Integration/time step | Finite-difference controls | Space charge |\n|---|---|---|---|\n| OrbitThreader maps | `OPTION.LINEARTRANSFERMAPINTEGRATOR`, `TRACK.DT` | `OPTION.LINEARTRANSFERMAPSTEPS`, `OPTION.LINEARTRANSFERMAPRICHARDSON` | Excluded. |\n| COF return map | `COF.TIMEINTEGRATOR`, `COF.DT` | Four `COF.FDSTEP` values in `(x,px,y,py)` | Excluded. |\n| Zero-current MATCH | Uses the completed COF matrix | No additional map rays | Excluded. |\n| KV MATCH | COF ray integrator and `COF.DT` | Six `MATCH.FDSTEP` values and `MATCH.RICHARDSON`; `MATCH.NS` controls splitting | Self-consistent coasting KV. |\n:::\n\nSee the complete [COF attributes](tracking.qmd#cof-tracking-controls) and\n[MATCH attributes](matching.qmd#match-attributes). Production particle tracking\nstill uses its own time steps and Boris integration.\n",
+    "reason": "Make scope, coordinates and independent controls explicit rather than conflating the three calculators.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-10",
+    "path": "user-guide/options.qmd",
+    "original": "No effect on particle TRACK, disabled-map or secondary-species threading.",
+    "replacement": "No effect on particle TRACK, COF/MATCH, disabled-map or secondary-species threading.",
+    "reason": "The global map integrator is not the COF/MATCH integrator.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-11",
+    "path": "user-guide/options.qmd",
+    "original": "| `MINBINEMITTED` | `10` | Delay space-charge calculation until the primary container has more particles than this threshold. |",
+    "replacement": "| `MINBINEMITTED` | `10` | PIC emission gate: delay solving until the global particle count is above this threshold. Instantaneously injected KV tracking bypasses this gate; a positive-current run still requires a resolvable transverse covariance. |",
+    "reason": "The KV solver now bypasses the PIC emission threshold by design.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-12",
+    "path": "user-guide/options.qmd",
+    "original": "the most recent completed checkpoint. See [Checkpoint and restart](../reference/file-formats.qmd#checkpoint-restart).",
+    "replacement": "the most recent completed checkpoint. See [Checkpoint and restart](../reference/file-formats.qmd#checkpoint-restart).\nFor eligible analytic-ring tracking, a positive checkpoint frequency also selects\nfixed nominal particle steps instead of the default boundary retries; this is a\ntracking-policy change even if no checkpoint becomes due during the run. See\n[boundary refinement](tracking.qmd#ring-boundary-refinement). Do not use it as a\nsubstitute for a time-step accuracy study.",
+    "reason": "State the existing tracking-policy side effect relevant to matched KV validation.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-13",
+    "path": "physics/linear-transfer-maps.qmd",
+    "original": "The combined matrix and diagnostics are printed to stdout.",
+    "replacement": "The combined matrix and diagnostics are printed at `--info 1` or higher.",
+    "reason": "OrbitThreader prints the combined map at level1; COF/MATCH use level4.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-14",
+    "path": "physics/linear-transfer-maps.qmd",
+    "original": "change the ray integrator, Richardson refinement, field-support selection or\nsection-crossing rules. First-order TPS storage does not enable higher-order\nparticle-map tracking or split-operator space-charge tracking.",
+    "replacement": "change the ray integrator, Richardson refinement, field-support selection or\nsection-crossing rules. Ordinary TRACK/RUN still integrates particles through\nfields rather than applying these stored polynomials. Nonlinear map construction,\nnormal-form analysis and GPU batch map evaluation are not input-command features.\nThe separate [coasting-KV MATCH calculation](#periodic-transverse-covariance)\ncomposes linear external transports and self-field kicks; it does not turn the\nOrbitThreader diagnostic maps into a polynomial particle tracker.",
+    "reason": "Distinguish first-order TPS storage, covariance transport, actual KV particle forces and deferred nonlinear map tracking.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-15",
+    "path": "physics/linear-transfer-maps.qmd",
+    "original": "For the fixed-energy COF return map, the four-dimensional TPS chart instead uses\n$(x,p_x,y,p_y)$ with mechanical momenta in $p/(mc)$. Its physical Jacobian is\npassed to the existing LAPACK eigenanalysis. The Newton QR solve, stability\ncriteria and full-tune trajectory analysis retain their existing definitions.",
+    "replacement": "For the fixed-energy COF return map, the four-dimensional TPS chart instead uses\n$(x,p_x,y,p_y)$ with mechanical momenta in $p/(mc)$. Its physical Jacobian is\npassed to LAPACK eigenanalysis. The separate four-coordinate Newton QR solve\nand full-tune trajectory analysis retain their own definitions. The six-coordinate\ninput-difference solve uses TPS LU factorization; it is not the COF Newton system.\nMaps retain their entrance/exit charts and reference frames, so incompatible\ncomposition is rejected. The complete pass is a value-owned snapshot; replacing\nlive element attachments does not update previously retained optics.",
+    "reason": "Describe the current TPS algebra and snapshot contracts, without changing the existing QR or LAPACK solver claims.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-16",
+    "path": "physics/linear-transfer-maps.qmd",
+    "original": "This rigid change preserves distances, momentum norms and the distribution's\nlocal correlations. It does not modify the integration algorithm or establish\nspace-charge equilibrium.",
+    "replacement": "This rigid change preserves distances, momentum norms and the distribution's\nlocal correlations. It does not modify the integration algorithm or establish\nspace-charge equilibrium. MATCH separately prepares the covariance and sampling\nprojection described in the [matching model](#periodic-transverse-covariance).",
+    "reason": "Explain how MATCH initialization relates to ordinary orbit-local placement.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-17",
+    "path": "reference/commands.qmd",
+    "original": "| [`MATCH`](../user-guide/tracking.qmd#opalx-match-command) | MATCH feature branch: compute a named zero-current transverse 4D covariance from COF; use DISTRIBUTION MOMENTS to sample it. |",
+    "replacement": "| [`MATCH`](../user-guide/matching.qmd) | Compute a named zero-current or coasting-KV transverse covariance from COF; initialize a distribution with `MOMENTS`. |",
+    "reason": "Point to the new complete user chapter and both implemented matching models.",
+    "status": "applied",
+    "authorization": "User requested revision/addition and local render; no publication authorized"
+  },
+  {
+    "id": "CM-18",
+    "path": "user-guide/beam-distributions.qmd",
+    "original": "OPALX accepts exactly `UNIFORM`, `GAUSS`, `MULTIVARIATEGAUSS`, `FLATTOP`,\n`OPALFLATTOP`, `FROMFILE`, and `EMITTEDFROMFILE`.",
+    "replacement": "OPALX accepts `UNIFORM`, `GAUSS`, `MULTIVARIATEGAUSS`, `FLATTOP`,\n`OPALFLATTOP`, `FROMFILE`, `EMITTEDFROMFILE`, and the matched transverse `KV`\nsampler. `KV` requires a named MATCH result; it is not the spatial `UNIFORM`\nellipsoid.",
+    "reason": "Register the implemented eighth type without conflating classical KV and a 3D uniform distribution.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-19",
+    "path": "user-guide/beam-distributions.qmd",
+    "original": "Selects one of the seven types above.",
+    "replacement": "Selects one of the eight types above.",
+    "reason": "Keep type count consistent.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-20",
+    "path": "user-guide/beam-distributions.qmd",
+    "original": "| `CORR` | empty array | `MULTIVARIATEGAUSS` | Fifteen off-diagonal correlation coefficients. |",
+    "replacement": "| `CORR` | empty array | `MULTIVARIATEGAUSS` | Fifteen off-diagonal correlation coefficients; overwritten when `MOMENTS` is supplied. |\n| `MOMENTS` | omitted | `MULTIVARIATEGAUSS`, `KV` | Named MATCH result, resolved at TRACK setup. Replaces transverse widths and all correlation inputs; retains positive finite `SIGMAZ` [m] and `SIGMAPZ` [p/(mc)]. See [matched launch](matching.qmd#match-distribution-launch). |",
+    "reason": "Expose MOMENTS and distinguish user widths from matched transverse covariance.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-21",
+    "path": "user-guide/beam-distributions.qmd",
+    "original": "### `FLATTOP` {#flattop}",
+    "replacement": "### `KV` {#kv}\n\n`KV` samples a transverse four-dimensional shell whose second moments come\nfrom `MOMENTS`. Its transverse spatial projection is the uniform ellipse of\nthe coasting KV model. Longitudinal position and momentum are independent\nuniform draws with the prescribed positive RMS widths; this is not a matched\nlongitudinal distribution.\n\n```opal\nD: DISTRIBUTION, TYPE=KV, NPARTDIST=4096,\n    MOMENTS=MATCHED, SIGMAZ=1e-9, SIGMAPZ=1e-8;\n```\n\nThe x/y plane emittances and correlations belong to MATCH, not to a new set of\nsampler fit parameters. A KV MATCH requires a KV sampler and a KV field solver\nwith the same prescribed current. The one-fresh-bunch/source, instantaneous\ninjection and static magnetic RING restrictions are given in\n[Transverse Matching](matching.qmd). Finite-sample covariance fluctuates;\nthe sampler does not whiten the particle cloud.\n\n### `FLATTOP` {#flattop}",
+    "reason": "Document the KV shell law and link the full restrictions rather than repeating a second command reference.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-22",
+    "path": "user-guide/beam-distributions.qmd",
+    "original": "- only `MULTIVARIATEGAUSS.CORR` affects correlations;",
+    "replacement": "- without `MOMENTS`, only `MULTIVARIATEGAUSS.CORR` affects correlations; a matched launch replaces all user correlations with those prepared from MATCH;",
+    "reason": "The old blanket statement excludes the implemented covariance-driven samplers.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-23",
+    "path": "user-guide/field-solver/index.qmd",
+    "original": "Both manuals use `FIELDSOLVER` to connect a particle-mesh space-charge model\nto tracking.",
+    "replacement": "For particle-mesh backends, `FIELDSOLVER` connects the space-charge model\nto tracking.",
+    "reason": "Restrict the shared Poisson description to mesh backends.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-24",
+    "path": "user-guide/field-solver/index.qmd",
+    "original": "`FIELDSOLVER` selects the mesh Poisson backend and the space-charge mode used\nby a tracking run.",
+    "replacement": "`FIELDSOLVER` selects the space-charge model used by a tracking run: a mesh\nPoisson backend or the restricted analytic coasting KV force.",
+    "reason": "Include the analytic model without describing it as PIC.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-25",
+    "path": "user-guide/field-solver/index.qmd",
+    "original": "OPALX deposits particle charge on one distributed mesh, solves Poisson's\nequation, and interpolates the resulting field back to the particles:",
+    "replacement": "The mesh backends deposit particle charge on a distributed mesh, solve\nPoisson's equation and interpolate the field back to the particles:",
+    "reason": "Limit the mesh lifecycle statement to the backends that implement it.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-26",
+    "path": "user-guide/field-solver/index.qmd",
+    "original": "| `NONE` | No solve | Available no-op | External fields only |",
+    "replacement": "| `NONE` | No solve | Available no-op | External fields only |\n| `KV` | Infinite coasting beam, no mesh | Restricted transverse RMS model | A single matched KV bunch in a static magnetic RING |",
+    "reason": "List the implemented analytic backend.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-27",
+    "path": "user-guide/field-solver/index.qmd",
+    "original": "### `FFT` {#solver-fft}",
+    "replacement": "### `KV` {#solver-kv}\n\n```opal\nFSKV: FIELDSOLVER, TYPE=KV, CURRENT=1000;\n```\n\n`CURRENT` is an explicit finite nonnegative coasting current magnitude in\namperes. It must equal the current used by `MATCH, SPACECHARGE=KV`; it is not\ninferred from `BEAM.BCHARGE`, bunch length or the finite sample's total charge.\nThe transverse force coefficients are recomputed from the current beam moments.\nThere is no mesh deposition, Poisson solve or longitudinal self-force.\nThe reference velocity supplies the relativistic force reduction.\n\nTracking requires a matching KV result, `DISTRIBUTION, TYPE=KV, MOMENTS=...`,\none fresh beam/source and instantaneous injection. The [MATCH chapter](../matching.qmd)\ngives the model and launch restrictions. For a positive current, an unresolved\ntransverse covariance is an error; a small population is not silently tracked\nwithout force because it is below `MINBINEMITTED`.\n\nSet only `TYPE` and `CURRENT`. Explicit mesh sizes, decomposition flags,\nboundary conditions, binning, pipe/FFT2D5 controls, P3M settings and repeated-bunch\ncontrols are rejected even when set to their usual defaults. Image-plane\ncorrections and P3M load weights are unsupported. The effective transverse\nforce does not provide physical self E/B fields for spin tracking; polarized\nKV tracking is rejected. Establish time-step and statistical convergence.\n\n### `FFT` {#solver-fft}",
+    "reason": "Give the exact analytic solver configuration and its exclusions.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-28",
+    "path": "user-guide/field-solver/index.qmd",
+    "original": "[`NONE`, `FFT`, `P3M`, `OPEN`, `FFT2D5`]{#ug-18-08}",
+    "replacement": "[`NONE`, `FFT`, `P3M`, `OPEN`, `FFT2D5`, `KV`]{#ug-18-08}",
+    "reason": "Keep the parameter enumeration consistent with the implemented solver.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-29",
+    "path": "user-guide/field-solver/index.qmd",
+    "original": "| `FFT2D5MODEL` | `ORIGINAL` | `ORIGINAL` |",
+    "replacement": "| `CURRENT` | required for `KV` | ≥ 0 [A] | Explicit coasting current magnitude; must match `MATCH.CURRENT`. Rejected for every other solver type. |\n| `FFT2D5MODEL` | `ORIGINAL` | `ORIGINAL` |",
+    "reason": "Document the new solver-specific attribute.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-30",
+    "path": "assets/scripts/sidebar-page-toc.html",
+    "original": "{ id: \"multivariategauss\", text: \"MULTIVARIATEGAUSS\" },",
+    "replacement": "{ id: \"multivariategauss\", text: \"MULTIVARIATEGAUSS\" },\n            { id: \"kv\", text: \"KV\" },",
+    "reason": "Keep the custom distribution subsection menu complete.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-31",
+    "path": "assets/scripts/sidebar-page-toc.html",
+    "original": "{ id: \"solver-none\", text: \"NONE\" },",
+    "replacement": "{ id: \"solver-none\", text: \"NONE\" },\n            { id: \"solver-kv\", text: \"KV\" },",
+    "reason": "Keep the custom backend menu complete.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-32",
+    "path": "troubleshooting/known-limitations.qmd",
+    "original": "- [COF-to-TRACK handover]",
+    "replacement": "- [Transverse MATCH](../user-guide/matching.qmd) supports zero-current 4D optics\n  and the restricted negligible-momentum-spread coasting KV model. It does not\n  compute periodic dispersion or longitudinal/6D equilibrium. KV matching\n  rejects overlapping element bodies or field regions. A periodic covariance\n  does not certify collective stability or particle-tracking accuracy.\n- [COF-to-TRACK handover]",
+    "reason": "Make the matching scope visible without weakening the separate COF limitations.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-33",
+    "path": "reference/file-formats.qmd",
+    "original": "- [COF result JSON](#cof-result-json)",
+    "replacement": "- [COF result JSON](#cof-result-json)\n- [MATCH result JSON](#match-result-json)",
+    "reason": "Include the new result schema in the format index.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  },
+  {
+    "id": "CM-34",
+    "path": "reference/file-formats.qmd",
+    "original": "| **Closed-orbit result:** exact `OUTPUT` filename | Available | `COF, OUTPUT=...`<br>No file by default; one JSON object after successful convergence when requested. | Converged section coordinates, return matrix, tunes and convergence metadata.<br>[COF result JSON](#cof-result-json). |",
+    "replacement": "| **Closed-orbit result:** exact `OUTPUT` filename | Available | `COF, OUTPUT=...`<br>No file by default; one JSON object after successful convergence when requested. | Converged section coordinates, return matrix, tunes and convergence metadata.<br>[COF result JSON](#cof-result-json). |\n| **Matched covariance:** exact `OUTPUT` filename | Available for transverse MATCH | `MATCH, OUTPUT=...`<br>No file by default; one result after successful convergence. | Source orbit, covariance, emittances and numerical diagnostics; optional coasting KV map/current.<br>[MATCH JSON](#match-result-json). |",
+    "reason": "Add MATCH to the output inventory without replacing the COF schema.",
+    "status": "applied",
+    "authorization": "User-authorized scoped manual update and local render"
+  }
+]

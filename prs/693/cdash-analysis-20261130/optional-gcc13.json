@@ -1,0 +1,52 @@
+[
+  {
+    "mode": "baseline",
+    "command": [
+      "g++",
+      "-std=c++20",
+      "-Wall",
+      "-Wextra",
+      "/results/optional-repro.cpp",
+      "-o",
+      "/tmp/optional-repro"
+    ],
+    "exit": 0,
+    "output": "",
+    "runtimeExit": 0,
+    "runtime": "default_constructible=1 ns=1 current=0 m00=0\n"
+  },
+  {
+    "mode": "explicit-value",
+    "command": [
+      "g++",
+      "-std=c++20",
+      "-Wall",
+      "-Wextra",
+      "-DVALUE_EMPLACE",
+      "/results/optional-repro.cpp",
+      "-o",
+      "/tmp/optional-repro"
+    ],
+    "exit": 0,
+    "output": "",
+    "runtimeExit": 0,
+    "runtime": "default_constructible=1 ns=1 current=0 m00=0\n"
+  },
+  {
+    "mode": "explicit-constructor",
+    "command": [
+      "g++",
+      "-std=c++20",
+      "-Wall",
+      "-Wextra",
+      "-DEXPLICIT_CTOR",
+      "/results/optional-repro.cpp",
+      "-o",
+      "/tmp/optional-repro"
+    ],
+    "exit": 0,
+    "output": "",
+    "runtimeExit": 0,
+    "runtime": "default_constructible=1 ns=1 current=0 m00=0\n"
+  }
+]

@@ -1,0 +1,5 @@
+Preserve sparse TPS stream storage invariants
+
+Keep the declared stream degree and its coefficient allocation together instead of lowering only maxOrd to the highest nonzero term. Remove the unused metadata-only setter.
+
+Regress sparse linear, constant-only and zero degree-3 series in one, two and six variables, followed by negation, addition and repeated serialization.

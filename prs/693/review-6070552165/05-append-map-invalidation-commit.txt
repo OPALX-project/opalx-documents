@@ -1,0 +1,5 @@
+Skip map invalidation scans for unmapped lattice appends
+
+Guard the all-element invalidation scan on an existing transfer-map pass during ordinary lattice construction. A later shared-owner follow-up also guards potential aliases.
+
+Regress ownerless-pass invalidation and repeated unmapped appends, retaining existing shared-overlap coverage and adding the case to the MPI target.

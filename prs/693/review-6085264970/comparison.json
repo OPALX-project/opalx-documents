@@ -1,0 +1,65 @@
+{
+  "review": 6085264970,
+  "pr_head": "7f4e13f18620d30761448483a409f66a5998e82b",
+  "tps_head": "7f4e13f18620d30761448483a409f66a5998e82b",
+  "match_head": "d5d49543bf8fcf392395543997d4173050b4dab3",
+  "same_relevant_files": [
+    {
+      "path": "src/Elements/OpalBeamline.cpp",
+      "sha256": "c6fe7f58d5206b0e485a77432dc0744d96048eb7e6a5d5941e3ca9b9dc7f80f9",
+      "same": true
+    },
+    {
+      "path": "src/Elements/OpalBeamline.h",
+      "sha256": "fb33c740463e93647b1a2eac162966cf4db0e4f50bc7851527efc5ccaf39b812",
+      "same": true
+    },
+    {
+      "path": "src/AbsBeamline/ElementBase.cpp",
+      "sha256": "400d648e438d19ffe504c022b95f86e21889c0840a5da2148a52ae910ad3933c",
+      "same": true
+    },
+    {
+      "path": "src/AbsBeamline/ElementBase.h",
+      "sha256": "65cc1befeee9ff0f66000c759816253a13727d5fc0570df2d7cdef9132e1efa8",
+      "same": true
+    },
+    {
+      "path": "src/Structure/LinearTransferMap.cpp",
+      "sha256": "3d6b96c8110e5db65456a962c9c1cd316870848183c141a1c0af030f7988838d",
+      "same": true
+    },
+    {
+      "path": "src/Structure/LinearTransferMap.h",
+      "sha256": "d6e3135e1ca14035fa27d37a362a1ddab5e304f38c220171748546086c460e0f",
+      "same": true
+    },
+    {
+      "path": "src/tps/Algebra/Tps.hpp",
+      "sha256": "a5a27d52d94cd24d09fdc59fadf0f2c46ab5736fbe46d24512b049e2999a90f8",
+      "same": true
+    },
+    {
+      "path": "src/tps/Algebra/Tps.h",
+      "sha256": "556cc0de2be75217e96d2386cf92bd8d3d5d1ec0b99fa5b324e1eae06f7e553d",
+      "same": true
+    },
+    {
+      "path": "src/tps/Map.hpp",
+      "sha256": "b90aff56050a21e5f17d39c908f64611982354328c053913415ac81f3df2e1a7",
+      "same": true
+    }
+  ],
+  "scope": "Read-only source audit; scratch diagnostics only; no source fixes, commits, pushes or review replies.",
+  "owner_reproduced_on_mpi_ranks": [
+    1,
+    2
+  ],
+  "tps_reproductions": [
+    "filter precision loss",
+    "aliased scalar multiplication",
+    "three-digit exponent serialization"
+  ],
+  "linked_library_checkout": "/Users/adelmann/git/opalx-match",
+  "note": "TPS diagnostic compiles reviewed TPS headers. Owner diagnostic reuses MATCH C++ fixture and libraries; relevant ownership/storage source files are byte-identical to PR head."
+}

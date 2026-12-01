@@ -1,0 +1,5 @@
+Fixed in [afeec825e530](https://github.com/OPALX-project/OPALX/commit/afeec825e5301629f373e7fe0a9432a20deb46fb). `setConfig()` invalidates the cached host coefficients and all derivative index views, matching the other owned configuration setters. The existing serialized-update contract and production dispatch are retained.
+
+The regression warms the order-12 cache, replaces it with an independently allocated configuration, and compares scalar, explicitly forced host-mirror and batched evaluation at orders 0, 3, 6 and 12. Forcing the mirror path makes the regression meaningful on host-accessible CPU backends as well.
+
+The full committed suite passed: **173/173 CTest entries**, including **nine two-rank MPI entries**, on macOS with Clang 21.1.8/OpenMP.

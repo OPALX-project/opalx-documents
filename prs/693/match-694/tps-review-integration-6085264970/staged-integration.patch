@@ -1,0 +1,628 @@
+diff --git a/src/AbsBeamline/ElementBase.h b/src/AbsBeamline/ElementBase.h
+index 270c7dcd2..97964ba85 100644
+--- a/src/AbsBeamline/ElementBase.h
++++ b/src/AbsBeamline/ElementBase.h
+@@ -241,6 +241,8 @@ public:
+      * segments; all nominal owners of a shared segment hold the same immutable record.
+      * Field contribution alone does not imply ownership: a magnet's fringe can act
+      * in a drift-owned map. These are runtime results, not maps of isolated fields.
++     * Shared occurrences expose the most recent publication on any alias. Use the
++     * beamline's ordered owner snapshot for maps belonging to that lattice's pass.
+      *
+      * The vector belongs to this element. Copy an attachment to pin its map across
+      * vector clearing or recalculation. Polynomial access ends at map-storage release
+diff --git a/src/Elements/OpalBeamline.cpp b/src/Elements/OpalBeamline.cpp
+index 2ec321684..44a024f3c 100644
+--- a/src/Elements/OpalBeamline.cpp
++++ b/src/Elements/OpalBeamline.cpp
+@@ -59,6 +59,7 @@ OpalBeamline::OpalBeamline(const Vector_t<double, 3>& origin, const Quaternion&
+ 
+ OpalBeamline::OpalBeamline(const OpalBeamline& rhs)
+     : transferMapPass_m(rhs.transferMapPass_m),
++      transferMapOwners_m(rhs.transferMapOwners_m),
+       elements_m(rhs.elements_m),
+       elementsMayBeShared_m(!elements_m.empty()),
+       prepared_m(rhs.prepared_m),
+@@ -173,30 +174,13 @@ void OpalBeamline::prepareSections() {
+ void OpalBeamline::print(Inform& /*msg*/) const {}
+ 
+ std::vector<ElementTransferMapRef> OpalBeamline::getLinearTransferMapsInReferenceOrder() const {
+-    std::vector<ElementTransferMapRef> result;
+-    std::set<std::string> seenSegments;
+-    for (const auto& element : elements_m) {
+-        for (const auto& map : element->getLinearTransferMaps()) {
+-            if (!seenSegments.insert(map.map->id()).second) {
+-                continue;
+-            }
+-            result.push_back({element, map.map, map.pass});
+-        }
+-    }
+-    std::sort(result.begin(), result.end(), [](const auto& left, const auto& right) {
+-        if (left.map->metadata().entrance.pathLength != right.map->metadata().entrance.pathLength) {
+-            return left.map->metadata().entrance.pathLength
+-                   < right.map->metadata().entrance.pathLength;
+-        }
+-        if (left.pass != right.pass) return left.pass < right.pass;
+-        return left.element->getName() < right.element->getName();
+-    });
+-    return result;
++    return transferMapOwners_m;
+ }
+ 
+ void OpalBeamline::clearTransferMaps() {
+     for (const auto& element : elements_m)
+         element->clearLinearTransferMaps();
++    transferMapOwners_m.clear();
+     transferMapPass_m.reset();
+ }
+ 
+@@ -224,14 +208,29 @@ void OpalBeamline::publishTransferMapPass(
+                     "OpalBeamline::publishTransferMapPass", "Invalid owner, segment or ordinal.");
+         found->second.push_back(attachment);
+     }
++    std::vector<ElementTransferMapRef> ordered;
++    std::set<std::string> seenSegments;
++    for (const auto& element : elements_m)
++        for (const auto& attachment : staged.at(element))
++            if (seenSegments.insert(attachment.map->id()).second)
++                ordered.push_back({element, attachment.map, attachment.pass});
++    std::sort(ordered.begin(), ordered.end(), [](const auto& left, const auto& right) {
++        if (left.map->metadata().entrance.pathLength != right.map->metadata().entrance.pathLength)
++            return left.map->metadata().entrance.pathLength
++                   < right.map->metadata().entrance.pathLength;
++        if (left.pass != right.pass) return left.pass < right.pass;
++        return left.element->getName() < right.element->getName();
++    });
+     // All validation/allocations precede publication; swaps and shared_ptr moves cannot throw.
+     for (auto& [owner, maps] : staged)
+         owner->linearTransferMaps_m.swap(maps);
++    transferMapOwners_m.swap(ordered);
+     transferMapPass_m = std::move(pass);
+ }
+ 
+ void OpalBeamline::swap(OpalBeamline& rhs) {
+     std::swap(transferMapPass_m, rhs.transferMapPass_m);
++    transferMapOwners_m.swap(rhs.transferMapOwners_m);
+     std::swap(elements_m, rhs.elements_m);
+     std::swap(elementsMayBeShared_m, rhs.elementsMayBeShared_m);
+     std::swap(prepared_m, rhs.prepared_m);
+diff --git a/src/Elements/OpalBeamline.h b/src/Elements/OpalBeamline.h
+index d9c3bc69c..fe713ba12 100644
+--- a/src/Elements/OpalBeamline.h
++++ b/src/Elements/OpalBeamline.h
+@@ -143,6 +143,8 @@ public:
+      * Sorted by entrance path length, then attachment ordinal, then owner name.
+      * Ownerless intervals are absent. Use getTransferMapPass() for the complete
+      * sequence or combined polynomial. Returned values pin maps across recalculation.
++     * Both accessors describe this lattice's last publication, even when another
++     * lattice publishes or clears attachments on shared element occurrences.
+      */
+     std::vector<ElementTransferMapRef> getLinearTransferMapsInReferenceOrder() const;
+ 
+@@ -150,6 +152,7 @@ public:
+     std::shared_ptr<const TransferMapPass> getTransferMapPass() const { return transferMapPass_m; }
+     /// Remove the local pass and attachments on its elements, including shared occurrences.
+     /// Other aliases observe cleared attachments; retained immutable passes remain valid.
++    /// Other lattices retain their own pass and ordered owner snapshot.
+     void clearTransferMaps();
+     /// Publish validated attachments atomically after staging allocations. Empty clears.
+     /// Owners must belong to this lattice and segments to the supplied pass.
+@@ -177,6 +180,9 @@ private:
+     void placeElementsAlongReferencePath();
+ 
+     std::shared_ptr<const TransferMapPass> transferMapPass_m;
++    // Published together with transferMapPass_m; never reconstructed from shared
++    // elements' mutable latest-publication attachments. The pass itself owns no elements.
++    std::vector<ElementTransferMapRef> transferMapOwners_m;
+     ElementList elements_m;
+     // Copies/merges share attachment-bearing ElementBase objects. A local null pass
+     // is then insufficient to skip invalidation. Retain this conservative flag
+diff --git a/src/tps/Algebra/Tps.h b/src/tps/Algebra/Tps.h
+index 68836b903..ec6580fe3 100644
+--- a/src/tps/Algebra/Tps.h
++++ b/src/tps/Algebra/Tps.h
+@@ -64,6 +64,7 @@ namespace tps {
+         /// Return orders lowOrder..highOrder inclusive, leaving this series unchanged.
+         /// Requires 0 <= lowOrder <= highOrder; otherwise throws ::CLRangeError.
+         /// Retain variable count and precision; stored degree is min(highOrder, getMaxOrder()).
++        /// Preserve stored precision independently of the current global arithmetic cap.
+         /// An empty intersection with stored orders returns zero; order zero includes scalars.
+         Tps<T> filter(int lowOrder, int highOrder) const;
+ 
+@@ -152,6 +153,7 @@ namespace tps {
+         Tps<T>& operator-=(const T& y);
+ 
+         /// Multiply by constant and assign.
++        /// The scalar may reference one of this series' coefficients.
+         Tps<T>& operator*=(const T& y);
+ 
+         /// Divide by constant and assign.
+@@ -239,6 +241,7 @@ namespace tps {
+         std::istream& get(std::istream& is);
+ 
+         /// Put Tps to the stream is.
++        /// Coefficients and exponents are whitespace-separated regardless of field width.
+         std::ostream& put(std::ostream& os) const;
+ 
+         /// Get exponents.
+diff --git a/src/tps/Algebra/Tps.hpp b/src/tps/Algebra/Tps.hpp
+index d29aefaca..4d5ce93e3 100644
+--- a/src/tps/Algebra/Tps.hpp
++++ b/src/tps/Algebra/Tps.hpp
+@@ -200,7 +200,9 @@ namespace tps {
+             throw ::CLRangeError("Tps::filter()", "Requires 0 <= lowOrder <= highOrder.");
+         const int storedTop = std::min(maxOrder, getMaxOrder());
+         // The owning series releases its representation if coefficient copying throws.
+-        Tps<T> result(TpsRep<T>::create(storedTop, getTruncOrder(), getVariables()));
++        // A temporary global arithmetic cap must not lower the stored precision
++        // of copied coefficients; their availability is unchanged by filtering.
++        Tps<T> result(TpsRep<T>::create(storedTop, rep->trcOrd, getVariables()));
+         if (minOrder <= storedTop) {
+             // Only query indices within this representation, never a larger shared
+             // cache. Scalars have one coefficient even when getSize(-1) says one.
+@@ -429,10 +431,12 @@ namespace tps {
+ 
+     template <class T>
+     Tps<T>& Tps<T>::operator*=(const T& rhs) {
++        // rhs can alias a coefficient that detachment or multiplication changes.
++        const T factor(rhs);
+         unique();
+         T* x = rep->data();
+-        std::transform(x, x + rep->len, x, [&rhs](const T& value) {
+-            return value * rhs;
++        std::transform(x, x + rep->len, x, [&factor](const T& value) {
++            return value * factor;
+         });
+         return *this;
+     }
+@@ -685,7 +689,7 @@ namespace tps {
+                     os << std::setw(24) << rep->data()[i];
+ 
+                     for (int var = 0; var < nVar; var++) {
+-                        os << std::setw(3) << getExponents(i)[var];
++                        os << ' ' << std::setw(3) << getExponents(i)[var];
+                     }
+ 
+                     os << std::endl;
+@@ -695,7 +699,7 @@ namespace tps {
+             os << std::setw(24) << T(0);
+ 
+             for (int var = 0; var < nVar; var++) {
+-                os << std::setw(3) << (-1);
++                os << ' ' << std::setw(3) << (-1);
+             }
+         }
+ 
+diff --git a/unit_tests/Algorithms/CMakeLists.txt b/unit_tests/Algorithms/CMakeLists.txt
+index ba3bd1899..60869a0fd 100644
+--- a/unit_tests/Algorithms/CMakeLists.txt
++++ b/unit_tests/Algorithms/CMakeLists.txt
+@@ -49,7 +49,7 @@ add_opalx_test(TestCyclotronProbeMPI SOURCES TestCyclotronProbe.cpp NUM_PROCS 2
+ add_opalx_test(TestTransferMapStorageLifecycle NUM_PROCS 1 LABELS tps)
+ add_opalx_test(TestTransferMapStorageMPI SOURCES TestOrbitThreader.cpp NUM_PROCS 2
+                USE_GTEST_MAIN LABELS tps
+-               ARGS --gtest_filter=OrbitThreaderTest.TpsCompositionKeepsSharedOverlapAndNonzeroOwnerlessTail:OrbitThreaderTest.CompleteOwnerlessPassSurvivesBuilderAndFailedRecalculation:OrbitThreaderTest.NearCoincidentMapBoundariesShareReferenceStates:OrbitThreaderTest.AppendInvalidatesOwnerlessPassAndSupportsUnmappedConstruction:OrbitThreaderTest.SharedOwnersInvalidateOnAppendAfterCopyAssignmentMergeAndSwap)
++               ARGS --gtest_filter=OrbitThreaderTest.TpsCompositionKeepsSharedOverlapAndNonzeroOwnerlessTail:OrbitThreaderTest.CompleteOwnerlessPassSurvivesBuilderAndFailedRecalculation:OrbitThreaderTest.NearCoincidentMapBoundariesShareReferenceStates:OrbitThreaderTest.AppendInvalidatesOwnerlessPassAndSupportsUnmappedConstruction:OrbitThreaderTest.SharedOwnersInvalidateOnAppendAfterCopyAssignmentMergeAndSwap:OrbitThreaderTest.SharedBeamlinePassesKeepIndependentOwnerSnapshots)
+ 
+ add_opalx_test(TestTpsLinearMapAlgebra USE_GTEST_MAIN LABELS tps)
+ add_opalx_test(TestTpsLinearMapAlgebraMPI SOURCES TestTpsLinearMapAlgebra.cpp
+diff --git a/unit_tests/Algorithms/TestOrbitThreader.cpp b/unit_tests/Algorithms/TestOrbitThreader.cpp
+index 90eaa2955..39c79ffbe 100644
+--- a/unit_tests/Algorithms/TestOrbitThreader.cpp
++++ b/unit_tests/Algorithms/TestOrbitThreader.cpp
+@@ -2195,3 +2195,169 @@ TEST_F(OrbitThreaderTest, NearCoincidentMapBoundariesShareReferenceStates) {
+         }
+     }
+ }
++
++TEST_F(OrbitThreaderTest, SharedBeamlinePassesKeepIndependentOwnerSnapshots) {
++    auto bunch = makeBunch(0);
++    DummyBeamline line;
++    DefaultVisitor visitor(line, false, false);
++    const auto appendDrift = [&](OpalBeamline& lattice, const char* name, double z) {
++        DriftRep drift(name);
++        drift.getGeometry().setElementLength(.1);
++        drift.setCSTrafoGlobal2Local(
++                CoordinateSystemTrafo(Vector_t<double, 3>(0, 0, z), Quaternion()));
++        drift.fixPosition();
++        lattice.visit(drift, visitor, *bunch);
++        lattice.prepareSections();
++    };
++    const auto publish = [](OpalBeamline& lattice, double momentum, double length) {
++        PartData particle(1, 9.382720813e8, 1e6);
++        auto entrance     = LinearTransferMapBuilder::initialFrame(lattice, {0, 0, momentum});
++        entrance.momentum = {0, 0, momentum};
++        auto exit         = entrance;
++        exit.position[2] = exit.pathLength = length;
++        exit.time = length * std::sqrt(1 + momentum * momentum) / (momentum * Physics::c);
++        LinearTransferMapBuilder builder(lattice, particle, 1e-11);
++        // Resolve each body with interior reference samples; endpoints alone can
++        // skip an entire private element whose exit equals the final sample.
++        std::vector<LinearTransferMapBuilder::ReferenceSample> samples;
++        for (unsigned i = 0; i <= 8; ++i) {
++            auto state        = entrance;
++            state.position[2] = state.pathLength = length * i / 8;
++            state.time                           = exit.time * i / 8;
++            samples.push_back({state});
++        }
++        const auto result = builder.build(samples, 0);
++        std::vector<std::pair<std::shared_ptr<ElementBase>, LinearTransferMapAttachment>>
++                attachments;
++        std::map<
++                std::shared_ptr<ElementBase>, std::size_t,
++                std::owner_less<std::shared_ptr<ElementBase>>>
++                ordinals;
++        for (const auto& segment : result.segments)
++            for (const auto& owner : segment.owners)
++                attachments.push_back({owner, {segment.map, ordinals[owner]++}});
++        EXPECT_FALSE(attachments.empty());
++        lattice.publishTransferMapPass(result.pass, attachments);
++        // A rejected publication must preserve the pass and its entire owner snapshot.
++        const auto before = lattice.getLinearTransferMapsInReferenceOrder();
++        attachments.front().second.pass += 1;
++        EXPECT_THROW(lattice.publishTransferMapPass(result.pass, attachments), OpalException);
++        EXPECT_EQ(lattice.getTransferMapPass(), result.pass);
++        const auto after = lattice.getLinearTransferMapsInReferenceOrder();
++        EXPECT_EQ(before.size(), after.size());
++        for (std::size_t i = 0; i < std::min(before.size(), after.size()); ++i) {
++            EXPECT_EQ(before[i].element, after[i].element);
++            EXPECT_EQ(before[i].map, after[i].map);
++            EXPECT_EQ(before[i].pass, after[i].pass);
++        }
++        return result.pass;
++    };
++    const auto expectSnapshot = [](const OpalBeamline& lattice,
++                                   const std::shared_ptr<const TransferMapPass>& pass,
++                                   const std::vector<ElementTransferMapRef>& expected) {
++        EXPECT_EQ(lattice.getTransferMapPass(), pass);
++        const auto actual = lattice.getLinearTransferMapsInReferenceOrder();
++        ASSERT_EQ(actual.size(), expected.size());
++        std::set<LinearTransferMapHandle> seen;
++        for (std::size_t i = 0; i < actual.size(); ++i) {
++            EXPECT_EQ(actual[i].element, expected[i].element);
++            EXPECT_EQ(actual[i].map, expected[i].map);
++            EXPECT_EQ(actual[i].pass, expected[i].pass);
++            EXPECT_TRUE(seen.insert(actual[i].map).second);
++            EXPECT_NE(
++                    std::find(pass->segments().begin(), pass->segments().end(), actual[i].map),
++                    pass->segments().end());
++        }
++    };
++    for (int sharing = 0; sharing < 6; ++sharing)
++        for (bool partial : {false, true})
++            for (bool reverse : {false, true}) {
++                SCOPED_TRACE(::testing::Message() << sharing << ',' << partial << ',' << reverse);
++                OpalBeamline a, b;
++                appendDrift(a, "SHARED", 0);
++                switch (sharing) {
++                    case 0: {
++                        OpalBeamline copy(a);
++                        b.swap(copy);
++                        break;
++                    }
++                    case 1:
++                        b = a;
++                        break;
++                    case 2:
++                        b.merge(a);
++                        break;
++                    case 3: {
++                        OpalBeamline intermediate(a);
++                        b = intermediate;
++                        break;
++                    }
++                    case 4:
++                        b = a;
++                        b.merge(b);
++                        break;
++                    default:
++                        b = a;
++                        a.merge(a);
++                        break;
++                }
++                if (partial) {
++                    appendDrift(a, "PRIVATE_A", .1);
++                    appendDrift(b, "PRIVATE_B", .1);
++                }
++                std::shared_ptr<const TransferMapPass> passA, passB;
++                std::vector<ElementTransferMapRef> ownersA, ownersB;
++                for (int step = 0; step < 2; ++step) {
++                    const bool first  = (step == 0) != reverse;
++                    auto& target      = first ? a : b;
++                    const auto pass   = publish(target, first ? 1 : 2, partial ? .2 : .1);
++                    const auto owners = target.getLinearTransferMapsInReferenceOrder();
++                    ASSERT_EQ(owners.size(), partial ? 2u : 1u);
++                    if (first) {
++                        passA   = pass;
++                        ownersA = owners;
++                    } else {
++                        passB   = pass;
++                        ownersB = owners;
++                    }
++                }
++                ASSERT_NE(passA, passB);
++                expectSnapshot(a, passA, ownersA);
++                expectSnapshot(b, passB, ownersB);
++                // Copy/assignment/swap must carry both views of a publication together.
++                OpalBeamline copied(a), assigned;
++                assigned = b;
++                assigned = a;
++                expectSnapshot(copied, passA, ownersA);
++                expectSnapshot(assigned, passA, ownersA);
++                copied.swap(assigned);
++                expectSnapshot(copied, passA, ownersA);
++                OpalBeamline empty;
++                empty.swap(copied);
++                EXPECT_FALSE(copied.getTransferMapPass());
++                EXPECT_TRUE(copied.getLinearTransferMapsInReferenceOrder().empty());
++                expectSnapshot(empty, passA, ownersA);
++                // Clearing element-level attachments does not revoke beamline snapshots.
++                for (const auto& element : b.getElements())
++                    element->clearLinearTransferMaps();
++                expectSnapshot(a, passA, ownersA);
++                expectSnapshot(b, passB, ownersB);
++                b.clearTransferMaps();
++                EXPECT_FALSE(b.getTransferMapPass());
++                EXPECT_TRUE(b.getLinearTransferMapsInReferenceOrder().empty());
++                expectSnapshot(a, passA, ownersA);
++                passB = publish(b, 3, partial ? .2 : .1);
++                expectSnapshot(a, passA, ownersA);
++                appendDrift(b, "APPENDED", partial ? .2 : .1);
++                EXPECT_FALSE(b.getTransferMapPass());
++                EXPECT_TRUE(b.getLinearTransferMapsInReferenceOrder().empty());
++                expectSnapshot(a, passA, ownersA);
++                a.merge(b);
++                EXPECT_FALSE(a.getTransferMapPass());
++                EXPECT_TRUE(a.getLinearTransferMapsInReferenceOrder().empty());
++                EXPECT_FALSE(b.getTransferMapPass());
++                EXPECT_TRUE(b.getLinearTransferMapsInReferenceOrder().empty());
++                EXPECT_TRUE(passA->available());
++                EXPECT_TRUE(passB->available());
++            }
++}
+diff --git a/unit_tests/tps/CMakeLists.txt b/unit_tests/tps/CMakeLists.txt
+index 602670c67..79b974637 100644
+--- a/unit_tests/tps/CMakeLists.txt
++++ b/unit_tests/tps/CMakeLists.txt
+@@ -11,6 +11,9 @@ foreach(name comprehensive_algebra numerical truncation cache_bounds coefficient
+              kokkos_linear_algebra linear_solve runtime_lifecycle public_api)
+   add_tps_regression(${name})
+ endforeach()
++add_tps_regression(filter_precision)
++add_tps_regression(scalar_aliasing)
++add_tps_regression(stream_roundtrip)
+ add_tps_regression(prepared_map device_map_header.cpp)
+ foreach(regression constant_multiplication linear_substitution)
+   add_opalx_test(tps_${regression} SOURCES numerical.cpp ARGS ${regression}
+diff --git a/unit_tests/tps/filter_precision.cpp b/unit_tests/tps/filter_precision.cpp
+new file mode 100644
+index 000000000..5f81b90c6
+--- /dev/null
++++ b/unit_tests/tps/filter_precision.cpp
+@@ -0,0 +1,73 @@
++#include <Kokkos_Core.hpp>
++#include <array>
++#include <iostream>
++#include <sstream>
++#include <stdexcept>
++#include "tps/Algebra/Tps.hpp"
++
++namespace {
++    using S = tps::Tps<double>;
++    void require(bool valid, const char* message) {
++        if (!valid) throw std::runtime_error(message);
++    }
++    S polynomial(int variables, int precision) {
++        // Explicit whitespace makes this fixture independent of the stream writer.
++        std::ostringstream text;
++        text << "Tps 2 " << precision << ' ' << variables << "\n2";
++        for (int i = 0; i < variables; ++i)
++            text << " 0";
++        text << "\n1 2";
++        for (int i = 1; i < variables; ++i)
++            text << " 0";
++        text << "\n0";
++        for (int i = 0; i < variables; ++i)
++            text << " -1";
++        std::istringstream input(text.str());
++        S result;
++        input >> result;
++        require(!input.fail(), "fixture parse");
++        return result;
++    }
++}  // namespace
++
++int main() {
++    Kokkos::ScopeGuard runtime;
++    try {
++        for (int variables : {1, 2, 6})
++            for (int precision : {4, S::EXACT})
++                for (int cap : {0, 1, 2, 5, S::EXACT})
++                    for (const auto range :
++                         {std::array{0, 2}, std::array{2, 2}, std::array{3, 5}, std::array{0, 0}}) {
++                        S::setGlobalTruncOrder(S::EXACT);
++                        const auto source = polynomial(variables, precision);
++                        tps::TpsMonomial quadratic(variables);
++                        quadratic[0] = 2;
++                        S::setGlobalTruncOrder(cap);
++                        const auto result = source.filter(range[0], range[1]);
++                        require(S::getGlobalTruncOrder() == cap, "filter changed global cap");
++                        require(result.getVariables() == variables, "filter changed variables");
++                        require(result.getMaxOrder() == std::min(2, range[1]), "stored degree");
++                        S::setGlobalTruncOrder(S::EXACT);
++                        require(result.getTruncOrder() == precision, "stored precision lost");
++                        require(source.getTruncOrder() == precision, "source precision changed");
++                        const double expected = range[0] <= 2 && range[1] >= 2 ? 1 : 0;
++                        const auto sum        = result + S::makeVariable(variables, 0);
++                        const double actual   = sum.getMaxOrder() >= 2 ? sum[quadratic] : 0;
++                        require(actual == expected, "arithmetic lost retained quadratic");
++                        require(result[0] == (range[0] == 0 ? 2 : 0), "constant selection");
++                        require(source[quadratic] == 1 && source[0] == 2, "source changed");
++                    }
++        // Scalars and the truncate alias preserve precision as well.
++        S::setGlobalTruncOrder(0);
++        auto scalar    = S(2.).filter(0, 3);
++        auto truncated = polynomial(1, 4).truncate(2);
++        S::setGlobalTruncOrder(S::EXACT);
++        require(scalar.getVariables() == 0 && scalar.getTruncOrder() == S::EXACT,
++                "scalar stored precision");
++        require(truncated.getTruncOrder() == 4 && truncated[2] == 1, "truncate precision");
++        std::cout << "Stored filter precision: 120 range/cap/dimension cases passed\n";
++    } catch (const std::exception& e) {
++        std::cerr << e.what() << '\n';
++        return 1;
++    }
++}
+diff --git a/unit_tests/tps/scalar_aliasing.cpp b/unit_tests/tps/scalar_aliasing.cpp
+new file mode 100644
+index 000000000..c072a8d3c
+--- /dev/null
++++ b/unit_tests/tps/scalar_aliasing.cpp
+@@ -0,0 +1,68 @@
++#include <Kokkos_Core.hpp>
++#include <complex>
++#include <iostream>
++#include <optional>
++#include <stdexcept>
++#include <type_traits>
++#include <vector>
++#include "tps/Algebra/Tps.hpp"
++
++namespace {
++    void require(bool valid, const char* message) {
++        if (!valid) throw std::runtime_error(message);
++    }
++    template <class T>
++    void check() {
++        using S = tps::Tps<T>;
++        S::setGlobalTruncOrder(S::EXACT);
++        for (int variables : {1, 2, 6}) {
++            const int size = S(2, variables).getSize();
++            std::vector<T> coefficients(size);
++            for (int i = 0; i < size; ++i) {
++                if constexpr (std::is_same_v<T, std::complex<double>>)
++                    coefficients[i] = T(i + 2, 1 - i);
++                else
++                    coefficients[i] = T(i + 2);
++            }
++            for (int index : {0, 1, size - 1})
++                for (int sharing : {0, 1, 2}) {
++                    S p(2, variables);
++                    for (int i = 0; i < size; ++i)
++                        p[i] = coefficients[i];
++                    std::optional<S> snapshot;
++                    if (sharing == 1) snapshot.emplace(p);
++                    const T& factor = p[index];
++                    // Exercise both detachment before obtaining a coefficient reference
++                    // and detachment inside *= while the reference points to shared data.
++                    if (sharing == 2) snapshot.emplace(p);
++                    p *= factor;
++                    for (int i = 0; i < size; ++i) {
++                        require(p.getCoefficient(i) == coefficients[i] * coefficients[index],
++                                "aliased scalar multiplication");
++                        if (snapshot)
++                            require(snapshot->getCoefficient(i) == coefficients[i],
++                                    "multiplication changed shared source");
++                    }
++                }
++            for (const T factor : {T(0), T(1), T(-3)}) {
++                S p(2, variables);
++                for (int i = 0; i < size; ++i)
++                    p[i] = coefficients[i];
++                p *= factor;
++                for (int i = 0; i < size; ++i)
++                    require(p.getCoefficient(i) == coefficients[i] * factor, "ordinary factor");
++            }
++        }
++    }
++}  // namespace
++int main() {
++    Kokkos::ScopeGuard runtime;
++    try {
++        check<double>();
++        check<std::complex<double>>();
++        std::cout << "54 scalar alias cases and 18 ordinary-factor cases passed\n";
++    } catch (const std::exception& e) {
++        std::cerr << e.what() << '\n';
++        return 1;
++    }
++}
+diff --git a/unit_tests/tps/stream_roundtrip.cpp b/unit_tests/tps/stream_roundtrip.cpp
+new file mode 100644
+index 000000000..047709c1a
+--- /dev/null
++++ b/unit_tests/tps/stream_roundtrip.cpp
+@@ -0,0 +1,73 @@
++#include <Kokkos_Core.hpp>
++#include <complex>
++#include <iostream>
++#include <sstream>
++#include <stdexcept>
++#include <type_traits>
++#include "tps/Algebra/Tps.hpp"
++
++namespace {
++    void require(bool valid, const char* message) {
++        if (!valid) throw std::runtime_error(message);
++    }
++    template <class T>
++    void same(const tps::Tps<T>& actual, const tps::Tps<T>& expected) {
++        require(actual.getVariables() == expected.getVariables(), "variable count");
++        require(actual.getMaxOrder() == expected.getMaxOrder(), "stored degree");
++        require(actual.getTruncOrder() == expected.getTruncOrder(), "precision");
++        require(actual.getSize() == expected.getSize(), "coefficient count");
++        for (int i = 0; i < expected.getSize(); ++i)
++            require(actual[i] == expected[i], "round-trip coefficient changed");
++    }
++    template <class T>
++    void check(int variables, int order) {
++        using S = tps::Tps<T>;
++        S::setGlobalTruncOrder(S::EXACT);
++        S polynomial(order, variables);
++        tps::TpsMonomial power(variables);
++        power[0]          = order;
++        polynomial[power] = T(1);
++        polynomial[0]     = T(-2.5);
++        if (variables > 1) {
++            power[0]             = 0;
++            power[variables - 1] = order;
++            polynomial[power]    = T(.125);
++        }
++        if constexpr (std::is_same_v<T, std::complex<double>>) polynomial[1] = T(1.25, -.5);
++        // Exactly representable coefficients isolate token boundaries from the
++        // writer's existing 14-decimal-digit coefficient formatting policy.
++        const S scalar(T(1.25));
++        const auto linear = S::makeVariable(variables, 0);
++        std::stringstream stream;
++        stream << polynomial << scalar << linear;
++        S restored, restoredScalar, restoredLinear;
++        stream >> restored >> restoredScalar >> restoredLinear;
++        require(!stream.fail(), "stream extraction failed");
++        same(restored, polynomial);
++        same(restoredScalar, scalar);
++        same(restoredLinear, linear);
++        stream >> std::ws;
++        require(stream.eof(), "unexpected trailing records");
++    }
++}  // namespace
++int main() {
++    Kokkos::ScopeGuard runtime;
++    try {
++        for (int order : {2, 99, 100, 101}) {
++            check<double>(1, order);
++            check<std::complex<double>>(1, order);
++        }
++        check<double>(2, 100);
++        check<std::complex<double>>(2, 100);
++        check<double>(6, 2);
++        // Previously emitted whitespace-delimited input remains readable.
++        std::istringstream old("Tps 2 2147483647 1\n1.0  2\n0.0 -1\n");
++        tps::Tps<double> restored;
++        old >> restored;
++        require(!old.fail() && restored[2] == 1 && restored[0] == 0, "old format input");
++        std::cout << "11 coefficient-exact round trips of three consecutive objects passed\n";
++    } catch (const std::exception& e) {
++        std::cerr << e.what() << '\n';
++        return 1;
++    }
++}

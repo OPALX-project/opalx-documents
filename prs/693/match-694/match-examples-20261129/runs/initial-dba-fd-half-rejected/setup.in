@@ -1,0 +1,38 @@
+// DBA: fixed-energy 250 MeV electron benchmark.
+// One instantaneous bunch; RF off, self fields off, transverse 4D matching.
+// Phase coordinates (x,px,y,py): positions [m], mechanical momenta p/(mc).
+// MODEEMITTANCES_N are normalized RMS mode emittances [m], without pi.
+// MOMENTS supplies the transverse block and COF launch automatically.
+// Longitudinal SIGMAZ [m] and SIGMAPZ [p/(mc)] are prescribed, uncorrelated.
+// These inputs do not define a longitudinal or space-charge equilibrium.
+OPTION, ECHO=FALSE, VERSION=10900, ENABLEHDF5=FALSE, ASCIIDUMP=FALSE,
+    ENABLELINEARTRANSFERMAPS=FALSE, PSDUMPFREQ=0, STATDUMPFREQ=0,
+    SEED=20261129, REPARTFREQ=0, STEPINFOFQ=1000;
+
+REAL N_PARTICLES=256;
+REAL COF_DT=2.5e-11;
+REAL TRACK_DT=2.5e-11;
+REAL P0=0.2505104781131461;  // Beam momentum [GeV/c].
+CALL, FILE="lattice.in";
+
+// Very short bunch and relative momentum spread 1e-8 isolate transverse motion.
+DIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=N_PARTICLES,
+    MOMENTS=MATCHED, SIGMAZ=1e-9, SIGMAPZ=4.9023677663749815e-6;
+SOURCE: EMISSIONSOURCE, DISTRIBUTION=DIST;
+SOURCES: EMISSIONSOURCELIST=(SOURCE);
+
+BEAM1: BEAM, PARTICLE=ELECTRON, CHARGE=-1, PC=P0,
+    NALLOC=N_PARTICLES, BCHARGE=1e-15, SOURCES=SOURCES;
+FS: FIELDSOLVER, TYPE=NONE, NX=16, NY=16, NZ=16;
+
+ORBIT: COF, LINE=LATTICE, BEAM=BEAM1, DT=COF_DT,
+    TIMEINTEGRATOR="DOP853", MAXSTEPS=50000, MAXPATH=35,
+    SECTION={-0.5179491924311226, 0, 1.4330127018922192,
+             -0.5235987755982988, 0, 0},
+    FDSTEP={0.5*(3e-5), 0.5*(0.014707103299124946), 0.5*(3e-5), 0.5*(0.014707103299124946)},
+    SCALES={1, 490.23677597553325, 1, 490.23677597553325},
+    OUTPUT="cof.json";
+
+// MATCH acceptance tolerances are the unchanged implementation defaults.
+MATCHED: MATCH, ORBIT=ORBIT,
+    MODEEMITTANCES_N={2e-6, 7e-6}, OUTPUT="matched.json";

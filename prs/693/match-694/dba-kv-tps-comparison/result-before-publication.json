@@ -1,0 +1,106 @@
+{
+  "head": "e7d1fe5d452c5335e8b514a463ac9b6beb00acc8",
+  "branch": "694-add-named-match-command-part1",
+  "status": "validated_uncommitted",
+  "sourceUnchangedDuringTests": true,
+  "dbaInputsUnchanged": true,
+  "ctest": {
+    "targets": 193,
+    "failures": 0,
+    "skipped": 0,
+    "multiRankTargets": [
+      {
+        "name": "TestCyclotronSectorMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestMultiVariateGaussianMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestLossDataSinkMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestCyclotronMapCellsMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestSpaceChargeTransportMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestDbaKvSpaceChargeMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestSpaceChargeMapMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestTpsLinearTransferMapMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestRFEventStepMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestMatchedCovarianceMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestCanonicalModes6DMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestTpsClosedOrbitMapMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestCyclotronProbeMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestTransferMapStorageMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestTpsLinearMapAlgebraMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestMatchCmdMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestTPSIntegrationMPI",
+        "ranks": 2
+      }
+    ],
+    "elapsedSeconds": 75.26
+  },
+  "compilerWarnings": 0,
+  "doxygenWarnings": "",
+  "compiler": "Homebrew clang version 21.1.8\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /opt/homebrew/Cellar/llvm@21/21.1.8/bin\nConfiguration file: /opt/homebrew/etc/clang/arm64-apple-darwin25.cfg",
+  "sourceSha256": {
+    "src/Algorithms/SpaceChargeMap.cpp": "996b044e58bec6790f388f59a0c017c9fa1bda93e10db51144c7e6ea5d7ace57",
+    "src/Algorithms/SpaceChargeMap.h": "b87e480c7721a71d1c17f5e53e778252eb8b4d7956929dc20d64c58426c93281",
+    "unit_tests/Algorithms/CMakeLists.txt": "4b2d431f0b14bb69913e6c9dba17f4a111b8852838d83bc8f387458ae973b599",
+    "unit_tests/Algorithms/TestSpaceChargeMap.cpp": "669123aa246ea9eb7a96b486bb0131c817fc185a2bac2acdbdb4b376d2d4cead",
+    "unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp": "0af8a3bb92d0f235783509e9fa342b87b59b655b62e84558e75131135bd4848f"
+  },
+  "inputSha256": {
+    "/Users/adelmann/git/rings/match-test/dba/setup.in": "0cee63b16358bfb7e89204fc3104eccd80749a7de9ef40c30feae232984190ea",
+    "/Users/adelmann/git/rings/match-test/dba/lattice.in": "ea29920fcc7de14f6ee97559983348e3b6ce5ef5c1e3db2ba8d1471c5c5a860f",
+    "/Users/adelmann/git/rings/match-test/dba/cof-match.in": "7b2560943cef396159148478ad7b677f9f951a43a70c382e5db54ca87acf9bcb",
+    "/Users/adelmann/git/rings/match-test/dba/one-turn.in": "d674327a66a63b4272f247e17b59c3a3b6d76b33c9e198b4d7a51265b0c1d8db"
+  },
+  "comparisonScope": "One native DBA cell; coasting-limit six-cell transverse block phase equivalents, not a periodic 6D bunch MATCH",
+  "overlappingElements": "deferred; no guard changes",
+  "commands": {
+    "build": "cmake --build build_openmp -j 6",
+    "tests": "OMP_NUM_THREADS=2 OMP_PROC_BIND=false ctest --test-dir build_openmp --output-on-failure -j 8",
+    "docs": "cmake --build build_openmp --target tps_docs"
+  }
+}

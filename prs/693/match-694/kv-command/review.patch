@@ -1,0 +1,2055 @@
+diff --git a/cmake/Doxyfile.tps.in b/cmake/Doxyfile.tps.in
+index 067b6bd4d..bf1d5f90d 100644
+--- a/cmake/Doxyfile.tps.in
++++ b/cmake/Doxyfile.tps.in
+@@ -21,6 +21,11 @@ INPUT = @PROJECT_SOURCE_DIR@/src/tps \
+         @PROJECT_SOURCE_DIR@/src/Algorithms/TransverseKvMatcher.h \
+         @PROJECT_SOURCE_DIR@/src/SpaceCharge/Analytic3D/FieldTensor.h \
+         @PROJECT_SOURCE_DIR@/src/Track/MatchCmd.h
++INPUT += @PROJECT_SOURCE_DIR@/src/Distribution/Kv.h \
++         @PROJECT_SOURCE_DIR@/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.h \
++         @PROJECT_SOURCE_DIR@/src/SpaceCharge/SpaceChargeAlgorithm.h \
++         @PROJECT_SOURCE_DIR@/src/SpaceCharge/SpaceChargeConfig.h \
++         @PROJECT_SOURCE_DIR@/src/Track/CofCmd.h
+ RECURSIVE = YES
+ FILE_PATTERNS = *.h *.hpp *.cpp *.dox *.md
+ EXTRACT_ALL = YES
+diff --git a/src/Algorithms/ExternalFieldRayTracker.cpp b/src/Algorithms/ExternalFieldRayTracker.cpp
+index 505c58a44..3b7bf266a 100644
+--- a/src/Algorithms/ExternalFieldRayTracker.cpp
++++ b/src/Algorithms/ExternalFieldRayTracker.cpp
+@@ -14,6 +14,45 @@ namespace {
+     using State  = ExternalFieldRayTracker::State;
+     using Fields = ExternalFieldRayTracker::FieldEvaluator;
+ 
++    // Independently transformed half-open ends can both contain a point by a few
++    // ulps. Recognize only an aligned exit/entrance pair at machine resolution;
++    // resolved overlap and intersecting/tilted support planes are still rejected.
++    bool roundoffJoin(
++            const State& ray, const ElementBase& exit, const ElementBase& entrance, bool body) {
++        const auto ordinary = [](ElementType type) {
++            return type == ElementType::DRIFT || type == ElementType::MULTIPOLE
++                   || type == ElementType::SBEND || type == ElementType::RBEND;
++        };
++        if (!ordinary(exit.getType()) || !ordinary(entrance.getType())) return false;
++        struct End {
++            double distance;
++            Vector_t<double, 3> normal;
++        };
++        const double tolerance = 64 * std::numeric_limits<double>::epsilon()
++                                 * std::max(1., euclidean_norm(ray.position));
++        const auto endpoint = [&](const ElementBase& element, bool atExit) {
++            double begin = 0, end = element.getGeometry().getElementLength();
++            if (!body) element.getFieldExtent(begin, end);
++            const auto transform = element.getCSTrafoGlobal2Local();
++            const auto local     = transform.transformTo(ray.position);
++            const auto& geometry = element.getGeometry();
++            const bool bend      = geometry.kind() == GeometryKind::SBend;
++            const auto arc =
++                    bend ? GeometryHelper::toBendArcCoords(
++                                   local, geometry.getCurvature(), geometry.getElementLength())
++                         : local;
++            const double s     = atExit ? end : begin;
++            const double angle = bend ? geometry.getCurvature() * s : 0;
++            return End{
++                    arc[2] - s, transform.rotateFrom(
++                                        Vector_t<double, 3>(-std::sin(angle), 0, std::cos(angle)))};
++        };
++        const auto left = endpoint(exit, true), right = endpoint(entrance, false);
++        return std::abs(left.distance) <= tolerance && std::abs(right.distance) <= tolerance
++               && euclidean_norm(Vector_t<double, 3>(left.normal - right.normal))
++                          <= 64 * std::numeric_limits<double>::epsilon();
++    }
++
+     // Each k holds h*f for (r[3], u[3], s), avoiding sums of large SI derivatives.
+     template <unsigned Stages>
+     State rkAdvance(
+@@ -154,20 +193,39 @@ bool ExternalFieldRayTracker::evaluateFields(
+                || element->getType() == ElementType::MONITOR;
+     };
+     if (requireIsolatedFields_m) {
+-        const auto check = [&](const ElementSet& elements) {
++        const auto check = [&](const ElementSet& elements, const char* selection, bool body) {
++            std::array<const ElementBase*, 2> pair{};
++            unsigned size = 0;
++            for (const auto& element : elements)
++                if (!diagnostic(element)) {
++                    if (size < 2) pair[size] = element.get();
++                    ++size;
++                }
++            if (size == 2
++                && (roundoffJoin(ray, *pair[0], *pair[1], body)
++                    || roundoffJoin(ray, *pair[1], *pair[0], body)))
++                return;
+             unsigned count = 0;
+             for (const auto& element : elements) {
+                 if (diagnostic(element)) continue;
+                 if (++count > 1 || element->getType() == ElementType::RFCAVITY
+-                    || element->getType() == ElementType::TRAVELINGWAVE)
++                    || element->getType() == ElementType::TRAVELINGWAVE) {
++                    std::string names;
++                    for (const auto& member : elements)
++                        if (!diagnostic(member)) names += " " + member->getName();
+                     throw OpalException(
+                             "ExternalFieldRayTracker",
+-                            "Analytic SC transport requires isolated non-RF elements; overlaps are "
+-                            "deferred.");
++                            std::string(
++                                    "Analytic SC transport requires isolated non-RF elements; "
++                                    "overlaps are deferred. ")
++                                    + selection + " rejected at (" + std::to_string(ray.position[0])
++                                    + "," + std::to_string(ray.position[1]) + ","
++                                    + std::to_string(ray.position[2]) + ") elements:" + names);
++                }
+             }
+         };
+-        check(selected);
+-        check(beamline_m.getBodyElements(ray.position));
++        check(selected, "Field support", false);
++        check(beamline_m.getBodyElements(ray.position), "Nominal body", true);
+     }
+     for (const auto& element : selected) {
+         if (diagnostic(element)) continue;
+diff --git a/src/Algorithms/ExternalFieldRayTracker.h b/src/Algorithms/ExternalFieldRayTracker.h
+index 835646af0..5b67783d8 100644
+--- a/src/Algorithms/ExternalFieldRayTracker.h
++++ b/src/Algorithms/ExternalFieldRayTracker.h
+@@ -132,6 +132,9 @@ public:
+      * Clears outputs; uses the same element selection, reference-field evaluation and
+      * frame rotation as advance(). Material hits throw. With requireIsolatedFields,
+      * reject RF and simultaneous non-diagnostic field/body contributors wherever sampled.
++     * A conventional aligned exit/entrance pair within 64 epsilon times the lab
++     * position scale is an unresolved half-open seam, not a resolved overlap.
++     * This guard-only exception does not change field selection or summation.
+      * This is a sampled restriction, not a certificate of unresolved geometry.
+      */
+     void sampleExternalFields(
+diff --git a/src/Algorithms/ParallelTracker.h b/src/Algorithms/ParallelTracker.h
+index 0f3daba29..70e20ba5b 100644
+--- a/src/Algorithms/ParallelTracker.h
++++ b/src/Algorithms/ParallelTracker.h
+@@ -153,7 +153,7 @@ private:
+     bool bareTracking_m =
+             false;  ///< NONE backend; diagnostic eligibility is independent of retries.
+     bool allowBoundaryControl_m =
+-            true;  ///< Restrict retries to bare, undiagnosed Cartesian solves.
++            true;  ///< Restrict retries to repeatable NONE or analytic KV solves.
+     std::optional<ClosedOrbitInitialState> initialOrbit_m;
+     /// Per-container reference momentum [beta*gamma] set on BEAM; empty uses the bunch mean.
+     std::vector<std::optional<Vector_t<double, 3>>> beamReferenceMomenta_m;
+diff --git a/src/Algorithms/TransverseKvMatcher.h b/src/Algorithms/TransverseKvMatcher.h
+index c80570890..b198a47ae 100644
+--- a/src/Algorithms/TransverseKvMatcher.h
++++ b/src/Algorithms/TransverseKvMatcher.h
+@@ -47,7 +47,8 @@ namespace opalx::maps {
+      * A is the propagated covariance or frozen-map matched covariance, respectively.
+      *
+      * Host-only, active Kokkos and serialized TPS algebra; owns value snapshots and must
+-     * be destroyed before runtime finalization. No MPI collectives or MATCH parser wiring.
++     * be destroyed before runtime finalization. The core has no MPI collectives;
++     * MatchCmd supplies the parser and broadcasts verified value results.
+      * Overlaps remain deferred: source plans must come from the isolated-field builder.
+      * @test TestDbaKvSpaceCharge checks independent KV solutions, NS convergence,
+      * seeds/damping, failures, fixed actions and exact cross-rank results.
+diff --git a/src/Distribution/CMakeLists.txt b/src/Distribution/CMakeLists.txt
+index 1db54f5ac..6d9dfad5b 100644
+--- a/src/Distribution/CMakeLists.txt
++++ b/src/Distribution/CMakeLists.txt
+@@ -9,6 +9,7 @@ set (_SRCS
+     OpalFlatTop.cpp
+     SamplingBase.cpp
+     Uniform.cpp
++    Kv.cpp
+     )
+ 
+ set (HDRS
+@@ -22,6 +23,7 @@ set (HDRS
+     OpalFlatTop.h
+     SamplingBase.hpp
+     Uniform.h
++    Kv.h
+     )
+ 
+ target_include_directories(opalx PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+diff --git a/src/Distribution/Distribution.cpp b/src/Distribution/Distribution.cpp
+index f59d2dafb..2a460d3c4 100644
+--- a/src/Distribution/Distribution.cpp
++++ b/src/Distribution/Distribution.cpp
+@@ -122,7 +122,7 @@ Distribution::Distribution()
+       avrgpz_m(0.0) {
+     itsAttr[DISTRIBUTION::TYPE] = Attributes::makePredefinedString(
+             "TYPE", "Distribution type.",
+-            {"UNIFORM", "GAUSS", "MULTIVARIATEGAUSS", "FLATTOP", "OPALFLATTOP", "FROMFILE",
++            {"UNIFORM", "GAUSS", "MULTIVARIATEGAUSS", "KV", "FLATTOP", "OPALFLATTOP", "FROMFILE",
+              "EMITTEDFROMFILE"});
+ 
+     itsAttr[DISTRIBUTION::FNAME] =
+@@ -268,6 +268,10 @@ Inform& Distribution::printInfo(Inform& os) const {
+             case DistributionType::MULTIVARIATEGAUSS:
+                 printDistMultiVariateGauss(os);
+                 break;
++            case DistributionType::KV:
++                os << "* Distribution type: KV transverse shell; MOMENTS=" << getMomentsName()
++                   << "; prescribed longitudinal widths, no longitudinal match." << endl;
++                break;
+             case DistributionType::FLATTOP:
+             case DistributionType::OPALFLATTOP:
+                 printDistFlatTop(os);
+@@ -587,8 +591,11 @@ void Distribution::setDist() {
+     if (!itsAttr[DISTRIBUTION::MOMENTS].defaultUsed() && moments.empty())
+         throw OpalException("MOMENTS", "Explicit MOMENTS must not be empty.");
+     if (!moments.empty()) {
+-        if (distrTypeT_m != DistributionType::MULTIVARIATEGAUSS || emitting_m)
+-            throw OpalException("MOMENTS", "Requires TYPE=MULTIVARIATEGAUSS and EMITTED=FALSE.");
++        if ((distrTypeT_m != DistributionType::MULTIVARIATEGAUSS
++             && distrTypeT_m != DistributionType::KV)
++            || emitting_m)
++            throw OpalException(
++                    "MOMENTS", "Requires TYPE=MULTIVARIATEGAUSS or KV and EMITTED=FALSE.");
+         for (const auto attribute : {DISTRIBUTION::SIGMAZ, DISTRIBUTION::SIGMAPZ}) {
+             const double value = Attributes::getReal(itsAttr[attribute]);
+             if (itsAttr[attribute].defaultUsed() || !std::isfinite(value) || value <= 0)
+@@ -596,6 +603,8 @@ void Distribution::setDist() {
+                         "MOMENTS", "Explicit positive finite SIGMAZ and SIGMAPZ are required.");
+         }
+     }
++    if (distrTypeT_m == DistributionType::KV && moments.empty())
++        throw OpalException("KV", "TYPE=KV requires MOMENTS naming a completed MATCH.");
+ 
+     // set distribution parameters
+     switch (distrTypeT_m) {
+@@ -608,6 +617,11 @@ void Distribution::setDist() {
+         case DistributionType::MULTIVARIATEGAUSS:
+             setDistParametersMultiVariateGauss();
+             break;
++        case DistributionType::KV:
++            setSigmaR_m();
++            setSigmaP_m();
++            avrgpz_m = 0;
++            break;
+         case DistributionType::FLATTOP:
+         case DistributionType::OPALFLATTOP:
+             setDistParametersFlatTop();
+@@ -632,6 +646,7 @@ void Distribution::setDistType() {
+             {"UNIFORM", DistributionType::UNIFORM},
+             {"GAUSS", DistributionType::GAUSS},
+             {"MULTIVARIATEGAUSS", DistributionType::MULTIVARIATEGAUSS},
++            {"KV", DistributionType::KV},
+             {"FLATTOP", DistributionType::FLATTOP},
+             {"OPALFLATTOP", DistributionType::OPALFLATTOP},
+             {"FROMFILE", DistributionType::FROMFILE},
+diff --git a/src/Distribution/Distribution.h b/src/Distribution/Distribution.h
+index 59c3edd80..2579a2004 100644
+--- a/src/Distribution/Distribution.h
++++ b/src/Distribution/Distribution.h
+@@ -56,7 +56,8 @@ enum class DistributionType : short {
+     FLATTOP,
+     OPALFLATTOP,
+     FROMFILE,
+-    EMITTEDFROMFILE
++    EMITTEDFROMFILE,
++    KV  ///< Transverse KV shell from named MATCH, prescribed longitudinal widths.
+ };
+ 
+ using ParticleContainer_t = ParticleContainer<double, 3>;
+diff --git a/src/Elements/OpalSBend.cpp b/src/Elements/OpalSBend.cpp
+index e479cd2ce..94975ed63 100644
+--- a/src/Elements/OpalSBend.cpp
++++ b/src/Elements/OpalSBend.cpp
+@@ -127,6 +127,8 @@ void OpalSBend::update() {
+     const bool hasHapert = !itsAttr[HAPERT].defaultUsed();
+     const double hgap    = Attributes::getReal(itsAttr[HGAP]);
+     const double hapert  = Attributes::getReal(itsAttr[HAPERT]);
++    if (!std::isfinite(hgap) || hgap < 0)
++        throw OpalException("OpalSBend::update", "HGAP must be finite and nonnegative.");
+ 
+     if (hasApert && hasHapert) {
+         throw OpalException(
+@@ -135,11 +137,14 @@ void OpalSBend::update() {
+                         + ": APERTURE and HAPERT cannot both be given. APERTURE sets both "
+                           "half-apertures, HAPERT only the horizontal one.");
+     }
+-    if ((hasApert || hasHapert) && hgap <= 0.0) {
++    // HGAP=0 selects the ideal hard-edge field, not a physical zero-height
++    // chamber. In that model an explicit APERTURE supplies independent finite
++    // chamber bounds. HAPERT alone still needs a positive vertical pole gap.
++    if (hasHapert && hgap <= 0.0) {
+         throw OpalException(
+                 "OpalSBend::update",
+                 getOpalName()
+-                        + ": HAPERT/APERTURE requires a positive HGAP; the vertical aperture "
++                        + ": HAPERT requires a positive HGAP; the vertical aperture "
+                           "is the half gap.");
+     }
+     if (hasHapert && hapert <= 0.0) {
+@@ -147,7 +152,7 @@ void OpalSBend::update() {
+     }
+ 
+     auto aperture = bend->getAperture();
+-    if (hasApert) {
++    if (hasApert && hgap > 0.0) {
+         // Keep the deck's own shape and half-widths, but the chamber cannot be taller than
+         // the poles it sits between. Equality is fine: flush with the pole faces.
+         if (aperture.second[1] > hgap) {
+diff --git a/src/Elements/OpalSBend.h b/src/Elements/OpalSBend.h
+index c9f8369df..27c52b0d2 100644
+--- a/src/Elements/OpalSBend.h
++++ b/src/Elements/OpalSBend.h
+@@ -20,6 +20,8 @@
+ 
+ #include "Elements/OpalBend.h"
+ 
++/// HGAP=0 is an ideal hard-edge field. An explicit APERTURE can bound its
++/// chamber independently; HAPERT alone requires HGAP>0 for its vertical limit.
+ class OpalSBend : public OpalBend {
+ public:
+     /// Exemplar constructor.
+diff --git a/src/SpaceCharge/CMakeLists.txt b/src/SpaceCharge/CMakeLists.txt
+index bc4154a66..ba58a34fa 100644
+--- a/src/SpaceCharge/CMakeLists.txt
++++ b/src/SpaceCharge/CMakeLists.txt
+@@ -1,5 +1,6 @@
+ set (_SRCS
+     Analytic3D/FieldTensor.cpp
++    Analytic3D/CoastingKvAlgorithm.cpp
+     SpaceChargeConfig.cpp
+     SpaceChargeConfigBuilder.cpp
+     SpaceChargeFactory.cpp
+@@ -13,6 +14,7 @@ set (HDRS
+ 
+ set (_PRIVATE_HDRS
+     Analytic3D/FieldTensor.h
++    Analytic3D/CoastingKvAlgorithm.h
+     SpaceChargeAlgorithm.h
+     SpaceChargeSolver.h
+     SpaceChargeFrames.h
+diff --git a/src/SpaceCharge/SpaceChargeAlgorithm.h b/src/SpaceCharge/SpaceChargeAlgorithm.h
+index 1a5256c6d..3bbcb9ba5 100644
+--- a/src/SpaceCharge/SpaceChargeAlgorithm.h
++++ b/src/SpaceCharge/SpaceChargeAlgorithm.h
+@@ -31,6 +31,9 @@ namespace opalx::spacecharge {
+          * and return. A successful call replaces E/B on participating containers and preserves
+          * R/P/Q/dt, apart from roundoff and particle reordering during migration. TYPE=NONE returns
+          * zero self-fields.
++         * The explicitly selected coasting KV closure supplies a transverse
++         * force-equivalent E and zero B, rather than physical electromagnetic
++         * self-fields; see CoastingKvAlgorithm. It rejects spin tracking.
+          *
+          * @note Particle migration invalidates cached device views.
+          */
+diff --git a/src/SpaceCharge/SpaceChargeConfig.cpp b/src/SpaceCharge/SpaceChargeConfig.cpp
+index 9dc0a0057..43ee25714 100644
+--- a/src/SpaceCharge/SpaceChargeConfig.cpp
++++ b/src/SpaceCharge/SpaceChargeConfig.cpp
+@@ -255,6 +255,12 @@ namespace opalx::spacecharge {
+                         validateCartesian(selected);
+                     } else if constexpr (std::is_same_v<Config, FFT2D5Config>) {
+                         validateFFT2D5(selected);
++                    } else if constexpr (std::is_same_v<Config, CoastingKvConfig>) {
++                        validateGrid(selected.grid);
++                        if (!std::isfinite(selected.current) || selected.current < 0)
++                            throw OpalException(
++                                    "validateSpaceChargeConfig",
++                                    "KV CURRENT must be finite and nonnegative [A].");
+                     } else {
+                         static_assert(
+                                 std::is_same_v<Config, void>, "Add validation for this algorithm");
+diff --git a/src/SpaceCharge/SpaceChargeConfig.h b/src/SpaceCharge/SpaceChargeConfig.h
+index 8f8962ef3..826332470 100644
+--- a/src/SpaceCharge/SpaceChargeConfig.h
++++ b/src/SpaceCharge/SpaceChargeConfig.h
+@@ -130,7 +130,17 @@ namespace opalx::spacecharge {
+         std::string referencePathFile;
+     };
+ 
+-    using SpaceChargeConfig = std::variant<CartesianPIC3DConfig, FFT2D5Config>;
++    /** Linear transverse RMS closure for an infinite uniform coasting ellipse.
++     * Current magnitude [A] is independent of BCHARGE, particle weights and SIGMAZ.
++     * No longitudinal force, finite-bunch ends, pipe/image fields or mesh solve.
++     * Tracking supplies the reference-velocity transverse force as effective E,
++     * B=0; these are not physical self-field diagnostics and cannot drive spin.
++     */
++    struct CoastingKvConfig {
++        CartesianGridConfig grid;  ///< Initial particle storage only; never a Poisson mesh.
++        double current = 0;
++    };
++    using SpaceChargeConfig = std::variant<CartesianPIC3DConfig, FFT2D5Config, CoastingKvConfig>;
+ 
+     /** @brief Reject unsupported or inconsistent Poisson settings. */
+     void validatePoissonSolverConfig(const PoissonSolverConfig& config);
+diff --git a/src/SpaceCharge/SpaceChargeConfigBuilder.cpp b/src/SpaceCharge/SpaceChargeConfigBuilder.cpp
+index 246c1ea47..b99363096 100644
+--- a/src/SpaceCharge/SpaceChargeConfigBuilder.cpp
++++ b/src/SpaceCharge/SpaceChargeConfigBuilder.cpp
+@@ -37,6 +37,7 @@ namespace opalx::spacecharge {
+                 case FieldSolverCmdType::P3M:
+                     return PoissonSolverType::P3M;
+                 case FieldSolverCmdType::FFT2D5:
++                case FieldSolverCmdType::KV:
+                     break;
+             }
+             throw OpalException(
+@@ -288,6 +289,55 @@ namespace opalx::spacecharge {
+                     "FIELDSOLVER TYPE=CG is recognized but not implemented.");
+         }
+ 
++        if (solverType == FieldSolverCmdType::KV) {
++            for (const char* attribute :
++                 {"NX",
++                  "NY",
++                  "NZ",
++                  "PARFFTX",
++                  "PARFFTY",
++                  "PARFFTZ",
++                  "BBOXINCR",
++                  "BINS",
++                  "BCFFTX",
++                  "BCFFTY",
++                  "BCFFTZ",
++                  "GREENSF",
++                  "RCUT",
++                  "RCUT_CELLS",
++                  "REPEATS",
++                  "REPEAT_SPACING",
++                  "PERIODICBOX",
++                  "FFT2D5MODEL",
++                  "PIPEMODE",
++                  "BEAMR",
++                  "CLOSEDRING",
++                  "PIPESIZEX",
++                  "PIPESIZEY",
++                  "REFPATHFNAME",
++                  "SCATTERLONGITUDINALLY"}) {
++                const auto* value = fieldSolver.findAttribute(attribute);
++                if (!value)
++                    throw OpalException(
++                            "FIELDSOLVER",
++                            std::string("Unknown internal KV attribute: ") + attribute);
++                if (!value->defaultUsed())
++                    throw OpalException(
++                            "FIELDSOLVER", std::string("KV does not support ") + attribute + ".");
++            }
++            if (buildDirichletPlaneConfig(emissionSources).enabled()
++                || Options::loadBalancingPairWeight > 0)
++                throw OpalException(
++                        "FIELDSOLVER", "KV supports no image planes or P3M load weights.");
++            CoastingKvConfig values;
++            values.current           = fieldSolver.getCoastingCurrent();
++            SpaceChargeConfig config = values;
++            validateSpaceChargeConfig(config);
++            return config;
++        }
++        if (!fieldSolver.findAttribute("CURRENT")->defaultUsed())
++            throw OpalException("FIELDSOLVER", "CURRENT requires TYPE=KV.");
++
+         const std::array<std::size_t, 3> meshSize{
+                 convertMeshSize(fieldSolver.getNX(), "NX"),
+                 convertMeshSize(fieldSolver.getNY(), "NY"),
+diff --git a/src/SpaceCharge/SpaceChargeFactory.cpp b/src/SpaceCharge/SpaceChargeFactory.cpp
+index 41b20ee4c..fb7d2593e 100644
+--- a/src/SpaceCharge/SpaceChargeFactory.cpp
++++ b/src/SpaceCharge/SpaceChargeFactory.cpp
+@@ -3,6 +3,7 @@
+ #include "SpaceCharge/SpaceChargeFactory.h"
+ 
+ #include "PartBunch/PartBunch.h"
++#include "SpaceCharge/Analytic3D/CoastingKvAlgorithm.h"
+ #include "SpaceCharge/CartesianPIC3D/CartesianPIC3DAlgorithm.h"
+ #include "SpaceCharge/FFT2D5/FFT2D5Algorithm.h"
+ #include "Utilities/OpalException.h"
+@@ -32,7 +33,7 @@ namespace opalx::spacecharge {
+         // dispatch instead: if there are more backends in the future, we could come back to
+         // std::visit and try to debug it properly.
+         static_assert(
+-                std::variant_size_v<SpaceChargeConfig> == 2, "Add construction for this algorithm");
++                std::variant_size_v<SpaceChargeConfig> == 3, "Add construction for this algorithm");
+         std::unique_ptr<SpaceChargeAlgorithm> algorithm;
+         if (auto* selected = std::get_if<CartesianPIC3DConfig>(&config)) {
+             if (selected->backend == PoissonSolverType::ConjugateGradient) {
+@@ -45,6 +46,9 @@ namespace opalx::spacecharge {
+                     std::make_unique<CartesianPIC3DFieldStorage<double, 3>>(
+                             bunch.cartesianDomain()),
+                     dataSink, bunchState);
++        } else if (const auto* kv = std::get_if<CoastingKvConfig>(&config)) {
++            if (particles.size() != 1) throw OpalException("KV", "Requires exactly one container.");
++            algorithm = std::make_unique<CoastingKvAlgorithm>(*kv, *particles.front());
+         } else {
+             algorithm = std::make_unique<FFT2D5Algorithm>(
+                     std::get<FFT2D5Config>(std::move(config)), particles, bunchState);
+diff --git a/src/Structure/FieldSolverCmd.cpp b/src/Structure/FieldSolverCmd.cpp
+index 47ef1be1d..fe5c1de95 100644
+--- a/src/Structure/FieldSolverCmd.cpp
++++ b/src/Structure/FieldSolverCmd.cpp
+@@ -44,7 +44,9 @@ FieldSolverCmd::FieldSolverCmd()
+               "The \"FIELDSOLVER\" statement defines data for a the field solver") {
+     itsAttr[FIELDSOLVER::TYPE] = Attributes::makePredefinedString(
+             "TYPE", "Name of the attached field solver.",
+-            {"NONE", "FFT", "P3M", "OPEN", "CG", "FFT2D5"});
++            {"NONE", "FFT", "P3M", "OPEN", "CG", "FFT2D5", "KV"});
++    itsAttr[FIELDSOLVER::CURRENT] =
++            Attributes::makeReal("CURRENT", "Explicit coasting current magnitude [A], KV only.");
+ 
+     itsAttr[FIELDSOLVER::BINS] = Attributes::makeString(
+             "BINS", "Name of BINNING definition to be used, or NONE for no binning.", "NONE");
+@@ -160,6 +162,11 @@ FieldSolverCmd* FieldSolverCmd::find(const std::string& name) {
+ std::string FieldSolverCmd::getType() const {
+     return Attributes::getString(itsAttr[FIELDSOLVER::TYPE]);
+ }
++double FieldSolverCmd::getCoastingCurrent() const {
++    if (itsAttr[FIELDSOLVER::CURRENT].defaultUsed())
++        throw OpalException("FIELDSOLVER", "KV requires explicit CURRENT [A].");
++    return Attributes::getReal(itsAttr[FIELDSOLVER::CURRENT]);
++}
+ 
+ std::string FieldSolverCmd::getBinsName() const {
+     return Attributes::getString(itsAttr[FIELDSOLVER::BINS]);
+@@ -285,7 +292,8 @@ FieldSolverCmdType FieldSolverCmd::getFieldSolverCmdType() const {
+     static const std::map<std::string, FieldSolverCmdType> types = {
+             {"NONE", FieldSolverCmdType::NONE}, {"FFT", FieldSolverCmdType::FFT},
+             {"P3M", FieldSolverCmdType::P3M},   {"OPEN", FieldSolverCmdType::OPEN},
+-            {"CG", FieldSolverCmdType::CG},     {"FFT2D5", FieldSolverCmdType::FFT2D5}};
++            {"CG", FieldSolverCmdType::CG},     {"FFT2D5", FieldSolverCmdType::FFT2D5},
++            {"KV", FieldSolverCmdType::KV}};
+     const auto found = types.find(getType());
+     if (found == types.end()) {
+         throw OpalException("FieldSolverCmd::getFieldSolverCmdType", "Unknown or missing TYPE.");
+@@ -310,6 +318,17 @@ BinningCmd* FieldSolverCmd::getBinningCmd() const {
+ Inform& FieldSolverCmd::printInfo(Inform& os) const {
+     os << "* ************* F I E L D S O L V E R ********************************************** "
+        << endl;
++    if (getType() == "KV") {
++        os << "* FIELDSOLVER  " << getOpalName() << '\n'
++           << "* TYPE         KV (transverse coasting RMS force closure)\n"
++           << "* CURRENT      " << getCoastingCurrent() << " [A]\n"
++           << "* RANKS        " << ippl::Comm->size() << '\n'
++           << "* No longitudinal match; effective forces are not physical self E/B diagnostics.\n"
++           << "* "
++              "********************************************************************************** "
++           << endl;
++        return os;
++    }
+     os << "* FIELDSOLVER  " << getOpalName() << '\n'
+        << "* BINS         " << getBinsName() << '\n'
+        << "* TYPE         " << getType() << '\n'
+diff --git a/src/Structure/FieldSolverCmd.h b/src/Structure/FieldSolverCmd.h
+index 0243ccda7..20acb0527 100644
+--- a/src/Structure/FieldSolverCmd.h
++++ b/src/Structure/FieldSolverCmd.h
+@@ -30,7 +30,15 @@
+ 
+ #include "Ippl.h"
+ 
+-enum class FieldSolverCmdType : short { NONE = -1, FFT = 0, OPEN = 1, CG = 2, P3M = 3, FFT2D5 = 4 };
++enum class FieldSolverCmdType : short {
++    NONE   = -1,
++    FFT    = 0,
++    OPEN   = 1,
++    CG     = 2,
++    P3M    = 3,
++    FFT2D5 = 4,
++    KV     = 5
++};
+ 
+ // The attributes of class FieldSolverCmd.
+ namespace FIELDSOLVER {
+@@ -61,11 +69,16 @@ namespace FIELDSOLVER {
+         PIPESIZEY,      // Size of the pipe in meters in the vertical direction [FFT2D5 only]
+         REFPATHFNAME,   // Reference path file name [FFT2D5 only]
+         SCATTERLONGITUDINALLY,  // Scatter charge between longitudinal slices [FFT2D5 only]
++        CURRENT,                // Explicit coasting current magnitude [A], KV only.
+         SIZE
+     };
+ }
+ 
+-/** @brief Parsed FIELDSOLVER attributes; solver compatibility is validated in SpaceCharge. */
++/** @brief Parsed FIELDSOLVER attributes; compatibility is validated in SpaceCharge.
++ * TYPE=KV selects the transverse infinite-coasting linear RMS closure. CURRENT is
++ * an explicit magnitude [A], equal to the source KV MATCH current. It is independent
++ * of BCHARGE and longitudinal sample widths. Mesh/PIC/pipe/image controls are rejected.
++ */
+ class FieldSolverCmd : public Definition {
+ public:
+     /// Exemplar constructor.
+@@ -80,6 +93,7 @@ public:
+     static FieldSolverCmd* find(const std::string& name);
+ 
+     std::string getType() const;
++    double getCoastingCurrent() const;
+     std::string getBinsName() const;
+     BinningCmd* getBinningCmd() const;
+     std::string getGreensFunction() const;
+diff --git a/src/Track/CofCmd.cpp b/src/Track/CofCmd.cpp
+index 05b4072ac..9fd82b7c8 100644
+--- a/src/Track/CofCmd.cpp
++++ b/src/Track/CofCmd.cpp
+@@ -438,7 +438,7 @@ namespace {
+     Report solveAndReport(
+             BeamSequence& sequence, Beam& beam, OpalBeamline& lattice,
+             const std::vector<std::shared_ptr<ElementBase>>& ordered, const Controls& c,
+-            const RunSettings& s, ClosedOrbitOptics& snapshot) {
++            const RunSettings& s, ClosedOrbitOptics& snapshot, double& pathLength) {
+         auto& state = snapshot.launch;
+         require(!ordered.empty(), "RING must contain magnetic/transport elements.");
+         std::ostringstream out;
+@@ -451,6 +451,7 @@ namespace {
+             throw OpalException("COF", out.str());
+         }
+         const auto returned   = map(result.coordinates);
++        pathLength            = returned.ray.pathLength - returned.ray.pathLengthCorrection;
+         const auto& reference = beam.getReference();
+         const double drift    = (std::sqrt(1 + dot(returned.ray.momentum, returned.ray.momentum))
+                               - reference.getGamma())
+@@ -529,13 +530,21 @@ namespace {
+     // All ranks build the empty reference container once; scalar ray work and files
+     // are rank-zero only. Broadcast diagnostic text before throwing on solver failure.
+     ClosedOrbitOptics calculate(
+-            BeamSequence& sequence, Beam& beam, const Controls& c, const RunSettings& s) {
++            BeamSequence& sequence, Beam& beam, const Controls& c, const RunSettings& s,
++            std::unique_ptr<PartBunch_t>& retainedBunch,
++            std::unique_ptr<OpalBeamline>& retainedLattice, const PartData& retainedReference,
++            double& pathLength) {
+         sequence.prepareForTracking();
+         // COF needs only empty particle storage for element initialization, not a solver.
+         const opalx::spacecharge::CartesianDomainConfig3D domain;
+-        PartBunch_t bunch({beam.getCharge()}, {beam.getMass()}, {&beam}, {0}, 1, "LF2", domain);
+-        OpalBeamline lattice(
++        retainedBunch = std::make_unique<PartBunch_t>(
++                std::vector{beam.getCharge()}, std::vector{beam.getMass()}, std::vector{&beam},
++                std::vector<std::size_t>{0}, 1, "LF2", domain);
++        auto& bunch = *retainedBunch;
++        bunch.getParticleContainer()->setReference(&retainedReference);
++        retainedLattice = std::make_unique<OpalBeamline>(
+                 sequence.fetchLine()->getOrigin3D(), sequence.fetchLine()->getInitialDirection());
++        auto& lattice = *retainedLattice;
+         LatticeVisitor visitor(*sequence.fetchLine(), lattice, bunch, sequence.getOpalName());
+         visitor.execute();
+         lattice.prepareSections();
+@@ -554,7 +563,8 @@ namespace {
+         std::string error;
+         Report report;
+         if (rank == 0) try {
+-                report = solveAndReport(sequence, beam, lattice, visitor.ordered, c, s, snapshot);
++                report = solveAndReport(
++                        sequence, beam, lattice, visitor.ordered, c, s, snapshot, pathLength);
+             } catch (const OpalException& ex) {
+                 error = ex.what();
+             } catch (const std::exception& ex) {
+@@ -612,6 +622,16 @@ namespace {
+     }
+ }  // namespace
+ 
++// Keep the prepared occurrences and their empty initialization container alive.
++// Nothing here borrows a later BEAM definition or a mutable parser element.
++struct CofCmd::Runtime {
++    PartData reference;
++    std::unique_ptr<PartBunch_t> bunch;
++    std::unique_ptr<OpalBeamline> lattice;
++    Controls controls;
++    double pathLength = 0;
++};
++
+ CofCmd::CofCmd()
+     : Action(SIZE, "COF", "Find a fixed-energy closed orbit of a static magnetic RING.") {
+     itsAttr[LINE] = Attributes::makeString("LINE", "Required RING name.");
+@@ -654,6 +674,7 @@ CofCmd::CofCmd(const std::string& name, CofCmd* parent) : Action(name, parent) {
+ CofCmd* CofCmd::clone(const std::string& name) { return new CofCmd(name, this); }
+ void CofCmd::execute() {
+     result_m.reset();
++    runtime_m.reset();
+     require(cofGeneration != std::numeric_limits<std::uint64_t>::max(),
+             "COF execution generation exhausted.");
+     const auto generation              = ++cofGeneration;
+@@ -722,10 +743,83 @@ void CofCmd::execute() {
+         s.output = Attributes::getString(itsAttr[OUTPUT]);
+         require(!s.output.empty(), "Explicit OUTPUT must not be empty.");
+     }
+-    result_m             = calculate(*sequence, *beam, c, s);
++    auto runtime       = std::make_shared<Runtime>();
++    runtime->reference = reference;
++    runtime->controls  = c;
++    result_m           = calculate(
++            *sequence, *beam, c, s, runtime->bunch, runtime->lattice, runtime->reference,
++            runtime->pathLength);
++    runtime->bunch->getParticleContainer()->setReference(&runtime->reference);
++    runtime_m            = std::move(runtime);
+     result_m->generation = generation;
+ }
+ 
++opalx::maps::TransverseKvMatcher::Result CofCmd::matchKv(
++        const std::string& name, double current, const std::array<double, 2>& emittances,
++        const opalx::maps::SpaceChargeTransportSettings& supplied,
++        const opalx::maps::TransverseKvMatcher::Settings& outer) {
++    const auto& source = findOptics(name);
++    auto* command      = dynamic_cast<CofCmd*>(OpalData::getInstance()->find(name));
++    require(command->runtime_m != nullptr, "Missing retained COF lattice.");
++    auto& runtime                           = *command->runtime_m;
++    auto settings                           = supplied;
++    settings.external.integrationMethod     = runtime.controls.integrator;
++    settings.external.requireIsolatedFields = true;
++    const auto localMomentum = source.launch.section.rotateTo(source.launch.momentum);
++    const double u           = euclidean_norm(localMomentum);
++    require(std::hypot(localMomentum[0], localMomentum[1]) <= 1e-12 * u,
++            "Coasting KV requires a reference-aligned COF section.");
++    ExternalFieldRayTracker tracker(
++            *runtime.lattice, runtime.reference, runtime.controls.integrator, true);
++    ExternalFieldRayTracker::State ray;
++    ray.position    = source.launch.position;
++    ray.momentum    = source.launch.momentum;
++    ray.time        = source.launch.time;
++    auto frame      = LinearTransferMapBuilder::initialFrame(*runtime.lattice, ray.momentum);
++    const auto axes = source.launch.section.getRotationMatrix();
++    frame.xAxis     = {axes(0, 0), axes(0, 1), axes(0, 2)};
++    frame.yAxis     = {axes(1, 0), axes(1, 1), axes(1, 2)};
++    frame.sAxis     = {axes(2, 0), axes(2, 1), axes(2, 2)};
++    std::vector<LinearTransferMapBuilder::ReferenceSample> samples;
++    const auto append = [&] {
++        frame                      = LinearTransferMapBuilder::transportFrame(frame, ray.momentum);
++        frame.position             = ray.position;
++        frame.momentum             = ray.momentum;
++        frame.time                 = ray.time;
++        frame.pathLength           = ray.pathLength;
++        frame.positionCorrection   = ray.positionCorrection;
++        frame.timeCorrection       = ray.timeCorrection;
++        frame.pathLengthCorrection = ray.pathLengthCorrection;
++        samples.push_back({frame});
++    };
++    append();
++    const auto first = frame;
++    for (unsigned step = 0; ray.pathLength - ray.pathLengthCorrection < runtime.pathLength;
++         ++step) {
++        require(step < runtime.controls.tracking.maxSteps,
++                "KV reference pass exhausted COF steps.");
++        const auto trial = tracker.advance(ray, runtime.controls.tracking.dt);
++        ray              = trial.pathLength - trial.pathLengthCorrection >= runtime.pathLength
++                                   ? tracker.advanceToPathLength(
++                                ray, runtime.controls.tracking.dt, runtime.pathLength)
++                                   : trial;
++        append();
++    }
++    require(euclidean_norm(Vector_t<double, 3>(first.xAxis - frame.xAxis)) <= 1e-12
++                    && euclidean_norm(Vector_t<double, 3>(first.yAxis - frame.yAxis)) <= 1e-12,
++            "KV requires identical transverse entrance/return axes; frame holonomy is "
++            "unsupported.");
++    LinearTransferMapBuilder builder(
++            *runtime.lattice, runtime.reference, runtime.controls.tracking.dt, settings.external);
++    const auto sourcePass = builder.build(std::move(samples), 0);
++    require(sourcePass.pass != nullptr, "Empty COF reference pass.");
++    const auto plan = opalx::maps::buildSpaceChargeTransportPlan(
++            *runtime.lattice, runtime.reference, *sourcePass.pass, runtime.controls.tracking.dt,
++            settings, name + ":" + std::to_string(source.generation));
++    const opalx::maps::TransverseKvMatcher matcher(plan, "COF directed one-turn section " + name);
++    return matcher.match(current, emittances, outer);
++}
++
+ const ClosedOrbitInitialState& CofCmd::findResult(const std::string& name) {
+     auto* command = dynamic_cast<CofCmd*>(OpalData::getInstance()->find(name));
+     require(command && command->result_m.has_value(),
+diff --git a/src/Track/CofCmd.h b/src/Track/CofCmd.h
+index 09d492946..2d4eef11d 100644
+--- a/src/Track/CofCmd.h
++++ b/src/Track/CofCmd.h
+@@ -1,9 +1,11 @@
+ // Copyright (c) 2026, Paul Scherrer Institute, Villigen PSI, Switzerland
+ #ifndef OPAL_COF_CMD_H
+ #define OPAL_COF_CMD_H
++#include <memory>
+ #include <optional>
+ #include "AbstractObjects/Action.h"
+ #include "Algorithms/ClosedOrbitOptics.h"
++#include "Algorithms/TransverseKvMatcher.h"
+ 
+ /** Named, single-statement static-magnetic 4D closed-orbit solve.
+  * A successful execution stores an independent launch snapshot on this object.
+@@ -11,6 +13,10 @@
+  * The version-1 opalx.closed_orbits export contains species metadata and one
+  * beam-identified orbit with section, launch, solver, optics and return diagnostics.
+  * Numerical stability diagnostics do not certify map convergence or confinement.
++ * Successful commands also retain their independently prepared external lattice
++ * and empty initialization container for subsequent KV MATCH half-map construction.
++ * These are released on rerun/replacement before runtime finalization. Ray/model
++ * work is rank-zero; MPI ranks retain equivalent prepared occurrences.
+  */
+ class CofCmd : public Action {
+ public:
+@@ -23,8 +29,17 @@ public:
+     /// Typed optics for a particular successful execution; no implicit ray solve.
+     static const ClosedOrbitOptics& findOptics(const std::string& name);
+ 
++    /// Rank-zero host solve using the independent runtime lattice retained by this COF.
++    /// Later edits to input elements/BEAM are not followed. All results remain values.
++    static opalx::maps::TransverseKvMatcher::Result matchKv(
++            const std::string& name, double current, const std::array<double, 2>& emittances,
++            const opalx::maps::SpaceChargeTransportSettings&,
++            const opalx::maps::TransverseKvMatcher::Settings&);
++
+ private:
+     CofCmd(const std::string& name, CofCmd* parent);
+     std::optional<ClosedOrbitOptics> result_m;
++    struct Runtime;
++    std::shared_ptr<Runtime> runtime_m;
+ };
+ #endif
+diff --git a/src/Track/MatchCmd.cpp b/src/Track/MatchCmd.cpp
+index a5e0cd9ef..fb8e8a018 100644
+--- a/src/Track/MatchCmd.cpp
++++ b/src/Track/MatchCmd.cpp
+@@ -10,7 +10,20 @@
+ 
+ extern Inform* gmsg;
+ namespace {
+-    enum { ORBIT, MODEEMITTANCES_N, OUTPUT, SIZE };
++    enum {
++        ORBIT,
++        MODEEMITTANCES_N,
++        OUTPUT,
++        SPACECHARGE,
++        CURRENT,
++        EMITTANCES_N,
++        NS,
++        MAXIT,
++        DAMPING,
++        FDSTEP,
++        RICHARDSON,
++        SIZE
++    };
+     void require(bool valid, const std::string& message) {
+         if (!valid) throw OpalException("MATCH", message);
+     }
+@@ -20,9 +33,11 @@ namespace {
+         opalx::report::ResultJsonWriter json;
+         json.object(nullptr, [&] {
+             json.text("schema", "opalx.transverse_match");
+-            json.number("schema_version", 1);
++            json.number("schema_version", result.kv ? 2 : 1);
+             json.text("match_id", name);
+-            json.text("scope", "static_magnetic_ring_zero_current_transverse_4d");
++            json.text(
++                    "scope", result.kv ? "static_magnetic_ring_coasting_kv_transverse_4d"
++                                       : "static_magnetic_ring_zero_current_transverse_4d");
+             json.object("source", [&] {
+                 json.text("cof_id", source.command);
+                 json.text("cof_generation", std::to_string(source.generation));
+@@ -66,21 +81,56 @@ namespace {
+             json.text("coordinate_units", "m,p/(mc),m,p/(mc)");
+             json.text("coordinate_convention", "mechanical_fixed_energy_section");
+             json.text("covariance_units", "products_of_coordinate_units");
+-            json.text("emittance_convention", "normalized_rms_mode_eigenemittances_m_no_pi");
+-            json.text("mode_order", "ascending_positive_imaginary_fractional_phase");
++            json.text(
++                    "emittance_convention",
++                    result.kv ? "normalized_rms_plane_emittances_m_no_pi"
++                              : "normalized_rms_mode_eigenemittances_m_no_pi");
++            json.text(
++                    "mode_order",
++                    result.kv ? "x_y_planes" : "ascending_positive_imaginary_fractional_phase");
+             json.numbers("mode_emittances_n_m", match.emittances);
+             json.numbers("mode_fractional_phases", match.tunes);
+             json.array("covariance", [&] {
+                 for (const auto& row : match.covariance)
+                     json.numbers(nullptr, row);
+             });
++            if (result.kv)
++                json.object("coasting_kv", [&] {
++                    const auto& kv = *result.kv;
++                    json.number("current_A", kv.current);
++                    json.number("ns", double(kv.ns));
++                    json.number("outer_iterations", double(kv.iterations));
++                    json.number("transport_evaluations", double(kv.transportEvaluations));
++                    json.number("update_residual", kv.updateResidual);
++                    const opalx::maps::TransverseKvMatcher::Settings controls;
++                    json.number("periodic_tolerance", controls.periodicTolerance);
++                    json.number("update_tolerance", controls.updateTolerance);
++                    json.text(
++                            "residual_metric",
++                            "diagonally_scaled_covariance_frobenius_divided_by_two");
++                    json.text("density", "infinite_coasting_uniform_transverse_ellipse");
++                    json.text(
++                            "tracking_force_model",
++                            "reference_velocity_transverse_force_only_no_physical_self_field_"
++                            "diagnostics");
++                    json.text(
++                            "phase_convention",
++                            "positive_imaginary_fractional_eigenphases_not_full_tunes");
++                    json.array("frozen_one_turn_matrix", [&] {
++                        for (const auto& row : kv.matrix)
++                            json.numbers(nullptr, row);
++                    });
++                });
+             json.object("diagnostics", [&] {
+                 json.number("symplectic_residual", match.symplecticResidual);
+                 json.number("periodic_residual", match.periodicResidual);
+                 json.number("normalization_residual", match.normalizationResidual);
+                 const MatchedCovariance::Settings defaults;
+                 json.number("symplectic_tolerance", defaults.symplecticTolerance);
+-                json.number("periodic_tolerance", defaults.periodicTolerance);
++                json.number(
++                        "periodic_tolerance",
++                        result.kv ? opalx::maps::TransverseKvMatcher::Settings{}.periodicTolerance
++                                  : defaults.periodicTolerance);
+                 json.number("minimum_mode_separation", defaults.minimumModeSeparation);
+             });
+         });
+@@ -91,13 +141,20 @@ namespace {
+         std::ostringstream out;
+         out << std::setprecision(17) << "MATCH " << name << ": COF=" << result.source.command
+             << " generation=" << result.source.generation << " ring=" << result.source.launch.line
+-            << "\nScope: static magnetic RING, zero-current transverse 4D; no longitudinal "
+-               "equilibrium."
++            << "\nScope: static magnetic RING, "
++            << (result.kv ? "transverse coasting KV" : "zero-current transverse 4D")
++            << "; no longitudinal equilibrium."
+             << "\nCoordinates: (x,px,y,py), metres and mechanical p/(mc), fixed-energy section."
+-            << "\nNormalized RMS mode emittances [m], no pi; ascending positive-imaginary phase:\n";
++            << "\nNormalized RMS emittances [m], no pi; "
++            << (result.kv ? "x/y plane order" : "ascending positive-imaginary phase") << ":\n";
+         for (unsigned k = 0; k < 2; ++k)
+             out << "  mode " << k + 1 << " phase=" << match.tunes[k]
+                 << " emittance=" << match.emittances[k] << '\n';
++        if (result.kv)
++            out << "Coasting current_A=" << result.kv->current << " NS=" << result.kv->ns
++                << " outer_iterations=" << result.kv->iterations
++                << " update_residual=" << result.kv->updateResidual
++                << "\nPhases above are folded eigenphases; full tunes require phase winding.\n";
+         out << "Covariance (entries have products of coordinate units):\n";
+         MatchedCovariance::writeCovariance(out, match.covariance);
+         out << "Symplectic residual=" << match.symplecticResidual
+@@ -116,6 +173,20 @@ MatchCmd::MatchCmd()
+             "MODEEMITTANCES_N", "Two positive normalized RMS mode eigenemittances [m], no pi.");
+     itsAttr[OUTPUT] = Attributes::makeString(
+             "OUTPUT", "Optional exact JSON filename; atomic replacement on success.");
++    itsAttr[SPACECHARGE] = Attributes::makePredefinedString(
++            "SPACECHARGE", "Transverse matching model; KV is an infinite coasting beam.",
++            {"NONE", "KV"}, "NONE");
++    itsAttr[CURRENT] =
++            Attributes::makeReal("CURRENT", "Explicit coasting current magnitude [A]; KV only.");
++    itsAttr[EMITTANCES_N] = Attributes::makeRealArray(
++            "EMITTANCES_N", "KV normalized RMS x/y plane emittances [m], no pi.");
++    itsAttr[NS] = Attributes::makeReal("NS", "KV kicks per retained body/ownerless interval.", 1);
++    itsAttr[MAXIT]   = Attributes::makeReal("MAXIT", "Maximum KV outer iterations.", 128);
++    itsAttr[DAMPING] = Attributes::makeReal("DAMPING", "KV Twiss damping in (0,1].", .5);
++    itsAttr[FDSTEP]  = Attributes::makeRealArray(
++            "FDSTEP", "KV external-map perturbations (x,x',y,y',zeta,delta); default all 1e-3.");
++    itsAttr[RICHARDSON] =
++            Attributes::makeReal("RICHARDSON", "KV external-map Richardson levels, 0..4.", 1);
+     registerOwnership(AttributeHandler::COMMAND);
+ }
+ MatchCmd::MatchCmd(const std::string& name, MatchCmd* parent) : Action(name, parent) {}
+@@ -126,17 +197,81 @@ void MatchCmd::execute() {
+     require(!OpalData::getInstance()->inRestartRun(), "MATCH does not support restart mode.");
+     Result candidate;
+     candidate.source  = CofCmd::findOptics(Attributes::getString(itsAttr[ORBIT]));
+-    const auto values = Attributes::getRealArray(itsAttr[MODEEMITTANCES_N]);
+-    require(values.size() == 2, "MODEEMITTANCES_N requires exactly two positive values [m].");
++    const bool kv     = Attributes::getString(itsAttr[SPACECHARGE]) == "KV";
++    const auto values = Attributes::getRealArray(itsAttr[kv ? EMITTANCES_N : MODEEMITTANCES_N]);
++    require(values.size() == 2, kv ? "EMITTANCES_N requires two x/y values [m]."
++                                   : "MODEEMITTANCES_N requires exactly two positive values [m].");
+     const std::array<double, 2> eps{values[0], values[1]};
++    opalx::maps::SpaceChargeTransportSettings transport;
++    opalx::maps::TransverseKvMatcher::Settings outer;
++    double current = 0;
++    if (kv) {
++        require(itsAttr[MODEEMITTANCES_N].defaultUsed(),
++                "KV uses EMITTANCES_N in x/y order, not MODEEMITTANCES_N.");
++        current = Attributes::getReal(itsAttr[CURRENT]);
++        require(!itsAttr[CURRENT].defaultUsed() && std::isfinite(current) && current >= 0,
++                "KV requires explicit finite CURRENT >= 0 [A].");
++        const auto integer = [&](unsigned attribute, std::size_t minimum, std::size_t maximum) {
++            const double value = Attributes::getReal(itsAttr[attribute]);
++            require(std::isfinite(value) && value >= double(minimum) && value <= double(maximum)
++                            && std::floor(value) == value,
++                    "Invalid KV integer control.");
++            return static_cast<std::size_t>(value);
++        };
++        transport.ns                        = integer(NS, 1, transport.maximumSlices);
++        transport.external.richardsonLevels = integer(RICHARDSON, 0, 4);
++        const auto steps                    = itsAttr[FDSTEP].defaultUsed()
++                                                      ? std::vector<double>(6, 1e-3)
++                                                      : Attributes::getRealArray(itsAttr[FDSTEP]);
++        require(steps.size() == 6, "KV FDSTEP requires six section-slope amplitudes.");
++        std::copy(steps.begin(), steps.end(), transport.external.finiteDifferenceSteps.begin());
++        transport.external.validate();
++        outer.maximumIterations = integer(MAXIT, 1, 1000000);
++        outer.damping           = Attributes::getReal(itsAttr[DAMPING]);
++    } else {
++        for (unsigned attribute : {CURRENT, EMITTANCES_N, NS, MAXIT, DAMPING, FDSTEP, RICHARDSON})
++            require(itsAttr[attribute].defaultUsed(), "KV controls require SPACECHARGE=KV.");
++    }
+     const auto output = Attributes::getString(itsAttr[OUTPUT]);
+     require(itsAttr[OUTPUT].defaultUsed() || !output.empty(), "Explicit OUTPUT must not be empty.");
+     int rank = 0;
+     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+     std::string error;
+     if (rank == 0) try {
+-            candidate.transverse = MatchedCovariance::compute(candidate.source, eps);
+-            candidate.json       = serialize(getOpalName(), candidate);
++            if (kv) {
++                // Preserve COF energy/chart acceptance before constructing a coasting plan.
++                (void)MatchedCovariance::compute(candidate.source, eps);
++                const auto result =
++                        CofCmd::matchKv(candidate.source.command, current, eps, transport, outer);
++                require(result.status == opalx::maps::TransverseKvMatcher::Status::Converged
++                                && result.solution.has_value(),
++                        "KV outer iteration failed after "
++                                + std::to_string(result.iterations.size())
++                                + " iterations: " + result.message);
++                const auto& solution = *result.solution;
++                candidate.kv.emplace();
++                auto& diagnostic                = *candidate.kv;
++                diagnostic.current              = current;
++                diagnostic.ns                   = transport.ns;
++                diagnostic.iterations           = result.iterations.size();
++                diagnostic.transportEvaluations = result.transportEvaluations;
++                diagnostic.updateResidual       = solution.updateResidual;
++                const auto j = solution.polynomial.jacobian(std::array<double, 4>{});
++                for (unsigned i = 0; i < 4; ++i)
++                    for (unsigned k = 0; k < 4; ++k)
++                        diagnostic.matrix[i][k] = j(i, k);
++                auto sortedEps = eps;
++                if (solution.planePhases[0] > solution.planePhases[1])
++                    std::swap(sortedEps[0], sortedEps[1]);
++                candidate.transverse = MatchedCovariance::computeCanonical(
++                        diagnostic.matrix, sortedEps, candidate.source.scales, outer.linear);
++                candidate.transverse.covariance       = solution.covariance;
++                candidate.transverse.emittances       = eps;
++                candidate.transverse.tunes            = solution.planePhases;
++                candidate.transverse.periodicResidual = solution.periodicResidual;
++            } else
++                candidate.transverse = MatchedCovariance::compute(candidate.source, eps);
++            candidate.json = serialize(getOpalName(), candidate);
+             if (!output.empty()) opalx::report::writeResult("MATCH", output, candidate.json);
+         } catch (const std::exception& ex) {
+             error = ex.what();
+@@ -177,6 +312,31 @@ void MatchCmd::execute() {
+     candidate.transverse.symplecticResidual    = numbers[20];
+     candidate.transverse.periodicResidual      = numbers[21];
+     candidate.transverse.normalizationResidual = numbers[22];
++    if (kv) {
++        std::array<double, 21> data{};
++        if (rank == 0) {
++            const auto& value = *candidate.kv;
++            data[0]           = value.current;
++            data[1]           = value.updateResidual;
++            data[2]           = double(value.ns);
++            data[3]           = double(value.iterations);
++            data[4]           = double(value.transportEvaluations);
++            for (unsigned i = 0; i < 4; ++i)
++                for (unsigned j = 0; j < 4; ++j)
++                    data[5 + 4 * i + j] = value.matrix[i][j];
++        }
++        MPI_Bcast(data.data(), data.size(), MPI_DOUBLE, 0, MPI_COMM_WORLD);
++        candidate.kv.emplace();
++        auto& value                = *candidate.kv;
++        value.current              = data[0];
++        value.updateResidual       = data[1];
++        value.ns                   = static_cast<std::size_t>(data[2]);
++        value.iterations           = static_cast<std::size_t>(data[3]);
++        value.transportEvaluations = static_cast<std::size_t>(data[4]);
++        for (unsigned i = 0; i < 4; ++i)
++            for (unsigned j = 0; j < 4; ++j)
++                value.matrix[i][j] = data[5 + 4 * i + j];
++    }
+     if (rank == 0) report(getOpalName(), candidate);
+     result_m = std::move(candidate);
+ }
+diff --git a/src/Track/MatchCmd.h b/src/Track/MatchCmd.h
+index a9540b3ba..01b5df407 100644
+--- a/src/Track/MatchCmd.h
++++ b/src/Track/MatchCmd.h
+@@ -5,21 +5,34 @@
+ #include "AbstractObjects/Action.h"
+ #include "Algorithms/MatchedCovariance.h"
+ 
+-/** Named zero-current transverse MATCH of a successful static-magnetic RING COF.
++/** Named transverse MATCH of a successful static-magnetic RING COF.
+  * ORBIT names the solve; MODEEMITTANCES_N supplies two normalized RMS mode
+  * eigenemittances [m], no pi, ordered by ascending positive-imaginary phase.
+  * OUTPUT is optional atomic version-1 JSON output. Reports the full mechanical
+  * section covariance, conventions and residuals at information level 4.
+  * Each execution consumes an independent by-value historical COF snapshot.
+- * It does not follow later lattice edits/COF reruns, create a beam, or claim
+- * a 6D/space-charge equilibrium. Only one bunch is in scope for later sampling.
++ * It does not follow later lattice edits/COF reruns or create a beam. Only one
++ * injected source is in scope for later sampling; no 6D equilibrium is claimed.
++ * SPACECHARGE=KV opts into an uncoupled transverse coasting equilibrium, using
++ * explicit CURRENT [A], EMITTANCES_N in x/y order, and NS kicks per retained body
++ * interval. This is an infinite coasting density model, independent of BCHARGE
++ * and SIGMAZ. It supplies no longitudinal equilibrium. RF, coupling, tilted
++ * sections and overlapping fields remain unsupported. Zero-current mode matching
++ * keeps its original API and phase ordering. KV phases are folded eigenphases,
++ * not full tunes; integer winding is not inferred from a one-turn matrix.
+  * Failed reruns and clones cannot expose a previous successful result.
+  */
+ class MatchCmd : public Action {
+ public:
++    struct KvDiagnostics {
++        double current = 0, updateResidual = 0;
++        std::size_t ns = 1, iterations = 0, transportEvaluations = 0;
++        OneTurnMap::Matrix matrix{};
++    };
+     struct Result {
+         ClosedOrbitOptics source;
+         MatchedCovariance::Result transverse;
++        std::optional<KvDiagnostics> kv;
+         std::string json;
+     };
+     MatchCmd();
+diff --git a/src/Track/TrackRun.cpp b/src/Track/TrackRun.cpp
+index 5e3d11be6..e54b9d783 100644
+--- a/src/Track/TrackRun.cpp
++++ b/src/Track/TrackRun.cpp
+@@ -45,6 +45,7 @@
+ 
+ #include "Distribution/OpalFlatTop.h"
+ 
++#include "Distribution/Kv.h"
+ #include "Distribution/Uniform.h"
+ 
+ #include "Physics/Physics.h"
+@@ -478,6 +479,8 @@ void TrackRun::execute() {
+             distribution->execute();
+             validateMatchedSource(*source);
+             const auto& selected = *Track::block->matchedMoments;
++            if (selected.kv && distribution->getType() != DistributionType::KV)
++                throw OpalException("MOMENTS", "A coasting KV MATCH requires TYPE=KV sampling.");
+             selected.source.launch.validate(
+                     Track::block->use->getOpalName(), beams.front()->getParticleName(),
+                     beams.front()->getReference());
+@@ -521,8 +524,37 @@ void TrackRun::execute() {
+     // immutable snapshot and never borrow FieldSolverCmd or EmissionSource objects.
+     auto spaceChargeConfig =
+             opalx::spacecharge::buildSpaceChargeConfig(*fs_m, emissionSourcesLists);
++    const auto* kvConfig = std::get_if<opalx::spacecharge::CoastingKvConfig>(&spaceChargeConfig);
++    if (kvConfig || (Track::block->matchedMoments && Track::block->matchedMoments->kv)) {
++        if (!kvConfig || !Track::block->matchedMoments || !Track::block->matchedMoments->kv
++            || beams.size() != 1 || emissionSourcesLists.size() != 1
++            || emissionSourcesLists.front().size() != 1
++            || Distribution::find(emissionSourcesLists.front().front()->getDistributionName())
++                               ->getType()
++                       != DistributionType::KV)
++            throw OpalException(
++                    "KV",
++                    "Tracking requires a coasting KV MATCH, TYPE=KV distribution and TYPE=KV "
++                    "FIELDSOLVER.");
++        const double current = Track::block->matchedMoments->kv->current;
++        if (beams.front()->hasPolarization())
++            throw OpalException(
++                    "KV",
++                    "The transverse force closure does not provide physical self E/B for spin "
++                    "tracking.");
++        if (kvConfig->current != current)
++            throw OpalException(
++                    "KV", "FIELDSOLVER CURRENT must equal the matched coasting CURRENT [A].");
++    }
+     opalx::spacecharge::DirichletPlaneConfig dirichletPlane;
+-    bool retrySafeBareTracking = false;
++    if (kvConfig)
++        *gmsg << level2
++              << "* KV tracking: transverse coasting RMS force closure; force-equivalent E, B=0. "
++                 "No longitudinal match or physical self-field/spin diagnostics."
++              << endl;
++    // KV is stateless: rejected trials restore the first drift and recompute
++    // global moments/fields without a mesh, migration or solver history.
++    bool retrySafeBoundaryTracking = kvConfig != nullptr;
+     if (const auto* cartesian =
+                 std::get_if<opalx::spacecharge::CartesianPIC3DConfig>(&spaceChargeConfig)) {
+         dirichletPlane = cartesian->dirichletPlane;
+@@ -536,12 +568,13 @@ void TrackRun::execute() {
+                                    || (!bin->adaptive && bin->maximumBins == 1
+                                        && (bin->dumpFile.empty() || bin->dumpFrequency == 0)
+                                        && bin->tablePrintFrequency == 0);
+-        retrySafeBareTracking = retrySafeBins && cartesian->repartitionFrequency == 0
+-                                && cartesian->backend == opalx::spacecharge::PoissonSolverType::None
+-                                && !dirichletPlane.enabled();
++        retrySafeBoundaryTracking =
++                retrySafeBins && cartesian->repartitionFrequency == 0
++                && cartesian->backend == opalx::spacecharge::PoissonSolverType::None
++                && !dirichletPlane.enabled();
+ #ifdef OPALX_FIELD_DEBUG
+         // Unbinned backend field dumps are numbered by attempted solve.
+-        if (!bin) retrySafeBareTracking = false;
++        if (!bin) retrySafeBoundaryTracking = false;
+ #endif
+     }
+     const auto cartesianDomainConfig =
+@@ -774,7 +807,7 @@ void TrackRun::execute() {
+     // Other solver configurations retain the ordinary unsplit integration sequence.
+     static_cast<ParallelTracker*>(itsTracker_m.get())->bareTracking_m = fs_m->getType() == "NONE";
+     static_cast<ParallelTracker*>(itsTracker_m.get())->allowBoundaryControl_m =
+-            retrySafeBareTracking;
++            retrySafeBoundaryTracking;
+     static_cast<ParallelTracker*>(itsTracker_m.get())->setRequestedTurns(directedTurns);
+     static_cast<ParallelTracker*>(itsTracker_m.get())->setKineticEnergyStop(kineticStop * 1e9);
+     static_cast<ParallelTracker*>(itsTracker_m.get())
+@@ -1056,6 +1089,16 @@ std::optional<Vector_t<double, 3>> TrackRun::setupDistributionsAndSamplers(
+         // Build a sampler instance for this emission source.
+         std::shared_ptr<SamplingBase> sampler;
+         switch (opalDist->getType()) {
++            case DistributionType::KV: {
++                if (!matchedCovariance_m || index != 0 || sources.size() != 1
++                    || !Track::block->matchedMoments)
++                    throw OpalException("KV", "Missing validated per-source MATCH.");
++                const auto& selected = *Track::block->matchedMoments;
++                sampler              = std::make_shared<Kv>(
++                        pc, selected.source, selected.transverse.covariance,
++                        opalDist->getSigmaR()[2], opalDist->getSigmaP()[2]);
++                break;
++            }
+             case DistributionType::UNIFORM:
+                 sampler = std::make_shared<Uniform>(pc, opalDist);
+                 break;
+diff --git a/src/ValueDefinitions/StringConstant.cpp b/src/ValueDefinitions/StringConstant.cpp
+index 672112e2d..33f5adf9f 100644
+--- a/src/ValueDefinitions/StringConstant.cpp
++++ b/src/ValueDefinitions/StringConstant.cpp
+@@ -74,6 +74,7 @@ StringConstant::StringConstant()
+     CREATE_STRINGCONSTANT("EMITTEDFROMFILE");
+     CREATE_STRINGCONSTANT("GAUSS");
+     CREATE_STRINGCONSTANT("MULTIVARIATEGAUSS");
++    CREATE_STRINGCONSTANT("KV");
+     CREATE_STRINGCONSTANT("BINOMIAL");
+     CREATE_STRINGCONSTANT("FLATTOP");
+     CREATE_STRINGCONSTANT("OPALFLATTOP");
+diff --git a/unit_tests/Algorithms/TestSpaceChargeTransport.cpp b/unit_tests/Algorithms/TestSpaceChargeTransport.cpp
+index ec46daefe..d9dee8cbf 100644
+--- a/unit_tests/Algorithms/TestSpaceChargeTransport.cpp
++++ b/unit_tests/Algorithms/TestSpaceChargeTransport.cpp
+@@ -247,15 +247,16 @@ namespace {
+             ippl::Comm->barrier();
+             directory.reset();
+         }
+-        void add(OpalBeamline& lattice, VaryingQuadrupole& field) {
++        void add(OpalBeamline& lattice, VaryingQuadrupole& field, bool retainPlacement = false) {
+             Beam beam;
+             PartBunch_t bunch(
+                     {1}, {1}, {Beam::find("UNNAMED_BEAM")}, {0}, 1, "LF2",
+                     opalx::spacecharge::CartesianDomainConfig3D{.periodicParticleBoundary = true});
+             DummyLine line;
+             DefaultVisitor visitor(line, false, false);
+-            field.setCSTrafoGlobal2Local(
+-                    CoordinateSystemTrafo(Vector_t<double, 3>(0), Quaternion()));
++            if (!retainPlacement)
++                field.setCSTrafoGlobal2Local(
++                        CoordinateSystemTrafo(Vector_t<double, 3>(0), Quaternion()));
+             field.fixPosition();
+             lattice.visit(field, visitor, bunch);
+             lattice.prepareSections();
+@@ -504,6 +505,37 @@ TEST_F(StrangTransportTest, RejectsRecordedAndNewlySampledOverlapsWithoutPublish
+             OpalException);
+ }
+ 
++TEST_F(StrangTransportTest, IsolatedGuardAcceptsOnlyAlignedRoundoffJoins) {
++    using V = Vector_t<double, 3>;
++    PartData species(1, mass, momentum * mass);
++    for (double overlap : {4e-16, 1e-7}) {
++        OpalBeamline lattice;
++        VaryingQuadrupole first("EXIT", .2, 0), second("ENTRANCE", .2, 0);
++        first.type = second.type = ElementType::MULTIPOLE;
++        first.extent = second.extent = .2;
++        const CoordinateSystemTrafo placement(
++                V(.1, .2, .3), Quaternion(std::cos(.2), 0, std::sin(.2), 0));
++        first.setCSTrafoGlobal2Local(placement);
++        first.fixPosition();
++        const auto secondOrigin = placement.transformFrom(V(0, 0, .2 - overlap));
++        second.setCSTrafoGlobal2Local(CoordinateSystemTrafo(secondOrigin, placement.getRotation()));
++        second.fixPosition();
++        add(lattice, first, true);
++        add(lattice, second, true);
++        ExternalFieldRayTracker tracker(
++                lattice, species, ExternalFieldRayTracker::IntegrationMethod::DOP853, true);
++        ExternalFieldRayTracker::State ray;
++        ray.position = placement.transformFrom(V(0, 0, .2 - overlap / 2));
++        ray.momentum = placement.rotateFrom(V(0, 0, momentum));
++        ASSERT_EQ(lattice.getElements(ray.position).size(), 2u);
++        V electric(0), magnetic(0);
++        if (overlap < 1e-15)
++            EXPECT_NO_THROW(tracker.sampleExternalFields(ray, electric, magnetic));
++        else
++            EXPECT_THROW(tracker.sampleExternalFields(ray, electric, magnetic), OpalException);
++    }
++}
++
+ TEST_F(StrangTransportTest, RejectsInvalidSettingsInputsAndNonlinearCovarianceTransport) {
+     OpalBeamline lattice;
+     PartData species(1, mass, momentum * mass);
+diff --git a/unit_tests/Distribution/CMakeLists.txt b/unit_tests/Distribution/CMakeLists.txt
+index 5159d5a37..689511f47 100644
+--- a/unit_tests/Distribution/CMakeLists.txt
++++ b/unit_tests/Distribution/CMakeLists.txt
+@@ -9,3 +9,5 @@ add_opalx_test(TestOpalFlatTop USE_GTEST_MAIN)
+ add_opalx_test(TestFromFile USE_GTEST_MAIN)
+ add_opalx_test(TestEmittedFromFile USE_GTEST_MAIN)
+ add_opalx_test(TestUniform USE_GTEST_MAIN)
++add_opalx_test(TestKv USE_GTEST_MAIN)
++add_opalx_test(TestKvMPI SOURCES TestKv.cpp NUM_PROCS 2 USE_GTEST_MAIN)
+diff --git a/unit_tests/Elements/TestOpalBend.cpp b/unit_tests/Elements/TestOpalBend.cpp
+index e6a064bac..d17b690a1 100644
+--- a/unit_tests/Elements/TestOpalBend.cpp
++++ b/unit_tests/Elements/TestOpalBend.cpp
+@@ -32,7 +32,8 @@
+ 
+ // The transverse aperture of a bend is bounded vertically by the pole gap (HGAP) and
+ // horizontally by HAPERT or by APERTURE. HAPERT and APERTURE are mutually exclusive, and
+-// neither works without a positive HGAP.
++// HAPERT requires a positive HGAP. An ideal hard-edge SBEND (HGAP=0) may
++// instead use an independent explicit APERTURE; RBEND keeps its existing policy.
+ 
+ namespace {
+ 
+@@ -181,12 +182,26 @@ TEST_P(TestOpalBend, ScrapingWithoutAPositiveHgapThrows) {
+ 
+     BendSpec apertureNoHgap;
+     apertureNoHgap.aperture = "RECTANGLE(0.3,0.04)";
+-    EXPECT_THROW(makeBend(GetParam(), apertureNoHgap), OpalException);
++    if (GetParam() == BendKind::SBend)
++        expectAperture(makeBend(GetParam(), apertureNoHgap), ApertureType::RECTANGULAR, {.15, .02});
++    else
++        EXPECT_THROW(makeBend(GetParam(), apertureNoHgap), OpalException);
+ 
+     BendSpec apertureZeroHgap;
+     apertureZeroHgap.hgap     = 0.0;
+     apertureZeroHgap.aperture = "RECTANGLE(0.3,0.04)";
+-    EXPECT_THROW(makeBend(GetParam(), apertureZeroHgap), OpalException);
++    if (GetParam() == BendKind::SBend) {
++        const auto bend = makeBend(GetParam(), apertureZeroHgap);
++        expectAperture(bend, ApertureType::RECTANGULAR, {.15, .02});
++        double begin = 0, end = 0;
++        bend->getElement()->getFieldExtent(begin, end);
++        EXPECT_DOUBLE_EQ(begin, 0);
++        EXPECT_DOUBLE_EQ(end, 1);
++        auto invalid = apertureZeroHgap;
++        invalid.hgap = -.01;
++        EXPECT_THROW(makeBend(GetParam(), invalid), OpalException);
++    } else
++        EXPECT_THROW(makeBend(GetParam(), apertureZeroHgap), OpalException);
+ }
+ 
+ TEST_P(TestOpalBend, ExplicitZeroHapertThrows) {
+@@ -198,8 +213,7 @@ TEST_P(TestOpalBend, ExplicitZeroHapertThrows) {
+ }
+ 
+ TEST_P(TestOpalBend, HardEdgeWithoutScrapingStillWorks) {
+-    // HGAP = 0 means "no fringe modelled". It is only an error together with HAPERT or
+-    // APERTURE; on its own it must leave the bend unrestricted.
++    // HGAP = 0 means "no fringe modelled"; on its own it leaves the bend unrestricted.
+     BendSpec spec;
+     spec.hgap = 0.0;
+     expectAperture(makeBend(GetParam(), spec), ApertureType::ELLIPTICAL, {1e6, 1e6});
+diff --git a/unit_tests/SpaceCharge/TestSpaceChargeConfig.cpp b/unit_tests/SpaceCharge/TestSpaceChargeConfig.cpp
+index 38ddb7cd6..715d8e264 100644
+--- a/unit_tests/SpaceCharge/TestSpaceChargeConfig.cpp
++++ b/unit_tests/SpaceCharge/TestSpaceChargeConfig.cpp
+@@ -81,6 +81,29 @@ namespace opalx::spacecharge {
+             EXPECT_THROW((void)buildSpaceChargeConfig(parsed, {}), OpalException);
+         }
+ 
++        TEST(SpaceChargeConfigTest, CoastingKvNeedsExplicitCurrentAndRejectsMeshModels) {
++            TestableFieldSolverCmd parsed;
++            parsed.setType("KV");
++            EXPECT_THROW((void)buildSpaceChargeConfig(parsed, {}), OpalException);
++            Attributes::setReal(*parsed.findAttribute("CURRENT"), 1000);
++            const auto config = buildSpaceChargeConfig(parsed, {});
++            ASSERT_TRUE(std::holds_alternative<CoastingKvConfig>(config));
++            EXPECT_DOUBLE_EQ(std::get<CoastingKvConfig>(config).current, 1000);
++            EXPECT_EQ(makeCartesianDomainConfig(config).layoutType, ParticleLayoutType::Spatial);
++            for (const char* name : {"RCUT", "RCUT_CELLS", "REPEAT_SPACING", "NX"}) {
++                TestableFieldSolverCmd invalid;
++                invalid.setType("KV");
++                Attributes::setReal(*invalid.findAttribute("CURRENT"), 1000);
++                ASSERT_NE(invalid.findAttribute(name), nullptr);
++                Attributes::setReal(*invalid.findAttribute(name), 1);
++                EXPECT_THROW((void)buildSpaceChargeConfig(invalid, {}), OpalException);
++            }
++            Attributes::setReal(*parsed.findAttribute("CURRENT"), -1);
++            EXPECT_THROW((void)buildSpaceChargeConfig(parsed, {}), OpalException);
++            parsed.setType("NONE");
++            EXPECT_THROW((void)buildSpaceChargeConfig(parsed, {}), OpalException);
++        }
++
+         TEST(SpaceChargeConfigTest, DerivesP3MParticleLayoutAndBoundaryMode) {
+             SpaceChargeConfig open = p3mConfig(FieldBoundaryCondition::Open);
+             validateSpaceChargeConfig(open);
+diff --git a/unit_tests/Track/TestMatchCmd.cpp b/unit_tests/Track/TestMatchCmd.cpp
+index 13a74ba07..eaf1e754b 100644
+--- a/unit_tests/Track/TestMatchCmd.cpp
++++ b/unit_tests/Track/TestMatchCmd.cpp
+@@ -5,17 +5,26 @@
+ #include "AbsBeamline/EndFieldModel/EndFieldModelManager.h"
+ #include "AbstractObjects/OpalData.h"
+ #include "Attributes/Attributes.h"
++#include "BeamlineCore/DriftRep.h"
++#include "BeamlineCore/MultipoleRep.h"
++#include "BeamlineCore/SBendRep.h"
+ #include "Distribution/Distribution.h"
+ #include "Ippl.h"
++#include "Lines/Ring.h"
+ #include "OpalConfigure/Configure.h"
+ #include "OpalParser/SimpleStatement.h"
+ #include "OpalParser/StringStream.h"
++#include "Physics/Physics.h"
++#include "Structure/Beam.h"
+ #include "Track/CofCmd.h"
+ #include "Track/MatchCmd.h"
+ #include "Track/MatchedSource.h"
+ #include "Utilities/ResultJson.h"
++#include "Utility/Inform.h"
+ #include "gtest/gtest.h"
+ 
++extern Inform* gmsg;
++
+ namespace {
+     std::string read(const std::filesystem::path& path) {
+         std::ifstream input(path);
+@@ -27,15 +36,22 @@ namespace {
+             int argc    = 0;
+             char** argv = nullptr;
+             ippl::initialize(argc, argv);
++            gmsg = new Inform(nullptr, -1);
+         }
+         static void TearDownTestSuite() {
+             // Match Main.cpp: Configure registers Kokkos-backed field models.
+             endfieldmodel::EndFieldModelManager::clearEFMManager();
++            delete gmsg;
++            gmsg = nullptr;
+             ippl::finalize();
+         }
+         void SetUp() override { Configure::configure(); }
+         void TearDown() override { OpalData::deleteInstance(); }
+     };
++    class NativeRing : public Ring {
++    public:
++        FlaggedBeamline* line() { return fetchLine(); }
++    };
+ }  // namespace
+ 
+ TEST_F(MatchCommandTest, RegistrationAttributesAndUnexecutedClones) {
+@@ -185,3 +201,117 @@ TEST_F(MatchCommandTest, MomentsSourceRejectsDelayedEmissionOffsetsAndImagePlane
+         Attributes::setBool(*source->findAttribute(name), false);
+     }
+ }
++
++TEST_F(MatchCommandTest, CoastingKvUsesRetainedCofSnapshotAndPublishesOnlyConvergedValues) {
++    try {
++        // Native six-cell DBA fixture; no input files, parser runs or field-map files.
++        auto* data = OpalData::getInstance();
++        auto* beam = dynamic_cast<Beam*>(data->find("BEAM"))->clone("KV_BEAM");
++        data->define(beam);
++        Attributes::setPredefinedString(*beam->findAttribute("PARTICLE"), "ELECTRON");
++        Attributes::setReal(*beam->findAttribute("CHARGE"), -1);
++        Attributes::setReal(*beam->findAttribute("PC"), .2505104781131461);
++        Attributes::setReal(*beam->findAttribute("NALLOC"), 1);
++        beam->execute();
++        auto* ring = new NativeRing;
++        ring->setOpalName("KV_RING");
++        data->define(ring);
++        using V = Vector_t<double, 3>;
++        V position(0);
++        double angle = 0;
++        const std::array<double, 5> lengths{Physics::pi / 3, 1, .2, 1, Physics::pi / 3};
++        const double rigidity = beam->getReference().getP() / Physics::c;
++        for (unsigned cell = 0; cell < 6; ++cell)
++            for (unsigned body = 0; body < 5; ++body) {
++                std::shared_ptr<ElementBase> element;
++                const auto name = "C" + std::to_string(cell) + "B" + std::to_string(body);
++                const CoordinateSystemTrafo pose(
++                        position, Quaternion(std::cos(angle / 2), 0, std::sin(angle / 2), 0));
++                if (body == 0 || body == 4) {
++                    auto bend           = std::make_shared<SBendRep>(name);
++                    bend->getGeometry() = Geometry::makeSBend(lengths[body], .5);
++                    bend->setFullGap(0);
++                    bend->setFringeIntegral(0);
++                    bend->setFieldComponents({rigidity / 2}, {});
++                    element           = bend;
++                    const double turn = lengths[body] / 2;
++                    position += pose.rotateFrom(V(2 * (std::cos(turn) - 1), 0, 2 * std::sin(turn)));
++                    angle += turn;
++                } else {
++                    if (body == 2) {
++                        auto quad           = std::make_shared<MultipoleRep>(name);
++                        quad->getGeometry() = Geometry::makeStraight(lengths[body]);
++                        quad->setNormalComponent(1, rigidity * 2.84);
++                        element = quad;
++                    } else {
++                        auto drift           = std::make_shared<DriftRep>(name);
++                        drift->getGeometry() = Geometry::makeStraight(lengths[body]);
++                        element              = drift;
++                    }
++                    position += pose.rotateFrom(V(0, 0, lengths[body]));
++                }
++                element->setAperture(ApertureType::RECTANGULAR, {.05, .05, 1});
++                element->setCSTrafoGlobal2Local(pose);
++                element->fixPosition();
++                ring->line()->push_back(FlaggedElmPtr(ElmPtr(element)));
++            }
++        auto* cof = dynamic_cast<CofCmd*>(data->find("COF"))->clone("KV_ORBIT");
++        data->define(cof);
++        Attributes::setString(*cof->findAttribute("LINE"), "KV_RING");
++        Attributes::setString(*cof->findAttribute("BEAM"), "KV_BEAM");
++        Attributes::setReal(*cof->findAttribute("DT"), 1.25e-11);
++        Attributes::setReal(*cof->findAttribute("MAXPATH"), 35);
++        Attributes::setPredefinedString(*cof->findAttribute("TIMEINTEGRATOR"), "DOP853");
++        Attributes::setRealArray(
++                *cof->findAttribute("SECTION"),
++                {-.5179491924311226, 0, 1.4330127018922192, -Physics::pi / 6, 0, 0});
++        Attributes::setRealArray(
++                *cof->findAttribute("FDSTEP"),
++                {3e-5, .014707103299124946, 3e-5, .014707103299124946});
++        Attributes::setRealArray(
++                *cof->findAttribute("SCALES"), {1, 490.23677597553325, 1, 490.23677597553325});
++        ASSERT_NO_THROW(cof->execute());
++        auto* match = dynamic_cast<MatchCmd*>(data->find("MATCH"))->clone("KV_MATCH");
++        data->define(match);
++        Attributes::setString(*match->findAttribute("ORBIT"), "KV_ORBIT");
++        Attributes::setPredefinedString(*match->findAttribute("SPACECHARGE"), "KV");
++        Attributes::setReal(*match->findAttribute("CURRENT"), 1000);
++        Attributes::setRealArray(*match->findAttribute("EMITTANCES_N"), {2e-6, 7e-6});
++        Attributes::setReal(*match->findAttribute("NS"), 2);
++        ASSERT_NO_THROW(match->execute());
++        const auto first = MatchCmd::findResult("KV_MATCH");
++        ASSERT_TRUE(first.kv);
++        EXPECT_GT(first.kv->iterations, 1u);
++        EXPECT_LE(first.transverse.periodicResidual, 1e-8);
++        // Full-ring positive-imaginary eigenphases are folded, not full winding tunes.
++        EXPECT_NEAR(first.transverse.tunes[0], 1 - .6637920064424928, 2e-4);
++        EXPECT_NEAR(first.transverse.tunes[1], 2 - 1.651228326093787, 2e-4);
++        EXPECT_NE(first.json.find("coasting_kv"), std::string::npos);
++        double low = 0, high = 0;
++        MPI_Allreduce(
++                &first.transverse.covariance[0][0], &low, 1, MPI_DOUBLE, MPI_MIN, MPI_COMM_WORLD);
++        MPI_Allreduce(
++                &first.transverse.covariance[0][0], &high, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
++        EXPECT_DOUBLE_EQ(low, high);
++        // Mutate both the parser lattice and BEAM after COF. The retained prepared
++        // occurrences/species must remain independent, not merely their result matrix.
++        ring->line()->front().getElement()->getGeometry().setElementLength(.9 * Physics::pi / 3);
++        Attributes::setReal(*beam->findAttribute("PC"), .3);
++        ASSERT_NO_THROW(match->execute());
++        const auto second = MatchCmd::findResult("KV_MATCH");
++        EXPECT_EQ(first.transverse.covariance, second.transverse.covariance);
++        EXPECT_EQ(first.kv->matrix, second.kv->matrix);
++        Attributes::setReal(*match->findAttribute("CURRENT"), -1);
++        EXPECT_THROW(match->execute(), OpalException);
++        EXPECT_THROW(MatchCmd::findResult("KV_MATCH"), OpalException);
++        Attributes::setReal(*match->findAttribute("CURRENT"), 1000);
++        Attributes::setReal(*match->findAttribute("MAXIT"), 1);
++        EXPECT_THROW(match->execute(), OpalException);
++        EXPECT_THROW(MatchCmd::findResult("KV_MATCH"), OpalException);
++        EXPECT_THROW(cof->execute(), OpalException);
++        EXPECT_THROW(CofCmd::findOptics("KV_ORBIT"), OpalException);
++        EXPECT_THROW(match->execute(), OpalException);
++    } catch (const OpalException& error) {
++        FAIL() << error.where() << ": " << error.what();
++    }
++}
+diff --git a/src/Distribution/Kv.cpp b/src/Distribution/Kv.cpp
+new file mode 100644
+index 000000000..5e3b209b2
+--- /dev/null
++++ b/src/Distribution/Kv.cpp
+@@ -0,0 +1,79 @@
++#include "Distribution/Kv.h"
++#include <cmath>
++#include "Physics/Physics.h"
++#include "Utilities/Options.h"
++#include "tps/LinearSolve.hpp"
++
++Kv::Kv(std::shared_ptr<ParticleContainer_t> pc, const ClosedOrbitOptics& source,
++       const OneTurnMap::Matrix& covariance, double sigmaZ, double sigmaPZ)
++    : SamplingBase(std::move(pc)) {
++    // Shared validation of covariance, species, widths and coordinate conversion.
++    (void)MatchedDistributionCovariance::compute(source, covariance, sigmaZ, sigmaPZ);
++    referenceMomentum_m   = euclidean_norm(source.launch.momentum);
++    const auto projection = MatchedDistributionCovariance::sectionProjection(source);
++    tps::Matrix<double> g(6, 6), l(6, 6, 0.);
++    for (unsigned i = 0; i < 6; ++i)
++        for (unsigned j = 0; j < 6; ++j)
++            g(i, j) = projection[i][j];
++    for (unsigned i = 0; i < 4; ++i)
++        for (unsigned j = 0; j <= i; ++j) {
++            double value = covariance[i][j];
++            for (unsigned k = 0; k < j; ++k)
++                value -= l(i, k) * l(j, k);
++            l(i, j) = i == j ? std::sqrt(value) : value / l(j, j);
++        }
++    l(4, 4)              = std::sqrt(3.) * sigmaZ;
++    l(5, 5)              = std::sqrt(3.) * sigmaPZ;
++    const auto transform = tps::LUFactorization<double>(g).inverse() * l;
++    for (unsigned i = 0; i < 6; ++i)
++        for (unsigned j = 0; j < 6; ++j) {
++            if (!std::isfinite(transform(i, j)))
++                throw OpalException("KV", "Invalid sampling factor.");
++            transform_m[i][j] = transform(i, j);
++        }
++    const std::size_t base =
++            Options::seed == -1 ? 1234567 : static_cast<std::size_t>(Options::seed);
++    const std::size_t seed = base + 100 * static_cast<std::size_t>(ippl::Comm->rank());
++    pool_m                 = Kokkos::Random_XorShift64_Pool<>(seed);
++}
++
++void Kv::generateParticles(std::size_t& number, Vector_t<double, 3>) {
++    if (t0_m != 0 || emissionModel_m != "NONE")
++        throw OpalException(
++                "KV", "Only instantaneous injection with EMISSIONMODEL=NONE is supported.");
++    if (hasEmittedOnce_m)
++        throw OpalException("KV", "This sampler has already generated its population.");
++    const auto count = computeLocalEmitCount(number), offset = pc_m->getLocalNum();
++    std::size_t globalCount = 0;
++    ippl::Comm->allreduce(count, globalCount, 1, std::plus<std::size_t>());
++    if (globalCount != number)
++        throw OpalException("KV", "Insufficient global particle capacity; no samples created.");
++    pc_m->createParticles(count);
++    const auto r = pc_m->R.getView(), p = pc_m->P.getView();
++    const auto transform = transform_m;
++    const auto r0 = R0_m, p0 = P0_m;
++    const double referenceMomentum = referenceMomentum_m;
++    auto pool                      = pool_m;
++    constexpr double twoPi         = 2 * Physics::pi;
++    Kokkos::parallel_for(
++            "KV::sample", count, KOKKOS_LAMBDA(std::size_t k) {
++                auto random = pool.get_state();
++                // Hopf coordinates: each squared pair radius partitions a uniform [0,1].
++                const double fraction = random.drand(), a = twoPi * random.drand(),
++                             b  = twoPi * random.drand();
++                const double rx = 2 * Kokkos::sqrt(fraction), ry = 2 * Kokkos::sqrt(1 - fraction);
++                const Kokkos::Array<double, 6> w{rx * Kokkos::cos(a),    rx * Kokkos::sin(a),
++                                                 ry * Kokkos::cos(b),    ry * Kokkos::sin(b),
++                                                 2 * random.drand() - 1, 2 * random.drand() - 1};
++                Kokkos::Array<double, 6> q{};
++                for (unsigned i = 0; i < 6; ++i)
++                    for (unsigned j = 0; j < 6; ++j)
++                        q[i] += transform[i][j] * w[j];
++                r(offset + k) = Vector_t<double, 3>(q[0], q[2], q[4]) + r0;
++                p(offset + k) = Vector_t<double, 3>(q[1], q[3], q[5] + referenceMomentum) + p0;
++                pool.free_state(random);
++            });
++    Kokkos::fence();
++    fillPolarization(offset, count);
++    hasEmittedOnce_m = true;
++}
+diff --git a/src/Distribution/Kv.h b/src/Distribution/Kv.h
+new file mode 100644
+index 000000000..6a4bb9dfa
+--- /dev/null
++++ b/src/Distribution/Kv.h
+@@ -0,0 +1,33 @@
++#ifndef OPALX_KV_DISTRIBUTION_H
++#define OPALX_KV_DISTRIBUTION_H
++
++#include <Kokkos_Random.hpp>
++#include "Algorithms/MatchedDistributionCovariance.h"
++#include "Distribution/SamplingBase.hpp"
++
++/** Transverse KV shell with independently prescribed uniform z and delta-pz.
++ * In section coordinates xi=L*w, L*L^T=Sigma, w is uniform on |w|=2 in R4.
++ * Thus E[w*w^T]=I and the transverse spatial density is uniform in its ellipse.
++ * A KV shell is not a filled 4D ellipsoid or a product of two phase-space rings.
++ * The inverse section-intersection Jacobian places samples at common lab time,
++ * including the external magnetic-force correlation for nonzero z. Longitudinal
++ * widths are RMS values [m,p/(mc)]; they do not define longitudinal equilibrium
++ * or determine the coasting current. Each sample carries full local longitudinal
++ * momentum U+delta-pz, as required by COF placement and the native particle pusher.
++ * Population moments are exact; a finite random sample fluctuates.
++ * No cutoff, sample whitening, delayed emission or emission model is applied.
++ * Sampling is a device kernel; factorization is host.
++ * @test TestKv checks the shell, marginal density, covariance and section conversion.
++ */
++class Kv : public SamplingBase {
++public:
++    Kv(std::shared_ptr<ParticleContainer_t>, const ClosedOrbitOptics&, const OneTurnMap::Matrix&,
++       double sigmaZ, double sigmaPZ);
++    void generateParticles(std::size_t&, Vector_t<double, 3>) override;
++
++private:
++    Kokkos::Array<Kokkos::Array<double, 6>, 6> transform_m{};
++    double referenceMomentum_m = 0;
++    Kokkos::Random_XorShift64_Pool<> pool_m;
++};
++#endif
+diff --git a/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.cpp b/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.cpp
+new file mode 100644
+index 000000000..9aa5f0bde
+--- /dev/null
++++ b/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.cpp
+@@ -0,0 +1,70 @@
++#include "SpaceCharge/Analytic3D/CoastingKvAlgorithm.h"
++#include <cmath>
++#include "Moments/BeamMoments.h"
++#include "Physics/Physics.h"
++#include "Utilities/OpalException.h"
++
++namespace opalx::spacecharge {
++    CoastingKvAlgorithm::CoastingKvAlgorithm(
++            CoastingKvConfig config, SpaceChargeParticleContainer& pc)
++        : config_m(config), particles_m(pc) {
++        validateSpaceChargeConfig(config_m);
++        if (!pc.getReference() || !std::isfinite(pc.getReference()->getQ())
++            || pc.getReference()->getQ() == 0 || !std::isfinite(pc.getReference()->getM())
++            || pc.getReference()->getM() <= 0 || !std::isfinite(pc.getReference()->getP())
++            || pc.getReference()->getP() <= 0)
++            throw OpalException("KV", "A charged reference species is required.");
++        if (pc.hasSpin())
++            throw OpalException(
++                    "KV",
++                    "The transverse RMS force closure does not provide physical self E/B for spin "
++                    "tracking.");
++    }
++    SpaceChargeSolveResult CoastingKvAlgorithm::solve(const SpaceChargeSolveContext& context) {
++        if (context.trackingActive().size() != 1 || context.stepState().emissionActive)
++            throw OpalException("KV", "Requires one instantaneously injected container.");
++        if (!context.trackingActive()[0]) return {};
++        auto& pc = particles_m;
++        clearSelfFields(pc);
++        if (config_m.current == 0) return {};
++        const auto& frames = context.stepState().frames;
++        enterSolveFrame(frames, pc);
++        try {
++            const auto moments = moments::compute(pc, moments::Moment::Spread);
++            const double u     = pc.getReference()->getP() / pc.getReference()->getM();
++            const double gamma = std::hypot(1., u), beta = u / gamma;
++            const double xx = moments.covariance(0, 0), xy = moments.covariance(0, 2),
++                         yy  = moments.covariance(2, 2);
++            const double det = std::fma(xx, yy, -xy * xy);
++            if (moments.count() < 2 || !std::isfinite(det) || det <= 0 || beta <= 0)
++                throw OpalException(
++                        "KV",
++                        "Need positive forward momentum and a resolved positive transverse "
++                        "covariance.");
++            const double d = std::sqrt(det), denominator = (xx + d) * (yy + d) - xy * xy;
++            const double scale = std::copysign(config_m.current, pc.getReference()->getQ())
++                                 / (4 * Physics::pi * Physics::epsilon_0 * beta * Physics::c * gamma
++                                    * gamma * denominator);
++            const double ax = scale * (yy + d), axy = -scale * xy, ay = scale * (xx + d);
++            if (!std::isfinite(ax) || !std::isfinite(axy) || !std::isfinite(ay))
++                throw OpalException("KV", "Unrepresentable electric field gradient.");
++            const auto r = pc.R.getView(), e = pc.E.getView(), b = pc.B.getView();
++            const auto invalid = pc.InvalidMask.getView();
++            const auto mean    = moments.meanR();
++            Kokkos::parallel_for(
++                    "KV::fields", pc.getLocalNum(), KOKKOS_LAMBDA(std::size_t i) {
++                        if (invalid(i)) return;
++                        const auto q    = r(i) - mean;
++                        const double ex = ax * q[0] + axy * q[1], ey = axy * q[0] + ay * q[1];
++                        e(i) = Vector_t<double, 3>(ex, ey, 0);
++                        b(i) = Vector_t<double, 3>(0);
++                    });
++            Kokkos::fence();
++        } catch (...) {
++            leaveSolveFrame(frames, pc);
++            throw;
++        }
++        leaveSolveFrame(frames, pc);
++        return {};
++    }
++}  // namespace opalx::spacecharge
+diff --git a/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.h b/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.h
+new file mode 100644
+index 000000000..569a54463
+--- /dev/null
++++ b/src/SpaceCharge/Analytic3D/CoastingKvAlgorithm.h
+@@ -0,0 +1,46 @@
++#ifndef OPALX_COASTING_KV_ALGORITHM_H
++#define OPALX_COASTING_KV_ALGORITHM_H
++
++#include "SpaceCharge/SpaceChargeAlgorithm.h"
++#include "SpaceCharge/SpaceChargeConfig.h"
++#include "SpaceCharge/SpaceChargeFrames.h"
++
++namespace opalx::spacecharge {
++    /** Live global-RMS transverse coasting KV force closure, one injected container.
++     * In the beam-aligned solve axes let C be the central transverse spatial
++     * covariance [m^2], lambda=sign(q)*I/(beta*c) [C/m]. The lab electric gradient is
++     * A=lambda/(4*pi*epsilon_0)*(C+sqrt(det(C))*Id)^-1 [V/m^2].
++     * With delta-r=r_perp-mean(r_perp), the reference-velocity Lorentz force is
++     * represented by effective E=A*(r_perp-mean(r_perp))/gamma^2,
++     * E_z=0 and B=0. For diagonal C, F_x/q=lambda*x/[4*pi*epsilon_0*gamma^2*X*(X+Y)],
++     * identical to the coasting TPS kick normalization. Beta/gamma are fixed
++     * species reference values. These are FORCE-EQUIVALENT fields for the existing
++     * pusher, not physical self E/B diagnostics. Reconstructing physical E and B
++     * adds longitudinal v_perp cross B dynamics beyond this matched 4D model.
++     * Spin tracking is rejected. Small paraxial energy changes from finite
++     * transverse work do not represent a longitudinal equilibrium.
++     * \f[ H=\frac{\lambda}{4\pi\epsilon_0\gamma_0^2}
++     *       \left(C+\sqrt{\det C}\,I_2\right)^{-1},\qquad
++     *     \mathbf E_{\mathrm{eff}}=H(\mathbf r_\perp-\bar{\mathbf r}_\perp),
++     *     \quad \mathbf B=0. \f]
++     * This RMS closure extends the interior linear field to every sample; it is
++     * not an exterior-field solver or a finite-bunch Gaussian/ellipsoid model.
++     * Global unweighted moments follow the existing equal-macro-weight machinery;
++     * BCHARGE and the longitudinal sample length never set the coasting density.
++     * MPI moment reductions include empty ranks. Device kernels only read particles
++     * and write E/B; spatial frame transforms are restored on success and exceptions.
++     * No mesh deposition, migration, longitudinal force, RF or image boundaries.
++     * @test TestKv checks fields, covariance rotation, sign, force scaling,
++     * frame restoration, zero current and invalid configurations on one/two ranks.
++     */
++    class CoastingKvAlgorithm final : public SpaceChargeAlgorithm {
++    public:
++        CoastingKvAlgorithm(CoastingKvConfig, SpaceChargeParticleContainer&);
++        SpaceChargeSolveResult solve(const SpaceChargeSolveContext&) override;
++
++    private:
++        CoastingKvConfig config_m;
++        SpaceChargeParticleContainer& particles_m;
++    };
++}  // namespace opalx::spacecharge
++#endif
+diff --git a/unit_tests/Distribution/TestKv.cpp b/unit_tests/Distribution/TestKv.cpp
+new file mode 100644
+index 000000000..1d19e4d9e
+--- /dev/null
++++ b/unit_tests/Distribution/TestKv.cpp
+@@ -0,0 +1,254 @@
++#include <gtest/gtest.h>
++#include <cmath>
++#include <iomanip>
++#include <iostream>
++#include "Distribution/Kv.h"
++#include "Moments/BeamMoments.h"
++#include "PartBunch/BunchStateHandler.h"
++#include "Physics/Physics.h"
++#include "SpaceCharge/Analytic3D/CoastingKvAlgorithm.h"
++#include "Utilities/Options.h"
++
++namespace {
++    using V = Vector_t<double, 3>;
++    class KvTest : public ::testing::Test {
++    protected:
++        static void SetUpTestSuite() {
++            int argc    = 0;
++            char** argv = nullptr;
++            ippl::initialize(argc, argv);
++        }
++        static void TearDownTestSuite() { ippl::finalize(); }
++        std::shared_ptr<ParticleContainer_t> makeParticles(bool spin = false) {
++            ippl::NDIndex<3> domain;
++            for (unsigned d = 0; d < 3; ++d)
++                domain[d] = ippl::Index(16);
++            Mesh_t<3> mesh(domain, V(.125), V(-1));
++            FieldLayout_t<3> layout(MPI_COMM_WORLD, domain, std::array{true, true, true}, false);
++            auto result = std::make_shared<ParticleContainer_t>(mesh, layout, spin);
++            result->setBunchStateHandler(std::make_shared<BunchStateHandler>());
++            result->setReference(&reference);
++            return result;
++        }
++        void SetUp() override {
++            pc = makeParticles();
++            reference.setM(Physics::m_e * 1e9);
++            reference.setQ(-1);
++            reference.setP(4 * reference.getM());
++            pc->setReference(&reference);
++            source.launch.massEV           = reference.getM();
++            source.launch.chargeE          = reference.getQ();
++            source.launch.momentum         = V(0, 0, 4);
++            source.transverseMagneticField = {0, .2};
++            sigma[0][0]                    = 4e-8;
++            sigma[1][1]                    = 9e-8;
++            sigma[0][1] = sigma[1][0] = -2e-8;
++            sigma[2][2]               = 1e-8;
++            sigma[3][3]               = 16e-8;
++            sigma[2][3] = sigma[3][2] = 1e-8;
++            savedSeed                 = Options::seed;
++            Options::seed             = 123456;
++        }
++        void TearDown() override {
++            Options::seed = savedSeed;
++            pc.reset();
++        }
++        PartData reference;
++        ClosedOrbitOptics source;
++        OneTurnMap::Matrix sigma{};
++        std::shared_ptr<ParticleContainer_t> pc;
++        int savedSeed;
++    };
++}  // namespace
++
++TEST_F(KvTest, PopulationMomentsConvergeStatisticallyWithoutSampleWhitening) {
++    const auto expected = MatchedDistributionCovariance::compute(source, sigma, 1e-5, 2e-5);
++    double first = 0, last = 0;
++    for (std::size_t total : {256u, 4096u, 65536u}) {
++        double sum = 0;
++        for (int trial = 0; trial < 4; ++trial) {
++            pc = makeParticles();
++            pc->allocateParticles(total + 1);
++            Options::seed = 20261130 + 7919 * trial;
++            Kv sampler(pc, source, sigma, 1e-5, 2e-5);
++            auto n = total;
++            sampler.generateParticles(n, V(16));
++            const auto measured = opalx::moments::compute(*pc, opalx::moments::Moment::Spread);
++            double error        = 0;
++            for (unsigned i = 0; i < 4; ++i)
++                for (unsigned j = 0; j < 4; ++j)
++                    error = std::hypot(
++                            error, (measured.covariance(i, j) - expected[i][j])
++                                           / std::sqrt(expected[i][i] * expected[j][j]));
++            sum += error * error / 4;
++        }
++        const double rms = std::sqrt(sum) / 2;
++        EXPECT_LT(rms, 6 / std::sqrt(double(total)));  // Sampling bound, no exact sample rescaling.
++        if (total == 256) first = rms;
++        last = rms;
++        std::cout << std::setprecision(17) << "KV_SAMPLING N=" << total
++                  << " trials=4 rms_error=" << rms << '\n';
++    }
++    EXPECT_GT(first / last, 5);  // N grows by256; asymptotic RMS error shrinks by16.
++}
++
++TEST_F(KvTest, ShellUniformSpatialDensityAndSectionMoments) {
++    constexpr std::size_t total = 100000;
++    pc->allocateParticles(total + 1);
++    Kv sampler(pc, source, sigma, 1e-5, 2e-5);
++    std::size_t n = total;
++    sampler.generateParticles(n, V(16));
++    const auto projection = MatchedDistributionCovariance::sectionProjection(source);
++    Kokkos::Array<Kokkos::Array<double, 6>, 6> g{};
++    for (unsigned i = 0; i < 6; ++i)
++        for (unsigned j = 0; j < 6; ++j)
++            g[i][j] = projection[i][j];
++    const auto r = pc->R.getView(), p = pc->P.getView();
++    const double sx = std::sqrt(sigma[0][0]), sy = std::sqrt(sigma[2][2]);
++    const double ax = sigma[1][0] / sx, bx = std::sqrt(sigma[1][1] - ax * ax);
++    const double ay = sigma[3][2] / sy, by = std::sqrt(sigma[3][3] - ay * ay);
++    double shellError = 0;
++    Kokkos::parallel_reduce(
++            "KV::checkShell", pc->getLocalNum(),
++            KOKKOS_LAMBDA(std::size_t i, double& worst) {
++                const Kokkos::Array<double, 6> sample{r(i)[0], p(i)[0], r(i)[1],
++                                                      p(i)[1], r(i)[2], p(i)[2]};
++                Kokkos::Array<double, 4> q{};
++                for (unsigned a = 0; a < 4; ++a)
++                    for (unsigned b = 0; b < 6; ++b)
++                        q[a] += g[a][b] * sample[b];
++                const double x = q[0] / sx, px = (q[1] - ax * x) / bx, y = q[2] / sy,
++                             py = (q[3] - ay * y) / by;
++                worst = Kokkos::max(worst, Kokkos::abs(x * x + px * px + y * y + py * py - 4));
++            },
++            Kokkos::Max<double>(shellError));
++    ippl::Comm->allreduce(shellError, 1, std::greater<double>());
++    EXPECT_LT(shellError, 1e-12);
++    const auto expected = MatchedDistributionCovariance::compute(source, sigma, 1e-5, 2e-5);
++    const auto measured = opalx::moments::compute(*pc, opalx::moments::Moment::Spread);
++    EXPECT_EQ(measured.count(), total);
++    EXPECT_NEAR(measured.meanP()[2], 4, 5e-7);
++    double error = 0;
++    for (unsigned i = 0; i < 6; ++i)
++        for (unsigned j = 0; j < 6; ++j)
++            error = std::hypot(
++                    error, (measured.covariance(i, j) - expected[i][j])
++                                   / std::sqrt(expected[i][i] * expected[j][j]));
++    EXPECT_LT(error, .06);  // Joint sampling fluctuations, O(N^-1/2), not numerical acceptance.
++    for (unsigned bin = 0; bin < 10; ++bin) {
++        std::size_t count = 0;
++        Kokkos::parallel_reduce(
++                "KV::spatialRadius", pc->getLocalNum(),
++                KOKKOS_LAMBDA(std::size_t i, std::size_t& sum) {
++                    const double radius =
++                            (r(i)[0] * r(i)[0] / (sx * sx) + r(i)[1] * r(i)[1] / (sy * sy)) / 4;
++                    if (radius >= double(bin) / 10 && radius < double(bin + 1) / 10) ++sum;
++                },
++                count);
++        ippl::Comm->allreduce(count, 1, std::plus<std::size_t>());
++        EXPECT_NEAR(
++                double(count) / total, .1, .004);  // More than four binomial standard deviations.
++    }
++    EXPECT_THROW(sampler.generateParticles(n, V(16)), OpalException);
++    EXPECT_THROW((Kv(pc, source, sigma, 0, 2e-5)), OpalException);
++    auto bad  = sigma;
++    bad[0][0] = -1;
++    EXPECT_THROW((Kv(pc, source, bad, 1e-5, 2e-5)), OpalException);
++}
++
++TEST_F(KvTest, DefaultSeedSeparatesRanksAndCapacityFailureCreatesNothing) {
++    Options::seed = -1;
++    pc->allocateParticles(1);
++    Kv sampler(pc, source, sigma, 1e-5, 2e-5);
++    std::size_t number = 10 * static_cast<std::size_t>(ippl::Comm->size());
++    EXPECT_THROW(sampler.generateParticles(number, V(16)), OpalException);
++    EXPECT_EQ(pc->getLocalNum(), 0u);
++    number = static_cast<std::size_t>(ippl::Comm->size());
++    sampler.generateParticles(number, V(16));
++    ASSERT_EQ(pc->getLocalNum(), 1u);
++    const auto r       = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->R.getView());
++    const double value = r(0)[0];
++    std::vector<double> samples(ippl::Comm->size());
++    MPI_Allgather(&value, 1, MPI_DOUBLE, samples.data(), 1, MPI_DOUBLE, MPI_COMM_WORLD);
++    for (std::size_t a = 0; a < samples.size(); ++a)
++        for (std::size_t b = 0; b < a; ++b)
++            EXPECT_NE(samples[a], samples[b]);
++}
++
++TEST_F(KvTest, AnalyticFieldsHaveKvNormalizationAndRestoreFramesIncludingEmptyRanks) {
++    // Four symmetric samples, all on rank zero: exercise globally empty MPI ranks.
++    pc->allocateParticles(4);
++    pc->createParticles(ippl::Comm->rank() == 0 ? 4 : 0);
++    auto r = Kokkos::create_mirror_view(pc->R.getView()),
++         p = Kokkos::create_mirror_view(pc->P.getView());
++    for (std::size_t i = 0; i < pc->getLocalNum(); ++i) {
++        r(i) = V(i & 1 ? 2e-4 : -2e-4, i & 2 ? 1e-4 : -1e-4, 0);
++        p(i) = V(0, 0, 4);
++    }
++    Kokkos::deep_copy(pc->R.getView(), r);
++    Kokkos::deep_copy(pc->P.getView(), p);
++    using namespace opalx::spacecharge;
++    CoastingKvConfig config;
++    config.current           = 10;
++    const auto spinParticles = makeParticles(true);
++    EXPECT_THROW((CoastingKvAlgorithm(config, *spinParticles)), OpalException);
++    CoastingKvAlgorithm algorithm(config, *pc);
++    const std::array<std::uint8_t, 1> active{1};
++    SpaceChargeStepState state;
++    state.mpiSize = ippl::Comm->size();
++    (void)algorithm.solve(SpaceChargeSolveContext(active, state));
++    const auto e = Kokkos::create_mirror(pc->E.getView());
++    Kokkos::deep_copy(e, pc->E.getView());
++    const auto b       = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->B.getView());
++    const double gamma = std::sqrt(17.), beta = 4 / gamma;
++    const double factor =
++            -config.current
++            / (4 * Physics::pi * Physics::epsilon_0 * beta * Physics::c * gamma * gamma);
++    for (std::size_t i = 0; i < pc->getLocalNum(); ++i) {
++        const double ex = factor * r(i)[0] / (2e-4 * 3e-4), ey = factor * r(i)[1] / (1e-4 * 3e-4);
++        EXPECT_NEAR(e(i)[0] / ex, 1, 1e-13);
++        EXPECT_NEAR(e(i)[1] / ey, 1, 1e-13);
++        EXPECT_DOUBLE_EQ(e(i)[2], 0);
++        EXPECT_DOUBLE_EQ(b(i)[0], 0);
++        EXPECT_DOUBLE_EQ(b(i)[1], 0);
++        EXPECT_DOUBLE_EQ(b(i)[2], 0);
++        // Independent envelope normalization: d(pi_x)/ds = U*Sx*x.
++        const double ia = 4 * Physics::pi * Physics::epsilon_0 * reference.getM() * Physics::c;
++        const double k  = 2 * config.current / (ia * 4 * 4 * 4);
++        EXPECT_NEAR(
++                (-ex / (reference.getM() * beta)) / (4 * k * r(i)[0] / (2 * 2e-4 * 3e-4)), 1,
++                1e-13);
++    }
++    const CoordinateSystemTrafo rotate(V(.2, .3, .4), Quaternion(std::cos(.2), 0, 0, std::sin(.2)));
++    // Put the same physical distribution in rotated tracker coordinates.
++    rotate.transformBunchFrom(pc->R.getView(), pc->getLocalNum());
++    rotate.rotateBunchFrom(pc->P.getView(), pc->getLocalNum());
++    const auto beforeR = Kokkos::create_mirror(pc->R.getView());
++    const auto beforeP = Kokkos::create_mirror(pc->P.getView());
++    Kokkos::deep_copy(beforeR, pc->R.getView());
++    Kokkos::deep_copy(beforeP, pc->P.getView());
++    state.frames = {rotate, rotate.inverted()};
++    (void)algorithm.solve(SpaceChargeSolveContext(active, state));
++    const auto afterR = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->R.getView());
++    const auto afterP = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->P.getView());
++    const auto afterE = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->E.getView());
++    for (std::size_t i = 0; i < pc->getLocalNum(); ++i)
++        for (unsigned d = 0; d < 3; ++d) {
++            EXPECT_NEAR(afterR(i)[d], beforeR(i)[d], 1e-15);
++            EXPECT_NEAR(afterP(i)[d], beforeP(i)[d], 1e-15);
++            const auto expected = rotate.rotateFrom(e(i));
++            EXPECT_NEAR(afterE(i)[d], expected[d], 1e-8 * std::max(1., std::abs(expected[d])));
++        }
++    state.emissionActive = true;
++    EXPECT_THROW((void)algorithm.solve(SpaceChargeSolveContext(active, state)), OpalException);
++    config.current = -1;
++    EXPECT_THROW((CoastingKvAlgorithm(config, *pc)), OpalException);
++    config.current = 0;
++    CoastingKvAlgorithm zero(config, *pc);
++    state.emissionActive = false;
++    (void)zero.solve(SpaceChargeSolveContext(active, state));
++    const auto cleared = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->E.getView());
++    for (std::size_t i = 0; i < pc->getLocalNum(); ++i)
++        for (unsigned d = 0; d < 3; ++d)
++            EXPECT_DOUBLE_EQ(cleared(i)[d], 0);
++}

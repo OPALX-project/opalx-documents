@@ -1,0 +1,29 @@
+gpu-agent4:	FETCH_SIZE
+Description: The total kilobytes fetched from the video memory. This is measured with all extra fetches and any cache or memory effects taken into account.
+Expression: (TCC_EA_RDREQ_32B_sum*32+(TCC_EA_RDREQ_sum-TCC_EA_RDREQ_32B_sum)*64)/1024
+Dimensions: DIMENSION_INSTANCE[0:0]
+
+
+gpu-agent4:	FetchSize
+Description: The total kilobytes fetched from the video memory. This is measured with all extra fetches and any cache or memory effects taken into account.
+Expression: FETCH_SIZE
+Dimensions: DIMENSION_INSTANCE[0:0]
+
+
+gpu-agent4:	OccupancyPercent
+Description: GPU Occupancy as % of maximum.
+Expression: 400*reduce(SQ_WAVE_CYCLES,sum)/reduce(GRBM_GUI_ACTIVE,max)/CU_NUM/32
+Dimensions: DIMENSION_INSTANCE[0:0]
+
+
+gpu-agent4:	WRITE_SIZE
+Description: The total kilobytes written to the video memory. This is measured with all extra fetches and any cache or memory effects taken into account.
+Expression: ((TCC_EA_WRREQ_sum-TCC_EA_WRREQ_64B_sum)*32+TCC_EA_WRREQ_64B_sum*64)/1024
+Dimensions: DIMENSION_INSTANCE[0:0]
+
+
+gpu-agent4:	WriteSize
+Description: The total kilobytes written to the video memory. This is measured with all extra fetches and any cache or memory effects taken into account.
+Expression: WRITE_SIZE
+Dimensions: DIMENSION_INSTANCE[0:0]
+

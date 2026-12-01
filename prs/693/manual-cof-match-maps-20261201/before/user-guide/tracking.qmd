@@ -1,0 +1,740 @@
+---
+title: "Tracking"
+description: "Configure TRACK, static-ring COF and transverse MATCH in OPALX, or retained legacy OPAL tracking."
+audience: user
+status: current
+last-reviewed: "2026-11-26"
+---
+
+{{< include ../includes/user-guide-audit.qmd >}}
+
+{{< include ../includes/scaling-ffa-example.qmd >}}
+
+
+
+
+A tracking block selects a lattice and beam, defines its step schedule, starts
+the tracker, and returns to normal input processing:
+
+```opal
+TRACK, LINE=Line1, BEAM=Beam1,
+       DT={5e-11}, MAXSTEPS={100}, ZSTOP={1.0};
+  RUN, METHOD=PARALLEL, FIELDSOLVER=FS1;
+ENDTRACK;
+```
+
+## `TRACK` {#track-command}
+
+`TRACK` enters tracking mode. Only tracking commands such as `RUN` and
+`ENDTRACK` are accepted until the block closes.
+
+::: {.feature-opalx}
+::: {.table-responsive tabindex="0" role="region" aria-label="TRACK parameters"}
+| Parameter | Default | Current behavior |
+|---|---:|---|
+| `LINE` | required | Name of the `LINE` or `RING` to track. |
+| `INITIALORBIT` | omitted | Name of a completed `COF` result; see [orbit handover](#opalx-initial-orbit). |
+| `BEAM` | `UNNAMED_BEAM` | Single beam name. Set it explicitly for normal runs. |
+| `BEAMS` | empty | Ordered beam-name array. A non-empty array takes precedence over `BEAM`. |
+| `DT` | `{1e-12}` s | Time-step schedule. Use positive values. |
+| `MAXSTEPS` | `{10}` | Per-segment integration-step limits. Negative values are rejected; values are converted to integers. |
+| `ZSTART` | `0` m | Starting reference position. |
+| `ZSTOP` | `{1e6}` m | Stop-position schedule. |
+| `T0` | `0` s | [With `INITIALORBIT`, inherited from COF; an explicit value must match. Otherwise stored but not forwarded to `ParallelTracker`; source timing uses `EMISSIONSOURCE.T0`.]{#ug-19-02} |
+| `TIMEINTEGRATOR` | `RK4` | [`RK4` or `LF2`. Production particle tracking currently uses Boris independently of this setting; see [OPALX #653](https://github.com/OPALX-project/OPALX/issues/653).]{#ug-19-05} |
+| `STEPSPERTURN` | `720` | Nominal steps per turn for spectral tune analysis; otherwise inactive in normal tracking. |
+| `EKINSTOP` | `0` (disabled) | Positive reference kinetic-energy target in GeV for [single-gap cyclotron acceleration](cyclotron.qmd#accelerated-beam). |
+:::
+
+`DT`, `MAXSTEPS`, and `ZSTOP` may contain different numbers of entries. OPALX
+extends each shorter array by repeating its final value until all three have
+the same length. After expansion, the values at index $i$ form one tracking
+segment: `DT[i]` is its time step, `MAXSTEPS[i]` is its independent step
+budget, and `ZSTOP[i]` is its path-length target. OPALX orders these segment
+triples by increasing `ZSTOP`.
+
+A segment ends when all active particle containers reach its `ZSTOP` or when
+its own `MAXSTEPS` budget is exhausted, whichever happens first. Unused steps
+are not transferred to the following segment. The maximum number of steps for
+the complete schedule is therefore the sum of the expanded `MAXSTEPS` array;
+the actual number can be smaller when a `ZSTOP` is reached early. For
+[ring boundary refinement](#ring-boundary-refinement), this budget counts
+completed nominal `DT` intervals; accepted internal substeps can be more numerous.
+
+For example:
+
+```opal
+TRACK, LINE=Line1, BEAM=Beam1,
+       DT={1e-11, 2e-12},
+       MAXSTEPS={10, 20},
+       ZSTOP={0.006, 0.05};
+```
+
+The first segment may take at most 10 steps to reach 0.006 m. The second then
+has a new budget of 20 steps to reach 0.05 m, so the complete schedule permits
+at most 30 steps. If the first segment reaches its target after two steps, the
+second starts at global step two and still has its full 20-step budget.
+
+With two-entry `DT` and `ZSTOP` arrays, a scalar `MAXSTEPS=10` is expanded to
+`MAXSTEPS={10, 10}` and permits at most 20 steps in total.
+
+### Beam selection {#opalx-track-beam-selection}
+
+```opal
+TRACK, LINE=Line1, BEAMS={ElectronBeam, PositronBeam},
+       DT=1e-10, MAXSTEPS=2000, ZSTOP=60.0;
+```
+
+`BEAMS` takes precedence whenever it is non-empty. Each entry must resolve to a
+`BEAM`, and OPALX creates one particle container per entry. The order is
+significant: the first beam supplies the reference state used to construct the
+tracking block, so it cannot be a beam that receives decay daughters. Photon
+beams are rejected when `RUN` starts.
+
+See [Beam Definitions](beam.qmd) for per-container properties and source
+selection.
+:::
+
+::: {.feature-opal}
+Before tracking starts, a `LINE` and a `BEAM` must be selected. The compact
+legacy form is:
+
+```opal
+TRACK, LINE=name, BEAM=name, DT={...}, MAXSTEPS={...}, ZSTOP={...};
+```
+
+::: {.table-responsive tabindex="0" role="region" aria-label="Legacy TRACK parameters"}
+| Parameter | Legacy OPAL behavior |
+|---|---|
+| `LINE` | Beamline or sequence to track. |
+| `BEAM` | Beam definition providing particle mass, charge, and reference momentum. |
+| `T0` | Initial simulation time in seconds; default `0`. |
+| `DT` | Time-step array; default `{1e-12}` s. |
+| `MAXSTEPS` | Maximum-step array; default `{10}`. |
+| `ZSTART` | Starting reference-particle position in metres. |
+| `ZSTOP` | Longitudinal thresholds at which the next schedule segment becomes active. |
+:::
+
+If the schedule arrays have different lengths, the final supplied value is
+reused for the remaining segments.
+:::
+
+## `RUN` {#run-command}
+
+`RUN` starts or continues particle tracking with the current bunch state.
+
+::: {.feature-opalx}
+::: {.table-responsive tabindex="0" role="region" aria-label="RUN parameters"}
+| Parameter | Default | Current behavior |
+|---|---:|---|
+| `METHOD` | required | Only `PARALLEL` is accepted. |
+| `FIELDSOLVER` | required | Name of the `FIELDSOLVER` used for the run. |
+| `TURNS` | omitted; `1` for spectral tunes | Optional `RING` return-count stopping condition. |
+| `TRACKBACK` | `FALSE` | [Not yet available.]{#ug-19-07} |
+| `SCFIELDUPDATE` | `MIDPOINT` | Space-charge evaluation point within the drift--kick--drift step: `MIDPOINT` or `PRESTEP`. |
+| `SPECTRALTUNES` | `FALSE` | Run the separate [spectral tune diagnostic](cyclotron.qmd#tune-calculation). |
+| `TUNESAMPLE` | `50` | Positive integer sampling stride for spectral tune rays. |
+| `TUNEINTEGRATOR` | `RK4` | Spectral-ray integrator: `BORIS`, `LF2`, `RK4`, or `DOP853`. |
+| `TUNESECTOR` | `SM0` | Cyclotron sector defining the spectral launch plane and centre. |
+:::
+
+`RUN` does not register `BEAM`, `BEAMS`, `SOURCES`, or `DISTRIBUTION`.
+Selection belongs on `TRACK` and each `BEAM`; distribution objects are reached
+through the beam's emission-source list.
+
+### Space-charge field update point {#space-charge-field-update}
+
+`SCFIELDUPDATE` controls when an active particle self-field is calculated:
+
+```opal
+RUN, METHOD="PARALLEL", FIELDSOLVER=FS1,
+     SCFIELDUPDATE="PRESTEP";
+```
+
+::: {.table-responsive tabindex="0" role="region" aria-label="Space-charge update ordering"}
+| Value | Space-charge positions | Step ordering |
+|---|---|---|
+| `MIDPOINT` | $R_{n+1/2}$ | Half drift, self-field solve, external-field evaluation, Boris kick, half drift |
+| `PRESTEP` | $R_n$ | Self-field solve, half drift, external-field evaluation, Boris kick, half drift |
+:::
+
+`MIDPOINT` is the default OPALX ordering. `PRESTEP` reproduces the historical
+OPAL space-charge sampling point: the gathered self-fields are carried with
+their particles through the first half drift and then combined with external
+fields evaluated at the midpoint. Both values use the same particle deposition,
+Poisson solver, Green function, Boris momentum update, and position drifts.
+
+The option applies to normal parallel bunch tracking on a `LINE` or `RING`; it
+is not specific to cyclotrons. It has no physical effect when
+`FIELDSOLVER.TYPE=NONE`. Treat a change of update point as a numerical-method
+change and repeat the timestep-convergence study for the observables of interest.
+
+### Analytic-ring boundary refinement {#ring-boundary-refinement}
+
+Compatible analytic `RING` lattices use spatial device field selection. With
+`FIELDSOLVER, TYPE=NONE`, eligible bare runs also subdivide a shared Boris step
+at element support boundaries, with or without `TURNS`. The ordinary element
+kernels and Boris kick remain on the device. A rejected trial repeats the
+uncommitted first drift at a smaller duration. This refinement is restricted
+to bare tracking; space-charge runs retain the ordinary Boris/PIC step sequence.
+See the [numerical method](../physics/overview/index.qmd#ring-boris-pic).
+
+
+
+:::::: {#ug-19-08}
+
+Boundary refinement currently requires:
+
+- Static drifts, markers, monitors, dipoles, quadrupoles, analytic SBEND/RBEND
+  models, `SCALINGFFAMAGNET` elements, and
+  [`VARIABLE_RF_CAVITY`](elements.qmd#variable-rf-cavity) elements
+  with finite positive dimensions; no misalignments or higher multipole
+  components. RF fields use the ordinary device kernel at each substep's
+  physical midpoint; their explicit time-model phase is retained.
+- One particle container, positive `DT`, completed emission, and no spin.
+- `FIELDSOLVER, TYPE=NONE`, with no binning or one fixed bin
+  (`MAXBINS=1`, `ADAPTIVEBINNING=FALSE`). Bin file and console-table output must
+  be disabled.
+- `OPTION, REPARTFREQ=0, CHECKPOINTFREQ=0`: no periodic ORB repartitioning or
+  checkpoint output; checkpoint restarts also retain fixed steps.
+- No image-charge correction and no fixed Cartesian domain.
+::::::
+
+
+
+A bare-ring setup is:
+
+```opal
+OPTION, REPARTFREQ=0, CHECKPOINTFREQ=0;
+FSNone: FIELDSOLVER, TYPE=NONE,
+        NX=16, NY=16, NZ=16,
+        PARFFTX=TRUE, PARFFTY=TRUE, PARFFTZ=TRUE,
+        BCFFTX=OPEN, BCFFTY=OPEN, BCFFTZ=OPEN;
+// MYRING and Beam0 (including its DISTRIBUTION and SOURCES) are already defined.
+TRACK, LINE=MYRING, BEAM=Beam0, DT=6.25e-11, MAXSTEPS=200000;
+  RUN, METHOD="PARALLEL", FIELDSOLVER=FSNone, TURNS=1;
+ENDTRACK;
+```
+
+The timestep above is a starting value, not a convergence criterion. The
+eligible `NONE` solver adapter retains its mean-momentum alignment but avoids
+translating a small bunch by the accumulated multi-turn path length. Other
+solver configurations retain their established coordinate handling.
+
+Compatible ring geometry still uses spatial field selection when a solver or
+run option prevents retries; the ordinary fixed-step Boris/PIC sequence then
+applies. The startup log reports the active mode and why refinement is disabled.
+Cyclotron sectors, field-map RF cavities and other unsupported geometries retain
+their existing element selection and integration. Field-debug builds additionally
+disable retries for unbinned solves. `PSDUMPFREQ`, `STATDUMPFREQ`, and the global
+step number count accepted substeps; refinement can increase output and work.
+
+### `TURNS` {#turns}
+
+`TURNS` is an optional stopping condition for tracking a `RING`.
+
+When `TURNS=N` is specified explicitly, OPALX counts directed crossings of the
+ring return plane and stops at the `N`th complete return of the reference particle.
+`N` must be a positive integer.
+
+The fixed return plane passes through the launch
+reference position and is normal to the initial reference momentum. The initial
+point and an opposite-direction crossing do not count. Earlier turns are counted
+at integration endpoints. For the final requested return, OPALX locates the
+forward crossing by reintegrating the reference from the start of the last step,
+then advances the whole bunch through that shortened timestep. The reference,
+particle coordinates, and final statistics/HDF5 output therefore share the same
+time. The reference's signed distance from the plane must be below 1 nm.
+
+This localizes the reference crossing; it does not force the reference or each
+particle back to its launch coordinates. Transverse orbit error and bunch motion
+remain independent quantities.
+
+When `TURNS` is omitted, no turn-count stopping condition is enabled. Tracking
+instead follows the `ZSTOP` and `MAXSTEPS` schedule defined by `TRACK`.
+Consequently, omitting `TURNS` is intentionally different from specifying
+`TURNS=1`.
+
+
+
+:::::: {#ug-19-09}
+
+Explicit turn-count tracking currently has the following restrictions:
+
+- Directed turn counting is implemented only for a `RING`. On a `LINE`, an
+  explicit `TURNS` value currently does not activate a turn-count stop.
+- Exactly one `DT`, `MAXSTEPS`, and `ZSTOP` segment must be defined.
+- Restart tracking is not supported.
+- One beam/container is required. Space charge is allowed: the bunch receives
+  its normal self-field solve and kick over the accepted, possibly shortened
+  step. The stopping plane is determined by the external-field reference,
+  not by the bunch centroid.
+- Boundary refinement excludes spin; the ordinary turn counter does not
+  add a spin restriction.
+- Emission must already be complete when tracking starts.
+- The lattice may contain static drifts, markers, monitors, multipoles, SBENDs,
+  RBENDs, solenoids, cyclotron sectors, `SCALINGFFAMAGNET`, and
+  `VARIABLE_RF_CAVITY` elements.
+  General field-map RF cavities and other time-dependent element types are
+  not supported for localized `TURNS`, and neither is `FIELDMAP`. This
+  eligibility is separate from the narrower conditions for
+  [boundary refinement](#ring-boundary-refinement).
+- `TURNS` cannot be combined with `EKINSTOP`.
+::::::
+
+
+
+For an explicit turn count, OPALX disables the `ZSTOP` limit and may increase
+the single `MAXSTEPS` value using `N` times the design circumference to estimate
+the step budget. The circumference is not the completion criterion. The run
+reports an error if any active container does not complete the requested returns
+within the resulting step budget or field bounds.
+
+When `SPECTRALTUNES=TRUE`, `TURNS` instead specifies the nominal number of turns
+used for spectral analysis. In that mode, its default value is `1`, the run takes
+`TURNS * STEPSPERTURN` integration steps, and geometric return crossings are not
+used.
+:::
+
+::: {.feature-opal}
+The retained non-CYCL OPAL form is:
+
+```opal
+RUN, METHOD="PARALLEL-T", BEAM=beam1, FIELDSOLVER=Fs1,
+     BOUNDARYGEOMETRY=Geometry1, TRACKBACK=FALSE,
+     DISTRIBUTION=Dist1;
+```
+
+::: {.table-responsive tabindex="0" role="region" aria-label="Legacy RUN parameters"}
+| Parameter | Legacy OPAL behavior |
+|---|---|
+| `METHOD` | `PARALLEL-T` selects OPAL-T tracking. |
+| `FIELDSOLVER` | Field-solver definition used for the run. |
+| `DISTRIBUTION` | One distribution or a distribution list. |
+| `BEAM` | Beam definition used for the run. |
+| `BOUNDARYGEOMETRY` | Boundary geometry used for particle termination. |
+| `TRACKBACK` | Selects OPAL-T reverse-time tracking. |
+:::
+
+A later `RUN` continues from the current bunch state unless the input
+explicitly reinitializes the bunch.
+:::
+
+## `ENDTRACK` {#endtrack-command}
+
+```opal
+ENDTRACK;
+```
+
+::: {.feature-opalx}
+`ENDTRACK` closes the tracking parser after `RUN` and releases the temporary
+tracking communication object.
+:::
+
+::: {.feature-opal}
+`ENDTRACK` leaves track mode and returns the parser to ordinary command mode.
+:::
+
+::: {.feature-opalx}
+## Transverse matching command {#opalx-match-command}
+
+The initial `MATCH` implementation on the MATCH feature branch computes a
+zero-current **transverse 4D** covariance from one successful named `COF` solve
+of a static magnetic `RING`:
+
+```opal
+matched: MATCH, ORBIT=ic, MODEEMITTANCES_N={2e-6,7e-6},
+         OUTPUT="matched.json";
+```
+
+`ORBIT` is required and must name an already successful COF execution. MATCH
+uses its retained typed linearization; it does not read COF JSON or repeat the
+orbit solve. `MODEEMITTANCES_N` requires two positive finite normalized RMS mode
+eigenemittances in metres, **without a π multiplier**. The modes are ordered by
+ascending phase of their positive-imaginary eigenvalues in `(0, 1/2)`, rather
+than labelled horizontal/vertical. These phases do not select full or oriented
+tunes. Negative-signature modes are allowed; marginal, nearly degenerate,
+unstable or ill-conditioned modes are rejected.
+
+The covariance uses COF's fixed-energy section coordinates `(x,px,y,py)`:
+positions in metres and mechanical momenta in `p/(mc)`, rather than slopes.
+Each entry has the product of its row and column coordinate units. MATCH uses
+the section-normal magnetic field and the reference charge/rest energy to
+convert locally to canonical tangent coordinates for mode normalization, then
+returns the covariance in the mechanical chart. It checks symplecticity,
+positive definiteness and `Σ = M Σ Mᵀ`. Relative Frobenius residual ceilings
+are `1e-7` in the COF similarity-scaled coordinates; the normalized mode-basis
+check also uses `1e-7`. Relative kinetic-energy drift must not exceed `1e-8`.
+The existing eigenanalysis unit-circle band remains `1e-8`; mode phase separation
+from each other, zero and one half must exceed `1e-6` turns. These are numerical
+acceptance checks. Refine COF `DT` and `FDSTEP` separately to establish physical
+accuracy.
+
+At `--info 4` and above MATCH prints the matrix, emittances, mode phases and
+residuals. The covariance uses six significant digits; entries with absolute
+value below double-precision epsilon are displayed as zero. JSON and numerical
+results retain full precision. Optional `OUTPUT` names one exact JSON file with schema
+`opalx.transverse_match`, version `1`. It contains the source COF name and
+execution generation, ring/species/section metadata, one-turn matrix,
+coordinate scales, magnetic field, emittance conventions, covariance and
+residuals. No file is written by default. A successful write atomically replaces
+the chosen file; an explicitly empty name or a write failure is an error.
+
+Each named MATCH owns an independent snapshot of the consumed COF execution.
+Subsequent lattice edits or COF reruns do not update that historical result.
+A failed rerun removes the failed command's accessible result; a clone must
+execute before its own result is available.
+
+The MATCH command itself creates no particles. A distribution can consume its
+named result on this feature branch:
+
+```opal
+DIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=256,
+      MOMENTS=matched, SIGMAZ=1e-3, SIGMAPZ=1e-4;
+SOURCE: EMISSIONSOURCE, DISTRIBUTION=DIST;
+SOURCES: EMISSIONSOURCELIST=(SOURCE);
+// Define B0 with SOURCES=SOURCES and explicit energy before running COF/MATCH.
+// Then track with the same RING and beam:
+TRACK, LINE=MYRING, BEAM=B0, DT=4.113195129977025e-11, MAXSTEPS=8000;
+RUN, METHOD="PARALLEL", FIELDSOLVER=FS, TURNS=1;
+ENDTRACK;
+```
+
+`DIST`, `SOURCE`, `SOURCES` and `B0` may be defined before COF/MATCH: the
+`MOMENTS` name is resolved when TRACK starts, after MATCH has executed. That
+TRACK retains a value snapshot and implicitly launches at the MATCH reference
+position, momentum, section and time. If `INITIALORBIT` is also supplied, it
+must identify the same COF execution used by MATCH. Use `ZSTART=0`; an explicit
+TRACK `T0` must agree with MATCH. Recompute COF and MATCH after lattice edits;
+the historical snapshot does not detect every edit to a RING with the same name.
+
+MOMENTS replaces transverse `SIGMAX`, `SIGMAPX`, `SIGMAY`, `SIGMAPY` and **all**
+user correlation inputs, including `CORR`. Explicit positive finite `SIGMAZ`
+(metres) and `SIGMAPZ` (`p/(mc)`) are retained as the initial orbit-local
+longitudinal population RMS widths. The model combines MATCH's 4D section
+covariance with an initially uncorrelated longitudinal block. Conversion to
+common-time sampling includes frame, section-arrival and local magnetic-force
+terms, so required correlations can appear in sampler coordinates. The widths
+are initial conditions: neither a longitudinal equilibrium nor a 6D,
+cyclotron radial–longitudinal or space-charge matched state is computed.
+Dispersion and time of flight can change longitudinal moments during tracking.
+
+The multivariate sampler retains its three-sigma cutoff on independent latent
+normal variables. MOMENTS rescales their variance to one before applying the
+covariance factor, so the requested covariance describes the **population
+after cutoff**. Finite samples still fluctuate statistically; their covariance
+is not forced to equal MATCH exactly. The bounded distribution is not an exact
+Gaussian in its tails. Sampling without MOMENTS retains its existing cutoff
+convention.
+
+Initially MOMENTS supports **one fresh bunch, one beam and one source in a
+static magnetic RING**, with `TYPE=MULTIVARIATEGAUSS`, `EMITTED=FALSE` and an
+explicit positive integer `NPARTDIST`. Beam species, mass, charge, energy and
+RING must agree with MATCH. Source `T0`, `EKIN`, `R0` and `P0` must be zero;
+`EMISSIONMODEL=NONE` and no emission/image-plane flags are required. Restart,
+reusing a populated bunch, decay/global processes and `SPECTRALTUNES` are
+unsupported. Each MOMENTS TRACK permits one RUN. Existing count allocation, macroparticle charge and polarization
+handling remain in the beam/source pipeline; the shared DISTRIBUTION object
+is not rewritten with one source's resolved covariance.
+
+:::
+
+::: {.feature-opalx}
+## Closed-orbit command {#opalx-cof-command}
+
+`COF` finds a four-dimensional, fixed-energy orbit of a **static magnetic RING**.
+It is separate from `TRACK`; it emits no particles, runs no collective physics,
+and does not change the selected `BEAM`. A named command executes at its terminating
+semicolon and retains its result in memory. There is no inner `RUN` or `ENDCOF`:
+
+```opal
+// MYRING is a geometrically closed RING; B0 is a fully defined BEAM.
+ic: COF, LINE=MYRING, BEAM=B0, DT=4.113195129977025e-11,
+     MAXSTEPS=8000, MAXPATH=40, TIMEINTEGRATOR="RK4",
+     METHOD="NEWTON", X=0, PX=-0.00024, Y=0, PY=0,
+     FDSTEP={1e-5,1e-6,1e-5,1e-6}, SCALES={1,0.4,1,0.4},
+     XTOL=1e-10, PTOL=1e-10;
+```
+
+The numerical values above illustrate the 72 MeV cyclotron, not universal ring
+settings. Set the beam's energy explicitly, for example `ENERGY=PMASS+0.072`
+for a 72 MeV proton: BEAM `ENERGY` is **total energy in GeV**, not kinetic energy.
+Existing BEAM requirements (`NALLOC`, `SOURCES`, etc.) still apply, but COF does
+not load or emit the linked source distributions.
+
+### Tracking controls on COF
+
+::: {.table-responsive tabindex="0" role="region" aria-label="COF tracking controls"}
+| Attribute | Default | Meaning |
+|---|---|---|
+| `LINE`, `BEAM` | required | Root `RING` and one charged massive `BEAM` with explicit `PC`, `ENERGY` or `GAMMA`. |
+| `DT` | `1e-12` s | One positive scalar ray timestep, not a schedule. |
+| `MAXSTEPS` | `200000` | Positive integer budget per return, at most `1e9`; reaching it without a return fails. |
+| `MAXPATH` | required | Positive maximum search path in metres; normally greater than one circumference. |
+| `TIMEINTEGRATOR` | `RK4` | Ray integrator: `RK4`, `DOP853`, `BORIS`, or alias `LF2`. DOP853 uses a fixed-step formula, without adaptive step selection. |
+| `T0` | `0` s | Initial ray time. Fields must nevertheless be static. |
+| `SECTION` | root RING frame | Optional global `{X,Y,Z,THETA,PHI,PSI}` in metres and radians, using element-pose rotation conventions. |
+| `GEOMTOL` | `1e-9` m | Nominal last-element exit to first-element entrance position tolerance. |
+| `ANGLETOL` | `1e-10` rad | Maximum mismatch angle between corresponding nominal frame axes. |
+:::
+
+Each ray starts on the section's local `z=0` plane and returns in the local
+positive-z direction after a negative-side excursion. There is no teleportation,
+fixed-time turn, or energy projection. `MAXPATH` and `MAXSTEPS` are failure guards,
+not turn definitions. The nominal geometry test is independent of the particle's
+orbit and ignores misalignments; tracked fields retain native misalignments.
+The user must choose a meaningful section and sufficiently small `DT`, especially
+for self-intersecting trajectories.
+
+### Solver controls on COF
+
+::: {.table-responsive tabindex="0" role="region" aria-label="COF solver controls"}
+| Attribute | Default | Meaning |
+|---|---|---|
+| `METHOD`, `DIMENSION`, `JACOBIAN` | `NEWTON`, `4`, `CENTRAL` | Only these choices are supported. |
+| `X`, `PX`, `Y`, `PY` | `0` | Initial section-frame guess; positions in metres, mechanical momenta in `p/(mc)`, **not slopes**. |
+| `MAXIT` | `20` | Positive integer maximum of accepted Newton iterations, at most `1e9`. |
+| `XTOL`, `PTOL` | `1e-10`, `1e-10` | Componentwise position and momentum tolerances for both residual and undamped correction. |
+| `FDSTEP` | `{1e-6,1e-6,1e-6,1e-6}` | Four positive absolute derivative steps in the coordinate units. |
+| `SCALES` | `{1,1,1,1}` | Four positive coordinate scales for Newton and eigenanalysis. |
+| `DAMPING` | `TRUE` | Backtracking; when false only a residual-reducing full Newton step is accepted. |
+| `OUTPUT` | omitted | Optional exact JSON filename. No file is written when omitted; a successful solve replaces an existing file. |
+:::
+
+Currently supported field elements are `DRIFT`, `MARKER`, static `MULTIPOLE`
+(including its quadrupole/sextupole definitions), native `SBEND`, `RBEND`,
+`CYCLOTRONSECTOR`, and `SCALINGFFAMAGNET`.
+Passive monitors and `PROBE` are skipped without initialising their output
+files. Other types, including RF even at zero voltage, are rejected. Native
+element aperture-loss predicates are checked at accepted substep start, midpoint
+and end; timestep convergence is still necessary to resolve narrow interceptions.
+For conventional elements, the check selects the nearest finite design centreline
+independently of aperture size. This prevents a drift on the opposite ring arm
+from rejecting a valid particle merely because it lies between that drift's
+extended entrance and exit planes. Equal-distance segments are checked together;
+sector bends use circular design arcs, while straight and rectangular-bend bodies
+use their straight axes. This assumes a local orbit neighbourhood with an
+unambiguous nearby design path, not intersecting beam-pipe solids. Cyclotron
+sectors retain their native domain predicates. Field selection is unchanged.
+
+Scaling FFA magnets apply their radial and vertical aperture limits within each
+magnet's spiral angular window. Fields from overlapping magnets, including their
+fringes, are added.
+
+
+### Results and parallel behavior
+
+Each named solve retains its full laboratory launch position [m], momentum
+[p/(mc)], section, time, species, energy and numerical diagnostics independently.
+`OUTPUT="closed_orbits.json"` writes exactly that JSON file; the user chooses
+the name, and there is no default filename. There are no text or orbit-CSV
+sidecars. With `OUTPUT` omitted, COF writes no files. Standalone COF inputs also
+suppress the process timing file; ordinary TRACK output remains unchanged.
+Solver failures stop execution before a result can be consumed. The
+[COF JSON format](../reference/file-formats.qmd#cof-result-json) specifies the
+versioned species definitions and grouped orbit, solver and optics data. Each
+COF exports one result with a beam-derived ID such as `orbit_beam1`; multiple
+results require distinct output filenames. No filename extension is added. A successful
+solve replaces an existing result using a temporary file in the same directory;
+a failed solve or write leaves the previous result intact. The destination
+directory must allow temporary-file creation and replacement. An explicitly
+empty `OUTPUT` filename is invalid.
+
+COF uses the command-line `--info` level for its console report. Level 4 shows
+the `One-turn-matrix` with labelled rows and columns in scientific notation,
+stability and tune results, including unavailable-tune diagnostics. Level 5 also
+shows the individual eigenvalues (`lambda[]`), geometry checks, solver settings,
+iteration history, launch coordinates, residuals, return diagnostics and
+phase-sampling details. Lower
+levels suppress the successful-solve report. Failures remain errors.
+
+SDDS file-creation and append announcements and the OrbitThreader work summary
+also require `--info 5`. This setting controls the console messages; the
+requested data files are still written at lower logging levels.
+
+The solve runs on rank zero. The launch state, diagnostics and failure status are
+broadcast before returning. Only rank zero writes an explicit result file.
+See the [COF architecture](../developer-guide/architecture.qmd#closed-orbit-finder)
+for implementation details.
+
+### Full ring tunes {#cof-full-ring-tunes}
+
+After a converged `COF` solve, OPALX automatically attempts a full-tune
+calculation when the one-turn eigenanalysis is numerically stable. No additional
+input attribute is required. The result gives horizontal/radial and vertical
+linear tunes in oscillations per turn, including the integer branch.
+
+Full tunes require a planar reference orbit in the selected section's horizontal
+plane and negligible transverse coupling throughout the turn. The calculation
+combines the one-turn matrix with phase winding along the orbit to resolve the
+integer and oriented branch. The existing `fractional_modes` remain unlabelled
+eigenvalue-based branches. For example, the
+[Scaling FFA ring](#scaling-ffa-ring-tracking) gives full tunes of approximately
+`0.707107` in both planes; its representative eigenvalue phases are approximately
+`0.292893`, with the complementary branch `0.707107`.
+
+The console prints `Full tunes (uncoupled planar)` and the two tunes when
+available, or `Full tunes unavailable` with a diagnostic. Both cases include
+phase-sampling data.
+With `OUTPUT` set, the [COF JSON result](../reference/file-formats.qmd#cof-result-json)
+groups these fields under each orbit's `optics.full_tunes`: `status`, `method`,
+`horizontal_radial`, `vertical`, `diagnostic`, `phase_samples` and
+`maximum_phase_step_rad`. When full tunes are unavailable, `status` is
+`unavailable` and the tune values and sampling measurements are `null`; the
+converged orbit and its fractional-mode diagnostics remain available.
+
+Coupled or non-planar transport, unstable or resonant plane maps, and unresolved
+phase sampling can prevent a full-tune result. Inspect the diagnostic and check
+convergence with `DT` and `FDSTEP`. These are fixed-energy single-particle tunes;
+`RUN, SPECTRALTUNES=TRUE` is a separate diagnostic. The
+[phase-winding method](../physics/linear-transfer-maps.qmd#full-ring-tunes)
+describes the calculation and its limits.
+
+### Initialise TRACK from a named orbit {#opalx-initial-orbit}
+
+```opal
+// ic is a completed named COF; B0 has a generated, orbit-local distribution.
+FS0: FIELDSOLVER, TYPE=NONE, NX=16, NY=16, NZ=16;
+TRACK, LINE=MYRING, BEAM=B0, INITIALORBIT=ic,
+       DT=1e-12, MAXSTEPS=200000;
+  RUN, METHOD="PARALLEL", FIELDSOLVER=FS0, TURNS=1;
+ENDTRACK;
+```
+
+TRACK checks the lattice name, particle species, mass, charge and reference
+momentum against the stored result. Keep the lattice and field definitions
+unchanged between solve and handover; recompute COF after changing them. The
+name check does not detect changes to fields or geometry under the same name.
+TRACK inherits the COF time; an explicit conflicting `T0` is an error.
+`INITIALORBIT` refers to the result held in memory by that named command; it
+does not read a JSON file.
+
+Generated particle positions and source offsets are in the orbit-local frame,
+whose origin is the solved position and whose +z axis follows the solved momentum.
+Particle momenta are full p/(mc) vectors in that frame, including their longitudinal
+reference momentum. The distribution spread and centroid offsets are retained;
+they do not replace the solved reference.
+
+[The initial handover supports one fresh beam, `ZSTART=0`, and completed emission.
+`FROMFILE` and `EMITTEDFROMFILE` are rejected because their existing absolute
+coordinate convention would make placement ambiguous. Restart and spectral tune
+mode cannot use `INITIALORBIT`. Space-charge matching is not performed by COF;
+an orbit-centred bunch is not necessarily a self-consistently matched bunch.
+Space-charge tracking may use either `TURNS` or the `TRACK` stopping schedule.]{#ug-19-11}
+
+The handover transfers the launch state, not COF's timestep or integration
+settings. COF's ray integrator and TRACK's production Boris integration can
+give different closure errors at the same `DT`. Check TRACK convergence
+independently. Their return planes can also differ: COF uses the selected
+section normal, while TRACK uses the solved launch momentum as its normal.
+
+Several COFs may precede TRACK. `INITIALORBIT=ic1` selects `ic1` even if `ic2` was
+computed later. Existing input blocks must move their local RUN attributes onto
+the named COF statement, remove `ENDCOF`, and use an exact filename for OUTPUT.
+
+Convergence proves closure of the numerical return map, not physical stability.
+Off-unit-circle eigenpairs have null stable-tune values in JSON. Fractional modes
+are unlabelled and do not determine an integer or conjugate branch. In particular,
+the cyclotron radial modulus sensitivity remains under investigation; the command
+does not suppress this warning or relax the unit-circle tolerance. See the
+[return-map and solver physics](../physics/linear-transfer-maps.qmd#fixed-section-return-map-service-experimental).
+
+### Scaling FFA ring example {#scaling-ffa-ring-tracking}
+
+The following self-contained example defines a four-sector scaling ring, finds
+its closed orbit, and tracks a generated bunch for one directed turn. The four
+identical radial sectors with `FIELD_INDEX=-0.5` form a symmetric weak-focusing
+model that illustrates the input sequence.
+
+Each sector has nominal arc length $\pi R_{\mathrm{ref}}/2$. The explicit
+entrance positions are in metres and the orientation angles are in radians.
+Positive `R0` bends the nominal geometry towards negative $x$, so the four
+entrance poses join about the centre $(-R_{\mathrm{ref}},0,0)$. `RING` lists
+each occurrence explicitly; it does not place or close them automatically.
+See [ring geometry](beam-lines/index.qmd#ring-geometry-fringes).
+
+```opal
+OPTION, ECHO=FALSE, ENABLEHDF5=FALSE,
+        ENABLELINEARTRANSFERMAPS=FALSE, PSDUMPFREQ=0,
+        STATDUMPFREQ=100, REPARTFREQ=0, CHECKPOINTFREQ=0;
+
+REAL RREF = 4.42;
+REAL LCELL = PI*RREF/2;
+
+M0: SCALINGFFAMAGNET, L=LCELL, R0=RREF, B0=0.1,
+    FIELD_INDEX=-0.5, TAN_DELTA=0, MAX_Y_POWER=4,
+    FRINGE_LENGTH=0.02,
+    RADIAL_NEG_EXTENT=0.8, RADIAL_POS_EXTENT=1.2, HEIGHT=1,
+    X=0, Y=0, Z=0, THETA=0, PHI=0, PSI=0;
+M1: M0, X=-RREF,   Z= RREF, THETA=-PI/2;
+M2: M0, X=-2*RREF, Z=0,     THETA=-PI;
+M3: M0, X=-RREF,   Z=-RREF, THETA=-3*PI/2;
+
+FFA_RING: RING=(M0,M1,M2,M3);
+
+D0: DISTRIBUTION, TYPE=GAUSS, NPARTDIST=8,
+    SIGMAX=0, SIGMAY=0, SIGMAZ=0,
+    SIGMAPX=0, SIGMAPY=0, SIGMAPZ=0;
+S0: EMISSIONSOURCE, DISTRIBUTION=D0, T0=0;
+SL0: EMISSIONSOURCELIST=(S0);
+B1: BEAM, PARTICLE=PROTON, PC=0.132508266436,
+    NALLOC=8, BCHARGE=1e-15, SOURCES=SL0;
+
+FFA_ORBIT: COF, LINE=FFA_RING, BEAM=B1,
+    DT=1e-9, TIMEINTEGRATOR="DOP853",
+    MAXSTEPS=5000, MAXPATH=40,
+    X=0.001, PX=1e-5, Y=0.001, PY=1e-5,
+    FDSTEP={1e-5,1e-6,1e-5,1e-6},
+    XTOL=1e-10, PTOL=1e-10, OUTPUT="ffa-orbit.json";
+
+FS0: FIELDSOLVER, TYPE=NONE, NX=8, NY=8, NZ=8;
+TRACK, LINE=FFA_RING, BEAM=B1, INITIALORBIT=FFA_ORBIT,
+       DT=1e-10, MAXSTEPS=20000;
+    RUN, METHOD="PARALLEL", FIELDSOLVER=FS0, TURNS=1;
+ENDTRACK;
+STOP;
+```
+
+`PC` is in GeV/$c$ and sets the fixed momentum magnitude for the orbit solve.
+`R0` specifies the nominal geometry and radial field scale; the solved orbit
+follows the chosen field and beam momentum and need not coincide with that
+nominal circle. `X`, `Y`, `PX` and `PY` on `COF` are a section-frame starting
+guess, with momenta normalized by $mc$.
+
+The zero-width Gaussian gives all eight particles the same initial state.
+`INITIALORBIT=FFA_ORBIT` places them in the solved orbit's local frame. `COF` does not include self-fields or match the bunch;
+the example uses `TYPE=NONE` to track in the applied magnetic field. The `COF`
+and `TRACK` timesteps are independent and must each be checked for convergence.
+Repeating the solve with `OUTPUT="ffa-orbit.json"` replaces the previous result
+after successful convergence and writing.
+
+For a lattice with nominal gaps between magnets, include those gaps in the
+ordered geometry so that the final exit meets the first entrance. A
+`SCALINGFFAMAGNET` with `B0=0` can supply a circular gap arc without adding a
+magnetic field. Its nominal arc does not force a particle to follow that circle.
+With a named `END_FIELD_MODEL`, the model's centre length
+sets the nominal arc length in place of `L`; use that length when checking
+geometric closure.
+
+## Current OPALX step sequence {#opalx-step-sequence}
+
+With the default `SCFIELDUPDATE="MIDPOINT"`, `ParallelTracker` performs a half
+position push, computes space-charge fields, emits any new particles, adds
+external fields, applies the Boris momentum update and second half push,
+advances time, and updates the reference state. With `SCFIELDUPDATE="PRESTEP"`, it assembles the
+self-field before the first half push while retaining midpoint external-field
+evaluation. See [Space-charge field update point](#space-charge-field-update).
+The [Physics Overview](../physics/overview/index.qmd) describes this split.
+
+The time step must resolve the shortest relevant field, geometry, emission,
+and collective-effect scale. Establish convergence by repeating a calculation
+with smaller steps and comparing physical observables.
+:::
+
+::: {.feature-opalx}
+## Current OPALX parallel execution {#opalx-parallel-execution}
+
+OPALX combines MPI with the selected Kokkos backend. GPU runs normally use one
+MPI rank per GPU and pass `--kokkos-map-device-id-by=mpi_rank` so ranks select
+distinct devices.
+:::

@@ -1,0 +1,92 @@
+diff --git a/src/tps/Algebra/Tps.h b/src/tps/Algebra/Tps.h
+--- a/src/tps/Algebra/Tps.h
++++ b/src/tps/Algebra/Tps.h
+@@ -276,9 +276,6 @@
+         // Internal constructor.
+         Tps(TpsRep<T>*);
+ 
+-        // Set maximum order.
+-        void setMaxOrder(int);
+-
+         // Make representation unique.
+         void unique();
+ 
+diff --git a/src/tps/Algebra/Tps.hpp b/src/tps/Algebra/Tps.hpp
+--- a/src/tps/Algebra/Tps.hpp
++++ b/src/tps/Algebra/Tps.hpp
+@@ -28,11 +28,6 @@
+ namespace tps {
+ 
+     // Helper functions.
+-
+-    template <class T>
+-    inline void Tps<T>::setMaxOrder(int order) {
+-        rep->maxOrd = order;
+-    }
+ 
+     template <class T>
+     inline void Tps<T>::unique() {
+@@ -644,7 +639,6 @@
+             temporary[0] = coefficient;
+         } else {
+             TpsMonomial monomial(nVar);
+-            int observedOrder = 0;
+             for (;;) {
+                 if (!(is >> coefficient)) return is;
+                 bool terminator = true;
+@@ -662,10 +656,9 @@
+                 if (negative || order > maxOrder)
+                     throw ::FormatError("Tps::get()", "Invalid monomial or terminator.");
+                 temporary[monomial.getIndex()] = coefficient;
+-                if (coefficient != T(0))
+-                    observedOrder = std::max(observedOrder, static_cast<int>(order));
+-            }
+-            temporary.setMaxOrder(observedOrder);
++            }
++            // Keep the declared order and its matching allocation, including
++            // trailing zero coefficients. Arithmetic sizes storage by this order.
+         }
+         // Commit only a completely extracted scalar or terminated polynomial.
+         *this = temporary;
+diff --git a/unit_tests/tps/TestTPSIntegration.cpp b/unit_tests/tps/TestTPSIntegration.cpp
+--- a/unit_tests/tps/TestTPSIntegration.cpp
++++ b/unit_tests/tps/TestTPSIntegration.cpp
+@@ -268,6 +268,38 @@
+         EXPECT_THROW(invalid >> unchanged, ::FormatError);
+         EXPECT_DOUBLE_EQ(unchanged.getCoefficient(0), 7);
+     }
++    TEST_F(TPSIntegration, SparseStreamsPreserveDeclaredOrderAndSafeArithmetic) {
++        using Series = tps::Tps<double>;
++        Series::setGlobalTruncOrder(Series::EXACT);
++        for (int variables : {1, 2, 6}) {
++            for (int nonzeroOrder : {0, 1, -1}) {
++                Series source(3, variables);
++                if (nonzeroOrder >= 0) source[nonzeroOrder] = 2.5;
++                std::stringstream stream;
++                stream << source;
++                Series restored;
++                stream >> restored;
++                ASSERT_FALSE(stream.fail());
++                // Stop before arithmetic if metadata is inconsistent: the old
++                // reader could otherwise make unary minus overrun its output.
++                ASSERT_EQ(restored.getMaxOrder(), source.getMaxOrder());
++                ASSERT_EQ(restored.getSize(), source.getSize());
++                EXPECT_EQ(restored.getTruncOrder(), source.getTruncOrder());
++                EXPECT_EQ(restored.getVariables(), variables);
++                const auto negative = -restored;
++                const auto doubled  = restored + restored;
++                for (int i = 0; i < source.getSize(); ++i) {
++                    EXPECT_DOUBLE_EQ(restored[i], source[i]);
++                    EXPECT_DOUBLE_EQ(negative[i], -source[i]);
++                    EXPECT_DOUBLE_EQ(doubled[i], 2 * source[i]);
++                }
++                std::stringstream repeated;
++                repeated << restored;
++                EXPECT_EQ(repeated.str(), stream.str());
++            }
++        }
++    }
++
+     TEST_F(TPSIntegration, VectorSeriesStreamsReadIntoTemporaryBeforeCommit) {
+         using Series = tps::Tps<double>;
+         Series::setGlobalTruncOrder(Series::EXACT);

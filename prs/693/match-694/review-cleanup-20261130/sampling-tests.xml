@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Darwin-clang++"
+	tests="12"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="MacBook-Pro.local"
+	time="5"
+	timestamp="2026-11-30T18:01:19"
+	>
+	<testcase name="TestMultiVariateGaussian" classname="TestMultiVariateGaussian" time="2.0485" status="run">
+		<properties>
+			<property name="cmake_labels" value="unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from MultiVariateGaussianTest
+[ RUN      ] MultiVariateGaussianTest.meanR_varR
+[       OK ] MultiVariateGaussianTest.meanR_varR (32 ms)
+[ RUN      ] MultiVariateGaussianTest.cutoffR
+[       OK ] MultiVariateGaussianTest.cutoffR (31 ms)
+[ RUN      ] MultiVariateGaussianTest.meanP_and_varP
+[       OK ] MultiVariateGaussianTest.meanP_and_varP (31 ms)
+[ RUN      ] MultiVariateGaussianTest.FullCovarianceTest
+[       OK ] MultiVariateGaussianTest.FullCovarianceTest (323 ms)
+[ RUN      ] MultiVariateGaussianTest.PopulationCovarianceCompensatesThreeSigmaLatentCutoff
+[       OK ] MultiVariateGaussianTest.PopulationCovarianceCompensatesThreeSigmaLatentCutoff (133 ms)
+[ RUN      ] MultiVariateGaussianTest.OrdinaryCovarianceRetainsThreeSigmaCutoffConvention
+[       OK ] MultiVariateGaussianTest.OrdinaryCova...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMultiVariateGaussianMPI" classname="TestMultiVariateGaussianMPI" time="1.62368" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from MultiVariateGaussianTest
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from MultiVariateGaussianTest
+[ RUN      ] MultiVariateGaussianTest.meanR_varR
+[ RUN      ] MultiVariateGaussianTest.meanR_varR
+[       OK ] MultiVariateGaussianTest.meanR_varR (20 ms)
+[ RUN      ] MultiVariateGaussianTest.cutoffR
+[       OK ] MultiVariateGaussianTest.meanR_varR (21 ms)
+[ RUN      ] MultiVariateGaussianTest.cutoffR
+[       OK ] MultiVariateGaussianTest.cutoffR (16 ms)
+[ RUN      ] MultiVariateGaussianTest.meanP_and_varP
+[       OK ] MultiVariateGaussianTest.cutoffR (16 ms)
+[ RUN      ] MultiVariateGaussianTest.meanP_and_varP
+[       OK...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestKv" classname="TestKv" time="1.2653" status="run">
+		<properties>
+			<property name="cmake_labels" value="unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 5 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 5 tests from KvTest
+[ RUN      ] KvTest.PopulationMomentsConvergeStatisticallyWithoutSampleWhitening
+KV_SAMPLING N=256 trials=4 rms_error=0.097707501984179879
+KV_SAMPLING N=4096 trials=4 rms_error=0.026181735595368887
+KV_SAMPLING N=65536 trials=4 rms_error=0.0062510566719890213
+[       OK ] KvTest.PopulationMomentsConvergeStatisticallyWithoutSampleWhitening (7 ms)
+[ RUN      ] KvTest.PreparedFactorIsValidatedBeforeAllocationAndOwnsItsInputs
+[       OK ] KvTest.PreparedFactorIsValidatedBeforeAllocationAndOwnsItsInputs (0 ms)
+[ RUN      ] KvTest.ShellUniformSpatialDensityAndSectionMoments
+[       OK ] KvTest.ShellUniformSpatialDensityAndSectionMoments (3 ms)
+[ RUN      ] KvTest.DefaultSeedSeparatesRanksAndCapacityFailureCreatesNothing
+[       OK ] KvTest.DefaultSeedSeparatesRanksAndCapacityFailureCreatesN...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestKvMPI" classname="TestKvMPI" time="1.64602" status="run">
+		<properties>
+			<property name="cmake_labels" value="unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 5 tests from 1 test suite.
+[----------] Global test environment set-up.
+[==========] Running 5 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 5 tests from KvTest
+[----------] 5 tests from KvTest
+[ RUN      ] KvTest.PopulationMomentsConvergeStatisticallyWithoutSampleWhitening
+[ RUN      ] KvTest.PopulationMomentsConvergeStatisticallyWithoutSampleWhitening
+KV_SAMPLING N=256 trials=4 rms_error=0.13741307176858289
+KV_SAMPLING N=256 trials=4 rms_error=0.13741307176858289
+KV_SAMPLING N=4096 trials=4 rms_error=0.026245810565458189
+KV_SAMPLING N=4096 trials=4 rms_error=0.026245810565458189
+KV_SAMPLING N=65536 trials=4 rms_error=0.0093210682998225991
+KV_SAMPLING N=65536 trials=4 rms_error=0.0093210682998225991
+[       OK ] KvTest.PopulationMomentsConvergeSta...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchedCovariance" classname="TestMatchedCovariance" time="1.47284" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from MatchedCovarianceTest
+[ RUN      ] MatchedCovarianceTest.AnalyticTwissNormalizedRmsWithoutPiAndIndependentPeriodicity
+[       OK ] MatchedCovarianceTest.AnalyticTwissNormalizedRmsWithoutPiAndIndependentPeriodicity (0 ms)
+[ RUN      ] MatchedCovarianceTest.CoupledModesUndoScalesAndOrderByPositivePhase
+[       OK ] MatchedCovarianceTest.CoupledModesUndoScalesAndOrderByPositivePhase (0 ms)
+[ RUN      ] MatchedCovarianceTest.NoncanonicalMagneticSectionChargeSignUnitsAndRotation
+[       OK ] MatchedCovarianceTest.NoncanonicalMagneticSectionChargeSignUnitsAndRotation (0 ms)
+[ RUN      ] MatchedCovarianceTest.RejectsUnsupportedMapsAndInvalidInputs
+[       OK ] MatchedCovarianceTest.RejectsUnsupportedMapsAndInvalidInputs (0 ms)
+[ RUN      ] MatchedCovarianceTest.CovarianceDisplayUsesSixSignificantD...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchedCovarianceMPI" classname="TestMatchedCovarianceMPI" time="1.80235" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from MatchedCovarianceTest
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from MatchedCovarianceTest
+[ RUN      ] MatchedCovarianceTest.AnalyticTwissNormalizedRmsWithoutPiAndIndependentPeriodicity
+[ RUN      ] MatchedCovarianceTest.AnalyticTwissNormalizedRmsWithoutPiAndIndependentPeriodicity
+[       OK ] MatchedCovarianceTest.AnalyticTwissNormalizedRmsWithoutPiAndIndependentPeriodicity (0 ms)
+[ RUN      ] MatchedCovarianceTest.CoupledModesUndoScalesAndOrderByPositivePhase
+[       OK ] MatchedCovarianceTest.AnalyticTwissNormalizedRmsWithoutPiAndIndependentPeriodicity (0 ms)
+[ RUN      ] MatchedCovarianceTest.CoupledModesUndoScal...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmd" classname="TestMatchCmd" time="0.774385" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from MatchCommandTest
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[       OK ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones (0 ms)
+[ RUN      ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults
+[       OK ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults (0 ms)
+[ RUN      ] MatchCommandTest.JsonEscapingAndFiniteNumbers
+[       OK ] MatchCommandTest.JsonEscapingAndFiniteNumbers (0 ms)
+[ RUN      ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile
+[       OK ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile (1 ms)
+[ RUN      ] MatchCommandTest.CofOutputProtects...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdMPI" classname="TestMatchCmdMPI" time="1.21147" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from MatchCommandTest
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from MatchCommandTest
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[       OK ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones (0 ms)
+[ RUN      ] MatchCommandTest.RejectsMi...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_PreservesRetainedCofSnapshot" classname="TestMatchCmdKv_PreservesRetainedCofSnapshot" time="2.1575" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[       OK ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot (1241 ms)
+[----------] 1 test from MatchCommandTest (1241 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1248 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_PreservesRetainedCofSnapshotMPI" classname="TestMatchCmdKv_PreservesRetainedCofSnapshotMPI" time="1.91891" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+Note: Google Test filter = MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[ RUN      ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[       OK ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot (1383 ms)
+[       OK ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot (1383 ms)
+[----------] 1 test from MatchCommandTest (1383 ms total)
+
+[----------] Global test en...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_FailedRerunsInvalidateResults" classname="TestMatchCmdKv_FailedRerunsInvalidateResults" time="2.35122" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[       OK ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults (1021 ms)
+[----------] 1 test from MatchCommandTest (1021 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1028 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_FailedRerunsInvalidateResultsMPI" classname="TestMatchCmdKv_FailedRerunsInvalidateResultsMPI" time="1.59514" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[ RUN      ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[       OK ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults (1054 ms)
+[       OK ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults (1054 ms)
+[----------] 1 test from MatchCommandTest (1054 ms total)
+
+[----------] Global t...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+</testsuite>

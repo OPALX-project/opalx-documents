@@ -1,0 +1,5 @@
+// Native time-domain tracking with live global-RMS coasting KV fields.
+// DT controls particle integration; NS independently controls MATCH splitting.
+TRACK, LINE=LATTICE, BEAM=BEAM1, DT=TRACK_DT, MAXSTEPS=100000;
+    RUN, METHOD="PARALLEL", FIELDSOLVER=FS, TURNS=1;
+ENDTRACK;

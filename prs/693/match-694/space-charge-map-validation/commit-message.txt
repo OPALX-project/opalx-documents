@@ -1,0 +1,23 @@
+Add 6D coordinate adapters and TPS space-charge kicks
+
+Bridge section slopes, common-time mechanical coordinates and local
+symmetric-gauge canonical coordinates, including arrival-time projection,
+external Lorentz force and full magnetic canonical corrections. Convert
+covariances with equilibrated SPD validation and compose with existing
+segment maps through shared chart metadata.
+
+Build relativistic first-order TPS kicks from uniform-ellipsoid and
+Gaussian RMS tensors. Preserve finite shear coefficients at extreme
+scales and small slope derivatives near tangent sections. Include species
+normalization and gauge parameters in exact TPS boundary matching.
+
+Document equations, units and assumptions; register the required header
+installation and add 15 regression cases on one and two MPI ranks.
+Overlapping elements, NS/Strang transport, periodic space-charge matching
+and particle tracking integration remain deferred.
+
+Validation: all 182 CTest entries pass, including 13 multi-rank tests;
+Clang 21 Release/OpenMP build and TPS Doxygen have zero warnings;
+formatting and diff checks pass. No existing tolerances were relaxed.
+
+Refs #694

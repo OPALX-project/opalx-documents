@@ -1,0 +1,36 @@
+---
+title: "Transverse MATCH examples for rings"
+description: "Zero-current and coasting KV examples with COF, MATCH and one-turn particle tracking."
+audience: user
+status: experimental
+last-reviewed: 2026-11-30
+---
+
+::: {.feature-opalx}
+
+These examples use one fresh beam and source in a static magnetic ring. They
+cover fixed-energy transverse matching and an imposed small axial momentum
+width, without longitudinal equilibrium. Overlap and sector-seam rejections
+are retained explicitly.
+
+- [Scientific note]({{< meta documents-base-url >}}/reports/2026/match-examples/match-examples.pdf)
+- [Input files and field maps]({{< meta documents-base-url >}}/reports/2026/match-examples/match-examples-inputs.zip)
+- [Numerical results]({{< meta documents-base-url >}}/reports/2026/match-examples/results.csv)
+- [Tunes for every main run]({{< meta documents-base-url >}}/reports/2026/match-examples/tunes.csv)
+- [DBA KV current scan]({{< meta documents-base-url >}}/reports/2026/match-examples/dba-kv-tune-scan.zip)
+- [DBA KV tune comparison]({{< meta documents-base-url >}}/reports/2026/match-examples/dba-kv-comparison.csv)
+
+Each machine directory contains `zero-current.in` and `nonzero-current.in`.
+Run from that directory with the normal OPALX MPI launcher. The note describes
+currents, time steps, sampling, tracking policies and unsupported cases.
+DBA retains default boundary refinement with 256 particles. The other cases
+use the documented fixed-step path. Successful termination does not establish
+periodicity: the note reports Injector 2 projected-emittance changes and the
+failed DBA fixed-step accuracy control.
+The DBA supplement compares map tunes with the independent periodic KV
+reference. The 5 and 10 kA outer iterations reject; they publish no native tune.
+
+Periodic dispersion and population-scale boundary-refinement validation remain
+in [MATCH Part 2](https://github.com/OPALX-project/OPALX/issues/701).
+
+:::

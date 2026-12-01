@@ -1,0 +1,22 @@
+# MATCH upstream master integration — complete and published
+
+Checkout `/Users/adelmann/git/opalx-match`, branch `694-add-named-match-command-part1`.
+Pushed merge commit `5b386eb0ad917ba61acb3f36bdaf3aaa3ec309d0`; parents `3d5503e58ddb44b866cbfe319bf35d52dc3d2cfb` and master `89288ced694b96d0f50e71c69469f49ae57264e3`. Local HEAD, upstream tracking branch, GitHub remote and PR #699 head verified at the merge. Working tree clean. User explicitly authorized push and updates in this turn.
+
+Master takes precedence in the COF conflict; upstream input protection and atomic output mode/group/umask behavior retained, MATCH runtime/snapshot APIs preserved around it. Named FILE deleter retains portability fix. Five nonconflicting upstream files exactly match master. New filesystem regressions reuse existing native COF solves. No tolerances, timeouts, MPI launch patterns or overlap policy changed.
+
+Validation of this unchanged commit: Clang 21 Release and Debug builds warning-free. Full CTest 199/199 each including 20 two-rank targets per configuration; 129.26 s / 320.71 s. Seven existing conditional GTest skips unchanged. Focused Release 6/6 (three MPI); all long Debug native cases 198.24–202.64 s under original 300 s timeout. Formatting/whitespace and TPS Doxygen (zero warnings) passed. No tests rerun during publication since source unchanged. CUDA/HIP/SYCL remain for CI; ASan deferred; overlapping elements deferred.
+
+Updated #694 implementation/validation body and PR #699 description. Posted and read-back verified comments:
+- https://github.com/OPALX-project/OPALX/issues/694#issuecomment-7269474741
+- https://github.com/OPALX-project/OPALX/pull/699#issuecomment-7269475268
+
+Evidence: RESULTS.md, validation.json, JUnit/full logs, pre/post issue/PR snapshots, comment JSON, publication.json. All requested work complete; no builds/tests left running for this task, no further action pending locally. No change to MATCH source in this publication turn.
+
+PR description revision requested: explain particle tracking and replace jargon with concise scientific wording. Inspected MatchCmd, SpaceChargeTransport and TransverseKvMatcher to verify NS/Strang semantics. New description in pr-699-scientific-summary.md; removes merge/process narrative, defines periodic covariance, NS, midpoint KV kick and OPALX particle integration. No source changes or new test runs required. Next: publish revised PR body and verify read-back.
+
+Scientific PR description revision complete: published the 300-word pr-699-scientific-summary.md to PR #699 and verified exact read-back. Describes one-turn particle integration, covariance self-consistency, NS integration steps and midpoint KV force. Removed master/merge housekeeping and disputed phrases. PR head remains 5b386eb0ad917ba61acb3f36bdaf3aaa3ec309d0; source working tree clean; no source edits or additional tests.
+
+Issue #694 scientific rewrite requested. Current issue body (~64 kB) archived as issue-before-scientific-rewrite.json; all previous comments remain. Inspected MatchCmd, TransverseKvMatcher, CanonicalModes6D, source restrictions, and original issue implementation/validation/follow-up sections. Main distinction: transverse zero-current and coasting-KV workflows complete; 3D tensors/6D transforms-kicks-transport/modes are supporting utilities, not completed finite-bunch 6D matching. Need concise implemented/validated/missing description, retain one-bunch RING focus, Gaussian zero-current sampling vs missing Gaussian SC distinction, longitudinal/radial constraints, overlaps, validation limits and acceptance/manual follow-ups. No source changes; next write/publish issue body and verify exact read-back without closing issue.
+
+Issue #694 scientific rewrite complete and verified. Replaced ~64 kB body with ~430-word summary in issue-694-scientific-summary.md, sections Implemented / Validated / Still missing. Preserved one-bunch/beam/source static-RING scope, coasting uncoupled KV assumptions, zero-current Gaussian vs Gaussian SC distinction, 3D/6D utility-vs-complete-matching distinction, tests and earlier particle-study provenance, overlaps/radial-longitudinal/collective-stability/GPU/acceptance/manual work still missing. Issue remains OPEN with original title; comments untouched. Exact read-back in issue-after-scientific-rewrite.json; original full body additionally archived as issue-694-before-scientific-rewrite.md. No source changes, tests or commits required for this documentation-only update.

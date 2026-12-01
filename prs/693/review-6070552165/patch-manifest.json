@@ -1,0 +1,71 @@
+{
+  "baseline": "fa1671564e8eba180610d8aba6fb320105ad38ea",
+  "application_order": "01 through 07",
+  "patches": [
+    {
+      "patch": "01-sparse-stream.patch",
+      "sha256": "3946ae31fac24d620fbaaf7ac0f78a75e70bef62a90ff5c367bfe2f1d01909e6",
+      "files": [
+        "src/tps/Algebra/Tps.h",
+        "src/tps/Algebra/Tps.hpp",
+        "unit_tests/tps/TestTPSIntegration.cpp"
+      ]
+    },
+    {
+      "patch": "02-scalar-filtering.patch",
+      "sha256": "c626330ed3890fb4f08de62cb3614abed5c6e1eb33c77303d48da2a12553dbfe",
+      "files": [
+        "src/tps/Algebra/Tps.h",
+        "src/tps/Algebra/Tps.hpp",
+        "unit_tests/tps/TestTPSIntegration.cpp"
+      ]
+    },
+    {
+      "patch": "03-vector-truncation.patch",
+      "sha256": "94c481e2b4c20b5481dc670e9381871a7a4f5b2b6fc0f74ed2145b81dd303dd5",
+      "files": [
+        "src/tps/Algebra/Vps.h",
+        "src/tps/Algebra/Vps.hpp",
+        "unit_tests/tps/TestTPSIntegration.cpp"
+      ]
+    },
+    {
+      "patch": "04-enge-config-cache.patch",
+      "sha256": "552e8caf1bc4c726aa55bee3b3dc04b12cd068040fd1e23dbc1a030171e9a754",
+      "files": [
+        "src/AbsBeamline/EndFieldModel/Enge.h",
+        "unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp"
+      ]
+    },
+    {
+      "patch": "05-append-map-invalidation.patch",
+      "sha256": "a5131c390788c329c915f62c343c07fa0f00ce710fbc786bab2e807785be3266",
+      "files": [
+        "src/Elements/OpalBeamline.h",
+        "unit_tests/Algorithms/CMakeLists.txt",
+        "unit_tests/Algorithms/TestOrbitThreader.cpp"
+      ]
+    },
+    {
+      "patch": "06-general-filter-ranges.patch",
+      "sha256": "c67405e0ce85103f641f6daa2714dda9b2c1c73f15e2443ace230caa89be0db5",
+      "files": [
+        "src/tps/Algebra/Tps.h",
+        "src/tps/Algebra/Tps.hpp",
+        "src/tps/Algebra/Vps.h",
+        "src/tps/Algebra/Vps.hpp",
+        "unit_tests/tps/TestTPSIntegration.cpp"
+      ]
+    },
+    {
+      "patch": "07-shared-beamline-invalidation.patch",
+      "sha256": "a279c5071a303e751470ce8932f769ce574a016250b461e6e089db3a6adb4621",
+      "files": [
+        "src/Elements/OpalBeamline.cpp",
+        "src/Elements/OpalBeamline.h",
+        "unit_tests/Algorithms/CMakeLists.txt",
+        "unit_tests/Algorithms/TestOrbitThreader.cpp"
+      ]
+    }
+  ]
+}

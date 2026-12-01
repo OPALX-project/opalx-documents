@@ -1,0 +1,235 @@
+diff --git a/src/Elements/OpalBeamline.cpp b/src/Elements/OpalBeamline.cpp
+--- a/src/Elements/OpalBeamline.cpp
++++ b/src/Elements/OpalBeamline.cpp
+@@ -57,6 +57,24 @@
+       referencePathPlacementCompiled_m(false),
+       coordTransformationTo_m(origin, rotation) {}
+ 
++OpalBeamline::OpalBeamline(const OpalBeamline& rhs)
++    : transferMapPass_m(rhs.transferMapPass_m),
++      elements_m(rhs.elements_m),
++      elementsMayBeShared_m(!elements_m.empty()),
++      prepared_m(rhs.prepared_m),
++      referencePathPlacementCompiled_m(rhs.referencePathPlacementCompiled_m),
++      coordTransformationTo_m(rhs.coordTransformationTo_m) {
++    if (elementsMayBeShared_m) rhs.elementsMayBeShared_m = true;
++}
++
++OpalBeamline& OpalBeamline::operator=(const OpalBeamline& rhs) {
++    if (this != &rhs) {
++        OpalBeamline copy(rhs);
++        swap(copy);
++    }
++    return *this;
++}
++
+ OpalBeamline::~OpalBeamline() { elements_m.clear(); }
+ 
+ std::set<std::shared_ptr<ElementBase>> OpalBeamline::getBodyElements(
+@@ -215,14 +233,25 @@
+ void OpalBeamline::swap(OpalBeamline& rhs) {
+     std::swap(transferMapPass_m, rhs.transferMapPass_m);
+     std::swap(elements_m, rhs.elements_m);
++    std::swap(elementsMayBeShared_m, rhs.elementsMayBeShared_m);
+     std::swap(prepared_m, rhs.prepared_m);
+     std::swap(referencePathPlacementCompiled_m, rhs.referencePathPlacementCompiled_m);
+     std::swap(coordTransformationTo_m, rhs.coordTransformationTo_m);
+ }
+ 
+ void OpalBeamline::merge(OpalBeamline& rhs) {
++    if (this == &rhs) {
++        OpalBeamline copy(rhs);
++        merge(copy);  // Avoid inserting from the list being modified.
++        return;
++    }
+     clearTransferMaps();
+     rhs.clearTransferMaps();
++    if (!rhs.elements_m.empty()) {
++        // Set before insertion so allocation failure can only leave conservative
++        // false positives, never untracked sharing.
++        elementsMayBeShared_m = rhs.elementsMayBeShared_m = true;
++    }
+     elements_m.insert(elements_m.end(), rhs.elements_m.begin(), rhs.elements_m.end());
+     prepared_m                       = false;
+     referencePathPlacementCompiled_m = false;
+diff --git a/src/Elements/OpalBeamline.h b/src/Elements/OpalBeamline.h
+--- a/src/Elements/OpalBeamline.h
++++ b/src/Elements/OpalBeamline.h
+@@ -64,6 +64,13 @@
+ public:
+     OpalBeamline();
+     OpalBeamline(const Vector_t<double, 3>& origin, const Quaternion& rotation);
++    /** Share runtime element occurrences, as merge() does; pass handles remain snapshots.
++     * Copying a nonempty lattice marks both lists as potentially aliased. Setup
++     * copies and mutations must be serialized, as for publication and placement.
++     */
++    OpalBeamline(const OpalBeamline&);
++    /// Replace the list with shared occurrences and retain the conservative alias state.
++    OpalBeamline& operator=(const OpalBeamline&);
+     ~OpalBeamline();
+ 
+     void activateElements();
+@@ -141,7 +148,8 @@
+ 
+     /// Complete ordered snapshot, including ownerless segments. Pins TPS until teardown.
+     std::shared_ptr<const TransferMapPass> getTransferMapPass() const { return transferMapPass_m; }
+-    /// Remove pass and attachments; retained snapshots remain valid until runtime teardown.
++    /// Remove the local pass and attachments on its elements, including shared occurrences.
++    /// Other aliases observe cleared attachments; retained immutable passes remain valid.
+     void clearTransferMaps();
+     /// Publish validated attachments atomically after staging allocations. Empty clears.
+     /// Owners must belong to this lattice and segments to the supplied pass.
+@@ -151,6 +159,7 @@
+                     attachments);
+ 
+     void swap(OpalBeamline& rhs);
++    /// Append shared occurrences without consuming rhs; both lists may subsequently alias.
+     void merge(OpalBeamline& rhs);
+ 
+ private:
+@@ -169,6 +178,10 @@
+ 
+     std::shared_ptr<const TransferMapPass> transferMapPass_m;
+     ElementList elements_m;
++    // Copies/merges share attachment-bearing ElementBase objects. A local null pass
++    // is then insufficient to skip invalidation. Retain this conservative flag
++    // through clear/swap, even after other aliases die; no ownership scan is needed.
++    mutable bool elementsMayBeShared_m = false;
+     bool prepared_m;
+     bool referencePathPlacementCompiled_m;
+ 
+@@ -183,9 +196,9 @@
+     // placeElementsAlongReferencePath() during prepareSections().
+     elptr->initialise(&bunch);
+     elements_m.push_back(elptr);
+-    // Publication owns the pass and all attachments together. Once invalidated,
+-    // later appends need no all-element scan (ordinary construction stays linear).
+-    if (transferMapPass_m) clearTransferMaps();
++    // A different lattice can publish attachments onto shared occurrences.
++    // Fresh unmapped lattices still avoid any all-element invalidation scan.
++    if (transferMapPass_m || elementsMayBeShared_m) clearTransferMaps();
+     prepared_m                       = false;
+     referencePathPlacementCompiled_m = false;
+ }
+diff --git a/unit_tests/Algorithms/CMakeLists.txt b/unit_tests/Algorithms/CMakeLists.txt
+--- a/unit_tests/Algorithms/CMakeLists.txt
++++ b/unit_tests/Algorithms/CMakeLists.txt
+@@ -38,7 +38,7 @@
+ add_opalx_test(TestTransferMapStorageLifecycle NUM_PROCS 1 LABELS tps)
+ add_opalx_test(TestTransferMapStorageMPI SOURCES TestOrbitThreader.cpp NUM_PROCS 2
+                USE_GTEST_MAIN LABELS tps
+-               ARGS --gtest_filter=OrbitThreaderTest.TpsCompositionKeepsSharedOverlapAndNonzeroOwnerlessTail:OrbitThreaderTest.CompleteOwnerlessPassSurvivesBuilderAndFailedRecalculation:OrbitThreaderTest.NearCoincidentMapBoundariesShareReferenceStates:OrbitThreaderTest.AppendInvalidatesOwnerlessPassAndSupportsUnmappedConstruction)
++               ARGS --gtest_filter=OrbitThreaderTest.TpsCompositionKeepsSharedOverlapAndNonzeroOwnerlessTail:OrbitThreaderTest.CompleteOwnerlessPassSurvivesBuilderAndFailedRecalculation:OrbitThreaderTest.NearCoincidentMapBoundariesShareReferenceStates:OrbitThreaderTest.AppendInvalidatesOwnerlessPassAndSupportsUnmappedConstruction:OrbitThreaderTest.SharedOwnersInvalidateOnAppendAfterCopyAssignmentMergeAndSwap)
+ 
+ add_opalx_test(TestTpsLinearMapAlgebra USE_GTEST_MAIN LABELS tps)
+ add_opalx_test(TestTpsLinearMapAlgebraMPI SOURCES TestTpsLinearMapAlgebra.cpp
+diff --git a/unit_tests/Algorithms/TestOrbitThreader.cpp b/unit_tests/Algorithms/TestOrbitThreader.cpp
+--- a/unit_tests/Algorithms/TestOrbitThreader.cpp
++++ b/unit_tests/Algorithms/TestOrbitThreader.cpp
+@@ -33,6 +33,7 @@
+ #include <iomanip>
+ #include <iostream>
+ #include <limits>
++#include <memory>
+ #include <set>
+ 
+ extern Inform* gmsg;
+@@ -2025,6 +2026,98 @@
+         EXPECT_FALSE(owner->hasLinearTransferMaps());
+ }
+ 
++TEST_F(OrbitThreaderTest, SharedOwnersInvalidateOnAppendAfterCopyAssignmentMergeAndSwap) {
++    auto bunch = makeBunch(0);
++    DummyBeamline line;
++    DefaultVisitor visitor(line, false, false);
++    DriftRep drift("SHARED");
++    drift.getGeometry().setElementLength(.1);
++    drift.setCSTrafoGlobal2Local(CoordinateSystemTrafo(Vector_t<double, 3>(0.), Quaternion()));
++    drift.fixPosition();
++    for (int sharing = 0; sharing < 7; ++sharing)
++        for (bool reverse : {false, true}) {
++            SCOPED_TRACE(::testing::Message() << "sharing=" << sharing << " reverse=" << reverse);
++            OpalBeamline original;
++            original.visit(drift, visitor, *bunch);
++            original.prepareSections();
++            std::unique_ptr<OpalBeamline> alias;
++            switch (sharing) {
++                case 0:
++                    alias = std::make_unique<OpalBeamline>(original);
++                    break;
++                case 1:
++                    alias = std::make_unique<OpalBeamline>();
++                    alias->visit(drift, visitor, *bunch);
++                    *alias = original;  // Assignment replaces an existing element list.
++                    break;
++                case 2:
++                    alias = std::make_unique<OpalBeamline>();
++                    alias->merge(original);
++                    break;
++                case 3: {
++                    OpalBeamline copy(original);
++                    alias = std::make_unique<OpalBeamline>();
++                    alias->swap(copy);  // Sharing follows the swapped occurrences.
++                    break;
++                }
++                case 4: {
++                    const OpalBeamline intermediate(original);
++                    alias = std::make_unique<OpalBeamline>(intermediate);
++                    break;  // The intermediate alias dies before publication.
++                }
++                case 5:
++                    alias = std::make_unique<OpalBeamline>();
++                    alias->visit(drift, visitor, *bunch);
++                    alias->merge(original);  // A shared subset plus an independent owner.
++                    break;
++                default:
++                    alias = std::make_unique<OpalBeamline>(original);
++                    alias->merge(*alias);  // Self-merge must not iterate its growing list.
++            }
++            auto& mapped  = reverse ? original : *alias;
++            auto& changed = reverse ? *alias : original;
++            mapped.prepareSections();
++            PartData particle(1, 9.382720813e8, 1e6);
++            auto entrance     = LinearTransferMapBuilder::initialFrame(mapped, {0, 0, 1});
++            entrance.momentum = {0, 0, 1};
++            auto exit         = entrance;
++            exit.position(2) = exit.pathLength = .1;
++            exit.time                          = .1 * std::sqrt(2.) / Physics::c;
++            LinearTransferMapBuilder builder(mapped, particle, 1e-11);
++            const auto result = builder.build({{entrance}, {exit}}, 0);
++            ASSERT_TRUE(result.pass);
++            std::vector<std::pair<std::shared_ptr<ElementBase>, LinearTransferMapAttachment>>
++                    attachments;
++            std::map<
++                    std::shared_ptr<ElementBase>, std::size_t,
++                    std::owner_less<std::shared_ptr<ElementBase>>>
++                    ordinals;
++            for (const auto& segment : result.segments)
++                for (const auto& owner : segment.owners)
++                    attachments.push_back({owner, {segment.map, ordinals[owner]++}});
++            ASSERT_FALSE(attachments.empty());
++            mapped.publishTransferMapPass(result.pass, attachments);
++            ASSERT_FALSE(changed.getTransferMapPass());
++            bool attached = false;
++            for (const auto& owner : changed.getElements())
++                attached |= owner->hasLinearTransferMaps();
++            ASSERT_TRUE(attached);
++            changed.visit(drift, visitor, *bunch);
++            for (const auto& owner : changed.getElements())
++                EXPECT_FALSE(owner->hasLinearTransferMaps());
++            EXPECT_FALSE(changed.getTransferMapPass());
++            EXPECT_TRUE(result.pass->available());  // Retained snapshots remain readable.
++            EXPECT_EQ(mapped.getTransferMapPass(), result.pass);
++            // Clearing must not forget potential aliases: later publication can
++            // attach maps again while the changed lattice still has no local pass.
++            mapped.clearTransferMaps();
++            mapped.publishTransferMapPass(result.pass, attachments);
++            changed.visit(drift, visitor, *bunch);
++            for (const auto& owner : changed.getElements())
++                EXPECT_FALSE(owner->hasLinearTransferMaps());
++        }
++}
++
+ TEST_F(OrbitThreaderTest, PersistentPassDoesNotKeepNominalOwnersAlive) {
+     std::weak_ptr<ElementBase> weakOwner;
+     std::shared_ptr<const TransferMapPass> retained;

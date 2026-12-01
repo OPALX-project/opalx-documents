@@ -1,0 +1,1125 @@
+{
+  "settings": {
+    "energy_MeV": 0.87,
+    "map_symmetry": 1,
+    "map_scale": 1,
+    "rf": false,
+    "space_charge": false,
+    "section_deg": 30,
+    "dt_s": 5e-11,
+    "finite_difference_steps": [
+      0.000001,
+      1e-7,
+      0.000001,
+      1e-7
+    ],
+    "position_tolerance_m": 1e-10,
+    "momentum_tolerance_mc": 1e-10,
+    "max_iterations": 30,
+    "max_path_m": 8,
+    "acceptance_tolerances_changed": false,
+    "source_changes": false
+  },
+  "native_focused": {
+    "radius_range_mm": [
+      372,
+      412
+    ],
+    "radial_momentum_range_mc": [
+      -0.0115,
+      0.0005
+    ],
+    "trials": 25,
+    "converged": 10,
+    "failed": 15,
+    "matches": 0,
+    "original_launch": {
+      "radius_mm": 392,
+      "pr_mc": -0.00550008,
+      "cof": "failed",
+      "status_line": "Error>     Status=2 No admissible residual-reducing Newton trial. Last trial failure: Launch has no real forward longitudinal momentum. evaluations=188",
+      "directory": "runs/focused-000"
+    }
+  },
+  "branches": [
+    {
+      "label": "A",
+      "radius_mm": 306.6139710205877,
+      "radial_momentum_mc": -0.0022481098356587383,
+      "y_m": 0,
+      "py_mc": 0,
+      "newly_found": false,
+      "baseline_directory": "runs/candidates-final-000",
+      "stability": "UNSTABLE",
+      "match": "rejected",
+      "largest_multiplier_modulus": 12.492176724708628,
+      "baseline_eigenvalues": [
+        {
+          "real": -0.11746983928324894,
+          "imag": 0
+        },
+        {
+          "real": -8.512823505245027,
+          "imag": 0
+        },
+        {
+          "real": 0.08005010143505942,
+          "imag": 0
+        },
+        {
+          "real": 12.492176724708628,
+          "imag": 0
+        }
+      ],
+      "baseline_closure": [
+        -1.3183898417423734e-15,
+        -5.885049392251318e-16,
+        0,
+        0
+      ],
+      "verification": [
+        {
+          "profile": "mpi2",
+          "ranks": 2,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-A-mpi2",
+          "largest_multiplier_modulus": 12.492176724708628,
+          "closure": [
+            -1.3183898417423734e-15,
+            -5.885049392251318e-16,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "dt-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-A-dt-half",
+          "largest_multiplier_modulus": 12.49217672471107,
+          "closure": [
+            -6.50868248186498e-15,
+            -2.1844505371237943e-15,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "fd-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-A-fd-half",
+          "largest_multiplier_modulus": 12.492176739270715,
+          "closure": [
+            -1.3183898417423734e-15,
+            -5.885049392251318e-16,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "B",
+      "radius_mm": 328.9724901561674,
+      "radial_momentum_mc": 0.009451827545605865,
+      "y_m": 0,
+      "py_mc": 0,
+      "newly_found": false,
+      "baseline_directory": "runs/candidates-final-001",
+      "stability": "UNSTABLE",
+      "match": "rejected",
+      "largest_multiplier_modulus": 1197.2641550212554,
+      "baseline_eigenvalues": [
+        {
+          "real": 0.00673179704233462,
+          "imag": 0
+        },
+        {
+          "real": 689.0865470372535,
+          "imag": 0
+        },
+        {
+          "real": 0.0007636282543899142,
+          "imag": 0
+        },
+        {
+          "real": 1197.2641550212554,
+          "imag": 0
+        }
+      ],
+      "baseline_closure": [
+        8.552925034877035e-11,
+        5.4612583552660077e-11,
+        0,
+        0
+      ],
+      "verification": [
+        {
+          "profile": "mpi2",
+          "ranks": 2,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-B-mpi2",
+          "largest_multiplier_modulus": 1197.2641550215353,
+          "closure": [
+            8.54872561628639e-11,
+            5.460041793692305e-11,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "dt-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-B-dt-half",
+          "largest_multiplier_modulus": 1197.2641550215978,
+          "closure": [
+            8.566085341055185e-11,
+            5.465079777611237e-11,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "fd-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-B-fd-half",
+          "largest_multiplier_modulus": 1197.263990631565,
+          "closure": [
+            8.54872561628639e-11,
+            5.460041793692305e-11,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "C",
+      "radius_mm": 287.8570512950054,
+      "radial_momentum_mc": -0.010543322072372567,
+      "y_m": 0,
+      "py_mc": 0,
+      "newly_found": false,
+      "baseline_directory": "runs/candidates-final-002",
+      "stability": "UNSTABLE",
+      "match": "rejected",
+      "largest_multiplier_modulus": 516.5544903693633,
+      "baseline_eigenvalues": [
+        {
+          "real": 0.01842494281664031,
+          "imag": 0
+        },
+        {
+          "real": 54.281155650106754,
+          "imag": 0
+        },
+        {
+          "real": -0.0019158092728162046,
+          "imag": 0
+        },
+        {
+          "real": -516.5544903693633,
+          "imag": 0
+        }
+      ],
+      "baseline_closure": [
+        -1.702804564018834e-14,
+        -6.217248937900877e-15,
+        0,
+        0
+      ],
+      "verification": [
+        {
+          "profile": "mpi2",
+          "ranks": 2,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-C-mpi2",
+          "largest_multiplier_modulus": 516.5544903693633,
+          "closure": [
+            -1.702804564018834e-14,
+            -6.217248937900877e-15,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "dt-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-C-dt-half",
+          "largest_multiplier_modulus": 516.5544903693441,
+          "closure": [
+            -1.9942381079829374e-14,
+            -7.183489914019958e-15,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "fd-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-C-fd-half",
+          "largest_multiplier_modulus": 516.5545961130515,
+          "closure": [
+            -1.702804564018834e-14,
+            -6.217248937900877e-15,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "D",
+      "radius_mm": 326.83490900029045,
+      "radial_momentum_mc": 0.012503248946295776,
+      "y_m": 0,
+      "py_mc": 0,
+      "newly_found": false,
+      "baseline_directory": "runs/candidates-final-003",
+      "stability": "UNSTABLE",
+      "match": "rejected",
+      "largest_multiplier_modulus": 371.34165047718426,
+      "baseline_eigenvalues": [
+        {
+          "real": -0.0026917735338543025,
+          "imag": 0
+        },
+        {
+          "real": -371.34165047718426,
+          "imag": 0
+        },
+        {
+          "real": -0.04734521938200412,
+          "imag": 0.9988786934926267
+        },
+        {
+          "real": -0.04734521938200412,
+          "imag": -0.9988786934926267
+        }
+      ],
+      "baseline_closure": [
+        -6.022321530352315e-12,
+        -9.508591830575952e-13,
+        0,
+        0
+      ],
+      "verification": [
+        {
+          "profile": "mpi2",
+          "ranks": 2,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-D-mpi2",
+          "largest_multiplier_modulus": 371.34165047718426,
+          "closure": [
+            -6.022321530352315e-12,
+            -9.508591830575952e-13,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "dt-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-D-dt-half",
+          "largest_multiplier_modulus": 371.34165070521107,
+          "closure": [
+            -6.0233207310744774e-12,
+            -9.520561422560192e-13,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "fd-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-D-fd-half",
+          "largest_multiplier_modulus": 371.3416602924595,
+          "closure": [
+            -6.022321530352315e-12,
+            -9.508591830575952e-13,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "E",
+      "radius_mm": 429.655748963784,
+      "radial_momentum_mc": -0.02872080050004495,
+      "y_m": -2.695444294267762e-23,
+      "py_mc": 2.6600619154016323e-24,
+      "newly_found": true,
+      "baseline_directory": "runs/candidates-final-007",
+      "stability": "UNSTABLE",
+      "match": "rejected",
+      "largest_multiplier_modulus": 431.13995187984835,
+      "baseline_eigenvalues": [
+        {
+          "real": 0.003814838716778013,
+          "imag": 0
+        },
+        {
+          "real": 262.8147684293643,
+          "imag": 0
+        },
+        {
+          "real": 431.13995187984835,
+          "imag": 0
+        },
+        {
+          "real": 0.0023091501535784558,
+          "imag": 0
+        }
+      ],
+      "baseline_closure": [
+        -1.1458618776050145e-11,
+        -1.6667327240593721e-12,
+        5.074042258142577e-23,
+        -5.800812189391035e-26
+      ],
+      "verification": [
+        {
+          "profile": "mpi2",
+          "ranks": 2,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-E-mpi2",
+          "largest_multiplier_modulus": 431.139951879764,
+          "closure": [
+            -1.1475709271735468e-11,
+            -1.6694770565983674e-12,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "dt-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-E-dt-half",
+          "largest_multiplier_modulus": 431.1399518797982,
+          "closure": [
+            -1.1437503721900555e-11,
+            -1.6640230859898963e-12,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "fd-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-E-fd-half",
+          "largest_multiplier_modulus": 431.14065155064145,
+          "closure": [
+            -1.1475709271735468e-11,
+            -1.6694770565983674e-12,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "F",
+      "radius_mm": 345.73550008417794,
+      "radial_momentum_mc": -0.02079743735238343,
+      "y_m": 2.563443421367277e-27,
+      "py_mc": -2.9873139055193353e-28,
+      "newly_found": true,
+      "baseline_directory": "runs/candidates-final-008",
+      "stability": "UNSTABLE",
+      "match": "rejected",
+      "largest_multiplier_modulus": 2659.1223523607946,
+      "baseline_eigenvalues": [
+        {
+          "real": 0.00018180987490268308,
+          "imag": 0
+        },
+        {
+          "real": -2659.1223523607946,
+          "imag": 0
+        },
+        {
+          "real": 514.5946872421904,
+          "imag": 0
+        },
+        {
+          "real": 0.004633389763411302,
+          "imag": 0
+        }
+      ],
+      "baseline_closure": [
+        -8.220854552654089e-13,
+        -1.1378051278931878e-13,
+        1.6315081806014456e-27,
+        5.323339512492906e-28
+      ],
+      "verification": [
+        {
+          "profile": "mpi2",
+          "ranks": 2,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-F-mpi2",
+          "largest_multiplier_modulus": 2659.122352709328,
+          "closure": [
+            -8.519435157339217e-13,
+            -1.1770445729197831e-13,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "dt-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-F-dt-half",
+          "largest_multiplier_modulus": 2659.1223522297373,
+          "closure": [
+            -1.0162357066967331e-12,
+            -1.3975626211859549e-13,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "fd-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-F-fd-half",
+          "largest_multiplier_modulus": 2659.077271051748,
+          "closure": [
+            -8.519435157339217e-13,
+            -1.1770445729197831e-13,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "G",
+      "radius_mm": 333.6017561883085,
+      "radial_momentum_mc": -0.020061896905566656,
+      "y_m": 2.4860412719230034e-26,
+      "py_mc": -1.8990143122246002e-26,
+      "newly_found": true,
+      "baseline_directory": "runs/candidates-cartesian-new-000",
+      "stability": "UNSTABLE",
+      "match": "rejected",
+      "largest_multiplier_modulus": 411.35154807786046,
+      "baseline_eigenvalues": [
+        {
+          "real": 411.35154807786046,
+          "imag": 0
+        },
+        {
+          "real": 0.0019610504586251984,
+          "imag": 0
+        },
+        {
+          "real": 4.718994238336213,
+          "imag": 0
+        },
+        {
+          "real": 0.2119093113124011,
+          "imag": 0
+        }
+      ],
+      "baseline_closure": [
+        7.647320277026637e-12,
+        1.2580873842704676e-12,
+        -6.286728260155375e-25,
+        5.91663912586045e-27
+      ],
+      "verification": [
+        {
+          "profile": "mpi2",
+          "ranks": 2,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-G-mpi2",
+          "largest_multiplier_modulus": 411.3515480899698,
+          "closure": [
+            7.61923163450362e-12,
+            1.255370807307088e-12,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "dt-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-G-dt-half",
+          "largest_multiplier_modulus": 411.3515480080887,
+          "closure": [
+            7.790476597158147e-12,
+            1.2719478248435223e-12,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "fd-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-G-fd-half",
+          "largest_multiplier_modulus": 411.3452160797218,
+          "closure": [
+            7.61923163450362e-12,
+            1.255370807307088e-12,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "H",
+      "radius_mm": 440.24809595936756,
+      "radial_momentum_mc": -0.030582262388442215,
+      "y_m": 6.276721957425132e-25,
+      "py_mc": 1.4342676295041605e-26,
+      "newly_found": true,
+      "baseline_directory": "runs/candidates-cartesian-new-001",
+      "stability": "UNSTABLE",
+      "match": "rejected",
+      "largest_multiplier_modulus": 346.146154960809,
+      "baseline_eigenvalues": [
+        {
+          "real": -0.002878027556988627,
+          "imag": 0
+        },
+        {
+          "real": -346.146154960809,
+          "imag": 0
+        },
+        {
+          "real": -0.3347471547845271,
+          "imag": 0
+        },
+        {
+          "real": -2.9873295583519024,
+          "imag": 0
+        }
+      ],
+      "baseline_closure": [
+        4.558645128049932e-13,
+        1.4040851814556277e-14,
+        -8.052082152148987e-25,
+        -2.115144605638677e-25
+      ],
+      "verification": [
+        {
+          "profile": "mpi2",
+          "ranks": 2,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-H-mpi2",
+          "largest_multiplier_modulus": 346.1461549359247,
+          "closure": [
+            4.795192021234129e-13,
+            1.677130656574377e-14,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "dt-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-H-dt-half",
+          "largest_multiplier_modulus": 346.14615495298506,
+          "closure": [
+            4.411887521982294e-13,
+            1.2389395065426356e-14,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "fd-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-H-fd-half",
+          "largest_multiplier_modulus": 346.1461000161712,
+          "closure": [
+            4.795192021234129e-13,
+            1.677130656574377e-14,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "IM",
+      "radius_mm": 301.4865822246041,
+      "radial_momentum_mc": -0.00482354349185179,
+      "y_m": -0.019027430477070246,
+      "py_mc": -0.004628753847846568,
+      "newly_found": true,
+      "baseline_directory": "runs/candidates-offplane-new-000",
+      "stability": "UNSTABLE",
+      "match": "rejected",
+      "largest_multiplier_modulus": 25.25695133807116,
+      "baseline_eigenvalues": [
+        {
+          "real": -0.0934652690082386,
+          "imag": 25.25677839981148
+        },
+        {
+          "real": -0.0934652690082386,
+          "imag": -25.25677839981148
+        },
+        {
+          "real": -0.006171530035743197,
+          "imag": 0.0391089972272772
+        },
+        {
+          "real": -0.006171530035743197,
+          "imag": -0.0391089972272772
+        }
+      ],
+      "baseline_closure": [
+        6.63358257213531e-15,
+        2.130240428499519e-15,
+        2.055300374337321e-14,
+        4.707172152063066e-15
+      ],
+      "verification": [
+        {
+          "profile": "mpi2",
+          "ranks": 2,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-IM-mpi2",
+          "largest_multiplier_modulus": 25.2569513379883,
+          "closure": [
+            4.6351811278100286e-15,
+            1.4372183998467847e-15,
+            2.9629076969683865e-15,
+            6.487865800153259e-16
+          ]
+        },
+        {
+          "profile": "dt-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-IM-dt-half",
+          "largest_multiplier_modulus": 25.256951340119347,
+          "closure": [
+            -7.466249840604178e-15,
+            -2.5006038906205674e-15,
+            3.8892500331400015e-15,
+            1.0390993621101074e-15
+          ]
+        },
+        {
+          "profile": "fd-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-IM-fd-half",
+          "largest_multiplier_modulus": 25.256951263316765,
+          "closure": [
+            4.6351811278100286e-15,
+            1.4372183998467847e-15,
+            2.9629076969683865e-15,
+            6.487865800153259e-16
+          ]
+        }
+      ]
+    },
+    {
+      "label": "IP",
+      "radius_mm": 301.4865822246041,
+      "radial_momentum_mc": -0.004823543491851791,
+      "y_m": 0.019027430477070246,
+      "py_mc": 0.004628753847846568,
+      "newly_found": true,
+      "baseline_directory": "runs/candidates-offplane-mirror-000",
+      "stability": "UNSTABLE",
+      "match": "rejected",
+      "largest_multiplier_modulus": 25.2569513379883,
+      "baseline_eigenvalues": [
+        {
+          "real": -0.0934652690091486,
+          "imag": 25.25677839972862
+        },
+        {
+          "real": -0.0934652690091486,
+          "imag": -25.25677839972862
+        },
+        {
+          "real": -0.006171529991465233,
+          "imag": 0.03910899723518783
+        },
+        {
+          "real": -0.006171529991465233,
+          "imag": -0.03910899723518783
+        }
+      ],
+      "baseline_closure": [
+        4.6351811278100286e-15,
+        1.4372183998467847e-15,
+        -2.9629076969683865e-15,
+        -6.487865800153259e-16
+      ],
+      "verification": [
+        {
+          "profile": "mpi2",
+          "ranks": 2,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-IP-mpi2",
+          "largest_multiplier_modulus": 25.2569513379883,
+          "closure": [
+            4.6351811278100286e-15,
+            1.4372183998467847e-15,
+            -2.9629076969683865e-15,
+            -6.487865800153259e-16
+          ]
+        },
+        {
+          "profile": "dt-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-IP-dt-half",
+          "largest_multiplier_modulus": 25.256951340119347,
+          "closure": [
+            -7.466249840604178e-15,
+            -2.5006038906205674e-15,
+            -3.8892500331400015e-15,
+            -1.0390993621101074e-15
+          ]
+        },
+        {
+          "profile": "fd-half",
+          "ranks": 1,
+          "cof": "converged",
+          "stability": "UNSTABLE",
+          "match": "rejected",
+          "directory": "runs/validation-IP-fd-half",
+          "largest_multiplier_modulus": 25.256951263316765,
+          "closure": [
+            4.6351811278100286e-15,
+            1.4372183998467847e-15,
+            -2.9629076969683865e-15,
+            -6.487865800153259e-16
+          ]
+        }
+      ]
+    }
+  ],
+  "diagnostic_searches": [
+    {
+      "prefix": "diagnostic",
+      "attempts": 552,
+      "statusCounts": {
+        "0": 35,
+        "2": 4,
+        "3": 8,
+        "4": 505
+      },
+      "distinctCandidateCount": 3,
+      "candidates": [
+        [
+          0.3066139577494448,
+          -0.0022481133651656754,
+          2.3979358282269868e-26,
+          -1.756818711710962e-27
+        ],
+        [
+          0.28785703676889424,
+          -0.01054331159360818,
+          -7.077403327432921e-27,
+          6.357768938825605e-28
+        ],
+        [
+          0.4296557551966252,
+          -0.028720801387473027,
+          -2.1224825066130057e-25,
+          2.0098274289255195e-26
+        ]
+      ]
+    },
+    {
+      "prefix": "dense",
+      "attempts": 48461,
+      "statusCounts": {
+        "0": 4378,
+        "2": 586,
+        "3": 992,
+        "4": 42505
+      },
+      "distinctCandidateCount": 5,
+      "candidates": [
+        [
+          0.3066139577494451,
+          -0.0022481133651655947,
+          -4.1857773337368785e-27,
+          1.0079199197403247e-27
+        ],
+        [
+          0.32897248962193404,
+          0.009451825680775888,
+          -3.593311108288878e-24,
+          3.1615264385491804e-25
+        ],
+        [
+          0.2878570367688792,
+          -0.010543311593603708,
+          4.208023076860532e-24,
+          -3.3910314888442637e-25
+        ],
+        [
+          0.42965575519715055,
+          -0.028720801387574362,
+          -8.896932562234108e-24,
+          8.718891132404192e-25
+        ],
+        [
+          0.3457354750208994,
+          -0.020797434694764628,
+          2.454552463653658e-26,
+          -2.8985266395067022e-27
+        ]
+      ]
+    },
+    {
+      "prefix": "dense-refined",
+      "attempts": 48461,
+      "statusCounts": {
+        "0": 4464,
+        "2": 495,
+        "3": 997,
+        "4": 42505
+      },
+      "distinctCandidateCount": 5,
+      "candidates": [
+        [
+          0.3066139679330709,
+          -0.002248110921377373,
+          -4.086499208714993e-25,
+          1.0240265874481857e-25
+        ],
+        [
+          0.3289724904675301,
+          0.009451827586674892,
+          1.2487678665533954e-25,
+          -1.0762402180633392e-26
+        ],
+        [
+          0.28785705712592174,
+          -0.010543320376452617,
+          -4.6262275601145465e-24,
+          3.7292023981731515e-25
+        ],
+        [
+          0.42965575052478777,
+          -0.028720800546535172,
+          -2.865968482869228e-24,
+          2.8195872863238926e-25
+        ],
+        [
+          0.34573551653342055,
+          -0.020797439070492633,
+          -7.49021634973759e-26,
+          8.762999917577171e-27
+        ]
+      ]
+    },
+    {
+      "prefix": "offplane-local",
+      "attempts": 1189,
+      "statusCounts": {
+        "0": 75,
+        "2": 50,
+        "3": 23,
+        "4": 1041
+      },
+      "distinctCandidateCount": 2,
+      "candidates": [
+        [
+          0.3066139679330708,
+          -0.002248110921377418,
+          -2.659073228705472e-27,
+          1.00997362412214e-27
+        ],
+        [
+          0.2878570571251057,
+          -0.010543320376224841,
+          -1.2722607259045747e-24,
+          9.324811579563375e-26
+        ]
+      ]
+    },
+    {
+      "prefix": "cartesian",
+      "attempts": 388,
+      "statusCounts": {
+        "0": 53,
+        "2": 57,
+        "3": 10,
+        "4": 268
+      },
+      "distinctCandidateCount": 3,
+      "candidates": [
+        [
+          0.2878570762454663,
+          -0.010543323448719525,
+          -3.299361858324127e-26,
+          2.638824156708007e-27
+        ],
+        [
+          0.30661400340426365,
+          -0.002248106305065927,
+          -3.7941104174480936e-23,
+          1.2628896720383457e-23
+        ],
+        [
+          0.3289724892986708,
+          0.009451821632582976,
+          -1.3780719991300886e-24,
+          1.2552685519106062e-25
+        ]
+      ]
+    },
+    {
+      "prefix": "cartesian-near",
+      "attempts": 1390,
+      "statusCounts": {
+        "0": 367,
+        "2": 160,
+        "3": 139,
+        "4": 724
+      },
+      "distinctCandidateCount": 9,
+      "candidates": [
+        [
+          0.30661400340420564,
+          -0.0022481063049661705,
+          -7.906051783691585e-25,
+          2.239135896312575e-25
+        ],
+        [
+          0.2878570762454659,
+          -0.010543323448719126,
+          -1.8925469656501704e-24,
+          1.524610192605302e-25
+        ],
+        [
+          0.32897248930905026,
+          0.009451821631328579,
+          -1.989695656333384e-24,
+          1.7377608115165869e-25
+        ],
+        [
+          0.42965583671697255,
+          -0.028720805249245508,
+          1.614084243434874e-23,
+          -1.5856091165267364e-24
+        ],
+        [
+          0.326834620229367,
+          0.012503355104555454,
+          8.543510619349439e-26,
+          2.2833640190251946e-26
+        ],
+        [
+          0.3336035963722075,
+          -0.020062108311430116,
+          2.1559705153331563e-26,
+          -1.7007380968462927e-27
+        ],
+        [
+          0.34573550518130114,
+          -0.02079743700548526,
+          -2.729872640753129e-27,
+          3.1948965581672825e-28
+        ],
+        [
+          0.44024805331599015,
+          -0.030582214115473492,
+          6.702293824310602e-26,
+          -4.974944963712524e-27
+        ],
+        [
+          0.3014867569649594,
+          -0.004823491591545494,
+          -0.019027619272335906,
+          -0.00462880044805083
+        ]
+      ]
+    }
+  ],
+  "found_match": false,
+  "limitations": [
+    "Finite multistart search does not prove global nonexistence.",
+    "Azimuth screening requires forward azimuth and stays inside map support; Cartesian screening also allows field-free regions and radial/azimuth reversals.",
+    "Screening integrators omit native event subdivision and supply seeds only; all accepted orbits and stability classifications use unchanged native COF/MATCH.",
+    "Small contracting multipliers on strongly unstable branches remain finite-difference sensitive."
+  ]
+}

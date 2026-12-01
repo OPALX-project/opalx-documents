@@ -1,0 +1,432 @@
+{
+  "data": {
+    "build": {
+      "id": "4639223",
+      "name": "PR-693-gpu-rocm-mi300-Release-4-ranks",
+      "startTime": "2026-11-26T01:50:08+00:00",
+      "endTime": "2026-11-26T02:05:01+00:00",
+      "sourceDirectory": null,
+      "binaryDirectory": null,
+      "passedTestsCount": 172,
+      "failedTestsCount": 1,
+      "tests": {
+        "edges": [
+          {
+            "node": {
+              "id": "611849787",
+              "name": "TestEnge",
+              "status": "FAILED",
+              "command": "/usr/bin/srun \"-n\" \"1\" \"--uenv=prgenv-gnu/25.07-6.3.3:v12\" \"--view=default\" \"--repo=/capstor/scratch/cscs/biddisco/.uenv-images-ci-beverin\" \"/capstor/scratch/cscs/biddisco/gitlab-runner/f7t/1/694321096757982/build-e5f18a49-release/bin/TestEnge\"",
+              "output": "Running main() from /capstor/scratch/cscs/biddisco/gitlab-runner/f7t/1/694321096757982/build-e5f18a49-release/_deps/gtest-src/googletest/src/gtest_main.cc\n[==========] Running 7 tests from 1 test suite.\n[----------] Global test environment set-up.\n[----------] 7 tests from TestEnge\n[ RUN      ] TestEnge.ConstructorTest\n[       OK ] TestEnge.ConstructorTest (23 ms)\n[ RUN      ] TestEnge.DerivativeTest\n[       OK ] TestEnge.DerivativeTest (77 ms)\n[ RUN      ] TestEnge.PrintTest\nEnge function l=0.5 x0=1 c=1 2 \n[       OK ] TestEnge.PrintTest (5 ms)\n[ RUN      ] TestEnge.FunctionGpuTest\n0 5 -5 7 gpu-5: 0.499955 cpu-5: 0.499955 gpu+5 0.499955 cpu+5: 0.499955 gpu+7 0.119197 cpu+7: 0.119197\n1 5 -5 7 gpu-5: -0.249955 cpu-5: 0.249955 gpu+5 0.249955 cpu+5: -0.249955 gpu+7 -0.104987 cpu+7: -0.104987\n2 5 -5 7 gpu-5: -4.53917e-05 cpu-5: -4.53917e-05 gpu+5 -4.53917e-05 cpu+5: -4.53917e-05 gpu+7 0.0799564 cpu+7: 0.0799564\n3 5 -5 7 gpu-5: 0.125045 cpu-5: -0.125045 gpu+5 -0.125045 cpu+5: 0.125045 gpu+7 -0.0388455 cpu+7: -0.0388455\n4 5 -5 7 gpu-5: -4.5367e-05 cpu-5: -4.5367e-05 gpu+5 -4.5367e-05 cpu+5: -4.5367e-05 gpu+7 -0.0207902 cpu+7: -0.0207902\n[       OK ] TestEnge.FunctionGpuTest (15 ms)\n[ RUN      ] TestEnge.LinearPolynomialMatchesGeneralPolynomialThroughSixDerivatives\n[       OK ] TestEnge.LinearPolynomialMatchesGeneralPolynomialThroughSixDerivatives (47 ms)\n[ RUN      ] TestEnge.HighestSupportedOrderFitsWorkspaceAndIsReleased\nunit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp:201: Failure\nExpected equality of these values:\n  output[n]\n    Which is: -0.099667994624955791\n  host(0, n)\n    Which is: -0.09966799462495568\n\n[  FAILED  ] TestEnge.HighestSupportedOrderFitsWorkspaceAndIsReleased (6623 ms)\n[ RUN      ] TestEnge.InvalidOrdersAndOutputShapesAreRejectedBeforeEvaluation\n[       OK ] TestEnge.InvalidOrdersAndOutputShapesAreRejectedBeforeEvaluation (6 ms)\n[----------] 7 tests from TestEnge (6798 ms total)\n\n[----------] Global test environment tear-down\n[==========] 7 tests from 1 test suite ran. (7676 ms total)\n[  PASSED  ] 6 tests.\n[  FAILED  ] 1 test, listed below:\n[  FAILED  ] TestEnge.HighestSupportedOrderFitsWorkspaceAndIsReleased\n\n 1 FAILED TEST\nsrun: error: nid002516: task 0: Exited with exit code 1\nsrun: Terminating StepId=764000.24\n",
+              "details": "Completed (Failed)"
+            }
+          }
+        ]
+      },
+      "buildWarnings": {
+        "edges": [
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "[2548/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Cdbg.c.o\n[2549/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Cepoch.c.o\n[2550/3440] Building CXX object src/CMakeFiles/opalx.dir/Elements/OpalDrift.cpp.o\n[2551/3440] Building CXX object src/CMakeFiles/opalx.dir/AbsBeamline/ConstantEFieldCavity.cpp.o\n[2552/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Clog.c.o\n[2553/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5C.c.o\n[2554/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Clog_trace.c.o\n[2555/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Ctest.c.o\n[2556/3440] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/TrackReferenceStep.cpp.o\nIn file included from /.../694321096757982/src/Algorithms/TrackReferenceStep.cpp:2:\n/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:25: warning: unused parameter 'r' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                         ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:25: warning: unused parameter 'r' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:36: warning: unused parameter 'p' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                    ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:36: warning: unused parameter 'p' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:46: warning: unused parameter 'dt' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                              ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:46: warning: unused parameter 'dt' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:57: warning: unused parameter 't' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                                         ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:57: warning: unused parameter 't' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:67: warning: unused parameter 'mass' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                                                   ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:67: warning: unused parameter 'mass' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 201,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:201:55: warning: unused parameter 'j' [-Wunused-parameter]\n  201 |         KOKKOS_INLINE_FUNCTION double distance(size_t j, const Vector& r) const {\n      |                                                       ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:201:55: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 201,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:201:72: warning: unused parameter 'r' [-Wunused-parameter]\n  201 |         KOKKOS_INLINE_FUNCTION double distance(size_t j, const Vector& r) const {\n      |                                                                        ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:201:72: warning: unused parameter 'r' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 206,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:206:53: warning: unused parameter 'j' [-Wunused-parameter]\n  206 |         KOKKOS_INLINE_FUNCTION bool supports(size_t j, const Vector& r) const {\n      |                                                     ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:206:53: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 206,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:206:70: warning: unused parameter 'r' [-Wunused-parameter]\n  206 |         KOKKOS_INLINE_FUNCTION bool supports(size_t j, const Vector& r) const {\n      |                                                                      ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:206:70: warning: unused parameter 'r' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 212,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:24: warning: unused parameter 'j' [-Wunused-parameter]\n  212 |                 size_t j, const Vector& r, Vector& p, double t, double mass) const {\n      |                        ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:24: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 212,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:41: warning: unused parameter 'r' [-Wunused-parameter]\n  212 |                 size_t j, const Vector& r, Vector& p, double t, double mass) const {\n      |                                         ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:41: warning: unused parameter 'r' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 212,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:52: warning: unused parameter 'p' [-Wunused-parameter]\n  212 |                 size_t j, const Vector& r, Vector& p, double t, double mass) const {\n      |                                                    ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:52: warning: unused parameter 'p' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 212,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:62: warning: unused parameter 't' [-Wunused-parameter]\n  212 |                 size_t j, const Vector& r, Vector& p, double t, double mass) const {\n      |                                                              ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:62: warning: unused parameter 't' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 212,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:72: warning: unused parameter 'mass' [-Wunused-parameter]\n  212 |                 size_t j, const Vector& r, Vector& p, double t, double mass) const {\n      |                                                                        ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:72: warning: unused parameter 'mass' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 217,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:217:52: warning: unused parameter 'j' [-Wunused-parameter]\n  217 |         KOKKOS_INLINE_FUNCTION bool visited(size_t j) const {\n      |                                                    ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:217:52: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 222,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:222:56: warning: unused parameter 'j' [-Wunused-parameter]\n  222 |         KOKKOS_INLINE_FUNCTION void markVisited(size_t j) const {\n      |                                                        ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:222:56: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 227,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:24: warning: unused parameter 'j' [-Wunused-parameter]\n  227 |                 size_t j, const Vector& r, const Vector& p, double t) const {\n      |                        ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:24: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 227,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:41: warning: unused parameter 'r' [-Wunused-parameter]\n  227 |                 size_t j, const Vector& r, const Vector& p, double t) const {\n      |                                         ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:41: warning: unused parameter 'r' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 227,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:58: warning: unused parameter 'p' [-Wunused-parameter]\n  227 |                 size_t j, const Vector& r, const Vector& p, double t) const {\n      |                                                          ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:58: warning: unused parameter 'p' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 227,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:68: warning: unused parameter 't' [-Wunused-parameter]\n  227 |                 size_t j, const Vector& r, const Vector& p, double t) const {\n      |                                                                    ^\n20 warnings generated when compiling for gfx942.\n[2557/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5B2int.c.o\n[2558/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Clog_json.c.o\n[2559/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Cmpio.c.o\n[2560/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Cprefetched.c.o\n[2561/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Cquery.c.o\n[2562/3440] Building CXX object src/CMakeFiles/opalx.dir/AbsBeamline/MultipoleTCurvedConstRadius.cpp.o\n[2563/3440] Building CXX object src/CMakeFiles/opalx.dir/Elements/OpalEnge.cpp.o",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:68: warning: unused parameter 't' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "[2931/3440] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/TpsLinearTransferMap.cpp.o\n[2932/3440] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/DefaultVisitor.cpp.o\n[2933/3440] Building CXX object src/CMakeFiles/opalx.dir/Distribution/EmittedFromFile.cpp.o\n[2934/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5VLcallback.c.o\n[2935/3440] Building CXX object src/CMakeFiles/opalx.dir/Distribution/Uniform.cpp.o\n[2936/3440] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/PassiveRingProbe.cpp.o\n[2937/3440] Building CXX object src/CMakeFiles/opalx.dir/AbsBeamline/ScalingFFAMagnet.cpp.o\n[2938/3440] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/DeviceExternalField.cpp.o\nIn file included from /.../694321096757982/src/Algorithms/DeviceExternalField.cpp:2:\nIn file included from /.../694321096757982/src/Algorithms/DeviceExternalField.h:16:\n/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:25: warning: unused parameter 'r' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                         ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:25: warning: unused parameter 'r' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:36: warning: unused parameter 'p' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                    ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:36: warning: unused parameter 'p' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:46: warning: unused parameter 'dt' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                              ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:46: warning: unused parameter 'dt' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:57: warning: unused parameter 't' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                                         ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:57: warning: unused parameter 't' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:67: warning: unused parameter 'mass' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                                                   ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:67: warning: unused parameter 'mass' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 201,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:201:55: warning: unused parameter 'j' [-Wunused-parameter]\n  201 |         KOKKOS_INLINE_FUNCTION double distance(size_t j, const Vector& r) const {\n      |                                                       ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:201:55: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 201,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:201:72: warning: unused parameter 'r' [-Wunused-parameter]\n  201 |         KOKKOS_INLINE_FUNCTION double distance(size_t j, const Vector& r) const {\n      |                                                                        ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:201:72: warning: unused parameter 'r' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 206,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:206:53: warning: unused parameter 'j' [-Wunused-parameter]\n  206 |         KOKKOS_INLINE_FUNCTION bool supports(size_t j, const Vector& r) const {\n      |                                                     ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:206:53: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 206,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:206:70: warning: unused parameter 'r' [-Wunused-parameter]\n  206 |         KOKKOS_INLINE_FUNCTION bool supports(size_t j, const Vector& r) const {\n      |                                                                      ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:206:70: warning: unused parameter 'r' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 212,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:24: warning: unused parameter 'j' [-Wunused-parameter]\n  212 |                 size_t j, const Vector& r, Vector& p, double t, double mass) const {\n      |                        ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:24: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 212,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:41: warning: unused parameter 'r' [-Wunused-parameter]\n  212 |                 size_t j, const Vector& r, Vector& p, double t, double mass) const {\n      |                                         ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:41: warning: unused parameter 'r' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 212,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:52: warning: unused parameter 'p' [-Wunused-parameter]\n  212 |                 size_t j, const Vector& r, Vector& p, double t, double mass) const {\n      |                                                    ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:52: warning: unused parameter 'p' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 212,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:62: warning: unused parameter 't' [-Wunused-parameter]\n  212 |                 size_t j, const Vector& r, Vector& p, double t, double mass) const {\n      |                                                              ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:62: warning: unused parameter 't' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 212,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:72: warning: unused parameter 'mass' [-Wunused-parameter]\n  212 |                 size_t j, const Vector& r, Vector& p, double t, double mass) const {\n      |                                                                        ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:212:72: warning: unused parameter 'mass' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 217,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:217:52: warning: unused parameter 'j' [-Wunused-parameter]\n  217 |         KOKKOS_INLINE_FUNCTION bool visited(size_t j) const {\n      |                                                    ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:217:52: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 222,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:222:56: warning: unused parameter 'j' [-Wunused-parameter]\n  222 |         KOKKOS_INLINE_FUNCTION void markVisited(size_t j) const {\n      |                                                        ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:222:56: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 227,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:24: warning: unused parameter 'j' [-Wunused-parameter]\n  227 |                 size_t j, const Vector& r, const Vector& p, double t) const {\n      |                        ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:24: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 227,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:41: warning: unused parameter 'r' [-Wunused-parameter]\n  227 |                 size_t j, const Vector& r, const Vector& p, double t) const {\n      |                                         ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:41: warning: unused parameter 'r' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 227,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:58: warning: unused parameter 'p' [-Wunused-parameter]\n  227 |                 size_t j, const Vector& r, const Vector& p, double t) const {\n      |                                                          ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:58: warning: unused parameter 'p' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 227,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:68: warning: unused parameter 't' [-Wunused-parameter]\n  227 |                 size_t j, const Vector& r, const Vector& p, double t) const {\n      |                                                                    ^\n20 warnings generated when compiling for gfx942.\n[2939/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Shyper.c.o\n[2940/3440] Building CXX object src/CMakeFiles/opalx.dir/AbsBeamline/Monitor.cpp.o\n[2941/3440] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Ztrans.c.o\n[2942/3440] Building CXX object src/CMakeFiles/opalx.dir/Distribution/FlatTop.cpp.o\n[2943/3440] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/LinearMapEigenAnalysis.cpp.o\n[2944/3440] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/CyclotronProbeRecorder.cpp.o\n[2945/3440] Building CXX object src/CMakeFiles/opalx.dir/Distribution/Gaussian.cpp.o",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:227:68: warning: unused parameter 't' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "build-e5f18a49-release/_deps/kokkoskernels-src/batched/dense/impl/KokkosBatched_Getrf_Serial_Internal.hpp",
+              "sourceLine": 207,
+              "stdOutput": "[2946/3440] Building CXX object src/CMakeFiles/opalx.dir/Distribution/OpalFlatTop.cpp.o\n[2947/3440] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/TpsLinearMapAlgebra.cpp.o\nIn file included from /.../694321096757982/src/Algorithms/TpsLinearMapAlgebra.cpp:7:\nIn file included from /.../694321096757982/src/tps/LinearSolve.hpp:3:\nIn file included from /.../694321096757982/build-e5f18a49-release/_deps/kokkoskernels-src/batched/dense/src/KokkosBatched_Getrf.hpp:50:\nIn file included from /.../694321096757982/build-e5f18a49-release/_deps/kokkoskernels-src/batched/dense/impl/KokkosBatched_Getrf_Serial_Impl.hpp:8:\n/.../694321096757982/build-e5f18a49-release/_deps/kokkoskernels-src/batched/dense/impl/KokkosBatched_Getrf_Serial_Internal.hpp:207:10: warning: unused variable 'A0' [-Wunused-variable]\n  207 |     auto A0    = Kokkos::subview(A_current, Kokkos::ALL, Kokkos::pair<int, int>(0, n1));\n      |          ^~\n",
+              "stdError": "/.../694321096757982/build-e5f18a49-release/_deps/kokkoskernels-src/batched/dense/impl/KokkosBatched_Getrf_Serial_Internal.hpp:207:10: warning: unused variable 'A0' [-Wunused-variable]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "build-e5f18a49-release/_deps/kokkoskernels-src/batched/dense/impl/KokkosBatched_Getrf_Serial_Impl.hpp",
+              "sourceLine": 48,
+              "stdOutput": "/.../694321096757982/build-e5f18a49-release/_deps/kokkoskernels-src/batched/dense/impl/KokkosBatched_Getrf_Serial_Impl.hpp:48:89: note: in instantiation of function template specialization 'KokkosBatched::Impl::SerialGetrfInternalDevice<KokkosBlas::Algo::Level3::Unblocked>::invoke<Kokkos::View<double **, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<1>>, Kokkos::View<int *, Kokkos::HostSpace, Kokkos::MemoryTraits<1>>>' requested here\n   48 |         (return KokkosBatched::Impl::SerialGetrfInternalDevice<Algo::Getrf::Unblocked>::invoke(A, ipiv);))\n      |                                                                                         ^\n",
+              "stdError": "/.../694321096757982/build-e5f18a49-release/_deps/kokkoskernels-src/batched/dense/impl/KokkosBatched_Getrf_Serial_Impl.hpp:48:89: note: in instantiation of function template specialization 'KokkosBatched::Impl::SerialGetrfInternalDevice<KokkosBlas::Algo::Level3::Unblocked>::invoke<Kokkos::View<double **, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<1>>, Kokkos::View<int *, Kokkos::HostSpace, Kokkos::MemoryTraits<1>>>' requested here"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/tps/LinearSolve.hpp",
+              "sourceLine": 33,
+              "stdOutput": "/.../694321096757982/src/tps/LinearSolve.hpp:33:91: note: in instantiation of function template specialization 'KokkosBatched::SerialGetrf<KokkosBlas::Algo::Level3::Unblocked>::invoke<Kokkos::View<double **, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<1>>, Kokkos::View<int *, Kokkos::HostSpace, Kokkos::MemoryTraits<1>>>' requested here\n   33 |             int info = KokkosBatched::SerialGetrf<KokkosBatched::Algo::Getrf::Unblocked>::invoke(\n      |                                                                                           ^\n",
+              "stdError": "/.../694321096757982/src/tps/LinearSolve.hpp:33:91: note: in instantiation of function template specialization 'KokkosBatched::SerialGetrf<KokkosBlas::Algo::Level3::Unblocked>::invoke<Kokkos::View<double **, Kokkos::LayoutRight, Kokkos::HostSpace, Kokkos::MemoryTraits<1>>, Kokkos::View<int *, Kokkos::HostSpace, Kokkos::MemoryTraits<1>>>' requested here"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TpsLinearMapAlgebra.cpp",
+              "sourceLine": 28,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TpsLinearMapAlgebra.cpp:28:48: note: in instantiation of member function 'tps::LUFactorization<double>::LUFactorization' requested here\n   28 |             const tps::LUFactorization<double> factor(a, 1e-18);\n      |                                                ^\n1 warning generated when compiling for gfx942.\n[2948/3440] Building CXX object src/CMakeFiles/opalx.dir/Elements/OpalBeamline.cpp.o\n[2949/3440] Building CXX object src/CMakeFiles/opalx.dir/Distribution/MultiVariateGaussian.cpp.o\n[2950/3440] Building CXX object src/CMakeFiles/opalx.dir/Lines/EmissionSourceList.cpp.o\n[2951/3440] Building CXX object src/CMakeFiles/opalx.dir/Lines/LineTemplate.cpp.o\n[2952/3440] Building CXX object src/CMakeFiles/opalx.dir/Lines/Ring.cpp.o\n[2953/3440] Building CXX object src/CMakeFiles/opalx.dir/Lines/SequenceMember.cpp.o\n[2954/3440] Building CXX object src/CMakeFiles/opalx.dir/Lines/SequenceTemplate.cpp.o",
+              "stdError": "/.../694321096757982/src/Algorithms/TpsLinearMapAlgebra.cpp:28:48: note: in instantiation of member function 'tps::LUFactorization<double>::LUFactorization' requested here"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "[3046/3440] Building CXX object src/CMakeFiles/opalx.dir/Utilities/AbstractSpline.cpp.o\n[3047/3440] Building CXX object unit_tests/Track/CMakeFiles/TestDecayChain.dir/TestDecayChain.cpp.o\n[3048/3440] Building CXX object src/CMakeFiles/opalx.dir/Tables/Selector.cpp.o\n[3049/3440] Building CXX object unit_tests/Structure/CMakeFiles/TestBinningCmd.dir/TestBinningCmd.cpp.o\n[3050/3440] Linking CXX shared library lib/libimpl_git_version.so\n[3051/3440] Building CXX object src/CMakeFiles/opalx.dir/ValueDefinitions/RealVariable.cpp.o\n[3052/3440] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/ParallelTracker.cpp.o\nIn file included from /.../694321096757982/src/Algorithms/ParallelTracker.cpp:20:\nIn file included from /.../694321096757982/src/Algorithms/ParallelTracker.h:28:\nIn file included from /.../694321096757982/src/Algorithms/DeviceExternalField.h:16:\n/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:25: warning: unused parameter 'r' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                         ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:25: warning: unused parameter 'r' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:36: warning: unused parameter 'p' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                    ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:36: warning: unused parameter 'p' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:46: warning: unused parameter 'dt' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                              ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:46: warning: unused parameter 'dt' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:57: warning: unused parameter 't' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                                         ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:57: warning: unused parameter 't' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 196,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:67: warning: unused parameter 'mass' [-Wunused-parameter]\n  196 |                 Vector& r, Vector& p, double dt, double t, double mass) const {\n      |                                                                   ^\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:196:67: warning: unused parameter 'mass' [-Wunused-parameter]"
+            }
+          },
+          {
+            "node": {
+              "sourceFile": "src/Algorithms/TrackReferenceStep.h",
+              "sourceLine": 201,
+              "stdOutput": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:201:55: warning: unused parameter 'j' [-Wunused-parameter]\n  201 |         KOKKOS_INLINE_FUNCTION double distance(size_t j, const Vector& r) const {\n      |                                                       ^\n/.../694321096757982/src/Algorithms/TrackReferenceStep.h:201:72: warning: unused parameter 'r' [-Wunused-parameter]\n  201 |         KOKKOS_INLINE_FUNCTION double distance(size_t j, const Vector& r) const {\n      |                                                                        ^\n/.../694321096757982/src/Algorithms/TrackReferenceStep.h:206:53: warning: unused parameter 'j' [-Wunused-parameter]\n  206 |         KOKKOS_INLINE_FUNCTION bool supports(size_t j, const Vector& r) const {\n      |                                                     ^\n/.../694321096757982/src/Algorithms/TrackReferenceStep.h:206:70: warning: unused parameter 'r' [-Wunused-parameter]\n  206 |         KOKKOS_INLINE_FUNCTION bool supports(size_t j, const Vector& r) const {\nThe maximum number of reported warnings or errors has been reached!!!\n",
+              "stdError": "/.../694321096757982/src/Algorithms/TrackReferenceStep.h:201:55: warning: unused parameter 'j' [-Wunused-parameter]"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,595 @@
+{
+  "date": "2026-11-29",
+  "latestUserEnergy_MeV": 5,
+  "inputDirectory": "/Users/adelmann/git/rings/match-test/injector2-5mev",
+  "mapOriginal": "/Users/adelmann/git/opal-manual/sections/tutorial/examples/Fieldmaps/ZYKL9Z.NAR",
+  "mapCopy": "/Users/adelmann/git/rings/match-test/fieldmap/injector2-ZYKL9Z.NAR",
+  "sourceCheckout": "/Users/adelmann/git/opalx-match",
+  "sourceHead": "df8c55c790cf76685f69b14dab16567ddc9433c6",
+  "sourcePatch": "/Users/adelmann/git/opalx-documents/prs/693/match-694/injector2-20261129/full-annulus.patch",
+  "sourceFiles": [
+    "src/AbsBeamline/CyclotronSector.cpp",
+    "src/AbsBeamline/CyclotronSector.h",
+    "src/Algorithms/DeviceExternalField.h",
+    "src/Elements/OpalCyclotronSector.cpp",
+    "unit_tests/AbsBeamline/TestCyclotronSector.cpp"
+  ],
+  "executable": "/Users/adelmann/git/opalx-match/build_openmp/src/opalx",
+  "runs": [
+    {
+      "mpiRanks": 1,
+      "status": "COF_MATCH_matched_one_turn_pass",
+      "particles": 256,
+      "uniqueIDs": 256,
+      "finite": true,
+      "charge_C": 9.999999999999978e-13,
+      "referenceReturnPositionError_m": 6.780934895851218e-9,
+      "referenceReturnMomentumError_p_mc": 4.622396030759756e-9,
+      "referenceRelativeMomentumNormDrift": 1.3322676295501878e-15,
+      "time_s": 1.974933722984559e-7,
+      "cofIdenticalToRank1": true,
+      "matchIdenticalToRank1": true
+    },
+    {
+      "mpiRanks": 2,
+      "status": "COF_MATCH_matched_one_turn_pass",
+      "particles": 256,
+      "uniqueIDs": 256,
+      "finite": true,
+      "charge_C": 9.999999999999978e-13,
+      "referenceReturnPositionError_m": 6.780934895851218e-9,
+      "referenceReturnMomentumError_p_mc": 4.622396030759756e-9,
+      "referenceRelativeMomentumNormDrift": 1.3322676295501878e-15,
+      "time_s": 1.974933722984559e-7,
+      "cofIdenticalToRank1": true,
+      "matchIdenticalToRank1": true
+    }
+  ],
+  "refinements": [
+    {
+      "name": "dt-half",
+      "dt_s": 2.5000000000000007e-11,
+      "fdstep": [
+        0.000004000000000000001,
+        4.000000000000001e-7,
+        0.000004000000000000001,
+        4.000000000000001e-7
+      ],
+      "maximumEigenModulusError": 2.4446578095194127e-10,
+      "diagnostics": {
+        "symplectic_residual": 4.879665466214596e-10,
+        "periodic_residual": 4.870688876791243e-10,
+        "normalization_residual": 2.2345367571727724e-16,
+        "symplectic_tolerance": 1e-7,
+        "periodic_tolerance": 1e-7,
+        "minimum_mode_separation": 0.000001
+      },
+      "scaledCovarianceRelativeChange": 3.488176707561816e-10,
+      "maximumFullTuneChange": 1.5341949932690113e-10
+    },
+    {
+      "name": "fd-half",
+      "dt_s": 5.0000000000000015e-11,
+      "fdstep": [
+        0.0000020000000000000003,
+        2.0000000000000004e-7,
+        0.0000020000000000000003,
+        2.0000000000000004e-7
+      ],
+      "maximumEigenModulusError": 3.0925595417841123e-9,
+      "diagnostics": {
+        "symplectic_residual": 4.3743879003486694e-9,
+        "periodic_residual": 1.1748836040721517e-9,
+        "normalization_residual": 3.0275966860807974e-17,
+        "symplectic_tolerance": 1e-7,
+        "periodic_tolerance": 1e-7,
+        "minimum_mode_separation": 0.000001
+      },
+      "scaledCovarianceRelativeChange": 5.7493576766820025e-9,
+      "maximumFullTuneChange": 5.449645179567142e-10
+    }
+  ],
+  "executableSha256": "b2c2b29d175b8c20b785f971f57b13de84c9ba5593e15ac9342c90d8df0c025c",
+  "mapSha256": "b57d553a528b24b2584944a9003ca5a8c5d946b56b11171aad24791d9dba19f7",
+  "mapByteIdentical": true,
+  "originalFourCasesUnchanged": true,
+  "cof": {
+    "id": "orbit_beam1",
+    "beam_id": "BEAM1",
+    "cof_id": "ORBIT",
+    "line_id": "INJECTOR2",
+    "reference": {
+      "species_id": "proton",
+      "kinetic_energy_MeV": 5
+    },
+    "section": {
+      "origin_m": [
+        0.7491119742735395,
+        0,
+        0.43249999999999994
+      ],
+      "lab_to_section_quaternion_wxyz": [
+        0.9659258262890683,
+        0,
+        0.25881904510252074,
+        0
+      ],
+      "coordinate_order": [
+        "x",
+        "px",
+        "y",
+        "py"
+      ],
+      "coordinate_units": [
+        "m",
+        "p/(mc)",
+        "m",
+        "p/(mc)"
+      ]
+    },
+    "solution": {
+      "section_coordinates": [
+        -0.00043091267404412405,
+        -0.023824797569001528,
+        3.4171949384362684e-24,
+        2.031547637483212e-24
+      ],
+      "closure_residual": [
+        -2.0416806266465581e-13,
+        -6.719277911848565e-14,
+        -8.485650389852556e-24,
+        -3.745032582615758e-24
+      ],
+      "launch": {
+        "frame": "laboratory",
+        "time_s": 0,
+        "position_m": [
+          0.7487387929510045,
+          3.4171949384362684e-24,
+          0.43228454366297786
+        ],
+        "momentum_mc": [
+          -0.07092866981697266,
+          2.031547637483212e-24,
+          0.07520246469827069
+        ]
+      }
+    },
+    "solver": {
+      "status": "converged",
+      "method": "NEWTON",
+      "integrator": "DOP853",
+      "dt_s": 5.0000000000000015e-11,
+      "settings": {
+        "position_tolerance_m": 1e-10,
+        "momentum_tolerance_mc": 1e-10,
+        "max_iterations": 30,
+        "max_steps": 50000,
+        "max_path_m": 12,
+        "initial_coordinates": [
+          0,
+          -0.023824797248223523,
+          0,
+          0
+        ],
+        "finite_difference_steps": [
+          0.000004000000000000001,
+          4.000000000000001e-7,
+          0.000004000000000000001,
+          4.000000000000001e-7
+        ],
+        "coordinate_scales": [
+          0.001,
+          0.0001,
+          0.001,
+          0.0001
+        ],
+        "damping": true,
+        "rank_tolerance": 1e-12,
+        "max_backtracks": 20,
+        "geometry_tolerance_m": 1e-9,
+        "angle_tolerance_rad": 1e-10
+      },
+      "iterations": 2,
+      "map_evaluations": 28,
+      "diagnostic": "Closed orbit verified by a fresh map evaluation."
+    },
+    "optics": {
+      "one_turn_matrix": [
+        [
+          0.6120206708305259,
+          6.621062511610825,
+          0,
+          0
+        ],
+        [
+          -0.20164511527025195,
+          -0.5475385455536856,
+          0,
+          0
+        ],
+        [
+          9.231471744377747e-23,
+          -7.997339093603126e-22,
+          -1.0937595459078076,
+          -0.6550995134490603
+        ],
+        [
+          -4.728017788083746e-23,
+          -1.0274333635064034e-22,
+          0.031056231277311767,
+          -0.8956768251111226
+        ]
+      ],
+      "stability": "STABLE",
+      "near_integer": false,
+      "eigenvalues": [
+        {
+          "real": 0.03224106263842014,
+          "imag": 0.9994801245096959
+        },
+        {
+          "real": 0.03224106263842014,
+          "imag": -0.9994801245096959
+        },
+        {
+          "real": -0.9947181855094651,
+          "imag": 0.10264370867117995
+        },
+        {
+          "real": -0.9947181855094651,
+          "imag": -0.10264370867117995
+        }
+      ],
+      "maximum_relative_eigenpair_residual": 5.040184087931924e-17,
+      "basis_reciprocal_condition": 0.2970137896528239,
+      "fractional_modes": [
+        {
+          "tune": 0.24486778611825075,
+          "complement": 0.7551322138817492
+        },
+        {
+          "tune": 0.48363492379458745,
+          "complement": 0.5163650762054126
+        }
+      ],
+      "full_tunes": {
+        "status": "available",
+        "method": "uncoupled_planar_phase_winding",
+        "horizontal_radial": 1.2448677861182507,
+        "vertical": 1.5163650762054126,
+        "phase_samples": 634,
+        "maximum_phase_step_rad": 0.038023798775868034,
+        "diagnostic": "Uncoupled planar phase winding; validate DT and FDSTEP convergence."
+      }
+    },
+    "diagnostics": {
+      "relative_energy_drift": 0,
+      "return_duration_s": 1.9749336056001386e-7,
+      "path_length_m": 6.0880530906283505,
+      "section_residual_m": 1.8493117488283995e-16
+    }
+  },
+  "match": {
+    "schema": "opalx.transverse_match",
+    "schema_version": 1,
+    "match_id": "MATCHED",
+    "scope": "static_magnetic_ring_zero_current_transverse_4d",
+    "source": {
+      "cof_id": "ORBIT",
+      "cof_generation": "1",
+      "ring": "INJECTOR2",
+      "species": "PROTON",
+      "mass_eV": 938272088.16,
+      "charge_e": 1,
+      "time_s": 0,
+      "launch_position_m": [
+        0.7487387929510045,
+        3.4171949384362684e-24,
+        0.43228454366297786
+      ],
+      "launch_momentum_p_mc": [
+        -0.07092866981697266,
+        2.031547637483212e-24,
+        0.07520246469827069
+      ],
+      "reference_momentum_p_mc": 0.10337449829962793,
+      "section_coordinates": [
+        -0.00043091267404412405,
+        -0.023824797569001528,
+        3.4171949384362684e-24,
+        2.031547637483212e-24
+      ],
+      "closure_residual": [
+        -2.0416806266465581e-13,
+        -6.719277911848565e-14,
+        -8.485650389852556e-24,
+        -3.745032582615758e-24
+      ],
+      "section_origin_m": [
+        0.7491119742735395,
+        0,
+        0.43249999999999994
+      ],
+      "laboratory_to_section_rotation": [
+        [
+          0.8660254037844387,
+          0,
+          0.49999999999999994
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          -0.49999999999999994,
+          0,
+          0.8660254037844387
+        ]
+      ],
+      "one_turn_matrix": [
+        [
+          0.6120206708305259,
+          6.621062511610825,
+          0,
+          0
+        ],
+        [
+          -0.20164511527025195,
+          -0.5475385455536856,
+          0,
+          0
+        ],
+        [
+          9.231471744377747e-23,
+          -7.997339093603126e-22,
+          -1.0937595459078076,
+          -0.6550995134490603
+        ],
+        [
+          -4.728017788083746e-23,
+          -1.0274333635064034e-22,
+          0.031056231277311767,
+          -0.8956768251111226
+        ]
+      ],
+      "coordinate_scales": [
+        0.001,
+        0.0001,
+        0.001,
+        0.0001
+      ],
+      "normal_magnetic_field_T": -4.815430285172529e-25,
+      "section_magnetic_field_T": [
+        -1.9009666411561388e-25,
+        0.025796780129018596,
+        -4.815430285172529e-25
+      ],
+      "relative_energy_drift": 0
+    },
+    "coordinate_order": "x,px,y,py",
+    "coordinate_units": "m,p/(mc),m,p/(mc)",
+    "coordinate_convention": "mechanical_fixed_energy_section",
+    "covariance_units": "products_of_coordinate_units",
+    "emittance_convention": "normalized_rms_mode_eigenemittances_m_no_pi",
+    "mode_order": "ascending_positive_imaginary_fractional_phase",
+    "mode_emittances_n_m": [
+      0.0000020000000000000003,
+      0.000006999999999999999
+    ],
+    "mode_fractional_phases": [
+      0.24486778611825075,
+      0.48363492379458733
+    ],
+    "covariance": [
+      [
+        0.000013249012860278438,
+        -0.0000011601623563580556,
+        5.308414802111244e-28,
+        -2.7167392651044573e-28
+      ],
+      [
+        -0.0000011601623563580556,
+        4.035000003009981e-7,
+        -1.8462462279621208e-28,
+        9.475238507051134e-29
+      ],
+      [
+        5.308414802111244e-28,
+        -1.8462462279621208e-28,
+        0.00004467586619296606,
+        -0.000006754330409176415
+      ],
+      [
+        -2.7167392651044573e-28,
+        9.475238507051134e-29,
+        -0.000006754330409176415,
+        0.000002117943922287571
+      ]
+    ],
+    "diagnostics": {
+      "symplectic_residual": 3.84089482062772e-9,
+      "periodic_residual": 1.1286203783792126e-9,
+      "normalization_residual": 2.7688676677524222e-17,
+      "symplectic_tolerance": 1e-7,
+      "periodic_tolerance": 1e-7,
+      "minimum_mode_separation": 0.000001
+    }
+  },
+  "lowEnergyDiagnostic": {
+    "kineticEnergy_MeV": 0.8685,
+    "cofCoordinates": [
+      -0.08545817596946784,
+      -0.002264022061623278,
+      0,
+      0
+    ],
+    "eigenvalues": [
+      {
+        "real": -0.11514898489948067,
+        "imag": 0
+      },
+      {
+        "real": -8.684401467753032,
+        "imag": 0
+      },
+      {
+        "real": 0.08018981124893454,
+        "imag": 0
+      },
+      {
+        "real": 12.47041236657523,
+        "imag": 0
+      }
+    ],
+    "scope": "Selected branch unstable, not a proof of global nonexistence",
+    "ranks": [
+      {
+        "mpiRanks": 1,
+        "cof": "pass_unstable",
+        "match": "rejected",
+        "matchedTurnExitCode": 156,
+        "referenceTurnPassed": true
+      },
+      {
+        "mpiRanks": 2,
+        "cof": "pass_unstable",
+        "match": "rejected",
+        "matchedTurnExitCode": 156,
+        "referenceTurnPassed": true
+      }
+    ]
+  },
+  "tests": {
+    "targets": 191,
+    "passed": 191,
+    "failed": 0,
+    "multiRankTargets": 16,
+    "wallTime_s": 96.54
+  },
+  "docs": {
+    "generated": true,
+    "generalWarnings": 314,
+    "touchedFileWarnings": 0
+  },
+  "inputManifest": [
+    {
+      "path": "dba/cof-match.in",
+      "sha256": "7b2560943cef396159148478ad7b677f9f951a43a70c382e5db54ca87acf9bcb"
+    },
+    {
+      "path": "dba/lattice.in",
+      "sha256": "ea29920fcc7de14f6ee97559983348e3b6ce5ef5c1e3db2ba8d1471c5c5a860f"
+    },
+    {
+      "path": "dba/one-turn.in",
+      "sha256": "d674327a66a63b4272f247e17b59c3a3b6d76b33c9e198b4d7a51265b0c1d8db"
+    },
+    {
+      "path": "dba/setup.in",
+      "sha256": "0cee63b16358bfb7e89204fc3104eccd80749a7de9ef40c30feae232984190ea"
+    },
+    {
+      "path": "ffa-6cell/cof-match.in",
+      "sha256": "7b2560943cef396159148478ad7b677f9f951a43a70c382e5db54ca87acf9bcb"
+    },
+    {
+      "path": "ffa-6cell/lattice.in",
+      "sha256": "4395de78d468765868eb2455facbb2e493294fa4586cd076d56d198305cd6429"
+    },
+    {
+      "path": "ffa-6cell/one-turn.in",
+      "sha256": "689233eeb89e0468e2026be39a08d49c10b1e10eeae3eb7c9fabf811d6b5bafe"
+    },
+    {
+      "path": "ffa-6cell/setup.in",
+      "sha256": "0b1244496f17e536ce0d34d96edecde51419e83c9d5230e2de3192756e6804a2"
+    },
+    {
+      "path": "fieldmap/injector2-ZYKL9Z.NAR",
+      "sha256": "b57d553a528b24b2584944a9003ca5a8c5d946b56b11171aad24791d9dba19f7"
+    },
+    {
+      "path": "fieldmap/psi-ring.dat",
+      "sha256": "0bd65560cfe7c92df55e64a17058d6d856cc3b75d4737a2a100bcbbe97b0d305"
+    },
+    {
+      "path": "injector2-5mev/cof-match.in",
+      "sha256": "efc4d1be4b291c9b8a71d8aea71d2665e9b406d7e82dbc1b540cbe1e984a9b3c"
+    },
+    {
+      "path": "injector2-5mev/lattice.in",
+      "sha256": "b49dc3e217058403d8a4a2dc6a7926a2ceb4056adfccda3ebfcc1591fe6fc9ef"
+    },
+    {
+      "path": "injector2-5mev/one-turn.in",
+      "sha256": "d9b6b51e87cc036cfd24dd920a37540843b87c331816387ea13a7f966075c58e"
+    },
+    {
+      "path": "injector2-5mev/setup.in",
+      "sha256": "428dbfe2f249261befe47cfd86ed9d59ded91150df8cf060eaed549bdfbf183f"
+    },
+    {
+      "path": "injector2-868p5kev/cof-match.in",
+      "sha256": "d92cd82ccdccf0d05ee44c697f642f0b6ce7f3d41d73ac5299e3c345e6510dea"
+    },
+    {
+      "path": "injector2-868p5kev/cof-only.in",
+      "sha256": "111ef7157708a5d4cd8dc2863f194d745451a375960d4aba36801c52cd1ca931"
+    },
+    {
+      "path": "injector2-868p5kev/lattice.in",
+      "sha256": "bd5eea1f7d8b737f3ba2afb4edb97ca7e303d339dfc7d03302ab8712124b03bd"
+    },
+    {
+      "path": "injector2-868p5kev/one-turn-reference.in",
+      "sha256": "27a96f4c85bcf82f15636d88982f6492e541d0e164bcf1469378fb89a92da851"
+    },
+    {
+      "path": "injector2-868p5kev/one-turn.in",
+      "sha256": "ded8f98b0426ad9b36dc9dd5d8c270ed775bf705f923f9ebe2a55a3e22658d70"
+    },
+    {
+      "path": "injector2-868p5kev/orbit.in",
+      "sha256": "fb0eb11aefba2d62b321739c46bada9d9298d0b91c8eb76ff7b40ec035bca605"
+    },
+    {
+      "path": "injector2-868p5kev/setup.in",
+      "sha256": "98cd50316e66c087c122fc934c9cd03ac76ff53863b7f0fa5c96ea84256ebb73"
+    },
+    {
+      "path": "psi-ring-100/cof-match.in",
+      "sha256": "7b2560943cef396159148478ad7b677f9f951a43a70c382e5db54ca87acf9bcb"
+    },
+    {
+      "path": "psi-ring-100/one-turn.in",
+      "sha256": "cb927e63ebcdb48eb7e088910d3244492659881124e59c317014f64bac708f8b"
+    },
+    {
+      "path": "psi-ring-100/setup.in",
+      "sha256": "10f2068576738a6bee4c524ec18b21ed79393c6784bbfa1f6957474ee357e6ed"
+    },
+    {
+      "path": "psi-ring-80/cof-match.in",
+      "sha256": "7b2560943cef396159148478ad7b677f9f951a43a70c382e5db54ca87acf9bcb"
+    },
+    {
+      "path": "psi-ring-80/one-turn.in",
+      "sha256": "cb927e63ebcdb48eb7e088910d3244492659881124e59c317014f64bac708f8b"
+    },
+    {
+      "path": "psi-ring-80/setup.in",
+      "sha256": "027083e0689b71e92732c218f400819a498702c8161daea864cdaef73a21ab62"
+    },
+    {
+      "path": "psi-ring-lattice.in",
+      "sha256": "37572739639db5a022428258f9bbccf229e240539a51a33cfefd5d6595c49673"
+    }
+  ],
+  "inputTree": {
+    "inputs": 26,
+    "maps": 2,
+    "noScripts": true
+  }
+}

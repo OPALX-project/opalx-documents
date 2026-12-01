@@ -1,0 +1,142 @@
+[
+  {
+    "case": "original",
+    "ranks": 1,
+    "dt": 4e-11,
+    "fd": 1e-05,
+    "exit": 0,
+    "seconds": 23.287034624954686,
+    "command": [
+      "/opt/homebrew/bin/mpiexec",
+      "-n",
+      "1",
+      "--oversubscribe",
+      "--bind-to",
+      "none",
+      "/Users/adelmann/git/opalx-match/build_openmp/src/opalx",
+      "--input",
+      "cof-match.in",
+      "--info",
+      "4"
+    ],
+    "stability": "STABLE",
+    "moduli": [
+      1.0000000043848747,
+      1.0000000000051679
+    ],
+    "energy_drift": -8.680760630319616e-15,
+    "match": {
+      "symplectic_residual": 6.201153950809676e-09,
+      "periodic_residual": 8.56243728130213e-09,
+      "normalization_residual": 7.851019161325469e-17,
+      "symplectic_tolerance": 1e-07,
+      "periodic_tolerance": 1e-07,
+      "minimum_mode_separation": 1e-06
+    }
+  },
+  {
+    "case": "mpi2",
+    "ranks": 2,
+    "dt": 4e-11,
+    "fd": 1e-05,
+    "exit": 0,
+    "seconds": 20.665523750009015,
+    "command": [
+      "/opt/homebrew/bin/mpiexec",
+      "-n",
+      "2",
+      "--oversubscribe",
+      "--bind-to",
+      "none",
+      "/Users/adelmann/git/opalx-match/build_openmp/src/opalx",
+      "--input",
+      "cof-match.in",
+      "--info",
+      "4"
+    ],
+    "stability": "STABLE",
+    "moduli": [
+      1.0000000043848747,
+      1.0000000000051679
+    ],
+    "energy_drift": -8.680760630319616e-15,
+    "match": {
+      "symplectic_residual": 6.201153950809676e-09,
+      "periodic_residual": 8.56243728130213e-09,
+      "normalization_residual": 7.851019161325469e-17,
+      "symplectic_tolerance": 1e-07,
+      "periodic_tolerance": 1e-07,
+      "minimum_mode_separation": 1e-06
+    }
+  },
+  {
+    "case": "dt20",
+    "ranks": 1,
+    "dt": 2e-11,
+    "fd": 1e-05,
+    "exit": 0,
+    "seconds": 20.335076708812267,
+    "command": [
+      "/opt/homebrew/bin/mpiexec",
+      "-n",
+      "1",
+      "--oversubscribe",
+      "--bind-to",
+      "none",
+      "/Users/adelmann/git/opalx-match/build_openmp/src/opalx",
+      "--input",
+      "cof-match.in",
+      "--info",
+      "4"
+    ],
+    "stability": "STABLE",
+    "moduli": [
+      0.9999999984818484,
+      1.0000000000051568
+    ],
+    "energy_drift": 8.680760630319616e-15,
+    "match": {
+      "symplectic_residual": 2.1470029382280695e-09,
+      "periodic_residual": 2.964527017483015e-09,
+      "normalization_residual": 2.3902360426511284e-18,
+      "symplectic_tolerance": 1e-07,
+      "periodic_tolerance": 1e-07,
+      "minimum_mode_separation": 1e-06
+    }
+  },
+  {
+    "case": "fd2x",
+    "ranks": 1,
+    "dt": 4e-11,
+    "fd": 2e-05,
+    "exit": 0,
+    "seconds": 20.139347958145663,
+    "command": [
+      "/opt/homebrew/bin/mpiexec",
+      "-n",
+      "1",
+      "--oversubscribe",
+      "--bind-to",
+      "none",
+      "/Users/adelmann/git/opalx-match/build_openmp/src/opalx",
+      "--input",
+      "cof-match.in",
+      "--info",
+      "4"
+    ],
+    "stability": "STABLE",
+    "moduli": [
+      1.0000000052386542,
+      1.000000000020694
+    ],
+    "energy_drift": 1.7361521260639232e-14,
+    "match": {
+      "symplectic_residual": 7.408633759096303e-09,
+      "periodic_residual": 1.0229633817268125e-08,
+      "normalization_residual": 1.755459596545122e-16,
+      "symplectic_tolerance": 1e-07,
+      "periodic_tolerance": 1e-07,
+      "minimum_mode_separation": 1e-06
+    }
+  }
+]

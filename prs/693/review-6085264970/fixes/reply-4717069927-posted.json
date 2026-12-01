@@ -1,0 +1,73 @@
+{
+  "url": "https://api.github.com/repos/OPALX-project/OPALX/pulls/comments/4718999546",
+  "pull_request_review_id": 6087667552,
+  "id": 4718999546,
+  "node_id": "PRRC_kwDOQBpa7c8AAAABGUY3-g",
+  "diff_hunk": "@@ -155,34 +174,84 @@ void OpalBeamline::print(Inform& /*msg*/) const {}\n \n std::vector<ElementTransferMapRef> OpalBeamline::getLinearTransferMapsInReferenceOrder() const {",
+  "path": "src/Elements/OpalBeamline.cpp",
+  "commit_id": "8c30b1066514e6699ade102f682a9c0ef5021357",
+  "original_commit_id": "7f4e13f18620d30761448483a409f66a5998e82b",
+  "user": {
+    "login": "aaadelmann",
+    "id": 11887267,
+    "node_id": "MDQ6VXNlcjExODg3MjY3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/11887267?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/aaadelmann",
+    "html_url": "https://github.com/aaadelmann",
+    "followers_url": "https://api.github.com/users/aaadelmann/followers",
+    "following_url": "https://api.github.com/users/aaadelmann/following{/other_user}",
+    "gists_url": "https://api.github.com/users/aaadelmann/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/aaadelmann/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/aaadelmann/subscriptions",
+    "organizations_url": "https://api.github.com/users/aaadelmann/orgs",
+    "repos_url": "https://api.github.com/users/aaadelmann/repos",
+    "events_url": "https://api.github.com/users/aaadelmann/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/aaadelmann/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "body": "Fixed in [5430f4edf](https://github.com/OPALX-project/OPALX/commit/5430f4edf43e10b896e26a322a6af9073f1f72bc).\n\nThe ordered owner view is now stored with the beamline's own immutable pass, rather than reconstructed from shared elements' mutable attachments. Copies, assignment, swap, clear and merge carry or invalidate the paired snapshot consistently; the pass itself still does not own nominal elements.\n\nRegression coverage includes 24 combinations of sharing mechanism, full/partial sharing and publication order, exercised on one and two MPI ranks. It also checks foreign clearing/recalculation, local append/merge, snapshot retention and failed-publication rollback. The new regression fails with the original implementation.\n\nFinal series validation: 177/177 CTest targets passed, including all 9 multi-rank targets, in 90.87 s (macOS, Clang 21.1.8, Release/OpenMP). Seven existing conditional GTest cases skipped; none of the new regressions skipped. Full build, formatting/diff checks and TPS Doxygen passed with zero compiler/Doxygen warnings. No dependency-source workaround was needed for this OpenMP build. The pushed files exactly match the validated source snapshot.\n",
+  "created_at": "2026-11-27T11:48:31Z",
+  "updated_at": "2026-11-27T11:48:31Z",
+  "html_url": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4718999546",
+  "pull_request_url": "https://api.github.com/repos/OPALX-project/OPALX/pulls/693",
+  "_links": {
+    "self": {
+      "href": "https://api.github.com/repos/OPALX-project/OPALX/pulls/comments/4718999546"
+    },
+    "html": {
+      "href": "https://github.com/OPALX-project/OPALX/pull/693#discussion_r4718999546"
+    },
+    "pull_request": {
+      "href": "https://api.github.com/repos/OPALX-project/OPALX/pulls/693"
+    }
+  },
+  "reactions": {
+    "url": "https://api.github.com/repos/OPALX-project/OPALX/pulls/comments/4718999546/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "start_line": null,
+  "original_start_line": null,
+  "start_side": null,
+  "line": 176,
+  "original_line": 175,
+  "side": "RIGHT",
+  "in_reply_to_id": 4717069927,
+  "author_association": "MEMBER",
+  "original_position": 38,
+  "position": 40,
+  "subject_type": "line",
+  "is_copilot_code_review": false,
+  "copilot_code_review_severity": null,
+  "copilot_code_review_sources": []
+}

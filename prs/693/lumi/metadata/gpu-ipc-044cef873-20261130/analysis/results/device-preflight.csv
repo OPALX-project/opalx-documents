@@ -1,0 +1,7 @@
+variant,status,rank,visible_device_count,selected_device,selected_PCI,peer_PCI,ROCR_VISIBLE_DEVICES,HIP_VISIBLE_DEVICES,CUDA_VISIBLE_DEVICES,KOKKOS_DEVICE_ID,MPICH_GPU_IPC_ENABLED,direct_hip_IPC_checked,MPI_device_payload_bytes,MPI_iterations,MPI_max_elapsed_s,MPI_one_direction_GB_s
+original-ipc0,PASS,0,1,0,0000:c6:00.0,0000:de:00.0,0,,,,0,False,2097152,64,0.0459072,2.92367
+original-ipc0,PASS,1,1,0,0000:de:00.0,0000:c6:00.0,1,,,,0,False,2097152,64,0.0459072,2.92367
+shared-ipc0,PASS,0,2,0,0000:c6:00.0,0000:de:00.0,"0,1",,,0,0,False,2097152,64,0.0466746,2.87561
+shared-ipc0,PASS,1,2,1,0000:de:00.0,0000:c6:00.0,"0,1",,,1,0,False,2097152,64,0.0466746,2.87561
+shared-ipc1,PASS,0,2,0,0000:c6:00.0,0000:de:00.0,"0,1",,,0,1,True,2097152,64,0.00327889,40.9339
+shared-ipc1,PASS,1,2,1,0000:de:00.0,0000:c6:00.0,"0,1",,,1,1,True,2097152,64,0.00327889,40.9339

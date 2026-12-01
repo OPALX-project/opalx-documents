@@ -1,0 +1,551 @@
+diff --git a/src/AbsBeamline/ScalingFFAMagnet.cpp b/src/AbsBeamline/ScalingFFAMagnet.cpp
+index ff2a6f380..a2d581604 100644
+--- a/src/AbsBeamline/ScalingFFAMagnet.cpp
++++ b/src/AbsBeamline/ScalingFFAMagnet.cpp
+@@ -54,6 +54,9 @@ ScalingFFAMagnet* ScalingFFAMagnet::clone() const {
+ }
+ 
+ void ScalingFFAMagnet::apply(const std::shared_ptr<ParticleContainer_t>& pc) {
++    // This accumulating API contributes no field at B0=0. Keep the element
++    // in geometry/aperture traversal; raw getters still overwrite their output.
++    if (config_m.Bz_m == 0.) return;
+     // Kernel launch over all particles
+     scaling_ffa_detail::FieldEvaluator::evaluate(
+             config_m, efm_m, pc->R.getView(), pc->B.getView(), true);
+diff --git a/src/AbsBeamline/ScalingFFAMagnet.h b/src/AbsBeamline/ScalingFFAMagnet.h
+index 05d96f807..9fe87be40 100644
+--- a/src/AbsBeamline/ScalingFFAMagnet.h
++++ b/src/AbsBeamline/ScalingFFAMagnet.h
+@@ -36,6 +36,7 @@
+ #include "AbsBeamline/ScalingFFASupport.h"
+ #include "BeamlineGeometry/Geometry.h"
+ #include "PartBunch/PartBunch.h"
++#include "Utilities/ExternalFieldTiming.h"
+ 
+ /** Sector bending magnet with an FFA-style field index and spiral end shape
+  *
+@@ -86,6 +87,8 @@ public:
+      * Positions are local Cartesian coordinates [m] and magnetic fields are [T].
+      * Existing contributions are preserved, including outside this element's
+      * support, where its own contribution is zero. The electric field is unchanged.
++     * A zero dipole constant bypasses particle field arithmetic; geometry and
++     * aperture traversal remain active. Raw batch getters still overwrite B.
+      * This superposition contract matches the scalar/reference apply path.
+      * \param pc the particle container holding positions and field accumulators
+      */
+@@ -422,21 +425,43 @@ inline void scaling_ffa_detail::FieldEvaluator::evaluate(
+         const std::shared_ptr<endfieldmodel::EndFieldModel> endField,
+         const Kokkos::View<Vector_t<double, 3>*> R, const Kokkos::View<Vector_t<double, 3>*> B,
+         bool accumulate) {
++    using external_field_timing::Region;
++    using external_field_timing::Stage;
++    // Inclusive classes quantify zero-field work without removing it from the baseline.
++    const Region totalTimer(config.Bz_m == 0 ? Stage::FFAZero : Stage::FFANonzero);
+     const size_t count = R.size();
+-    Kokkos::View<Vector_t<double, 5>*> Rcyl("Rcyl", count);
+-    Kokkos::View<Vector_t<double, 3>*> Bcyl("Bcyl", count);
+-    Kokkos::View<double**> derivatives("derivatives", count, config.maxOrder_m + 1);
++    Kokkos::View<Vector_t<double, 5>*> Rcyl;
++    Kokkos::View<Vector_t<double, 3>*> Bcyl;
++    Kokkos::View<double**> derivatives;
++    {
++        const Region timer(Stage::FFAAlloc);
++        Rcyl        = Kokkos::View<Vector_t<double, 5>*>("Rcyl", count);
++        Bcyl        = Kokkos::View<Vector_t<double, 3>*>("Bcyl", count);
++        derivatives = Kokkos::View<double**>("derivatives", count, config.maxOrder_m + 1);
++    }
++    Region coordinateTimer(Stage::FFACoordinates);
+     Kokkos::parallel_for(
+             "ScalingFFAMagnet::getCylindricalCoordinates()", count, KOKKOS_LAMBDA(const size_t i) {
+                 ScalingFFAMagnet::getCylindricalCoordinates(config, R(i), Rcyl(i));
+             });
+-    Kokkos::View<double*> phiSpiral("phiSpiral", count);
++    coordinateTimer.stop();
++    Kokkos::View<double*> phiSpiral;
++    {
++        const Region timer(Stage::FFAAlloc);
++        phiSpiral = Kokkos::View<double*>("phiSpiral", count);
++    }
++    Region phiTimer(Stage::FFAPhi);
+     Kokkos::parallel_for(
+             "ScalingFFAMagnet::phiSpiral", count, KOKKOS_LAMBDA(const size_t i) {
+                 phiSpiral(i) = Rcyl(i)[4];  // must be a way to get a subview
+             });
++    phiTimer.stop();
+     // The highest index read below is maxOrder, including odd transverse terms.
+-    endField->function(phiSpiral, config.maxOrder_m, derivatives);
++    {
++        const Region timer(Stage::FFAFringe);
++        endField->function(phiSpiral, config.maxOrder_m, derivatives);
++    }
++    Region fieldTimer(Stage::FFAField);
+     Kokkos::parallel_for(
+             "ScalingFFAMagnet::getFieldValue()", count, KOKKOS_LAMBDA(const size_t i) {
+                 auto derivatives_i = Kokkos::subview(derivatives, i, Kokkos::ALL);
+@@ -449,6 +474,16 @@ inline void scaling_ffa_detail::FieldEvaluator::evaluate(
+                     B(i) = contribution;
+                 }
+             });
++    fieldTimer.stop();
++    if (external_field_timing::inExternalFields) {
++        // Same reverse declaration order as normal destruction; measure releases
++        // only after the instrumented field kernel has completed.
++        const Region timer(Stage::FFARelease);
++        phiSpiral   = {};
++        derivatives = {};
++        Bcyl        = {};
++        Rcyl        = {};
++    }
+ }
+ 
+ KOKKOS_INLINE_FUNCTION
+diff --git a/src/Algorithms/ParallelTracker.cpp b/src/Algorithms/ParallelTracker.cpp
+index 77b9a39ef..d1c039eff 100644
+--- a/src/Algorithms/ParallelTracker.cpp
++++ b/src/Algorithms/ParallelTracker.cpp
+@@ -60,6 +60,7 @@
+ #include "Structure/BoundaryGeometry.h"
+ #include "Structure/BoundingBox.h"
+ #include "Structure/CheckpointFile.h"
++#include "Utilities/ExternalFieldTiming.h"
+ #include "Utilities/LogicalError.h"
+ #include "Utilities/OpalException.h"
+ #include "Utilities/Options.h"
+@@ -113,7 +114,9 @@ ParallelTracker::ParallelTracker(const Beamline& beamline, bool revBeam)
+       timeIntegrationTimer2_m(IpplTimings::getTimer("TIntegration2")),
+       fieldEvaluationTimer_m(IpplTimings::getTimer("External field eval")),
+       PluginElemTimer_m(IpplTimings::getTimer("PluginElements")),
+-      OrbThreader_m(IpplTimings::getTimer("OrbThreader")) {}
++      OrbThreader_m(IpplTimings::getTimer("OrbThreader")) {
++    external_field_timing::initialize();
++}
+ 
+ /**
+  * @brief Construct tracker with bunch, data sink, z-segments, and optional emitters.
+@@ -146,6 +149,7 @@ ParallelTracker::ParallelTracker(
+       timeIntegrationTimer2_m(IpplTimings::getTimer("TIntegration2")),
+       fieldEvaluationTimer_m(IpplTimings::getTimer("External field eval")),
+       OrbThreader_m(IpplTimings::getTimer("OrbThreader")) {
++    external_field_timing::initialize();
+     for (unsigned int i = 0; i < sStop.size(); ++i) {
+         stepSizes_m.push_back(dt[i], sStop[i], maxSteps[i]);
+     }
+@@ -220,6 +224,11 @@ void ParallelTracker::visitBeamline(const Beamline& bl) {
+  */
+ void ParallelTracker::execute() {
+     Inform m("ParallelTracker::execute");
++    if (external_field_timing::enabled())
++        m << level1
++          << "External-field profiling enabled: completed-device stage timers with "
++             "Kokkos fences (OPALX_PROFILE_EXTERNAL_FIELDS=1)."
++          << endl;
+     terminalStepDt_m = 0;
+     cyclotronBunchLattice_m.reset();
+     auto preparationState = OpalData::getInstance()->enterPreparationState();
+@@ -1580,6 +1589,11 @@ void ParallelTracker::computeExternalFields(
+     // Event integration evaluates fields spatially at each substep, without the
+     // coasting threader's path-length index. No continuous RF impulse is added.
+     if (hasCyclotronGaps()) return;
++    const external_field_timing::Context context;
++    using external_field_timing::Region;
++    using external_field_timing::Stage;
++    // Do not charge previously queued PIC work to the external-field parent.
++    if (external_field_timing::inExternalFields) Kokkos::fence();
+     IpplTimings::startTimer(fieldEvaluationTimer_m);
+     Inform msg("ParallelTracker ", *gmsg);
+ 
+@@ -1591,23 +1605,31 @@ void ParallelTracker::computeExternalFields(
+     // from where particles are emitted. It can happen that particles land behind the source plane
+     // because e.g. of space-charge kicks. Particles with negative z momentum located behind R0Z
+     // (with a certain threshold) are then removed from the simulation.
+-    const size_t nSourceMarked = boundaryControlled_m ? 0 : markBackwardParticlesAtSourcePlane();
+-    if (nSourceMarked > 0) {
+-        deleteInvalidParticles(
+-                true, msg, "backward source-plane particles during external-field evaluation");
++    {
++        const Region timer(Stage::SourceLoss);
++        const size_t nSourceMarked =
++                boundaryControlled_m ? 0 : markBackwardParticlesAtSourcePlane();
++        if (nSourceMarked > 0) {
++            deleteInvalidParticles(
++                    true, msg, "backward source-plane particles during external-field evaluation");
++        }
++    }
++
++    {
++        const Region timer(Stage::FieldPass);
++        forEachElementInBunchFrame(
++                oths,
++                [this](const std::shared_ptr<ElementBase>& element,
++                       const std::shared_ptr<ParticleContainer_t>& pc) {
++                    // Trial steps must not append monitor records.
++                    if (!spatialRing_m || element->getType() != ElementType::MONITOR)
++                        element->apply(pc);
++                },
++                spatialRing_m);
+     }
+ 
+-    forEachElementInBunchFrame(
+-            oths,
+-            [this](const std::shared_ptr<ElementBase>& element,
+-                   const std::shared_ptr<ParticleContainer_t>& pc) {
+-                // Trial steps must not append monitor records.
+-                if (!spatialRing_m || element->getType() != ElementType::MONITOR)
+-                    element->apply(pc);
+-            },
+-            spatialRing_m);
+-
+-    if (spatialRing_m && !boundaryControlled_m) {
++    if (spatialRing_m && !boundaryControlled_m && hasMonitors_m) {
++        const Region timer(Stage::MonitorPass);
+         // Monitors predict a crossing during dt; unlike field support, their
+         // selection must include nearby planes outside the current midpoint.
+         forEachElementInBunchFrame(oths, [](const auto& element, const auto& pc) {
+@@ -1615,6 +1637,7 @@ void ParallelTracker::computeExternalFields(
+         });
+     }
+ 
++    if (external_field_timing::inExternalFields) Kokkos::fence();
+     IpplTimings::stopTimer(fieldEvaluationTimer_m);
+ }
+ 
+@@ -1635,6 +1658,8 @@ void ParallelTracker::forEachElementInBunchFrame(
+                 const std::shared_ptr<ElementBase>&, const std::shared_ptr<ParticleContainer_t>&)>&
+                 func,
+         bool spatialCandidates) {
++    using external_field_timing::Region;
++    using external_field_timing::Stage;
+     const auto cyclotronSectors =
+             ringPeriod_m > 0 ? itsOpalBeamline_m.getElementByType(ElementType::CYCLOTRONSECTOR)
+                              : ElementList{};
+@@ -1656,6 +1681,7 @@ void ParallelTracker::forEachElementInBunchFrame(
+         // The spatial candidate search reads them only to select cyclotron sectors.
+         Vector_t<double, 3> rmin(0.0), rmax(0.0);
+         if (pc->getTotalNum() > 0 && (!spatialCandidates || !cyclotronSectors.empty())) {
++            const Region timer(Stage::Bounds);
+             const auto bounds = opalx::moments::compute(*pc, Moment::Bounds);
+             rmin              = bounds.minR();
+             rmax              = bounds.maxR();
+@@ -1667,14 +1693,20 @@ void ParallelTracker::forEachElementInBunchFrame(
+         // reference path).
+         IndexMap::value_t elements;
+         if (spatialCandidates) {
++            const Region candidateTimer(Stage::Candidates);
+             // Conservative spatial candidate set for curved trajectories. The
+             // existing per-element device kernels apply their exact support test.
+             const auto all     = itsOpalBeamline_m.getElements();
+             const auto lattice = deviceRingFields_m;
+-            Kokkos::View<int*> active("Boris::activeElements", all.size());
++            Kokkos::View<int*> active;
++            {
++                const Region timer(Stage::CandidateAlloc);
++                active = Kokkos::View<int*>("Boris::activeElements", all.size());
++            }
+             const auto r      = pc->R.getView();
+             const auto& frame = pc->getToLabTrafo();
+             const device_external::Rigid toLab{frame.getOrigin(), frame.getRotationMatrix()};
++            Region scanTimer(Stage::CandidateScan);
+             Kokkos::parallel_for(
+                     "Boris::spatialCandidates", pc->getLocalNum(), KOKKOS_LAMBDA(size_t i) {
+                         const auto lab = toLab.pointTo(r(i));
+@@ -1682,17 +1714,22 @@ void ParallelTracker::forEachElementInBunchFrame(
+                             if (lattice.elements(j).contains(lab))
+                                 Kokkos::atomic_exchange(&active(j), 1);
+                     });
++            scanTimer.stop();
++            Region copyTimer(Stage::CandidateCopy);
+             auto host = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), active);
++            copyTimer.stop();
+             // Element application and frame changes operate on local particles
+             // only. Keep these flags local: this pointer-ordered element set
+             // has no common index across MPI ranks. The timestep decision is
+             // separately collective in boundaryCrossed().
++            const Region hostTimer(Stage::CandidateHost);
+             size_t j = 0;
+             for (const auto& element : all) {
+                 if (host(j++)) elements.insert(element);
+             }
+         } else
+             try {
++                const Region timer(Stage::PathQuery);
+                 const double centre = pc->get_sPos() + 0.5 * (rmax(2) + rmin(2));
+                 elements            = oths[ci]->query(centre, rmax(2) - rmin(2));
+             } catch (IndexMap::OutOfBounds& e) {
+@@ -1710,23 +1747,36 @@ void ParallelTracker::forEachElementInBunchFrame(
+         // Frame round trips do not commute exactly in floating point. Use the
+         // prepared occurrence order for spatial cyclotron callbacks as well as
+         // bare analytic rings; include apertures, which also transform live data.
++        Region orderTimer(Stage::CandidateOrder);
+         const auto ordered =
+                 (!cyclotronSectors.empty() || (spatialRing_m && bareTracking_m))
+                         ? device_external::orderedCandidates(itsOpalBeamline_m, elements)
+                         : std::vector<std::shared_ptr<ElementBase>>(
+                                   elements.begin(), elements.end());
++        orderTimer.stop();
+         for (const auto& element : ordered) {
++            Region setupTimer(Stage::FrameSetup);
+             CoordinateSystemTrafo refToLocalCSTrafo =
+                     (itsOpalBeamline_m.getMisalignment(element)
+                      * (itsOpalBeamline_m.getCSTrafoLab2Local(element) * pc->getToLabTrafo()));
+ 
+             CoordinateSystemTrafo localToRefCSTrafo = refToLocalCSTrafo.inverted();
++            setupTimer.stop();
+ 
+-            pc->transformBunch(refToLocalCSTrafo);
++            {
++                const Region timer(Stage::ToLocal);
++                pc->transformBunch(refToLocalCSTrafo);
++            }
+ 
+-            func(element, pc);
++            {
++                const Region timer(Stage::ElementApply);
++                func(element, pc);
++            }
+ 
+-            pc->transformBunch(localToRefCSTrafo);
++            {
++                const Region timer(Stage::ToBunch);
++                pc->transformBunch(localToRefCSTrafo);
++            }
+         }
+     }
+ }
+@@ -2038,10 +2088,12 @@ void ParallelTracker::prepareBoundaryStep(
+         computeExternalFields(oths);
+         const bool crossed = boundaryCrossed(boundaryStepDt_m);
+         if (!schedule.canSplit() || !crossed) {
+-            // Commit passive diagnostics exactly once at the accepted midpoint.
+-            forEachElementInBunchFrame(oths, [](const auto& element, const auto& pc) {
+-                if (element->getType() == ElementType::MONITOR) element->apply(pc);
+-            });
++            // Commit monitor records once at the accepted midpoint. Passive
++            // PROBEs are recorded separately and do not require this traversal.
++            if (hasMonitors_m)
++                forEachElementInBunchFrame(oths, [](const auto& element, const auto& pc) {
++                    if (element->getType() == ElementType::MONITOR) element->apply(pc);
++                });
+             return;
+         }
+         reverseTrialDrift(boundaryStepDt_m);
+@@ -2197,6 +2249,9 @@ void ParallelTracker::prepareSections() {
+     // Sorts the elements in OpalBeamline::elements_m by starting position
+     itsOpalBeamline_m.prepareSections();
+ 
++    // Cache after cloning each prepared beamline; no per-step scan or collective.
++    hasMonitors_m = !itsOpalBeamline_m.getElementByType(ElementType::MONITOR).empty();
++
+     // Computes the coordinate transformations for non-straight sections
+     itsOpalBeamline_m.compute3DLattice();
+ 
+diff --git a/src/Algorithms/ParallelTracker.h b/src/Algorithms/ParallelTracker.h
+index 0f3daba29..b2e3677d0 100644
+--- a/src/Algorithms/ParallelTracker.h
++++ b/src/Algorithms/ParallelTracker.h
+@@ -202,6 +202,7 @@ private:
+     bool spatialRing_m =
+             false;  ///< Select analytic ring fields by physical position, independent of retries.
+     bool boundaryControlled_m = false;
++    bool hasMonitors_m = false;  ///< Prepared MONITOR presence; passive PROBEs are independent.
+     /// Internal subset experiment; one selects every particle (ordinary default).
+     unsigned long long boundaryControlStride_m = 1;
+     double boundaryStepDt_m                    = 0;  ///< Accepted/trial collective substep cap [s].
+diff --git a/unit_tests/AbsBeamline/TestScalingFFAMagnet.cpp b/unit_tests/AbsBeamline/TestScalingFFAMagnet.cpp
+index c1896cab4..fcd5ba6c2 100644
+--- a/unit_tests/AbsBeamline/TestScalingFFAMagnet.cpp
++++ b/unit_tests/AbsBeamline/TestScalingFFAMagnet.cpp
+@@ -33,6 +33,20 @@
+ #include <sstream>
+ #include <vector>
+ 
++namespace {
++    class CountingTanh : public endfieldmodel::Tanh {
++    public:
++        using Tanh::function;
++        using Tanh::Tanh;
++        mutable unsigned batchCalls = 0;
++        void function(const Kokkos::View<double*>& x, const int n, Kokkos::View<double**>& values)
++                const override {
++            ++batchCalls;
++            Tanh::function(x, n, values);
++        }
++    };
++}  // namespace
++
+ class ScalingFFAMagnetTest : public ::testing::Test {
+ public:
+     ScalingFFAMagnetTest() : sector_m(nullptr), fout_m() {}
+@@ -681,6 +695,107 @@ TEST_F(ScalingFFAMagnetTest, SuperposesParticleAndReferenceFieldsWithoutErasingO
+             EXPECT_NEAR(hostB(i)[d], firstField[i][d], 1e-12);
+ }
+ 
++TEST_F(ScalingFFAMagnetTest, ProfilingPreservesZeroAndNonzeroBatchFieldsIncludingEmptyRanks) {
++    // Include ranks with no local particles: every rank must still register the
++    // same timer list, while completed-device timing must preserve field values.
++    const size_t count = ippl::Comm->rank() == 0 ? 4 : 0;
++    Kokkos::View<Vector_t<double, 3>*> positions("timing positions", count);
++    Kokkos::View<Vector_t<double, 3>*> plain("plain fields", count), timed("timed fields", count);
++    const Vector_t<double, 3> seed(.25, -.5, .75);
++    auto host = Kokkos::create_mirror_view(positions);
++    for (size_t i = 0; i < count; ++i)
++        host(i) = Vector_t<double, 3>(0., .01 * i, .1 * i);
++    Kokkos::deep_copy(positions, host);
++    external_field_timing::initialize();
++    const size_t zeroBefore    = external_field_timing::enabled()
++                                         ? IpplTimings::getMeasurements("Ext FFA zero").size()
++                                         : 0;
++    const size_t nonzeroBefore = external_field_timing::enabled()
++                                         ? IpplTimings::getMeasurements("Ext FFA nonzero").size()
++                                         : 0;
++    for (double field : {0., 1.25}) {
++        auto config = sector_m->getConfig();
++        config.Bz_m = field;
++        for (bool accumulate : {false, true}) {
++            Kokkos::deep_copy(plain, seed);
++            Kokkos::deep_copy(timed, seed);
++            scaling_ffa_detail::FieldEvaluator::evaluate(
++                    config, sector_m->getEndField(), positions, plain, accumulate);
++            {
++                const external_field_timing::Context context;
++                scaling_ffa_detail::FieldEvaluator::evaluate(
++                        config, sector_m->getEndField(), positions, timed, accumulate);
++            }
++            const auto a = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), plain);
++            const auto b = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), timed);
++            for (size_t i = 0; i < count; ++i)
++                for (unsigned d = 0; d < 3; ++d) {
++                    EXPECT_TRUE(std::isfinite(a(i)[d]));
++                    EXPECT_DOUBLE_EQ(a(i)[d], b(i)[d]);
++                    if (field == 0.)
++                        EXPECT_DOUBLE_EQ(b(i)[d], accumulate ? seed[d] : 0.);
++                }
++        }
++    }
++    if (external_field_timing::enabled()) {
++        EXPECT_EQ(IpplTimings::getMeasurements("Ext FFA zero").size(), zeroBefore + 2);
++        EXPECT_EQ(IpplTimings::getMeasurements("Ext FFA nonzero").size(), nonzeroBefore + 2);
++    }
++}
++
++TEST_F(ScalingFFAMagnetTest, ZeroFieldSkipsFringePreservesAccumulatorsAndKeepsApertures) {
++    auto fringe = std::make_shared<CountingTanh>(psi0_m, psi0_m / 5., 20);
++    sector_m->setEndField(fringe);
++    sector_m->setDipoleConstant(0.);
++    sector_m->setAperture(ApertureType::ELLIPTICAL, {.05, .05});
++    sector_m->initialise();
++    const size_t count = ippl::Comm->rank() == 0 ? 2 : 0;
++    Beam beam;
++    PartBunch_t bunch(
++            {1.}, {1.}, {&beam}, {count}, 1., "LF2", opalx::spacecharge::CartesianDomainConfig3D{});
++    auto pc = bunch.getParticleContainer();
++    pc->createParticles(count);
++    auto positions = Kokkos::create_mirror_view(pc->R.getView());
++    if (count) {
++        positions(0) = Vector_t<double, 3>(.02, 0., .1);
++        positions(1) = Vector_t<double, 3>(.08, 0., .1);
++    }
++    Kokkos::deep_copy(pc->R.getView(), positions);
++    const Vector_t<double, 3> seedB(.25, -.5, .75), seedE(1., 2., 3.);
++    Kokkos::deep_copy(pc->B.getView(), seedB);
++    Kokkos::deep_copy(pc->E.getView(), seedE);
++    {
++        const external_field_timing::Context context;
++        sector_m->apply(pc);
++    }
++    EXPECT_EQ(fringe->batchCalls, 0);
++    const auto magnetic = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->B.getView());
++    const auto electric = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->E.getView());
++    for (size_t i = 0; i < count; ++i)
++        for (unsigned d = 0; d < 3; ++d) {
++            EXPECT_DOUBLE_EQ(magnetic(i)[d], seedB[d]);
++            EXPECT_DOUBLE_EQ(electric(i)[d], seedE[d]);
++        }
++    EXPECT_EQ(sector_m->markOutsideAperture(pc), count ? 1u : 0u);
++    const auto invalid =
++            Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->InvalidMask.getView());
++    if (count) {
++        EXPECT_FALSE(invalid(0));
++        EXPECT_TRUE(invalid(1));
++    }
++    // The raw getter still replaces an existing field, including at B0=0.
++    ScalingFFAMagnet::getFieldValue(
++            sector_m->getConfig(), fringe, pc->R.getView(), pc->B.getView());
++    EXPECT_EQ(fringe->batchCalls, 1);
++    const auto raw = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), pc->B.getView());
++    for (size_t i = 0; i < count; ++i)
++        for (unsigned d = 0; d < 3; ++d)
++            EXPECT_DOUBLE_EQ(raw(i)[d], 0.);
++    sector_m->setDipoleConstant(1.);
++    sector_m->apply(pc);
++    EXPECT_EQ(fringe->batchCalls, 2);
++}
++
+ TEST_F(ScalingFFAMagnetTest, ParticleFieldAddsToExistingField) {
+     // ParallelTracker applies overlapping elements one after another to the same B view, so the
+     // particle kernel must add its field, and leave B unchanged where this magnet has no field.
+@@ -762,6 +877,65 @@ TEST_F(ScalingFFAMagnetTest, ReferenceParticleReportsNativeApertureLossWithoutFi
+     EXPECT_DOUBLE_EQ(euclidean_norm(magnetic), 0.);
+ }
+ 
++TEST_F(ScalingFFAMagnetTest, SignedApertureBoundariesAgreeOnDeviceAndInCylindricalChart) {
++    // Exactly representable radii/heights separate inclusive boundaries from
++    // nearby losses. Both overloads must also reject the undefined ring centre.
++    for (double sign : {1., -1.}) {
++        sector_m->setR0(sign * 24.);
++        sector_m->setRMin(16.);
++        sector_m->setRMax(32.);
++        sector_m->setVerticalExtent(.125);
++        sector_m->setTanDelta(0.);
++        sector_m->setPhiStart(0.);
++        sector_m->setAzimuthalExtent(.25);
++        const auto config = sector_m->getConfig();
++        const std::array<double, 8> radii{16., 32., 24., 24., 15.999, 32.001, 24., 0.};
++        const std::array<double, 8> heights{0., 0., -.125, .125, 0., 0., .126, 0.};
++        Kokkos::View<Vector_t<double, 3>*> positions("aperture boundaries", radii.size());
++        auto host = Kokkos::create_mirror_view(positions);
++        for (size_t i = 0; i < radii.size(); ++i)
++            host(i) = Vector_t<double, 3>(sign * (radii[i] - 24.), heights[i], 0.);
++        Kokkos::deep_copy(positions, host);
++        Kokkos::View<int* [4]> results("aperture decisions", radii.size());
++        Kokkos::parallel_for(
++                "signed aperture boundaries", radii.size(), KOKKOS_LAMBDA(size_t i) {
++                    Vector_t<double, 5> chart;
++                    config.getCylindricalCoordinates(positions(i), chart);
++                    results(i, 0) = config.contains(positions(i));
++                    results(i, 1) = config.outsideAperture(positions(i));
++                    results(i, 2) = config.contains(chart);
++                    results(i, 3) = config.outsideAperture(chart);
++                });
++        const auto actual = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), results);
++        for (size_t i = 0; i < radii.size(); ++i) {
++            SCOPED_TRACE(::testing::Message() << "sign=" << sign << " case=" << i);
++            const bool inside = i < 4;
++            EXPECT_EQ(actual(i, 0), inside);
++            EXPECT_EQ(actual(i, 1), !inside);
++            EXPECT_EQ(actual(i, 2), inside);
++            EXPECT_EQ(actual(i, 3), !inside);
++        }
++    }
++}
++
++TEST_F(ScalingFFAMagnetTest, SpiralWindowOwnsApertureLossAtBothAngularBoundaries) {
++    const auto config = sector_m->getConfig();
++    // These are chart coordinates, so the exact angular boundary is not blurred
++    // by an atan2/log round trip. Field selection excludes the radial violation;
++    // aperture ownership still includes both ends of the spiral window.
++    for (double edge : {-config.azimuthalExtent_m, config.azimuthalExtent_m}) {
++        Vector_t<double, 5> chart(0.);
++        chart(0) = config.rMax_m + 1.;
++        chart(4) = edge;
++        EXPECT_FALSE(config.contains(chart));
++        EXPECT_TRUE(config.outsideAperture(chart));
++        chart(4) = std::nextafter(edge, 0.);
++        EXPECT_TRUE(config.outsideAperture(chart));
++        chart(4) = std::nextafter(edge, 2 * edge);
++        EXPECT_FALSE(config.outsideAperture(chart));
++    }
++}
++
+ TEST_F(ScalingFFAMagnetTest, ScalarAndParticleFieldsAgreeInSpiralFringes) {
+     for (int model : {0, 1, 2}) {
+         if (model == 1) {

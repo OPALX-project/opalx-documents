@@ -1,0 +1,18 @@
+// Run from this directory (repeat with -n 2 for MPI):
+// OMP_NUM_THREADS=1 OMP_PROC_BIND=false mpiexec -n 1 --oversubscribe --bind-to none \
+//   /Users/adelmann/git/opalx-match/build_openmp/src/opalx --input one-turn-reference.in --info 2
+// Transport diagnostic only: 256 coincident reference particles, zero emittance.
+// This bypasses the rejected MATCH and must not be described as a matched bunch.
+CALL, FILE="orbit.in";
+REFDIST: DISTRIBUTION, TYPE=GAUSS, NPARTDIST=N_PARTICLES,
+    SIGMAX=0, SIGMAPX=0, SIGMAY=0, SIGMAPY=0, SIGMAZ=0, SIGMAPZ=0;
+REFSOURCE: EMISSIONSOURCE, DISTRIBUTION=REFDIST;
+REFSOURCES: EMISSIONSOURCELIST=(REFSOURCE);
+REFBEAM: BEAM, PARTICLE=PROTON, ENERGY=PMASS+EKIN_MEV*1e-3,
+    NALLOC=N_PARTICLES, BCHARGE=1e-12, SOURCES=REFSOURCES;
+OPTION, ENABLEHDF5=TRUE, PSDUMPFREQ=1000000000, STATDUMPFREQ=1000000000;
+TRACK, LINE=INJECTOR2, BEAM=REFBEAM, INITIALORBIT=ORBIT,
+    DT=TRACK_DT, MAXSTEPS=100000;
+    RUN, METHOD="PARALLEL", FIELDSOLVER=FS, TURNS=1;
+ENDTRACK;
+QUIT;

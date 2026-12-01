@@ -1,0 +1,192 @@
+{
+  "head": "69763c5b735bcf6e3375624e7b9aa32a489f0cb9",
+  "testedBaseline": "cf5344e8b3d35edc4a90a04293c13d9cedf5c231",
+  "branch": "694-add-named-match-command-part1",
+  "status": "committed_pushed_issue_updated",
+  "ctest": {
+    "targets": 193,
+    "failures": 0,
+    "skippedTargets": 0,
+    "multiRankTargets": [
+      {
+        "name": "TestCyclotronSectorMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestMultiVariateGaussianMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestLossDataSinkMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestCyclotronMapCellsMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestSpaceChargeTransportMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestDbaKvSpaceChargeMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestSpaceChargeMapMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestTpsLinearTransferMapMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestRFEventStepMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestMatchedCovarianceMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestCanonicalModes6DMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestTpsClosedOrbitMapMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestCyclotronProbeMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestTransferMapStorageMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestTpsLinearMapAlgebraMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestMatchCmdMPI",
+        "ranks": 2
+      },
+      {
+        "name": "TestTPSIntegrationMPI",
+        "ranks": 2
+      }
+    ],
+    "conditionalGTestSkips": [
+      "OrbitThreaderTest.Cyclotron72ClosedOrbitBenchmark",
+      "BunchStateHandlerTest.AggressiveSync_UnitlessPositionsConverge",
+      "BunchStateHandlerTest.AggressiveSync_OffDoesNotSynchronize",
+      "TestSolve2d5.Configuration_MultipleRanksRequireZDecomposition",
+      "CartesianDomainLoadBalancingTest.PairWeightEvensOutPairCounts",
+      "CartesianDomainLoadBalancingTest.PairWeightFallsBackWhenTheCutoffDoesNotFit",
+      "P3MShortRangeParallelTest.GhostPartnerUsesItsChargeAndMomentum"
+    ],
+    "elapsedSeconds": 75.02
+  },
+  "compilerWarnings": 0,
+  "doxygenWarnings": "",
+  "sourceHashesMatch": true,
+  "sourceSha256": {
+    "cmake/Doxyfile.tps.in": "7e4634124d235b09206fbb0e56a35d4bed16eb0325ddfb4dc531eca1e55e4df4",
+    "src/Algorithms/CMakeLists.txt": "d31bfa9f9a05036517899c665a28bb84a4ba07bb49517f07efe6b6ba0fbcfc25",
+    "src/Algorithms/MatchedCovariance.cpp": "9c2cf4e7b69233216efb889a41ecb86637aedce48b01039bddcdd3762a3e4aed",
+    "src/Algorithms/MatchedCovariance.h": "d4c5c250652e8a5fe10beed6a01f6e9e015b26dea01302a9dc8063ca150b978b",
+    "src/Algorithms/TransverseKvMatcher.cpp": "4d3b42f8c16bf3678c6e8a98cf77de41362b99f8dc845dd40513532c0dc15b40",
+    "src/Algorithms/TransverseKvMatcher.h": "d05eb743c451b0f5d00c33ea6962cf8c642a7415f5a53d773bb078a85a66e307",
+    "unit_tests/Algorithms/TestDbaKvSpaceCharge.cpp": "80063032614bf99c5fbcbec1f3c1f70aa03dd72ac1d08226f43d8c8a854da63a",
+    "unit_tests/Algorithms/TestMatchedCovariance.cpp": "ffa2dee68f1466568d1e9e5518bb95a2a70b2a228e0730cb01ca0fcc929391fd"
+  },
+  "originalDbaInputsUnchanged": true,
+  "reference": {
+    "file": "/Users/adelmann/git/opalx-documents/prs/693/match-694/dba-kv-tune-depression/reference-2p5mm.csv",
+    "sha256": "a44b4b7b7a0fe146b8b050fd06338fa95e2e3bbbea21be0009680bc4e1011544",
+    "current_A": 1000,
+    "qx": 0.6637920064424928,
+    "qy": 1.651228326093787
+  },
+  "nsScan": [
+    {
+      "ns": 2,
+      "iterations": 23,
+      "residual": 9.584180514802848e-9,
+      "update": 5.944888535713648e-9,
+      "covarianceError": 0.0003043769872771058,
+      "qx": 0.6636281644240946,
+      "qy": 1.651270818548263,
+      "tuneErrorX": 0.00016384201839825252,
+      "tuneErrorY": 0.00004249245447596195,
+      "refinementRatio": 4.006876966450029,
+      "observedOrder": 2.0024782116360687
+    },
+    {
+      "ns": 4,
+      "iterations": 23,
+      "residual": 9.571161961989256e-9,
+      "update": 5.9432688240968204e-9,
+      "covarianceError": 0.0000759636469563912,
+      "qx": 0.6637511052039631,
+      "qy": 1.6512389394874467,
+      "tuneErrorX": 0.0000409012385297336,
+      "tuneErrorY": 0.000010613393659708592,
+      "refinementRatio": 4.001950438129265,
+      "observedOrder": 2.000703300400105
+    },
+    {
+      "ns": 8,
+      "iterations": 23,
+      "residual": 9.567847111398715e-9,
+      "update": 5.942911623424714e-9,
+      "covarianceError": 0.000018981656102643003,
+      "qx": 0.6637817845895282,
+      "qy": 1.6512309787672854,
+      "tuneErrorX": 0.000010221852964620304,
+      "tuneErrorY": 0.000002652673498415581,
+      "refinementRatio": 4.00166307099199,
+      "observedOrder": 2.0005997014085826
+    },
+    {
+      "ns": 16,
+      "iterations": 23,
+      "residual": 9.567507824210324e-9,
+      "update": 5.94282344440594e-9,
+      "covarianceError": 0.000004743441855522723,
+      "qx": 0.663789450936978,
+      "qy": 1.6512289891790668,
+      "tuneErrorX": 0.000002555505514756362,
+      "tuneErrorY": 6.630852797950837e-7,
+      "refinementRatio": 4.005110578182637,
+      "observedOrder": 2.00184207494196
+    },
+    {
+      "ns": 32,
+      "iterations": 23,
+      "residual": 9.568747195703937e-9,
+      "update": 5.942803361831965e-9,
+      "covarianceError": 0.0000011843472890266895,
+      "qx": 0.6637913673002341,
+      "qy": 1.6512284918181541,
+      "tuneErrorX": 6.39142258673786e-7,
+      "tuneErrorY": 1.6572436711825844e-7
+    }
+  ],
+  "lowerCurrent": {
+    "current_A": 100,
+    "ns": 16,
+    "iterations": 22,
+    "residual": 6.134874830364734e-9,
+    "qx": 0.759057565655006,
+    "qy": 1.685570103724758
+  },
+  "scope": "Uncoupled 4D coasting KV, fixed current and normalized x/y emittances; explicitly identified DBA symmetry cell; collective stability and 6D bunch matching not certified",
+  "commands": {
+    "build": "cmake --build build_openmp -j 6",
+    "tests": "OMP_NUM_THREADS=2 OMP_PROC_BIND=false ctest --test-dir build_openmp --output-on-failure -j 8",
+    "docs": "cmake --build build_openmp --target tps_docs"
+  },
+  "overlaps": "deferred; existing isolation guard unchanged"
+}

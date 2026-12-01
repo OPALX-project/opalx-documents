@@ -1,0 +1,1436 @@
+--- before/_quarto.yml
++++ after/_quarto.yml
+@@ -46,6 +46,7 @@
+         - user-guide/beam-distributions.qmd
+         - user-guide/field-solver/index.qmd
+         - user-guide/tracking.qmd
++        - user-guide/matching.qmd
+         - user-guide/wakefields/index.qmd
+         - user-guide/geometry/index.qmd
+         - user-guide/particle-matter/index.qmd
+--- before/assets/scripts/sidebar-page-toc.html
++++ after/assets/scripts/sidebar-page-toc.html
+@@ -22,7 +22,8 @@
+             { id: "flattop", text: "FLATTOP" },
+             { id: "opalflattop", text: "OPALFLATTOP" },
+             { id: "fromfile", text: "FROMFILE" },
+-            { id: "emittedfromfile", text: "EMITTEDFROMFILE" }
++            { id: "emittedfromfile", text: "EMITTEDFROMFILE" },
++            { id: "kv", text: "KV" }
+           ]
+         },
+         {
+@@ -76,7 +77,8 @@
+             { id: "solver-fft", text: "FFT" },
+             { id: "solver-open", text: "OPEN" },
+             { id: "solver-p3m", text: "P3M" },
+-            { id: "solver-2d5", text: "FFT2D5" }
++            { id: "solver-2d5", text: "FFT2D5" },
++            { id: "solver-kv", text: "KV" }
+           ]
+         },
+         {
+--- before/physics/linear-transfer-maps.qmd
++++ after/physics/linear-transfer-maps.qmd
+@@ -5,6 +5,16 @@
+ status: experimental
+ last-reviewed: "2026-09-07"
+ ---
++
++```{=html}
++<style>
++#quarto-document-content mjx-container[display="true"] {
++  max-width: 100%;
++  overflow-x: auto;
++  overflow-y: hidden;
++}
++</style>
++```
+ 
+ ::: {.feature-opalx}
+ 
+@@ -153,7 +163,7 @@
+ M_{\mathrm{total}}=M_N\cdots M_2M_1.
+ $$
+ 
+-The combined matrix and diagnostics are printed to stdout. For a periodic
++The combined matrix and diagnostics are printed at `--info 1` or higher. For a periodic
+ reference pass this is a same-section return map, not proof of a closed orbit.
+ Element attachments can be traversed
+ with `OpalBeamline::getLinearTransferMapsInReferenceOrder()`; that traversal
+@@ -173,13 +183,134 @@
+ This representation retains the six mechanical slope coordinates
+ $(x,x',y,y',\zeta,\delta)$ and the entrance/exit reference frames. It does not
+ change the ray integrator, Richardson refinement, field-support selection or
+-section-crossing rules. First-order TPS storage does not enable higher-order
+-particle-map tracking or split-operator space-charge tracking.
++section-crossing rules. Ordinary TRACK/RUN still integrates particles through
++fields rather than applying these stored polynomials. Nonlinear map construction,
++normal-form analysis and GPU batch map evaluation are not input-command features.
++The separate [coasting-KV MATCH calculation](#periodic-transverse-covariance)
++composes linear external transports and self-field kicks; it does not turn the
++OrbitThreader diagnostic maps into a polynomial particle tracker.
+ 
+ For the fixed-energy COF return map, the four-dimensional TPS chart instead uses
+ $(x,p_x,y,p_y)$ with mechanical momenta in $p/(mc)$. Its physical Jacobian is
+-passed to the existing LAPACK eigenanalysis. The Newton QR solve, stability
+-criteria and full-tune trajectory analysis retain their existing definitions.
++passed to LAPACK eigenanalysis. The separate four-coordinate Newton QR solve
++and full-tune trajectory analysis retain their own definitions. The six-coordinate
++input-difference solve uses TPS LU factorization; it is not the COF Newton system.
++Maps retain their entrance/exit charts and reference frames, so incompatible
++composition is rejected. The complete pass is a value-owned snapshot; replacing
++live element attachments does not update previously retained optics.
++
++## Periodic transverse covariance {#periodic-transverse-covariance}
++
++The [MATCH command](../user-guide/matching.qmd) uses the external closed orbit
++from COF to define the section and reference energy. Write
++$v=(x,p_x,y,p_y)^T$ and $v_1=Mv_0$ for the zero-current section map. A
++positive-definite covariance with prescribed normalized RMS mode emittances
++is periodic when
++
++$$
++\Sigma=M\Sigma M^T.
++$$
++
++Mechanical momenta are not generally canonical. With $\kappa=q c/\mathcal E_0$,
++where $q$ is charge in elementary-charge units and $\mathcal E_0$ is rest energy
++in eV, the local section transformation is
++
++$$
++\begin{aligned}
++\pi_x&=p_x-\frac{\kappa B_z}{2}y,\\
++\pi_y&=p_y+\frac{\kappa B_z}{2}x.
++\end{aligned}
++$$
++
++Here $B_z$ is the magnetic field normal to the section. The canonical map
++$C M C^{-1}$ is analyzed and its eigenvectors are symplectically normalized.
++The prescribed mode emittances weight the normalized basis; the covariance is
++then converted back to mechanical coordinates. Mode order is ascending
++positive-imaginary eigenphase, not horizontal/vertical order. Stable but
++negative-signature modes can be retained; marginal, nearly degenerate,
++unstable or poorly conditioned modes are rejected.
++
++Zero-current checks use relative Frobenius ceilings of $10^{-7}$ for
++symplecticity, covariance periodicity and mode normalization, with the COF
++coordinate scales applied where appropriate. Mode phases must be separated
++from each other, zero and one half by more than $10^{-6}$ turns. Relative
++kinetic-energy drift must not exceed $10^{-8}$. These checks establish numerical
++consistency; they do not estimate field-map or integration error.
++
++### Self-consistent coasting KV model {#coasting-kv-matching}
++
++For uncoupled transverse optics, an infinite coasting KV beam has linear
++internal defocusing. Let $X=\sqrt{\Sigma_{xx}}$, $Y=\sqrt{\Sigma_{yy}}$ be RMS
++widths in metres, $U=\beta\gamma$, and $I\geq0$ the prescribed current magnitude.
++Define
++
++$$
++ \begin{aligned}
++ I_A&=\frac{4\pi\epsilon_0mc^3}{|q_{\rm SI}|},&
++ K&=\frac{2I}{I_A U^3},\\
++ S_x&=\frac{K}{2X(X+Y)},& S_y&=\frac{K}{2Y(X+Y)}.
++ \end{aligned}
++$$
++
++The physical charge $q_{\rm SI}$ is in coulombs in this definition of $I_A$;
++$K$ is dimensionless and $S_i$ has units $\mathrm m^{-2}$. KV boundary radii
++are $2X,2Y$. The inputs specify RMS emittances, without a factor of π.
++
++For a path-length slice $\ell$, the map applies two separately calculated
++external half-slice transports around the midpoint kick
++
++$$
++ \begin{aligned}
++ \pi_x^+&=\pi_x^-+\ell U S_x x,\\
++ \pi_y^+&=\pi_y^-+\ell U S_y y.
++ \end{aligned}
++$$
++
++The widths used in $S_x,S_y$ come from the covariance transported to that
++midpoint. Thus the composed one-turn map depends on the entrance covariance:
++
++$$
++ \Sigma=M(\Sigma)\,\Sigma\,M(\Sigma)^T.
++$$
++
++An outer iteration transports the current covariance, solves the frozen-map
++linear matching problem and damps the resulting Twiss beta/alpha update.
++Reconstructing the remaining Twiss parameter preserves each prescribed x/y
++plane emittance. Convergence requires a fresh final transport, with both the
++periodicity and frozen-map update residuals below $10^{-8}$ in the metric
++
++$$
++ \begin{gathered}
++ r(A,\Sigma)=\frac12\left\|D^{-1}(A-\Sigma)D^{-1}\right\|_F,\\
++ D=\operatorname{diag}\!\left(\sqrt{\Sigma_{ii}}\right).
++ \end{gathered}
++$$
++
++The external maps use fixed-arrival, fixed-momentum-offset section coordinates;
++they are not obtained by setting the longitudinal canonical momentum of a
++common-time six-dimensional covariance to zero. `NS` refines the Strang
++splitting independently of COF's ray time step and finite-difference amplitudes.
++Actual external ray transport is computed over each half-slice, rather than
++taking a matrix square root of a whole-element map.
++
++The supported model has constant reference energy/current, uncoupled planes,
++reference-aligned sections, zero normal magnetic field and identical entrance/
++return axes. Overlapping bodies or field regions are rejected. It supplies no
++longitudinal self-force or finite-bunch equilibrium. Normal-mode analysis of
++a general six-dimensional finite bunch is not part of this interface.
++
++The optional [KV particle solver](../user-guide/field-solver/index.qmd#solver-kv)
++recomputes its linear transverse force from the sampled beam's current moments.
++It uses the same prescribed coasting current as MATCH; macroparticle weights
++and bunch length do not infer that current. This RMS force closure is not a
++three-dimensional mesh solve or a physical self-field model for spin tracking.
++
++Stable frozen particle modes and a periodic covariance do not prove collective
++envelope stability. Nor does a small covariance residual establish preservation
++of a finite-amplitude particle distribution. Check particle step size,
++sampling statistics, complete section returns, momentum spread and splitting
++resolution separately. COF full tunes remain the zero-current external tunes;
++KV MATCH reports fractional eigenphases of its self-consistent frozen map.
+ 
+ ## Geometry, fringe support and ring return {#fringe-geometry-ring-return}
+ 
+@@ -260,11 +391,13 @@
+ benchmark. The conclusions below concern distinct models, not interchangeable
+ predictions for an arbitrary finite fringe field.
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Linear map reference table 1"}
+ | Code and primary source | Geometry and fringe treatment | Relevant cross-check |
+ |---|---|---|
+ | [MAD-X element definitions](https://github.com/MethodicalAcceleratorDesign/MAD-X-User-Manual/blob/master/elements.tex), SBEND and DIPEDGE | SBEND length is the design arc; DIPEDGE is a zero-length edge correction. Fringe focusing does not add circumference. | Hard-edge and convention-matched thin-edge maps; not a distributed-overlap oracle. |
+ | [Bmad manual, 4 August 2026](https://www.classe.cornell.edu/bmad/bmad-manual-2026-08-04.pdf), §§5.13, 5.16, 5.18 | Element length is separate from field-map extent. `field_overlaps` associates a source extending past its ends with other elements. | Closest architectural analogue; use a supported integration method with the same distributed field. `bmad_standard` tracking ignores field maps. |
+ | [MaryLie 3.0 manual, December 2003](https://www.physics.umd.edu/dsat/docs/MaryLieMan.pdf), §§6.7, 6.31 | Separate entrance/body/exit maps; `arc` supplies geometry bookkeeping for imported maps. The manual warns about hard-edge fringe approximations and recommends GENMAP for realistic treatment. | Independent map-formalism and edge-model comparison; these sections do not establish automatic distributed-field overlap handling. |
++:::
+ 
+ The CERN CAS treatment likewise factors a finite fringe transport into body/drift
+ transport and an edge correction referred to a fixed boundary; a fringe correction
+@@ -579,10 +712,12 @@
+ DOP853 tracking at $\Delta t=5\times10^{-12}$ s and central differences
+ $h_x=h_y=3\times10^{-5}$ m, $h_{u_x}=h_{u_y}=u_0(3\times10^{-5})$, gives:
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Linear map reference table 2"}
+ | Principal fractional mode | Analytic | Tracked |
+ |---|---:|---:|
+ | Horizontal | 0.229892430867 | 0.229892431493 |
+ | Vertical | 0.310463602980 | 0.310463603175 |
++:::
+ 
+ The maximum slope-matrix entry error, with positions scaled by 1 m, is
+ $6.32\times10^{-9}$; maximum eigenvalue-modulus error is $5.13\times10^{-10}$.
+@@ -720,7 +855,8 @@
+ Here $\boldsymbol\pi_i$ is the full local normalized momentum, not a deviation.
+ This rigid change preserves distances, momentum norms and the distribution's
+ local correlations. It does not modify the integration algorithm or establish
+-space-charge equilibrium. The reference remains the solved state even when the
++space-charge equilibrium. MATCH separately prepares the covariance and sampling
++projection described in the [matching model](#periodic-transverse-covariance). The reference remains the solved state even when the
+ finite sample has a nonzero centroid. Scalar frame construction occurs on the
+ host; particle kernels continue using the existing local frame and device views.
+ All MPI ranks receive the same launch state; no new particle reduction is needed.
+@@ -814,10 +950,12 @@
+ coils, displaced-launch check and 0.1 mm spectral excitation described above.
+ The finest solutions are:
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Linear map reference table 3"}
+ | Kinetic energy [MeV] | Radius [m] | $p_r/(mc)$ | Radius change on final timestep halving |
+ |---:|---:|---:|---:|
+ | 399.995 | 4.0203122462 | 0.1966177730 | 2.0 nm |
+ | 590 | 4.4014800681 | 0.2101917477 | 16.5 nm |
++:::
+ 
+ Both displaced starts recover the same orbit within $10^{-9}$ in coordinate
+ units. Fresh closure residuals remain below $10^{-10}$ and finest-step relative
+@@ -830,12 +968,14 @@
+ the old-OPAL signals gives the following comparison on the **legacy frequency
+ axis**, with spacing 0.0025:
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Linear map reference table 4"}
+ | Energy [MeV] | Mode | Map phase, converted | OPALX spectral | Old OPAL spectral |
+ |---:|:---|---:|---:|---:|
+ | 399.995 | Radial | 1.488155 | 1.4875 | 1.4875 |
+ | 399.995 | Vertical | 0.872986 | 0.8725 | 0.8725 |
+ | 590 | Radial | 1.326722 | 1.3275 | 1.3275 |
+ | 590 | Vertical | 1.173548 | 1.1725 | 1.1725 |
++:::
+ 
+ All four map-to-spectral differences are smaller than half a frequency bin.
+ Eigenvector weights identify the planes in this uncoupled median-plane case;
+--- before/reference/commands.qmd
++++ after/reference/commands.qmd
+@@ -16,7 +16,7 @@
+ |---|---|
+ | [`CALL`](../user-guide/control-statements/index.qmd#call-statement) | Read and execute another input source. |
+ | [`COF`](../user-guide/tracking.qmd#opalx-cof-command) | Solve a static-ring closed orbit and retain its named launch state. |
+-| [`MATCH`](../user-guide/tracking.qmd#opalx-match-command) | MATCH feature branch: compute a named zero-current transverse 4D covariance from COF; use DISTRIBUTION MOMENTS to sample it. |
++| [`MATCH`](../user-guide/matching.qmd) | Compute a named zero-current or coasting-KV transverse covariance from COF; initialize a distribution with `MOMENTS`. |
+ | [`DUMPEMFIELDS`](../user-guide/diagnostics-output.qmd#dumpemfields-command) | Request electromagnetic-field output. |
+ | [`ECHO`](../user-guide/control-statements/index.qmd#echo-statement) | Write input-language text to the log. |
+ | [`HELP`](../user-guide/control-statements/index.qmd#help-command) | Request parser help. |
+--- before/reference/file-formats.qmd
++++ after/reference/file-formats.qmd
+@@ -19,6 +19,7 @@
+ - [`DUMPEMFIELDS` output](../user-guide/diagnostics-output.qmd#dumpemfields-command)
+ - [Spectral tune CSV files](#spectral-tune-files)
+ - [COF result JSON](#cof-result-json)
++- [MATCH result JSON](#match-result-json)
+ - [Checkpoint and restart HDF5](#checkpoint-restart)
+ 
+ The output inventory below separates current availability from format-documentation
+@@ -93,6 +94,7 @@
+ | **Dirichlet-plane potential:** `data/dirichletplanedumps/phi_dirichlet_legacy_step-NNNNNNNN.dat` | Available for unbinned explicit-image mode; single-rank output only | `EMISSIONSOURCE.ZEROFACEPLANEDUMP=N`<br>Default `0` disables; positive `N` samples every `N` steps while the plane is active. | Grid indices, plane x/y [m] and potential [V]; header includes time [s] and plane position [m].<br>[Explicit image-charge diagnostics](../user-guide/field-solver/index.qmd#explicit-image-charges). |
+ | **Spectral tunes:** `<base>-tunes.csv`, `<base>-tune-<row>-samples.csv`, `<base>-tune-<row>-spectrum.csv` | Available | `RUN, SPECTRALTUNES=TRUE`<br>Disabled by default; one analysis per `TUNEINITIAL` row. | Tune summary, sampled transverse signals and spectra. Units are identified by the column names.<br>[Spectral tune files](#spectral-tune-files). |
+ | **Closed-orbit result:** exact `OUTPUT` filename | Available | `COF, OUTPUT=...`<br>No file by default; one JSON object after successful convergence when requested. | Converged section coordinates, return matrix, tunes and convergence metadata.<br>[COF result JSON](#cof-result-json). |
++| **Matched covariance:** exact `OUTPUT` filename | Available for transverse MATCH | `MATCH, OUTPUT=...`<br>No file by default; one result after successful convergence. | Source orbit, covariance, emittances and numerical diagnostics; optional coasting KV map/current.<br>[MATCH JSON](#match-result-json). |
+ | **Reference trajectory:** `data/<base>_DesignPath.dat` | Available; rank zero outside optimization | Automatic design-reference threading output<br>During the OrbitThreader pass, with a sampling stride derived from the reference timestep and 10 ps. | Reference path, position, momentum, fields, energy and time.<br>[OrbitThreader](../physics/overview/index.qmd#sec.opalt.sec.orbitthreader). Complete output schema pending. |
+ | **Element support map:** `data/<base>_ElementPositions.sdds` | Available | Automatic design-reference support-map export<br>After threading. | Element names, types and occupied reference-path intervals.<br>[OrbitThreader](../physics/overview/index.qmd#sec.opalt.sec.orbitthreader). SDDS column reference pending. |
+ | **Lattice geometry:** `data/<base>_ElementPositions.txt`, `data/<base>_ElementPositions.py`, `data/<base>_3D.opal` | Available; rank zero outside optimization | Automatic lattice preparation<br>Before particle tracking; no `ENABLEVTK` gate on these files. | Element placement data, a geometry helper and a spatially placed input representation.<br>[Geometry exports](#geometry-exports). Detailed export schemas pending. |
+@@ -331,6 +333,52 @@
+ 
+ :::
+ 
++## MATCH result JSON {#match-result-json}
++
++::: {.feature-opalx}
++
++The [MATCH command](../user-guide/matching.qmd) writes one JSON result only
++when `OUTPUT` is supplied. The filename is exact and no suffix is appended.
++COF and MATCH share the [atomic replacement, input-file protection and
++permission rules](#cof-result-json). A failed solve or write preserves an older
++file, but a failed command rerun invalidates its accessible in-memory result.
++The export is a diagnostic result, not an input file that TRACK reloads.
++
++`schema` is `opalx.transverse_match`. `schema_version` is **1 for zero current**
++and **2 for coasting KV**. Readers must inspect both version and `scope`.
++Numbers retain round-trip binary64 precision; the six-significant-digit console
++format does not reduce exported precision.
++
++::: {.table-responsive tabindex="0" role="region" aria-label="MATCH JSON fields"}
++| Key | Meaning |
++|---|---|
++| `match_id`, `scope` | Named result and model: `static_magnetic_ring_zero_current_transverse_4d` or `static_magnetic_ring_coasting_kv_transverse_4d`. |
++| `source.cof_id`, `source.cof_generation` | Consumed COF command and execution generation; the generation is a decimal string. |
++| `source.ring`, `source.species`, `source.mass_eV`, `source.charge_e` | Source ring/species, rest energy [eV] and charge [elementary-charge units]. |
++| `source.time_s`, `source.launch_position_m`, `source.launch_momentum_p_mc` | Laboratory launch time, position and full normalized mechanical momentum. |
++| `source.reference_momentum_p_mc` | Reference momentum magnitude. |
++| `source.section_origin_m`, `source.laboratory_to_section_rotation` | Section origin and 3×3 laboratory-to-section rotation. |
++| `source.section_coordinates`, `source.closure_residual` | Four COF coordinates and return residual in `(x,px,y,py)`. |
++| `source.one_turn_matrix` | 4×4 **external, zero-current COF matrix**, also in a KV result. It is not the depressed KV matrix. |
++| `source.coordinate_scales`, `source.normal_magnetic_field_T`, `source.section_magnetic_field_T`, `source.relative_energy_drift` | Numerical scales, normal/full section magnetic field and COF energy-drift diagnostic. |
++| `coordinate_order`, `coordinate_units`, `coordinate_convention`, `covariance_units` | `x,px,y,py`; `m,p/(mc),m,p/(mc)`; `mechanical_fixed_energy_section`; `products_of_coordinate_units`. |
++| `emittance_convention`, `mode_emittances_n_m` | Two normalized RMS emittances [m], without π: mode eigenemittances at zero current, x/y plane emittances for KV. |
++| `mode_order` | `ascending_positive_imaginary_fractional_phase` at zero current; `x_y_planes` for KV. |
++| `mode_fractional_phases` | Two positive-imaginary eigenphases in cycles. They do not select the integer or oriented full-tune branch. |
++| `covariance` | Matched 4×4 mechanical section covariance. |
++| `diagnostics` | `symplectic_residual`, `periodic_residual`, `normalization_residual`, their reported tolerances and `minimum_mode_separation`. |
++| `coasting_kv` | Version 2 only: prescribed `current_A`, `ns`, `outer_iterations`, `transport_evaluations`, `update_residual`, `periodic_tolerance`, `update_tolerance`, `residual_metric`, model/phase labels and `frozen_one_turn_matrix`. |
++:::
++
++The version-2 frozen matrix includes the self-consistent KV kicks. Its periodic
++and update residuals use RMS-diagonally scaled covariance norms; the
++[matching equations](../physics/linear-transfer-maps.qmd#periodic-transverse-covariance)
++define them. A small residual does not establish collective stability or
++particle-tracking accuracy. The private live-lattice comparison is not exported
++as a reusable physical fingerprint.
++
++:::
++
+ ## Checkpoint and restart {#checkpoint-restart}
+ 
+ ::: {.feature-opalx}
+--- before/troubleshooting/known-limitations.qmd
++++ after/troubleshooting/known-limitations.qmd
+@@ -22,6 +22,11 @@
+   solves static, fixed-energy, four-dimensional ring closure. It does not provide
+   RF/6D closure or space-charge matching. [Full ring tunes](../user-guide/tracking.qmd#cof-full-ring-tunes)
+   require stable, uncoupled planar optics. A converged orbit does not establish stability.
++- [Transverse MATCH](../user-guide/matching.qmd) supports zero-current 4D optics
++  and the restricted negligible-momentum-spread coasting KV model. It does not
++  compute periodic dispersion or longitudinal/6D equilibrium. KV matching
++  rejects overlapping element bodies or field regions. A periodic covariance
++  does not certify collective stability or particle-tracking accuracy.
+ - [COF-to-TRACK handover](../user-guide/tracking.qmd#opalx-initial-orbit)
+   requires a fresh generated beam with completed emission. TRACK closure needs
+   its own timestep study because its integration and return plane can differ
+--- before/user-guide/beam-distributions.qmd
++++ after/user-guide/beam-distributions.qmd
+@@ -7,6 +7,17 @@
+ body-classes: "opalx-sidebar-page-toc"
+ ---
+ 
++```{=html}
++<style>
++#quarto-document-content mjx-container[display="true"] {
++  max-width: 100%;
++  overflow-x: auto;
++  overflow-y: hidden;
++}
++</style>
++```
++
++
+ {{< include ../includes/user-guide-audit.qmd >}}
+ 
+ 
+@@ -45,6 +56,7 @@
+ dimensionless normalized momentum $\boldsymbol{p}/mc=\boldsymbol{\beta}\gamma$,
+ and time uses seconds.
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 1"}
+ | Parameter | Default | Meaning and constraints |
+ |---|---:|---|
+ | `DISTRIBUTION` | required | Previously defined `DISTRIBUTION` name. |
+@@ -59,6 +71,7 @@
+ | `ZEROFACE_MAXSTEPS` | `0` | Non-negative correction-step limit; `0` means unlimited. |
+ 
+ : {tbl-colwidths="[30, 15, 55]"}
++:::
+ 
+ `ZEROFACE_R0Z` and `SHIFTED_GREENS_FUNCTION` are mutually exclusive. A run can
+ activate at most one source plane by either method.
+@@ -89,21 +102,25 @@
+ name: DISTRIBUTION, TYPE=distribution_type, ...;
+ ```
+ 
+-OPALX accepts exactly `UNIFORM`, `GAUSS`, `MULTIVARIATEGAUSS`, `FLATTOP`,
+-`OPALFLATTOP`, `FROMFILE`, and `EMITTEDFROMFILE`.
++OPALX accepts `UNIFORM`, `GAUSS`, `MULTIVARIATEGAUSS`, `FLATTOP`,
++`OPALFLATTOP`, `FROMFILE`, `EMITTEDFROMFILE`, and the matched transverse `KV`
++sampler. `KV` requires a named MATCH result; it is not the spatial `UNIFORM`
++ellipsoid.
+ 
+ [The legacy OPAL types `BINOMIAL`, `GAUSSMATCHED`, `MULTIGAUSS`, `GUNGAUSSFLATTOPTH`, and `ASTRAFLATTOPTH` are unavailable in the current OPALX version. The legacy `NONEQUIL` emission model and laser-image distribution attributes are also unavailable.]{#ug-17-02}
+ 
+ ### Available input parameters {.unnumbered}
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 2"}
+ | Parameter | Default / unit | Used by | Runtime effect |
+ |---|---|---|---|
+-| `TYPE` | required | all | Selects one of the seven types above. |
++| `TYPE` | required | all | Selects one of the eight types above. |
+ | `NPARTDIST` | `0`, particles | all | Requested macroparticle count. Use a positive integer except where `EMITTEDFROMFILE` explicitly selects all file records. |
+ | `FNAME` | empty, path | file types | [Input particle file. A relative name is first checked in the working directory; if absent, it is checked relative to the OPALX input file directory.]{#ug-17-03} |
+ | `SIGMAX`, `SIGMAY`, `SIGMAZ` | `0 m` | `UNIFORM`; Gaussian types; transverse flat-top types | Ellipsoid semi-axes for `UNIFORM`, Gaussian widths, or transverse flat-top semi-axes. |
+ | `SIGMAPX`, `SIGMAPY`, `SIGMAPZ` | `0`, $\beta\gamma$ | Gaussian types | RMS normalized-momentum widths. |
+-| `CORR` | empty array | `MULTIVARIATEGAUSS` | Fifteen off-diagonal correlation coefficients. |
++| `CORR` | empty array | `MULTIVARIATEGAUSS` | Fifteen off-diagonal correlation coefficients; overwritten when `MOMENTS` is supplied. |
++| `MOMENTS` | omitted | `MULTIVARIATEGAUSS`, `KV` | Named MATCH result, resolved at TRACK setup. Replaces transverse widths and all correlation inputs; retains positive finite `SIGMAZ` [m] and `SIGMAPZ` [p/(mc)]. See [matched launch](matching.qmd#match-distribution-launch). |
+ | `SIGMAT` | `0 s` | flat-top types; optional emitted-file window | Default RMS width for both pulse edges. |
+ | `TPULSEFWHM` | `0 s` | flat-top types; optional emitted-file window | Full pulse width at half maximum. |
+ | `TRISE`, `TFALL` | `0 s` | flat-top types; optional emitted-file window | Edge times; a positive value overrides the corresponding `SIGMAT`. |
+@@ -115,6 +132,7 @@
+ | `CUTOFFX`, `CUTOFFY` | `3`, $\sigma$ | `GAUSS` | Semi-axes of the elliptical cut on $(x,y)$ in units of $\sigma_x$, $\sigma_y$. `0` disables the cut. Ignored by `MULTIVARIATEGAUSS`. |
+ | `CUTOFFPX`, `CUTOFFPY`, `CUTOFFPZ` | `3`, $\sigma$ | `GAUSS` | Semi-axes of the elliptical cut on $(p_x,p_y)$ and the per-axis cut on $p_z$, in units of the momentum widths. `0` disables the cut. Ignored by `MULTIVARIATEGAUSS`. |
+ | `CORRX`, `CORRY`, `CORRZ`, `CORRT` | `0` | none currently | [**Accepted but currently ignored; use `CORR` with `MULTIVARIATEGAUSS`.**]{#ug-17-05} |
++:::
+ 
+ Non-file distributions require `PC`, `ENERGY`, or `GAMMA` on `BEAM`.
+ `FROMFILE` and `EMITTEDFROMFILE` contain absolute normalized momenta and reject
+@@ -185,6 +203,7 @@
+ specified. Older builds may produce non-finite samples for zero spatial widths
+ (see [issue #617](https://github.com/OPALX-project/OPALX/issues/617)).
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 3"}
+ | Use | Parameters |
+ |---|---|
+ | Count | `NPARTDIST` (positive integer) |
+@@ -192,6 +211,7 @@
+ | Momentum | `SIGMAPX`, `SIGMAPY`, `SIGMAPZ` |
+ | Cutoffs | `CUTOFFX`, `CUTOFFY`, `CUTOFFLONG`, `CUTOFFPX`, `CUTOFFPY`, `CUTOFFPZ` |
+ | Source | `R0*`, `P0*`, `T0`; `EMISSIONMODEL=NONE` only |
++:::
+ 
+ ```text
+ G: DISTRIBUTION, TYPE=GAUSS, NPARTDIST=10000,
+@@ -219,11 +239,13 @@
+ $\Sigma=DCD=LL^T$, then applies the Cholesky factor $L$ to independent normal
+ samples. $C$ must be symmetric positive definite.
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 4"}
+ | Use | Parameters |
+ |---|---|
+ | Count and widths | `NPARTDIST`, all six `SIGMA*` values |
+ | Coupling | `CORR` with exactly 15 values |
+ | Source | `R0*`, `P0*`, `T0`; `EMISSIONMODEL=NONE` only |
++:::
+ 
+ The array is the upper triangle in this order:
+ 
+@@ -241,9 +263,13 @@
+     CORR={0.2,0,0,0,0, 0,0,0,0, 0,0,0, 0,0,0};
+ ```
+ 
+-[Sampling truncates each coordinate independently at internally fixed
+-three-sigma bounds; the `CUTOFF*` attributes are ignored, and no phase-space
+-adjustment is applied. `T0 > 0` produces one delayed injection, as for `GAUSS`.]{#ug-17-08}
++[Without `MOMENTS`, sampling retains its internally fixed three-sigma bounds;
++the `CUTOFF*` attributes are ignored and no phase-space adjustment is applied.
++`T0 > 0` produces one delayed injection, as for `GAUSS`.]{#ug-17-08}
++With [MOMENTS](matching.qmd#match-distribution-launch), MATCH supplies the
++covariance and all correlations. Latent variances are normalized after the
++cutoff to recover the prescribed population covariance; finite samples are
++not whitened. Such a matched source requires `T0=0`.
+ 
+ ### `FLATTOP` {#flattop}
+ 
+@@ -255,11 +281,13 @@
+ y=b\sqrt{u}\sin(2\pi v),\qquad u,v\sim U(0,1).
+ $$
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 5"}
+ | Use | Parameters |
+ |---|---|
+ | Required | `NPARTDIST>0`, `EMITTED=TRUE`, `SIGMAX`, `SIGMAY` |
+ | Pulse | `SIGMAT` or `TRISE`/`TFALL`, `TPULSEFWHM`, `CUTOFFLONG` |
+ | Source | `T0`, `R0*`, `P0*`, `EKIN`; `EMISSIONMODEL=NONE` or `ASTRA` |
++:::
+ 
+ For a positive `TRISE` or `TFALL`, OPALX converts the corresponding input edge
+ time to an RMS width using
+@@ -297,12 +325,14 @@
+ precomputes a globally sorted inventory of particle birth times. This gives an
+ exact requested inventory and OPAL-compatible pulse centering.
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 6"}
+ | Use | Parameters |
+ |---|---|
+ | Required | All `FLATTOP` parameters; `NPARTDIST>0` and `EMITTED=TRUE` are enforced |
+ | Resolution | `EMISSIONSTEPS` |
+ | Modulation | `FTOSCAMPLITUDE`, `FTOSCPERIODS` |
+ | Source | `T0`, `R0*`, `P0*`, `EKIN`; `EMISSIONMODEL=NONE` or `ASTRA` |
++:::
+ 
+ On the flat interval, birth-time density is proportional to
+ 
+@@ -326,11 +356,13 @@
+ `FROMFILE` reads an injected 6D sample. Set a positive `NPARTDIST`; OPALX uses
+ at most that many records from the beginning of the file.
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 7"}
+ | Use | Parameters |
+ |---|---|
+ | Required | `FNAME`, positive `NPARTDIST` |
+ | Source | `R0*`, `P0*`, `T0`; `EMISSIONMODEL=NONE` only |
+ | Beam | Omit `PC`, `ENERGY`, and `GAMMA` |
++:::
+ 
+ The first non-comment line is the declared count, the second is a header, and
+ exactly that many data rows must follow. Header order is arbitrary but must
+@@ -368,6 +400,7 @@
+ `EMITTEDFROMFILE` reads either legacy old-OPAL emitted records or explicit
+ spacetime records and releases them at per-record birth times.
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 8"}
+ | Use | Parameters |
+ |---|---|
+ | Required | `FNAME`; `NPARTDIST=0` selects all records, otherwise it selects a prefix |
+@@ -375,6 +408,7 @@
+ | Optional window | `EMITTED=TRUE` plus flat-top pulse parameters |
+ | Source | `R0*`, `P0*`, `T0`; `EMISSIONMODEL=NONE` only |
+ | Beam | Omit `PC`, `ENERGY`, and `GAMMA` |
++:::
+ 
+ Legacy rows are positional: `x px y py t pz [bin]`. The positive-integer `bin`
+ column is optional. A legacy file may use a leading count and header, or a
+@@ -430,6 +464,26 @@
+ the span; a particle born inside a step receives the remaining fractional
+ step.
+ 
++### `KV` {#kv}
++
++`KV` samples a transverse four-dimensional shell whose second moments come
++from `MOMENTS`. Its transverse spatial projection is the uniform ellipse of
++the coasting KV model. Longitudinal position and momentum are independent
++uniform draws with the prescribed positive RMS widths; this is not a matched
++longitudinal distribution.
++
++```opal
++D: DISTRIBUTION, TYPE=KV, NPARTDIST=4096,
++    MOMENTS=MATCHED, SIGMAZ=1e-9, SIGMAPZ=1e-8;
++```
++
++The x/y plane emittances and correlations belong to MATCH, not to a new set of
++sampler fit parameters. A KV MATCH requires a KV sampler and a KV field solver
++with the same prescribed current. The one-fresh-bunch/source, instantaneous
++injection and static magnetic RING restrictions are given in
++[Transverse Matching](matching.qmd). Finite-sample covariance fluctuates;
++the sampler does not whiten the particle cloud.
++
+ {{< pagebreak >}}
+ 
+ ## Reproducibility and current limitations {#reproducibility-limitations}
+@@ -440,7 +494,7 @@
+ 
+ [Current limitations are:]{#ug-17-10}
+ 
+-- only `MULTIVARIATEGAUSS.CORR` affects correlations;
++- without `MOMENTS`, only `MULTIVARIATEGAUSS.CORR` affects correlations; a matched launch replaces all user correlations with those prepared from MATCH;
+ - [`CUTOFFX`, `CUTOFFY`, `CUTOFFPX`, `CUTOFFPY`, and `CUTOFFPZ` apply to `GAUSS` only; `CUTOFFLONG` also controls the flat-top pulse edges and the optional legacy emitted-file window. `MULTIVARIATEGAUSS` uses internally fixed three-sigma bounds;]{#ug-17-11}
+ - `FTOSCAMPLITUDE` and `FTOSCPERIODS` affect only `OPALFLATTOP`;
+ - [`ASTRA` is supported only by the generated flat-top distribution]{#ug-17-12} and
+--- before/user-guide/field-solver/index.qmd
++++ after/user-guide/field-solver/index.qmd
+@@ -9,6 +9,17 @@
+   - ../structures/index.html
+ ---
+ 
++```{=html}
++<style>
++#quarto-document-content mjx-container[display="true"] {
++  max-width: 100%;
++  overflow-x: auto;
++  overflow-y: hidden;
++}
++</style>
++```
++
++
+ {{< include ../../includes/user-guide-audit.qmd >}}
+ 
+ {{< include ../../includes/feature-example-wrapping.qmd >}}
+@@ -17,7 +28,7 @@
+ 
+ ## Shared particle-mesh model {.unnumbered .unlisted}
+ 
+-Both manuals use `FIELDSOLVER` to connect a particle-mesh space-charge model
++For particle-mesh backends, `FIELDSOLVER` connects the space-charge model
+ to tracking. Charge is deposited on a mesh, Poisson's equation
+ 
+ $$
+@@ -30,8 +41,8 @@
+ backends, parameters, and compatibility restrictions.
+ 
+ ::: {.feature-opalx}
+-`FIELDSOLVER` selects the mesh Poisson backend and the space-charge mode used
+-by a tracking run. Define the object before `TRACK`, then attach it by name on
++`FIELDSOLVER` selects the space-charge model used by a tracking run: a mesh
++Poisson backend or the restricted analytic coasting KV force. Define the object before `TRACK`, then attach it by name on
+ `RUN`:
+ 
+ ```opal
+@@ -52,8 +63,8 @@
+ 
+ ## Solver types {#solver-backends}
+ 
+-OPALX deposits particle charge on one distributed mesh, solves Poisson's
+-equation, and interpolates the resulting field back to the particles:
++The mesh backends deposit particle charge on a distributed mesh, solve
++Poisson's equation and interpolate the field back to the particles:
+ 
+ $$
+ \nabla^2\phi=-\frac{\rho}{\epsilon_0},
+@@ -63,6 +74,7 @@
+ The configured backend controls how the mesh boundary is interpreted. Binning
+ and cathode-plane corrections are additional modes described below.
+ 
++:::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 1"}
+ | `TYPE` | Boundary model | Current status | Typical use |
+ |---|---|---|---|
+ | `NONE` | No solve | Available no-op | External fields only |
+@@ -70,8 +82,10 @@
+ | `OPEN` | Isolated free space | Available | Finite bunches; recommended default |
+ | `P3M` | Open or periodic in all three axes | Available | Open or periodic P3M calculations |
+ | `FFT2D5` | Open in transverse, open or periodic longitudinally | Available; tracking validation pending | Long finite bunches in rings |
++| `KV` | Infinite coasting beam, no mesh | Restricted transverse RMS model | A single matched KV bunch in a static magnetic RING |
+ 
+ : {tbl-colwidths="[12, 24, 22, 42]"}
++::::
+ 
+ [The retained OPAL `SAAMG` and adaptive-mesh-refinement (`AMR`) solvers are
+ unavailable in OPALX. Their legacy attributes, including `FSTYPE`, `MX`,
+@@ -134,10 +148,12 @@
+ It supports open and periodically repeated domains. Select one uniform
+ boundary configuration:
+ 
++:::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 2"}
+ | Domain | Boundary settings |
+ |---|---|
+ | Open | `BCFFTX=OPEN`, `BCFFTY=OPEN`, `BCFFTZ=OPEN` |
+ | Periodic | `BCFFTX=PERIODIC`, `BCFFTY=PERIODIC`, `BCFFTZ=PERIODIC` |
++::::
+ 
+ By default the cutoff follows the mesh: $r_c$ is `RCUT_CELLS` (default `2`)
+ times the largest mesh spacing and is updated with the moving mesh. Set `RCUT`
+@@ -330,6 +346,7 @@
+ solver types other than `FFT2D5`.
+ 
+ 
++:::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 3"}
+ | Development parameter | Default | Values / unit | Development meaning |
+ |---|---:|---|---|
+ | `PIPEMODE` | `OPEN` | `OPEN`, `CIRCULAR`, `CIRCULAR_UNIFORM`, `PLATES`, `NONE` | `OPEN`: nonlocal finite-source fields. Other values: open transverse slices and selected local longitudinal model. `TYPE=FFT2D5` only. |
+@@ -338,14 +355,43 @@
+ | `CLOSEDRING` | `FALSE` | Boolean | Longitudinal periodicity for local slice modes. Must be `FALSE` for `PIPEMODE=OPEN`.|
+ | `PIPESIZEX` | `1.0` | positive length | Full horizontal numerical mesh width in metres. Legacy scalar geometry factors also use these widths unless `CIRCULAR` has an explicit `PIPERADIUS`. `TYPE=FFT2D5` only. |
+ | `PIPESIZEY` | `1.0` | [positive length]{#ug-18-11-development} | Full vertical numerical mesh width in metres, with the same legacy geometry-factor convention as `PIPESIZEX`. `TYPE=FFT2D5` only. |
++::::
+ 
+ </details>
+ 
++### `KV` {#solver-kv}
++
++```opal
++FSKV: FIELDSOLVER, TYPE=KV, CURRENT=1000;
++```
++
++`CURRENT` is an explicit finite nonnegative coasting current magnitude in
++amperes. It must equal the current used by `MATCH, SPACECHARGE=KV`; it is not
++inferred from `BEAM.BCHARGE`, bunch length or the finite sample's total charge.
++The transverse force coefficients are recomputed from the current beam moments.
++There is no mesh deposition, Poisson solve or longitudinal self-force.
++The reference velocity supplies the relativistic force reduction.
++
++Tracking requires a matching KV result, `DISTRIBUTION, TYPE=KV, MOMENTS=...`,
++one fresh beam/source and instantaneous injection. The [MATCH chapter](../matching.qmd)
++gives the model and launch restrictions. For a positive current, an unresolved
++transverse covariance is an error; a small population is not silently tracked
++without force because it is below `MINBINEMITTED`.
++
++Set only `TYPE` and `CURRENT`. Explicit mesh sizes, decomposition flags,
++boundary conditions, binning, pipe/FFT2D5 controls, P3M settings and repeated-bunch
++controls are rejected even when set to their usual defaults. Image-plane
++corrections and P3M load weights are unsupported. The effective transverse
++force does not provide physical self E/B fields for spin tracking; polarized
++KV tracking is rejected. Establish time-step and statistical convergence.
++
+ ## `FIELDSOLVER` parameters {#fieldsolver-parameters}
+ 
++:::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 4"}
+ | Parameter | Default | Accepted values / unit | Current effect |
+ |---|---:|---|---|
+-| `TYPE` | required | [`NONE`, `FFT`, `P3M`, `OPEN`, `FFT2D5`]{#ug-18-08} | Selects the backend described above. |
++| `TYPE` | required | [`NONE`, `FFT`, `P3M`, `OPEN`, `FFT2D5`, `KV`]{#ug-18-08} | Selects the backend described above. |
++| `CURRENT` | required for `KV` | ≥ 0 [A] | Explicit coasting current magnitude; must match `MATCH.CURRENT`. Rejected for every other solver type. |
+ | `FFT2D5MODEL` | `ORIGINAL` | `ORIGINAL` | Current 2.5D slice model; an explicit setting requires `TYPE=FFT2D5`. |
+ | `BINS` | `NONE` | `NONE` or a `BINNING` name | Selects monolithic or per-bin rest-frame space charge. |
+ | `NX`, `NY`, `NZ` | none | positive integer cell counts | [Number of mesh cells in $x$, $y$, and $z$. Each value must be a finite positive integer that fits a 32-bit signed integer.]{#ug-18-09} |
+@@ -369,6 +415,7 @@
+ | [`REFPATHFNAME`]{#ug-18-12} | `""` | string | [Reference-path filename for `TYPE=FFT2D5`. If empty, uses `<input-basename>_DesignPath.dat` in the auxiliary output directory.]{#ug-18-13} |
+ 
+ : {tbl-colwidths="[16, 15, 24, 45]"}
++::::
+ 
+ [`REFPATHFNAME` must name a readable design-path file. The reader skips one
+ header line and then expects numeric columns
+@@ -442,6 +489,7 @@
+ 
+ Use matching solver and boundary settings:
+ 
++:::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 5"}
+ | Physical model | Configuration |
+ |---|---|
+ | Isolated finite bunch | `TYPE=OPEN`; all `BCFFT*=OPEN` |
+@@ -449,6 +497,7 @@
+ | Open P3M domain | `TYPE=P3M`; all `BCFFT*=OPEN` |
+ | Periodic P3M domain | `TYPE=P3M`; all `BCFFT*=PERIODIC` |
+ | No self-field | `TYPE=NONE`; all `BCFFT*=OPEN` is conventional |
++::::
+ 
+ The three axes must use the same boundary value. The boundary attributes set
+ mesh periodicity, but they do not change `FFT` into an open solver or `OPEN`
+@@ -665,6 +714,7 @@
+ 
+ ## Compatibility and selection {#compatibility-selection}
+ 
++:::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 6"}
+ | Goal | Backend and boundaries | Space-charge mode | Cathode correction |
+ |---|---|---|---|
+ | Disable self-fields | `NONE`; conventionally `OPEN` boundaries | `BINS=NONE` | none |
+@@ -677,6 +727,7 @@
+ | Bunch in a [train of identical bunches](#bunch-trains) | `OPEN` or `P3M`; all `OPEN` | monolithic or binned | none |
+ 
+ : {tbl-colwidths="[25, 24, 20, 31]"}
++::::
+ 
+ Do not select generic `DIRICHLET` for a current production input. Do
+ not combine cathode corrections with periodic physics. `P3M` supports only the
+@@ -730,6 +781,7 @@
+ 
+ ### Parameters {.unnumbered}
+ 
++:::: {.table-responsive tabindex="0" role="region" aria-label="Reference table 7"}
+ | Parameter | Default | Current behavior |
+ |---|---:|---|
+ | `MAXBINS` | `128` | Number of bins in the initial uniform histogram and upper bound after merging. The real input is converted to an integer; use a positive value. |
+@@ -741,6 +793,7 @@
+ | `DUMPBINSFILE` | `NONE` | JSON output name. Empty or `NONE` disables output; `.json` is appended when missing. |
+ | `DUMPBINSFREQ` | `1` | JSON dump frequency in global steps. Must be at least one when file output is enabled. |
+ | `TABLEPRINTFREQ` | `10` | Console bin-statistics frequency in global steps. `0` disables it; negative values are rejected. |
++::::
+ 
+ [The parser accepts `VELOCITYZ`, `GAMMAZ`.]{#ug-18-20}
+ 
+--- before/user-guide/options.qmd
++++ after/user-guide/options.qmd
+@@ -47,6 +47,7 @@
+ 
+ Pass `--info N` after the input file to show messages through level `N`:
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Runtime options table 1"}
+ | Level | Intended content |
+ |---:|---|
+ | `1` | Essential run status and rare or critical events. |
+@@ -54,12 +55,14 @@
+ | `3` | Algorithm progress, including time-step, repartitioning, and binning setup. |
+ | `4` | Fine-grained implementation details for debugging. |
+ | `5` | Full trace-style output, including frequent step and solver details. |
++:::
+ 
+ Use level `1` or `2` for production runs. Higher integer values are accepted,
+ but OPALX currently defines no additional message categories above level `5`.
+ 
+ ## Parser and messages
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Runtime options table 2"}
+ | Option | Default | Effect |
+ |---|---:|---|
+ | `ECHO` | `FALSE` | Echo input while parsing. |
+@@ -68,11 +71,13 @@
+ | `WARN` | `TRUE` | Enable warnings from expressions and selectors. |
+ | `SEED` | `123456789` | Random seed used by current samplers and stochastic physics. `-1` requests time-based seeding where supported. |
+ | `TELL` | `FALSE` | Print all effective option values immediately. Put this in the last `OPTION` statement whose settings should be shown. |
++:::
+ 
+ ## Output and diagnostics
+ 
+ Frequencies are measured in global tracking steps unless stated otherwise.
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Runtime options table 3"}
+ | Option | Default | Effect |
+ |---|---:|---|
+ | `PSDUMPFREQ` | `10` | [Phase-space dump frequency. `0` disables periodic dumps; negative values are rejected.]{#ug-11-01} |
+@@ -89,12 +94,39 @@
+ | `BEAMHALOBOUNDARY` | `0` | Halo boundary in rms beam sizes for statistics; values at or below zero disable this count. |
+ | `HALOSHIFT` | `0` | Constant subtracted from the reported halo parameter. |
+ | `COMPUTEPERCENTILES` | `FALSE` | Compute the configured beam-size and normalized-emittance percentiles; samples below 100 particles are skipped. |
++:::
++
++For `FIELDSOLVER, TYPE=KV`, particle self-field output represents the analytic
++transverse force closure, not physical self E/B fields for electromagnetic or
++spin analysis. See the [KV solver](field-solver/index.qmd#solver-kv).
+ 
+ `CHECKPOINTFREQ` is independent of `PSDUMPFREQ` and `ENABLEHDF5`. OPALX
+ atomically replaces `<input-basename>_checkpoint.h5`, so the file always holds
+ the most recent completed checkpoint. See [Checkpoint and restart](../reference/file-formats.qmd#checkpoint-restart).
+-
+-## Numerical linear transfer maps
++For eligible analytic-ring tracking, a positive checkpoint frequency also selects
++fixed nominal particle steps instead of the default boundary retries; this is a
++tracking-policy change even if no checkpoint becomes due during the run. See
++[boundary refinement](tracking.qmd#ring-boundary-refinement). Do not use it as a
++substitute for a time-step accuracy study.
++
++## Numerical linear transfer maps {#numerical-linear-transfer-maps}
++
++These global options calculate external-field maps along the OrbitThreader
++reference. They do not enable particle tracking through a polynomial map and
++are not required by COF or MATCH. The three interfaces have independent controls:
++
++::: {.table-responsive tabindex="0" role="region" aria-label="Map and matching control scopes"}
++| Calculation | Integration/time step | Finite-difference controls | Space charge |
++|---|---|---|---|
++| OrbitThreader maps | `OPTION.LINEARTRANSFERMAPINTEGRATOR`, `TRACK.DT` | `OPTION.LINEARTRANSFERMAPSTEPS`, `OPTION.LINEARTRANSFERMAPRICHARDSON` | Excluded. |
++| COF return map | `COF.TIMEINTEGRATOR`, `COF.DT` | Four `COF.FDSTEP` values in `(x,px,y,py)` | Excluded. |
++| Zero-current MATCH | Uses the completed COF matrix | No additional map rays | Excluded. |
++| KV MATCH | COF ray integrator and `COF.DT` | Six `MATCH.FDSTEP` values and `MATCH.RICHARDSON`; `MATCH.NS` controls splitting | Self-consistent coasting KV. |
++:::
++
++See the complete [COF attributes](tracking.qmd#cof-tracking-controls) and
++[MATCH attributes](matching.qmd#match-attributes). Production particle tracking
++still uses its own time steps and Boris integration.
+ 
+ ```opal
+ OPTION, ENABLELINEARTRANSFERMAPS=TRUE,
+@@ -103,12 +135,14 @@
+         LINEARTRANSFERMAPINTEGRATOR="BORIS";
+ ```
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Runtime options table 4"}
+ | Option | Default | Effect and constraints |
+ |---|---|---|
+ | `ENABLELINEARTRANSFERMAPS` | `FALSE` | Calculate and attach external-field maps during the design-reference OrbitThreader pass. Print the complete LINE or one-turn RING map and diagnostics. |
+ | `LINEARTRANSFERMAPRICHARDSON` | `0` | Integer refinement level from `0` through `4`. Zero retains centered differences. Level 1 gives formally fourth-order differentiation, level 2 sixth-order, and so on, assuming a sufficiently smooth map. |
+ | `LINEARTRANSFERMAPSTEPS` | Six values of `1e-3` | Starting amplitudes in `(x,x',y,y',zeta,delta)` order. Exactly six finite positive values; the delta amplitude must be less than 1. Position/zeta amplitudes are in metres; slopes/delta are dimensionless. |
+-| `LINEARTRANSFERMAPINTEGRATOR` | `BORIS` | Map reference and perturbed-ray stepping: `BORIS` (alias `LF2`), fixed-step `RK4`, or fixed-step `DOP853` (eighth-order formula). Unknown methods are rejected. No effect on particle TRACK, disabled-map or secondary-species threading. |
++| `LINEARTRANSFERMAPINTEGRATOR` | `BORIS` | Map reference and perturbed-ray stepping: `BORIS` (alias `LF2`), fixed-step `RK4`, or fixed-step `DOP853` (eighth-order formula). Unknown methods are rejected. No effect on particle TRACK, COF/MATCH, disabled-map or secondary-species threading. |
++:::
+ 
+ Richardson level $L$ uses $L+1$ centered maps with amplitudes reduced successively by two,
+ costing $12(L+1)$ private rays per segment. The four-level limit bounds this at 60 rays.
+@@ -147,12 +181,14 @@
+ The existing `OrbThreader` total in `timing.dat` includes these accumulated phase
+ timers, plus constructor and surrounding tracker setup:
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Runtime options table 5"}
+ | Timer | Included work |
+ |---|---|
+ | `OT reference` | Backward pre-roll, forward reference integration, support index construction, reference samples, and design-path row writes. |
+ | `OT segmentation` | Reference clipping, nominal-body queries and boundary localization, and segment partitioning. |
+ | `OT maps` | Perturbed-ray tracking, finite differences/Richardson, contributor queries, map composition, and attachment to elements. |
+ | `OT output` | Combined-map printing, support-index/geometry output, and closing the design-path log. |
++:::
+ 
+ Phase timers accumulate across species and repeated tracking calls. The printed work
+ summaries instead describe **one OrbitThreader pass on rank zero**, without MPI
+@@ -192,18 +228,20 @@
+ 
+ ## Tracking, particles, and solvers
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Runtime options table 6"}
+ | Option | Default | Effect and constraints |
+ |---|---:|---|
+ | `REPARTFREQ` | `10` | Check particle repartitioning at this frequency. Values at or below zero disable periodic repartitioning. ORB moves rank boundaries only along the mesh axes split by the [`FIELDSOLVER` flags `PARFFTX`, `PARFFTY`, and `PARFFTZ`](field-solver/index.qmd#fieldsolver-parameters). |
+ | `LOADBALANCINGTHRESHOLD` | `0.05` | Imbalance threshold for load balancing; must lie in `[0,1]`. |
+ | `LOADBALANCINGPAIRWEIGHT` | `0` | Share of the ORB load-balancing weight that follows the P3M particle-particle pair count, in `[0,1]`; the rest follows the particle count. Each part is normalized to its global total, and the pair part counts $n^2$ per mesh vertex. `0` balances particle counts; values above `0` require `FIELDSOLVER, TYPE=P3M`. A pair-weighted cut that leaves a rank region narrower than twice the P3M cutoff is replaced by the particle-count cut. `LOADBALANCINGTHRESHOLD` then applies to each rank's weight share instead of its particle share. |
+ | `BOUNDPDESTROY` | `10` | Delete particles outside this many rms beam sizes. Values at or below zero disable the cut. |
+-| `MINBINEMITTED` | `10` | Delay space-charge calculation until the primary container has more particles than this threshold. |
++| `MINBINEMITTED` | `10` | PIC emission gate: delay solving until the global particle count is above this threshold. Instantaneously injected KV tracking bypasses this gate; a positive-current run still requires a resolvable transverse covariance. |
+ | `MINSTEPFORREBIN` | `200` | [Accepted and stored for compatibility; the current tracker does not use it to collapse emission bins.]{#ug-11-05} |
+ | `AUTOPHASE` | `6` | [Number of RF phase-search refinements. `0` disables the OrbitThreader phase search, but initialization towards `TRACK.ZSTART` can still phase cavities. Set each cavity's `APVETO=TRUE` when its phase must remain fixed.]{#ug-11-06} |
+ | `QM_MODE` | `SINGLE` | `SINGLE` stores one charge and mass per container; `ATTRIBUTES` allocates per-particle `Q` and `M` views. |
+ | `AGGRESSIVE_STATE_SYNC` | `FALSE` | MPI-allreduce every shared bunch-state mutation. Intended for diagnosing rank-local state divergence; adds collective overhead. |
+ | `VERSION` | Executable release code | Optional OPALX input-version check; encoded as `major * 10000 + minor * 100`. See [input-version check](#opalx-input-version-check). |
++:::
+ 
+ 
+ 
+@@ -216,6 +254,7 @@
+ The following names are accepted and stored, but have no current consumer in
+ the OPALX `ParallelTracker` source. Do not rely on them to change a simulation.
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Runtime options table 7"}
+ | Option | Default | Historical or intended role |
+ |---|---:|---|
+ | `PSDUMPEACHTURN` | `FALSE` | OPAL-CYCL phase-space dump after each turn. |
+@@ -233,6 +272,7 @@
+ | `LOGBENDTRAJECTORY` | `FALSE` | Historical request to write each bend trajectory. |
+ | `MEMORYDUMP` | `FALSE` | Historical SDDS memory output request; the current `OPTION` execution path does not apply it. |
+ | `DELPARTFREQ` | `1` | Historical particle-deletion frequency. |
++:::
+ ::::::
+ 
+ 
+@@ -250,6 +290,7 @@
+ 
+ The most frequently used controls are:
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Runtime options table 8"}
+ | Option | Legacy OPAL meaning |
+ |---|---|
+ | `VERSION` | Input-file compatibility tag, conventionally encoded as major, minor, and patch digits. |
+@@ -263,9 +304,11 @@
+ | `REPARTFREQ`, `REBINFREQ` | Particle repartition and energy-bin reset frequencies. |
+ | `SCSOLVEFREQ` | Space-charge solve reuse frequency for supported integrators. |
+ | `ENABLEHDF5`, `ENABLEVTK` | Enable or disable the corresponding output families. |
++:::
+ 
+ ### Legacy defaults
+ 
++::: {.table-responsive tabindex="0" role="region" aria-label="Runtime options table 9"}
+ | Option | Default | Option | Default |
+ |---|---:|---|---:|
+ | `AMR` | `FALSE` | `AMR_REGRID_FREQ` | `10` |
+@@ -287,6 +330,7 @@
+ | `STATDUMPFREQ` | `10` |  |  |
+ | `TELL` | `FALSE` | `TRACE` | `FALSE` |
+ | `VERSION` | unset | `WARN` | `TRUE` |
++:::
+ 
+ Legacy defaults varied by OPAL release and mode. Preserve the version tag and
+ the exact executable revision when reproducing an older calculation.
+--- before/user-guide/tracking.qmd
++++ after/user-guide/tracking.qmd
+@@ -161,8 +161,10 @@
+ `MIDPOINT` is the default OPALX ordering. `PRESTEP` reproduces the historical
+ OPAL space-charge sampling point: the gathered self-fields are carried with
+ their particles through the first half drift and then combined with external
+-fields evaluated at the midpoint. Both values use the same particle deposition,
+-Poisson solver, Green function, Boris momentum update, and position drifts.
++fields evaluated at the midpoint. For PIC solvers both values use the same particle deposition, Poisson solver,
++Green function, Boris momentum update and position drifts. With
++[`TYPE=KV`](field-solver/index.qmd#solver-kv), the update evaluates the analytic
++RMS force instead of depositing charge and solving Poisson's equation.
+ 
+ The option applies to normal parallel bunch tracking on a `LINE` or `RING`; it
+ is not specific to cyclotrons. It has no physical effect when
+@@ -172,11 +174,16 @@
+ ### Analytic-ring boundary refinement {#ring-boundary-refinement}
+ 
+ Compatible analytic `RING` lattices use spatial device field selection. With
+-`FIELDSOLVER, TYPE=NONE`, eligible bare runs also subdivide a shared Boris step
+-at element support boundaries, with or without `TURNS`. The ordinary element
++`FIELDSOLVER, TYPE=NONE` or `TYPE=KV`, eligible runs also subdivide a shared
++Boris step at element support boundaries, with or without `TURNS`. The ordinary element
+ kernels and Boris kick remain on the device. A rejected trial repeats the
+-uncommitted first drift at a smaller duration. This refinement is restricted
+-to bare tracking; space-charge runs retain the ordinary Boris/PIC step sequence.
++uncommitted first drift at a smaller duration. KV retries recompute the beam
++moments and analytic force; mesh PIC solvers retain fixed nominal steps.
++Population-scale accuracy and bounded work of default KV refinement remain to
++be established. Check envelope preservation as well as runtime; switching to
++fixed steps does not itself establish correct hard-edge transport.
++KV additionally requires the [static magnetic MATCH restrictions](matching.qmd#match-coasting-kv);
++RF elements in the geometry list below apply only to eligible bare tracking.
+ See the [numerical method](../physics/overview/index.qmd#ring-boris-pic).
+ 
+ 
+@@ -192,11 +199,13 @@
+   components. RF fields use the ordinary device kernel at each substep's
+   physical midpoint; their explicit time-model phase is retained.
+ - One particle container, positive `DT`, completed emission, and no spin.
+-- `FIELDSOLVER, TYPE=NONE`, with no binning or one fixed bin
+-  (`MAXBINS=1`, `ADAPTIVEBINNING=FALSE`). Bin file and console-table output must
+-  be disabled.
+-- `OPTION, REPARTFREQ=0, CHECKPOINTFREQ=0`: no periodic ORB repartitioning or
+-  checkpoint output; checkpoint restarts also retain fixed steps.
++- Either `FIELDSOLVER, TYPE=NONE`, with no binning or one fixed bin
++  (`MAXBINS=1`, `ADAPTIVEBINNING=FALSE`), or the matched analytic `TYPE=KV`
++  solver. NONE bin file and console-table output must be disabled; its
++  `OPTION.REPARTFREQ` must be zero. KV accepts no mesh or binning settings.
++- `OPTION, CHECKPOINTFREQ=0`: positive checkpoint frequencies and checkpoint
++  restarts retain fixed nominal steps. This applies even when no checkpoint
++  is reached during the run.
+ - No image-charge correction and no fixed Cartesian domain.
+ ::::::
+ 
+@@ -338,105 +347,14 @@
+ ::: {.feature-opalx}
+ ## Transverse matching command {#opalx-match-command}
+ 
+-The initial `MATCH` implementation on the MATCH feature branch computes a
+-zero-current **transverse 4D** covariance from one successful named `COF` solve
+-of a static magnetic `RING`:
+-
+-```opal
+-matched: MATCH, ORBIT=ic, MODEEMITTANCES_N={2e-6,7e-6},
+-         OUTPUT="matched.json";
+-```
+-
+-`ORBIT` is required and must name an already successful COF execution. MATCH
+-uses its retained typed linearization; it does not read COF JSON or repeat the
+-orbit solve. `MODEEMITTANCES_N` requires two positive finite normalized RMS mode
+-eigenemittances in metres, **without a π multiplier**. The modes are ordered by
+-ascending phase of their positive-imaginary eigenvalues in `(0, 1/2)`, rather
+-than labelled horizontal/vertical. These phases do not select full or oriented
+-tunes. Negative-signature modes are allowed; marginal, nearly degenerate,
+-unstable or ill-conditioned modes are rejected.
+-
+-The covariance uses COF's fixed-energy section coordinates `(x,px,y,py)`:
+-positions in metres and mechanical momenta in `p/(mc)`, rather than slopes.
+-Each entry has the product of its row and column coordinate units. MATCH uses
+-the section-normal magnetic field and the reference charge/rest energy to
+-convert locally to canonical tangent coordinates for mode normalization, then
+-returns the covariance in the mechanical chart. It checks symplecticity,
+-positive definiteness and `Σ = M Σ Mᵀ`. Relative Frobenius residual ceilings
+-are `1e-7` in the COF similarity-scaled coordinates; the normalized mode-basis
+-check also uses `1e-7`. Relative kinetic-energy drift must not exceed `1e-8`.
+-The existing eigenanalysis unit-circle band remains `1e-8`; mode phase separation
+-from each other, zero and one half must exceed `1e-6` turns. These are numerical
+-acceptance checks. Refine COF `DT` and `FDSTEP` separately to establish physical
+-accuracy.
+-
+-At `--info 4` and above MATCH prints the matrix, emittances, mode phases and
+-residuals. The covariance uses six significant digits; entries with absolute
+-value below double-precision epsilon are displayed as zero. JSON and numerical
+-results retain full precision. Optional `OUTPUT` names one exact JSON file with schema
+-`opalx.transverse_match`, version `1`. It contains the source COF name and
+-execution generation, ring/species/section metadata, one-turn matrix,
+-coordinate scales, magnetic field, emittance conventions, covariance and
+-residuals. No file is written by default. A successful write atomically replaces
+-the chosen file; an explicitly empty name or a write failure is an error.
+-
+-Each named MATCH owns an independent snapshot of the consumed COF execution.
+-Subsequent lattice edits or COF reruns do not update that historical result.
+-A failed rerun removes the failed command's accessible result; a clone must
+-execute before its own result is available.
+-
+-The MATCH command itself creates no particles. A distribution can consume its
+-named result on this feature branch:
+-
+-```opal
+-DIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=256,
+-      MOMENTS=matched, SIGMAZ=1e-3, SIGMAPZ=1e-4;
+-SOURCE: EMISSIONSOURCE, DISTRIBUTION=DIST;
+-SOURCES: EMISSIONSOURCELIST=(SOURCE);
+-// Define B0 with SOURCES=SOURCES and explicit energy before running COF/MATCH.
+-// Then track with the same RING and beam:
+-TRACK, LINE=MYRING, BEAM=B0, DT=4.113195129977025e-11, MAXSTEPS=8000;
+-RUN, METHOD="PARALLEL", FIELDSOLVER=FS, TURNS=1;
+-ENDTRACK;
+-```
+-
+-`DIST`, `SOURCE`, `SOURCES` and `B0` may be defined before COF/MATCH: the
+-`MOMENTS` name is resolved when TRACK starts, after MATCH has executed. That
+-TRACK retains a value snapshot and implicitly launches at the MATCH reference
+-position, momentum, section and time. If `INITIALORBIT` is also supplied, it
+-must identify the same COF execution used by MATCH. Use `ZSTART=0`; an explicit
+-TRACK `T0` must agree with MATCH. Recompute COF and MATCH after lattice edits;
+-the historical snapshot does not detect every edit to a RING with the same name.
+-
+-MOMENTS replaces transverse `SIGMAX`, `SIGMAPX`, `SIGMAY`, `SIGMAPY` and **all**
+-user correlation inputs, including `CORR`. Explicit positive finite `SIGMAZ`
+-(metres) and `SIGMAPZ` (`p/(mc)`) are retained as the initial orbit-local
+-longitudinal population RMS widths. The model combines MATCH's 4D section
+-covariance with an initially uncorrelated longitudinal block. Conversion to
+-common-time sampling includes frame, section-arrival and local magnetic-force
+-terms, so required correlations can appear in sampler coordinates. The widths
+-are initial conditions: neither a longitudinal equilibrium nor a 6D,
+-cyclotron radial–longitudinal or space-charge matched state is computed.
+-Dispersion and time of flight can change longitudinal moments during tracking.
+-
+-The multivariate sampler retains its three-sigma cutoff on independent latent
+-normal variables. MOMENTS rescales their variance to one before applying the
+-covariance factor, so the requested covariance describes the **population
+-after cutoff**. Finite samples still fluctuate statistically; their covariance
+-is not forced to equal MATCH exactly. The bounded distribution is not an exact
+-Gaussian in its tails. Sampling without MOMENTS retains its existing cutoff
+-convention.
+-
+-Initially MOMENTS supports **one fresh bunch, one beam and one source in a
+-static magnetic RING**, with `TYPE=MULTIVARIATEGAUSS`, `EMITTED=FALSE` and an
+-explicit positive integer `NPARTDIST`. Beam species, mass, charge, energy and
+-RING must agree with MATCH. Source `T0`, `EKIN`, `R0` and `P0` must be zero;
+-`EMISSIONMODEL=NONE` and no emission/image-plane flags are required. Restart,
+-reusing a populated bunch, decay/global processes and `SPECTRALTUNES` are
+-unsupported. Each MOMENTS TRACK permits one RUN. Existing count allocation, macroparticle charge and polarization
+-handling remain in the beam/source pipeline; the shared DISTRIBUTION object
+-is not rewritten with one source's resolved covariance.
+-
++`MATCH` computes a periodic transverse covariance from a successful named COF.
++It supports zero current and the restricted coasting KV model at prescribed
++current. The [Transverse Matching chapter](matching.qmd) gives all attributes,
++coordinate conventions, distribution initialization and tracking restrictions.
++
++COF finds the external closed orbit; MATCH determines second moments; ordinary
++TRACK/RUN advances the sampled particles. These are separate calculations.
++`OPTION, ENABLELINEARTRANSFERMAPS` is not required to run COF or MATCH.
+ :::
+ 
+ ::: {.feature-opalx}
+@@ -462,7 +380,7 @@
+ Existing BEAM requirements (`NALLOC`, `SOURCES`, etc.) still apply, but COF does
+ not load or emit the linked source distributions.
+ 
+-### Tracking controls on COF
++### Tracking controls on COF {#cof-tracking-controls}
+ 
+ ::: {.table-responsive tabindex="0" role="region" aria-label="COF tracking controls"}
+ | Attribute | Default | Meaning |
+@@ -486,7 +404,7 @@
+ The user must choose a meaningful section and sufficiently small `DT`, especially
+ for self-intersecting trajectories.
+ 
+-### Solver controls on COF
++### Solver controls on COF {#cof-solver-controls}
+ 
+ ::: {.table-responsive tabindex="0" role="region" aria-label="COF solver controls"}
+ | Attribute | Default | Meaning |
+@@ -538,7 +456,16 @@
+ solve replaces an existing result using a temporary file in the same directory;
+ a failed solve or write leaves the previous result intact. The destination
+ directory must allow temporary-file creation and replacement. An explicitly
+-empty `OUTPUT` filename is invalid.
++empty `OUTPUT` filename is invalid. Main input files and all successfully opened
++`CALL` files are protected, including relative, symbolic-link and hard-link
++aliases. Replacement preserves an existing result's group and ordinary
++permission bits; new files use the process umask. COF and MATCH use the same
++[output-publication rules](../reference/file-formats.qmd#cof-result-json).
++
++COF's `DT`, `TIMEINTEGRATOR`, `FDSTEP` and solver settings are local to that
++command. Global `LINEARTRANSFERMAP*` options select OrbitThreader maps, not COF.
++A converged orbit need not have stable transverse modes: MATCH requires the
++additional stable-mode and covariance checks.
+ 
+ COF uses the command-line `--info` level for its console report. Level 4 shows
+ the `One-turn-matrix` with labelled rows and columns in scientific notation,
+@@ -601,10 +528,13 @@
+ ENDTRACK;
+ ```
+ 
+-TRACK checks the lattice name, particle species, mass, charge and reference
+-momentum against the stored result. Keep the lattice and field definitions
+-unchanged between solve and handover; recompute COF after changing them. The
+-name check does not detect changes to fields or geometry under the same name.
++TRACK checks the live lattice configuration as well as the lattice name,
++particle species, mass, charge and reference momentum. Changes to fields,
++geometry, placement, apertures or member order require a fresh COF, and a fresh
++MATCH when its covariance is used. Repeating an identical RING declaration is
++accepted; preparation-assigned membership tags do not constitute a lattice edit.
++The outer sequence must remain a RING. Stored results are snapshots, not live
++views of later lattice edits.
+ TRACK inherits the COF time; an explicit conflicting `T0` is an error.
+ `INITIALORBIT` refers to the result held in memory by that named command; it
+ does not read a JSON file.
+--- before/user-guide/matching.qmd
++++ after/user-guide/matching.qmd
+@@ -0,0 +1,199 @@
++---
++title: "Transverse Matching"
++description: "MATCH attributes, zero-current and coasting-KV covariance matching, and matched distribution launch."
++audience: user
++status: experimental
++last-reviewed: "2026-12-01"
++---
++
++::: {.feature-opalx}
++
++`MATCH` calculates a periodic transverse beam covariance from a named
++[COF result](tracking.qmd#opalx-cof-command). It supports zero current and an
++uncoupled coasting KV model at prescribed current. It creates no particles.
++`DISTRIBUTION, MOMENTS=...` supplies that covariance to the existing beam/source
++initialization, followed by ordinary particle tracking:
++
++`COF` → `MATCH` → `DISTRIBUTION, MOMENTS` → `TRACK` / `RUN`.
++
++The supported calculation is fixed-energy transverse matching in a static
++magnetic `RING`, initially with **one fresh bunch, one beam and one source**.
++It does not solve longitudinal equilibrium, RF matching, periodic dispersion
++or cyclotron radial–longitudinal matching. A finite longitudinal width is an
++initial condition, not a matched longitudinal state. The validated coasting KV
++regime has negligible momentum spread.
++
++## Zero-current match {#match-zero-current}
++
++```opal
++MATCHED: MATCH, ORBIT=ORBIT, MODEEMITTANCES_N={2e-6,7e-6},
++    OUTPUT="matched.json";
++```
++
++`ORBIT` must identify a successful named COF execution. The zero-current solve
++uses its stored return matrix without solving the orbit again. The two
++`MODEEMITTANCES_N` values are positive normalized RMS eigenemittances in metres,
++**without a factor of π**. Their order follows the ascending phases of the
++positive-imaginary eigenvalues, not physical horizontal/vertical plane labels.
++Coupled transverse optics are supported when the modes pass the stability,
++separation and conditioning checks.
++
++The covariance is expressed in the COF section coordinates `(x,px,y,py)`:
++positions in metres and mechanical momenta in `p/(mc)`, rather than slopes.
++Its entries have products of the corresponding coordinate units. MATCH
++normalizes the modes in a local canonical chart, accounting for the section's
++normal magnetic field, and returns the covariance in mechanical coordinates.
++The [matching equations](../physics/linear-transfer-maps.qmd#periodic-transverse-covariance)
++define the periodicity and numerical acceptance checks.
++
++## Coasting KV match {#match-coasting-kv}
++
++```opal
++MATCHED: MATCH, ORBIT=ORBIT, SPACECHARGE=KV, CURRENT=1000,
++    EMITTANCES_N={2e-6,7e-6}, NS=16,
++    FDSTEP={1e-5,1e-5,1e-5,1e-5,1e-5,1e-5}, RICHARDSON=1,
++    MAXIT=128, DAMPING=0.5, OUTPUT="matched-kv.json";
++```
++
++Here `CURRENT` is a prescribed nonnegative coasting current magnitude in
++amperes. `EMITTANCES_N` gives **horizontal and vertical** normalized RMS plane
++emittances, in that order. Do not supply `MODEEMITTANCES_N` in KV mode.
++The 1,000 A value is a formal relativistic-electron benchmark density, not an
++operating-current recommendation.
++
++The self-force depends on the beam widths, so MATCH iterates the covariance
++and the one-turn map until they agree. Each space-charge kick uses the density
++after transport to its location. The external orbit is divided at element-body
++boundaries; each resulting piece, including gaps outside an element body, is
++divided into `NS` equal path-length slices. Each slice applies external
++transport to its centre, a KV kick, and external transport to its end.
++A body split by the observation section has its pieces subdivided separately.
++
++The two external transports are calculated from rays over their respective
++half-slices. They are not matrix square roots. Their integrator and nominal
++time step come from COF. `MATCH.FDSTEP` and `MATCH.RICHARDSON` control their
++finite differences. `NS` changes the space-charge splitting resolution; it
++does not change `TRACK.DT` or the particle integrator.
++
++KV matching currently requires uncoupled transverse motion, a section normal
++aligned with the reference momentum, zero normal magnetic field and identical
++transverse axes at entrance and return. Overlapping element bodies or field
++regions are rejected. These restrictions also apply to field-map elements;
++a successful COF does not establish that a KV transport calculation is eligible.
++
++## MATCH attributes {#match-attributes}
++
++::: {.table-responsive tabindex="0" role="region" aria-label="MATCH attributes"}
++| Attribute | Default | Meaning and constraints |
++|---|---|---|
++| `ORBIT` | required | Successful named COF result, retained in memory; not a JSON filename. |
++| `SPACECHARGE` | `NONE` | `NONE` for zero current; `KV` for the transverse infinite-coasting-beam model. |
++| `MODEEMITTANCES_N` | required for `NONE` | Exactly two positive finite normalized RMS mode eigenemittances [m], ordered by ascending positive-imaginary eigenphase; no π factor. |
++| `EMITTANCES_N` | required for `KV` | Exactly two positive finite normalized RMS plane emittances [m], in x/y order; no π factor. |
++| `CURRENT` | required for `KV` | Explicit finite current magnitude ≥ 0 [A]. It is independent of `BEAM.BCHARGE` and bunch length. |
++| `NS` | `1` | Positive integer number of KV kicks per orbit piece defined above. The complete plan, not each element separately, is limited to 4,096 slices. |
++| `MAXIT` | `128` | Positive integer maximum KV outer iterations; at most 1,000,000. |
++| `DAMPING` | `0.5` | KV Twiss-update fraction in `(0,1]`; it does not guarantee convergence. Unlike COF's Boolean `DAMPING`, this is a real number. |
++| `FDSTEP` | Six values of `1e-3` | KV external-map perturbations in `(x,x',y,y',zeta,delta)` order. Exactly six finite positive amplitudes; positions and zeta [m], slopes and delta dimensionless, delta < 1. |
++| `RICHARDSON` | `1` | KV external-map refinement level, integer `0`–`4`; independent of `NS`. |
++| `OUTPUT` | omitted | Optional exact JSON filename; no extension is added. Explicitly empty names are invalid. |
++:::
++
++`CURRENT`, `EMITTANCES_N`, `NS`, `MAXIT`, `DAMPING`, `FDSTEP` and `RICHARDSON`
++may be set only with `SPACECHARGE=KV`. Global
++[`LINEARTRANSFERMAP*` options](options.qmd#numerical-linear-transfer-maps)
++configure OrbitThreader maps; they do not override COF or MATCH controls.
++
++## Generate and track the distribution {#match-distribution-launch}
++
++This zero-current example assumes `MYRING` and a suitable COF section/seed have
++already been defined. The momentum is for 250 MeV electrons; time steps and
++perturbations must be checked for the selected lattice.
++
++```opal
++DIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=256,
++    MOMENTS=MATCHED, SIGMAZ=1e-9, SIGMAPZ=4.902367766e-6;
++SRC: EMISSIONSOURCE, DISTRIBUTION=DIST;
++SOURCES: EMISSIONSOURCELIST=(SRC);
++B0: BEAM, PARTICLE=ELECTRON, CHARGE=-1, PC=0.2505104781131461,
++    NALLOC=256, BCHARGE=1e-15, SOURCES=SOURCES;
++
++ORBIT: COF, LINE=MYRING, BEAM=B0, DT=1.25e-11,
++    MAXPATH=40, MAXSTEPS=100000, TIMEINTEGRATOR="DOP853";
++MATCHED: MATCH, ORBIT=ORBIT, MODEEMITTANCES_N={2e-6,7e-6};
++
++FS: FIELDSOLVER, TYPE=NONE, NX=16, NY=16, NZ=16;
++TRACK, LINE=MYRING, BEAM=B0, DT=1.25e-11, MAXSTEPS=100000;
++    RUN, METHOD="PARALLEL", FIELDSOLVER=FS, TURNS=1;
++ENDTRACK;
++```
++
++For a separate KV run, use the KV MATCH statement above, change the distribution
++to `TYPE=KV`, and replace the field-solver definition with
++`FS: FIELDSOLVER, TYPE=KV, CURRENT=1000;`. The MATCH and FIELDSOLVER currents
++must be identical. KV sampling and a KV field solver are both required for a
++KV match; mixing it with a Gaussian sampler or a PIC solver is rejected.
++
++`MOMENTS` accepts `MULTIVARIATEGAUSS` or `KV` and is resolved at TRACK setup, so distribution/source definitions may
++precede COF and MATCH. It replaces the transverse widths and **all** user
++correlation inputs, including `CORR`. Explicit positive finite `SIGMAZ` [m]
++and `SIGMAPZ` [p/(mc)] remain the initial orbit-local longitudinal RMS widths.
++Their initial block is uncorrelated with the section's transverse block;
++conversion to a common-time sampling frame can introduce required correlations.
++No periodic dispersion correlations are added. Finite transverse momenta also
++contribute to the total momentum magnitude, so `SIGMAPZ` alone is not an exact
++total-momentum-spread specification.
++
++The multivariate Gaussian sampler retains its fixed three-sigma latent-variable
++cutoff and rescales the latent variance so the requested covariance is the
++population covariance after cutoff. KV instead samples a four-dimensional
++shell; its two longitudinal variables are independent uniform draws scaled to
++the requested RMS widths. Neither sampler forces a finite sample's covariance
++to equal the population target exactly.
++
++The initial MOMENTS interface requires `EMITTED=FALSE`, a positive integer
++`NPARTDIST`, `EMISSIONMODEL=NONE`, source `T0=0`, `EKIN=0` and zero source
++position/momentum offsets (`R0X/R0Y/R0Z`, `P0X/P0Y/P0Z`).
++Emission/image-plane corrections, restart, an already populated bunch,
++decay/global processes and `SPECTRALTUNES` are unsupported. Each such TRACK
++permits one RUN. Beam charge assignment and count allocation remain in the
++ordinary beam/source interface. KV additionally excludes spin tracking because
++the RMS force model does not provide physical self E/B fields for spin motion.
++
++## Results, tunes and reuse {#match-results}
++
++Each named MATCH retains its own snapshot of the COF execution. TRACK checks
++the live lattice configuration, species, charge, mass and reference momentum
++before launch. An identical RING redeclaration is accepted. Changed fields,
++geometry, placement, apertures or member order require fresh COF and MATCH.
++Loaded field-map identity is retained; editing a cached map file alone does not
++reload it. A later COF or MATCH execution does not update an older snapshot. If
++`INITIALORBIT` is also supplied, it must identify the COF execution used by
++MATCH. Use `ZSTART=0`; explicit TRACK `T0` must agree with that result.
++
++Console reports require `--info 4` or higher. Covariance entries display six
++significant digits, with magnitudes below double epsilon shown as zero; JSON
++retains full numerical precision. The
++[MATCH JSON reference](../reference/file-formats.qmd#match-result-json)
++describes schema version 1 for zero current and version 2 for KV.
++COF and MATCH share atomic output replacement and input-file protection:
++main/CALL input aliases cannot be used as output; a failed solve or write
++preserves the previous file. A failed rerun invalidates that command's in-memory
++result, even if an older output file remains.
++
++`mode_fractional_phases` are positive-imaginary eigenphases, not full tunes.
++Zero-current modes are phase-sorted; KV values are labelled x/y. The physical
++fractional tune can be a reported phase or its complement. COF full tunes
++describe the external, zero-current lattice; they are not KV-depressed tunes.
++Generic full-tune phase winding is not provided for the finite-current MATCH map.
++
++Validate a matched launch with enough particles, complete same-section return
++samples and a tracking-step convergence study. A reference turn may end before
++all particles have returned to the observation plane. A small MATCH residual
++establishes numerical covariance self-consistency, not nonlinear beam equilibrium,
++collective envelope stability or particle-tracking accuracy. Check `COF.DT`,
++finite differences, `NS` and `TRACK.DT` independently. Population-scale accuracy
++and work of the default boundary refinement remain to be established; use
++negligible momentum spread for the presently validated transverse KV model.
++
++:::
+--- before/cof-match-maps-review.qmd
++++ after/cof-match-maps-review.qmd
+@@ -0,0 +1,62 @@
++---
++title: "COF, MATCH and linear maps — Local Review"
++description: "Locally rendered manual revisions for closed orbits, transverse matching and numerical map controls."
++audience: developer
++status: experimental
++last-reviewed: "2026-12-01"
++number-sections: false
++sidebar: false
++format:
++  html:
++    toc: true
++    theme: cosmo
++---
++
++This is a local review of the proposed manual update. No manual commit, push
++or deployment is included. COF remains a supported static magnetic closed-orbit
++calculation; the new matching chapter documents the restricted transverse
++interface and its current limits.
++
++## Read the revised pages
++
++1. **[COF and its attributes](user-guide/tracking.html#opalx-cof-command)**:
++   ray/solver controls, coordinate units, output protection, full tunes and
++   compatibility checks at TRACK handover.
++2. **[New: Transverse Matching](user-guide/matching.html)**:
++   zero-current and coasting-KV models, the complete MATCH attribute table,
++   MOMENTS sampling and a COF → MATCH → TRACK example.
++3. **[Linear Transfer Maps](physics/linear-transfer-maps.html#opalx-linear-tps)**:
++   first-order TPS composition, separate 4D/6D coordinate charts and the
++   periodic covariance/KV splitting equations.
++4. **[Global map controls](user-guide/options.html#numerical-linear-transfer-maps)**:
++   OrbitThreader options versus command-local COF/MATCH controls.
++
++## Main corrections
++
++::: {.table-responsive tabindex="0" role="region" aria-label="Manual review changes"}
++| Topic | Earlier text | Revised description |
++|---|---|---|
++| MATCH scope | Partial zero-current draft in Tracking. | Dedicated chapter covering zero-current 4D and restricted coasting KV matching. |
++| Attribute sets | No KV option table. | Defaults, units and model restrictions for every MATCH attribute; Boolean COF DAMPING distinguished from real MATCH DAMPING. |
++| Lattice handover | Same-name field/geometry edits were not detected. | Live configuration checked; equal redeclarations accepted, genuine changes require fresh results. |
++| JSON | Only zero-current schema version 1 described. | Version 1 for zero current and version 2 for KV; external source matrix distinguished from the KV frozen matrix. |
++| Tune reporting | Mode phases could be read as physical plane/full tunes. | Phase-sorted zero-current modes, x/y KV phases, conjugate/integer ambiguity and bare COF full tunes distinguished. |
++| Map controls | Global map controls presented without COF/MATCH comparison. | Separate integration, perturbation and splitting controls in one scope table. |
++| Tracking and self-force | First-order TPS storage and PIC terminology did not cover the new model. | Ordinary particle integration distinguished from TPS covariance transport and the analytic KV force closure. |
++| Small populations | MINBINEMITTED described as a universal space-charge gate. | KV bypass and unresolved-covariance error stated. |
++| Boundary refinement | Described as bare tracking only. | Eligible NONE/KV behavior, checkpoint-related fixed steps and unresolved population-scale validation documented. |
++:::
++
++## Related references
++
++- [DISTRIBUTION MOMENTS and KV](user-guide/beam-distributions.html#kv).
++- [Analytic KV FIELDSOLVER and CURRENT](user-guide/field-solver/index.html#solver-kv).
++- [MATCH result JSON](reference/file-formats.html#match-result-json).
++- [Command inventory](reference/commands.html).
++- [Matching limitations](troubleshooting/known-limitations.html).
++
++Retained OPAL material and earlier unrelated review drafts are preserved.
++Periodic dispersion, longitudinal/6D equilibrium, nonlinear polynomial
++particle tracking and overlapping-element KV matching are not presented as
++implemented features. Numerical examples and existing test results are not
++rerun or reinterpreted by this documentation render.

@@ -1,0 +1,516 @@
+{
+  "data": {
+    "build": {
+      "id": "4636171",
+      "name": "master-cpu-zen2-openmp-Release-1-rank",
+      "sourceDirectory": null,
+      "compilerName": "",
+      "compilerVersion": "",
+      "buildWarningsCount": 50,
+      "buildWarnings": {
+        "edges": [
+          {
+            "node": {
+              "id": "28876134",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "[2969/3326] Building CXX object src/CMakeFiles/opalx.dir/PartBunch/CartesianDomain.cpp.o\n[2970/3326] Building CXX object src/CMakeFiles/opalx.dir/AbsBeamline/CyclotronSector.cpp.o\n[2971/3326] Building CXX object src/CMakeFiles/opalx.dir/AbsBeamline/EndFieldModel/Tanh.cpp.o\n[2972/3326] Building CXX object src/CMakeFiles/opalx.dir/AbsBeamline/EndFieldModel/AsymmetricEnge.cpp.o\nIn file included from /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge.h:250,\n                 from /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:36,\n                 from /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.cpp:28:\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',\n    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,\n    inlined from 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::HostSpace, Kokkos::MemoryTraits<1> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:176:22:\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h: In function 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::HostSpace, Kokkos::MemoryTraits<1> >]':\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876135",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 175,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here\n  175 |         EngeWorkspace wsLow;\n      |                       ^~~~~\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',\n    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,\n    inlined from 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::HostSpace, Kokkos::MemoryTraits<1> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:178:22:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876136",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h: In function 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::HostSpace, Kokkos::MemoryTraits<1> >]':\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876137",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 177,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here\n  177 |         EngeWorkspace wsHigh;\n      |                       ^~~~~~\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876138",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 181,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:43: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n  181 |         values(0)        = -1 + (engeLow[0] + engeHigh[0]);\n      |                                  ~~~~~~~~~^\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:43: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876139",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 175,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here\n  175 |         EngeWorkspace wsLow;\n      |                       ^~~~~\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876140",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 181,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:57: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n  181 |         values(0)        = -1 + (engeLow[0] + engeHigh[0]);\n      |                                               ~~~~~~~~~~^\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:57: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876141",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 177,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here\n  177 |         EngeWorkspace wsHigh;\n      |                       ^~~~~~\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',\n    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,\n    inlined from 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:176:22,\n    inlined from 'endfieldmodel::AsymmetricEnge::functionHost(const endfieldmodel::AsymmetricEngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:168:35:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876142",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876143",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 175,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here\n  175 |         EngeWorkspace wsLow;\n      |                       ^~~~~\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',\n    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,\n    inlined from 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:178:22,\n    inlined from 'endfieldmodel::AsymmetricEnge::functionHost(const endfieldmodel::AsymmetricEngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:168:35:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876144",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876145",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 177,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here\n  177 |         EngeWorkspace wsHigh;\n      |                       ^~~~~~\nIn static member function 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]',\n    inlined from 'endfieldmodel::AsymmetricEnge::functionHost(const endfieldmodel::AsymmetricEngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:168:35:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876146",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 181,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:43: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n  181 |         values(0)        = -1 + (engeLow[0] + engeHigh[0]);\n      |                                  ~~~~~~~~~^\n/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:43: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876147",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 175,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here\n  175 |         EngeWorkspace wsLow;\n      |                       ^~~~~\nIn static member function 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]',\n    inlined from 'endfieldmodel::AsymmetricEnge::functionHost(const endfieldmodel::AsymmetricEngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:168:35:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876148",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 181,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:57: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n  181 |         values(0)        = -1 + (engeLow[0] + engeHigh[0]);\n      |                                               ~~~~~~~~~~^\n/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:57: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876149",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 177,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here\n  177 |         EngeWorkspace wsHigh;\n      |                       ^~~~~~\n[2973/3326] Building CXX object src/CMakeFiles/opalx.dir/Structure/ElementPositionWriter.cpp.o\n[2974/3326] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5VLcallback.c.o\n[2975/3326] Building CXX object src/CMakeFiles/opalx.dir/Fields/Astra1DDynamic.cpp.o\n[2976/3326] Building CXX object src/CMakeFiles/opalx.dir/AbsBeamline/Multipole.cpp.o\n[2977/3326] Building CXX object src/CMakeFiles/opalx.dir/AbstractObjects/OpalData.cpp.o\n[2978/3326] Building CXX object src/CMakeFiles/opalx.dir/Structure/H5Writer.cpp.o\n[2979/3326] Building CXX object src/CMakeFiles/opalx.dir/Structure/H5PartWrapper.cpp.o\n[2980/3326] Building CXX object src/CMakeFiles/opalx.dir/AbsBeamline/ScalingFFAMagnet.cpp.o",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876150",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "[2994/3326] Building CXX object src/CMakeFiles/opalx.dir/Structure/DataSink.cpp.o\n[2995/3326] Building CXX object src/CMakeFiles/opalx.dir/Distribution/FromFile.cpp.o\n[2996/3326] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/CyclotronProbeRecorder.cpp.o\n[2997/3326] Building CXX object src/CMakeFiles/opalx.dir/Distribution/Uniform.cpp.o\n[2998/3326] Building CXX object src/CMakeFiles/opalx.dir/AbsBeamline/EndFieldModel/Enge.cpp.o\nIn file included from /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge.h:250,\n                 from /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge.cpp:33:\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',\n    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,\n    inlined from 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::HostSpace, Kokkos::MemoryTraits<1> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:49:16:\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc: In function 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::HostSpace, Kokkos::MemoryTraits<1> >]':\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876151",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 48,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here\n   48 |         EngeWorkspace wsLow;\n      |                       ^~~~~\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',\n    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,\n    inlined from 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::HostSpace, Kokkos::MemoryTraits<1> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:51:16:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876152",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc: In function 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::HostSpace, Kokkos::MemoryTraits<1> >]':\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876153",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 50,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:50:23: note: 'wsHigh' declared here\n   50 |         EngeWorkspace wsHigh;\n      |                       ^~~~~~\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:50:23: note: 'wsHigh' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876154",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 54,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:54:37: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n   54 |         values(0) =  -1 + (engeLow[0] + engeHigh[0]);\n      |                            ~~~~~~~~~^\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:54:37: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876155",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 48,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here\n   48 |         EngeWorkspace wsLow;\n      |                       ^~~~~\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876156",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 54,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:54:51: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n   54 |         values(0) =  -1 + (engeLow[0] + engeHigh[0]);\n      |                                         ~~~~~~~~~~^\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:54:51: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876157",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 50,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:50:23: note: 'wsHigh' declared here\n   50 |         EngeWorkspace wsHigh;\n      |                       ^~~~~~\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',\n    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,\n    inlined from 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:49:16,\n    inlined from 'endfieldmodel::Enge::functionHost(const endfieldmodel::EngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:42:41:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:50:23: note: 'wsHigh' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876158",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876159",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 48,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here\n   48 |         EngeWorkspace wsLow;\n      |                       ^~~~~\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',\n    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,\n    inlined from 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:51:16,\n    inlined from 'endfieldmodel::Enge::functionHost(const endfieldmodel::EngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:42:41:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876160",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876161",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 50,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:50:23: note: 'wsHigh' declared here\n   50 |         EngeWorkspace wsHigh;\n      |                       ^~~~~~\nIn static member function 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]',\n    inlined from 'endfieldmodel::Enge::functionHost(const endfieldmodel::EngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:42:41:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:50:23: note: 'wsHigh' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876162",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 54,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:54:37: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n   54 |         values(0) =  -1 + (engeLow[0] + engeHigh[0]);\n      |                            ~~~~~~~~~^\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:54:37: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876163",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 48,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here\n   48 |         EngeWorkspace wsLow;\n      |                       ^~~~~\nIn static member function 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]',\n    inlined from 'endfieldmodel::Enge::functionHost(const endfieldmodel::EngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:42:41:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876164",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 54,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:54:51: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n   54 |         values(0) =  -1 + (engeLow[0] + engeHigh[0]);\n      |                                         ~~~~~~~~~~^\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:54:51: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876165",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 50,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:50:23: note: 'wsHigh' declared here\n   50 |         EngeWorkspace wsHigh;\n      |                       ^~~~~~\n[2999/3326] Building CXX object src/CMakeFiles/opalx.dir/Distribution/Gaussian.cpp.o\n[3000/3326] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/PassiveRingProbe.cpp.o\n[3001/3326] Building CXX object src/CMakeFiles/opalx.dir/Structure/MemoryProfiler.cpp.o\n[3002/3326] Building CXX object src/CMakeFiles/opalx.dir/SpaceCharge/CartesianPIC3D/CartesianPIC3DFieldStorage.cpp.o\n[3003/3326] Building C object _deps/hdf5-build/src/CMakeFiles/hdf5-static.dir/H5Shyper.c.o\n[3004/3326] Building CXX object src/CMakeFiles/opalx.dir/Algorithms/LinearTransferMapBuilder.cpp.o\n[3005/3326] Building CXX object src/CMakeFiles/opalx.dir/Processes/GlobalProcesses/Decay.cpp.o\n[3006/3326] Building CXX object src/CMakeFiles/opalx.dir/Distribution/EmittedFromFile.cpp.o",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:50:23: note: 'wsHigh' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876166",
+              "sourceFile": "unit_tests/Structure/TestLossDataSink.cpp",
+              "sourceLine": 307,
+              "stdOutput": "[3094/3326] Building CXX object unit_tests/Fields/CMakeFiles/TestAstra1DMagnetoStatic.dir/TestAstra1DMagnetoStatic.cpp.o\n[3095/3326] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalBend.dir/TestOpalBend.cpp.o\n[3096/3326] Building CXX object unit_tests/Algorithms/CMakeFiles/TestBorisMidpoint.dir/TestBorisMidpoint.cpp.o\n[3097/3326] Building CXX object unit_tests/Structure/CMakeFiles/TestBinConfigWriter.dir/TestBinConfigWriter.cpp.o\n[3098/3326] Building CXX object unit_tests/Lines/CMakeFiles/TestRing.dir/TestRing.cpp.o\n[3099/3326] Building CXX object unit_tests/Algorithms/CMakeFiles/TestPassiveProbe.dir/TestPassiveProbe.cpp.o\n[3100/3326] Building CXX object unit_tests/Elements/CMakeFiles/TestOpalPolynomialTimeDependence.dir/TestOpalPolynomialTimeDependence.cpp.o\n[3101/3326] Building CXX object unit_tests/PartBunch/CMakeFiles/TestBunchStateHandler.dir/TestBunchStateHandler.cpp.o\n[3102/3326] Building CXX object unit_tests/Structure/CMakeFiles/TestLossDataSink.dir/TestLossDataSink.cpp.o\n/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp: In member function 'virtual void {anonymous}::LossDataSinkTest_EmptySinkDestructionIsRankLocal_Test::TestBody()':\n/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:307:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  307 |             if (rank < 2) EXPECT_EQ(completed, 1);\n      |                ^\n/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp: In member function 'virtual void {anonymous}::LossDataSinkTest_EmptySinkUnwindingIsRankLocal_Test::TestBody()':\n",
+              "stdError": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:307:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876167",
+              "sourceFile": "unit_tests/Structure/TestLossDataSink.cpp",
+              "sourceLine": 332,
+              "stdOutput": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:332:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  332 |             if (rank < 2) EXPECT_EQ(caught, 1);\n      |                ^\n[3103/3326] Building CXX object unit_tests/Fields/CMakeFiles/TestG4BL2DMagnetoStatic.dir/TestG4BL2DMagnetoStatic.cpp.o\n[3104/3326] Building CXX object unit_tests/SpaceCharge/CMakeFiles/TestSpaceChargeConfig.dir/TestSpaceChargeConfig.cpp.o\n[3105/3326] Building CXX object unit_tests/Algorithms/CMakeFiles/TestExperimentalBoundarySample.dir/TestExperimentalBoundarySample.cpp.o\n[3106/3326] Building CXX object unit_tests/Algorithms/CMakeFiles/TestClosedOrbitSolver.dir/TestClosedOrbitSolver.cpp.o\n[3107/3326] Building CXX object unit_tests/Fields/CMakeFiles/TestAstra1DDynamic.dir/TestAstra1DDynamic.cpp.o\n[3108/3326] Building CXX object unit_tests/AbsBeamline/CMakeFiles/TestMultipoleT.dir/TestMultipoleT.cpp.o\n[3109/3326] Building CXX object unit_tests/Structure/CMakeFiles/TestLossDataSinkMPI.dir/TestLossDataSink.cpp.o\n/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp: In member function 'virtual void {anonymous}::LossDataSinkTest_EmptySinkDestructionIsRankLocal_Test::TestBody()':",
+              "stdError": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:332:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876168",
+              "sourceFile": "unit_tests/Structure/TestLossDataSink.cpp",
+              "sourceLine": 307,
+              "stdOutput": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:307:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  307 |             if (rank < 2) EXPECT_EQ(completed, 1);\n      |                ^\n/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp: In member function 'virtual void {anonymous}::LossDataSinkTest_EmptySinkUnwindingIsRankLocal_Test::TestBody()':\n",
+              "stdError": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:307:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876169",
+              "sourceFile": "unit_tests/Structure/TestLossDataSink.cpp",
+              "sourceLine": 332,
+              "stdOutput": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:332:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]\n  332 |             if (rank < 2) EXPECT_EQ(caught, 1);\n      |                ^\n[3110/3326] Building CXX object unit_tests/Algorithms/CMakeFiles/TestLinearMapEigenAnalysis.dir/TestLinearMapEigenAnalysis.cpp.o\n[3111/3326] Building CXX object src/CMakeFiles/opalx.dir/SpaceCharge/SpaceChargeFactory.cpp.o\n[3112/3326] Building CXX object unit_tests/Fields/CMakeFiles/TestFM2DDynamic.dir/TestFM2DDynamic.cpp.o\n[3113/3326] Building CXX object unit_tests/AbsBeamline/EndFieldModel/CMakeFiles/TestAsymmetricEnge.dir/TestAsymmetricEnge.cpp.o\nIn file included from /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge.h:250,\n                 from /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:36,\n                 from /.../694321096757983/unit_tests/AbsBeamline/EndFieldModel/TestAsymmetricEnge.cpp:17:\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',",
+              "stdError": "/.../694321096757983/unit_tests/Structure/TestLossDataSink.cpp:332:16: warning: suggest explicit braces to avoid ambiguous 'else' [-Wdangling-else]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876170",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,\n    inlined from 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:176:22,\n    inlined from 'endfieldmodel::AsymmetricEnge::functionHost(const endfieldmodel::AsymmetricEngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:168:35:\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876171",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 175,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here\n  175 |         EngeWorkspace wsLow;\n      |                       ^~~~~\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',\n    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,\n    inlined from 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:178:22,\n    inlined from 'endfieldmodel::AsymmetricEnge::functionHost(const endfieldmodel::AsymmetricEngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:168:35:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876172",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876173",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 177,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here\n  177 |         EngeWorkspace wsHigh;\n      |                       ^~~~~~\nIn static member function 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]',\n    inlined from 'endfieldmodel::AsymmetricEnge::functionHost(const endfieldmodel::AsymmetricEngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:168:35:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876174",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 181,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:43: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n  181 |         values(0)        = -1 + (engeLow[0] + engeHigh[0]);\n      |                                  ~~~~~~~~~^\n/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:43: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876175",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 175,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here\n  175 |         EngeWorkspace wsLow;\n      |                       ^~~~~\nIn static member function 'static void endfieldmodel::AsymmetricEnge::functionDevice(const endfieldmodel::AsymmetricEngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]',\n    inlined from 'endfieldmodel::AsymmetricEnge::functionHost(const endfieldmodel::AsymmetricEngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:168:35:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:175:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876176",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 181,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:57: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n  181 |         values(0)        = -1 + (engeLow[0] + engeHigh[0]);\n      |                                               ~~~~~~~~~~^\n/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:181:57: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876177",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/AsymmetricEnge.h",
+              "sourceLine": 177,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here\n  177 |         EngeWorkspace wsHigh;\n      |                       ^~~~~~\n[3114/3326] Building CXX object unit_tests/Fields/CMakeFiles/TestFM2DMagnetoStatic.dir/TestFM2DMagnetoStatic.cpp.o\n[3115/3326] Building CXX object unit_tests/Structure/CMakeFiles/TestLaser.dir/TestLaser.cpp.o\n[3116/3326] Building CXX object src/CMakeFiles/opalx.dir/SpaceCharge/FFT2D5/FFT2D5FieldStorage.cpp.o\n[3117/3326] Building CXX object unit_tests/AbsBeamline/EndFieldModel/CMakeFiles/TestEnge.dir/TestEnge.cpp.o\nIn file included from /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge.h:250,\n                 from /.../694321096757983/unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp:17:\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',\n    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/AsymmetricEnge.h:177:23: note: 'wsHigh' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876178",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "    inlined from 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:49:16,\n    inlined from 'endfieldmodel::Enge::functionHost(const endfieldmodel::EngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:42:41:\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876179",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 48,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here\n   48 |         EngeWorkspace wsLow;\n      |                       ^~~~~\nIn static member function 'static void endfieldmodel::Enge::setupWorkspace(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)',\n    inlined from 'static double endfieldmodel::Enge::getEnge(const endfieldmodel::EngeConfig&, double, int, endfieldmodel::EngeWorkspace&)' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:77:23,\n    inlined from 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:51:16,\n    inlined from 'endfieldmodel::Enge::functionHost(const endfieldmodel::EngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:42:41:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876180",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 67,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n   67 |         ws.exp_h0 = exp(ws.hNVec[0]);\n      |                     ~~~^~~~~~~~~~~~~\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:67:24: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876181",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 50,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:50:23: note: 'wsHigh' declared here\n   50 |         EngeWorkspace wsHigh;\n      |                       ^~~~~~\nIn static member function 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]',\n    inlined from 'endfieldmodel::Enge::functionHost(const endfieldmodel::EngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:42:41:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:50:23: note: 'wsHigh' declared here",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876182",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 54,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:54:37: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]\n   54 |         values(0) =  -1 + (engeLow[0] + engeHigh[0]);\n      |                            ~~~~~~~~~^\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc: In lambda function:\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:54:37: warning: 'wsLow' may be used uninitialized [-Wmaybe-uninitialized]",
+              "command": null
+            }
+          },
+          {
+            "node": {
+              "id": "28876183",
+              "sourceFile": "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+              "sourceLine": 48,
+              "stdOutput": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here\n   48 |         EngeWorkspace wsLow;\n      |                       ^~~~~\nIn static member function 'static void endfieldmodel::Enge::functionDevice(const endfieldmodel::EngeConfig&, double, int, C) [with C = Kokkos::View<double*, Kokkos::LayoutRight, Kokkos::Device<Kokkos::OpenMP, Kokkos::HostSpace>, Kokkos::MemoryTraits<0> >]',\n    inlined from 'endfieldmodel::Enge::functionHost(const endfieldmodel::EngeConfig&, const Kokkos::View<double*>&, int, Kokkos::View<double**>&)::<lambda(size_t)>' at /.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:42:41:\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:54:51: warning: 'wsHigh' may be used uninitialized [-Wmaybe-uninitialized]\n   54 |         values(0) =  -1 + (engeLow[0] + engeHigh[0]);\n      |                                         ~~~~~~~~~~^\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc: In lambda function:\n/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:50:23: note: 'wsHigh' declared here\n   50 |         EngeWorkspace wsHigh;\nThe maximum number of reported warnings or errors has been reached!!!\n",
+              "stdError": "/.../694321096757983/src/AbsBeamline/EndFieldModel/Enge-inl.icc:48:23: note: 'wsLow' declared here",
+              "command": null
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+// Run from this directory, e.g. with the current MATCH build:
+// OMP_NUM_THREADS=1 OMP_PROC_BIND=false mpiexec -n 1 --oversubscribe --bind-to none \
+//   /Users/adelmann/git/opalx-match/build_openmp/src/opalx --input one-turn.in --info 2
+// Repeats COF/MATCH, samples 256 particles with MOMENTS=MATCHED, then tracks
+// one directed turn using native particle tracking (Boris), fieldsolver NONE.
+// TURNS controls termination; the tracker derives the directed-return step budget.
+// Common-time moving-frame HDF5 moments differ from fixed-section MATCH moments.
+CALL, FILE="setup.in";
+OPTION, ENABLEHDF5=TRUE, PSDUMPFREQ=1000000000, STATDUMPFREQ=1000000000;
+TRACK, LINE=MYCYCL, BEAM=BEAM1, DT=TRACK_DT, MAXSTEPS=100000;
+    RUN, METHOD="PARALLEL", FIELDSOLVER=FS, TURNS=1;
+ENDTRACK;
+QUIT;

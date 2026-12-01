@@ -1,0 +1,207 @@
+diff --git a/src/tps/Algebra/Tps.h b/src/tps/Algebra/Tps.h
+--- a/src/tps/Algebra/Tps.h
++++ b/src/tps/Algebra/Tps.h
+@@ -61,13 +61,13 @@
+         /// Convert and assign.
+         Tps<T>& operator=(const T& y);
+ 
+-        /// Extract orders.
+-        ///  Return the orders `lowOrder` through `highOrder`,
+-        ///  both included. A scalar is retained when the range includes order zero.
++        /// Return orders lowOrder..highOrder inclusive, leaving this series unchanged.
++        /// Requires 0 <= lowOrder <= highOrder; otherwise throws ::CLRangeError.
++        /// Retain variable count and precision; stored degree is min(highOrder, getMaxOrder()).
++        /// An empty intersection with stored orders returns zero; order zero includes scalars.
+         Tps<T> filter(int lowOrder, int highOrder) const;
+ 
+-        /// Truncate.
+-        ///  Change the maximum order to `trunc`; may also reserve more space.
++        /// Return filter(0, trunc); reject negative trunc and leave this series unchanged.
+         Tps<T> truncate(int trunc);
+ 
+         /// Get coefficient.
+diff --git a/src/tps/Algebra/Tps.hpp b/src/tps/Algebra/Tps.hpp
+--- a/src/tps/Algebra/Tps.hpp
++++ b/src/tps/Algebra/Tps.hpp
+@@ -196,19 +196,20 @@
+ 
+     template <class T>
+     Tps<T> Tps<T>::filter(int minOrder, int maxOrder) const {
+-        // Compute order limits.
+-        maxOrder      = std::min(maxOrder, getMaxOrder());
+-        int trcOrder  = getTruncOrder();
+-        int variables = getVariables();
+-
+-        // Construct filtered TpsRep.
+-        TpsRep<T>* p = TpsRep<T>::create(maxOrder, trcOrder, variables);
+-        // There are no coefficients below order zero. Scalar getSize() always
+-        // returns one, even for -1, so it cannot provide this lower bound.
+-        int bot = minOrder <= 0 ? 0 : getSize(minOrder - 1);
+-        int top = getSize(maxOrder);
+-        std::copy(rep->data() + bot, rep->data() + top, p->data() + bot);
+-        return Tps<T>(p);
++        if (minOrder < 0 || maxOrder < minOrder)
++            throw ::CLRangeError("Tps::filter()", "Requires 0 <= lowOrder <= highOrder.");
++        const int storedTop = std::min(maxOrder, getMaxOrder());
++        // The owning series releases its representation if coefficient copying throws.
++        Tps<T> result(TpsRep<T>::create(storedTop, getTruncOrder(), getVariables()));
++        if (minOrder <= storedTop) {
++            // Only query indices within this representation, never a larger shared
++            // cache. Scalars have one coefficient even when getSize(-1) says one.
++            const int begin = minOrder == 0 ? 0 : getSize(minOrder - 1);
++            const int end   = getSize(storedTop);
++            std::copy(rep->data() + begin, rep->data() + end, result.rep->data() + begin);
++        }
++        // An empty intersection leaves a zero series with the same variables and precision.
++        return result;
+     }
+ 
+     template <class T>
+diff --git a/src/tps/Algebra/Vps.h b/src/tps/Algebra/Vps.h
+--- a/src/tps/Algebra/Vps.h
++++ b/src/tps/Algebra/Vps.h
+@@ -114,11 +114,14 @@
+         /// Get number of variables (the same in all components).
+         int getVariables() const;
+ 
+-        /// Extract range of orders, set others to zero.
++        /// Project each component to lowOrder..highOrder; preserve dimensions and precision.
++        /// Requires 0 <= lowOrder <= highOrder, including for an empty vector.
++        /// Throws ::CLRangeError otherwise; components with no overlapping orders become zero.
+         Vps<T> filter(int lowOrder, int highOrder) const;
+ 
+         /// Return components projected to at most `trunc`; leave this vector unchanged.
+         /// Component precision/truncation metadata is retained.
++        /// Negative trunc throws ::CLRangeError, including for an empty vector.
+         Vps<T> truncate(int trunc);
+ 
+     protected:
+diff --git a/src/tps/Algebra/Vps.hpp b/src/tps/Algebra/Vps.hpp
+--- a/src/tps/Algebra/Vps.hpp
++++ b/src/tps/Algebra/Vps.hpp
+@@ -243,6 +243,9 @@
+ 
+     template <class T>
+     Vps<T> Vps<T>::filter(int lowOrder, int highOrder) const {
++        // Validate even when the vector has no components to delegate to.
++        if (lowOrder < 0 || highOrder < lowOrder)
++            throw ::CLRangeError("Vps::filter()", "Requires 0 <= lowOrder <= highOrder.");
+         check();
+         Vps<T> z(getDimension(), variables);
+ 
+@@ -255,14 +258,7 @@
+ 
+     template <class T>
+     Vps<T> Vps<T>::truncate(int trunc) {
+-        check();
+-        Vps<T> z(getDimension(), variables);
+-
+-        for (int i = 0; i < getDimension(); i++) {
+-            z.data[i] = data[i].truncate(trunc);
+-        }
+-
+-        return z;
++        return filter(0, trunc);
+     }
+ 
+ }  // namespace tps
+diff --git a/unit_tests/tps/TestTPSIntegration.cpp b/unit_tests/tps/TestTPSIntegration.cpp
+--- a/unit_tests/tps/TestTPSIntegration.cpp
++++ b/unit_tests/tps/TestTPSIntegration.cpp
+@@ -1,4 +1,5 @@
+ #include <gtest/gtest.h>
++#include <algorithm>
+ #include <array>
+ #include <cmath>
+ #include <sstream>
+@@ -358,6 +359,90 @@
+         }
+     }
+ 
++    TEST_F(TPSIntegration, FilterEmptyRangesAreIndependentOfCacheGrowth) {
++        using Series = tps::Tps<double>;
++        Series::setGlobalTruncOrder(Series::EXACT);
++        Series constant(0, 7), cold;
++        constant[0] = 3.;
++        // Stop on the old cold-cache exception before trying its unsafe warm path.
++        ASSERT_NO_THROW(cold = constant.filter(4, 5));
++        EXPECT_EQ(cold.getVariables(), 7);
++        EXPECT_DOUBLE_EQ(cold[0], 0.);
++        const Series growCache(5, 7);
++        const auto warm = constant.filter(4, 5);
++        EXPECT_EQ(warm, cold);
++        EXPECT_EQ(warm.getMaxOrder(), 0);
++        EXPECT_EQ(warm.getTruncOrder(), constant.getTruncOrder());
++        EXPECT_DOUBLE_EQ((-warm)[0], 0.);
++        EXPECT_DOUBLE_EQ(constant[0], 3.);
++
++        // Check complete coefficient projections over scalar/polynomial types,
++        // mixed stored degrees and ranges extending beyond their highest order.
++        for (int variables : {0, 1, 2, 6})
++            for (int degree : {0, 1, 3, 5}) {
++                Series source(degree, variables);
++                for (int i = 0; i < source.getSize(); ++i)
++                    source[i] = (i % 7 - 3) / 8.;
++                const auto original = source;
++                for (int low = 0; low <= 7; ++low)
++                    for (int high = low; high <= 7; ++high) {
++                        const auto projected = source.filter(low, high);
++                        EXPECT_EQ(projected.getVariables(), variables);
++                        EXPECT_EQ(projected.getMaxOrder(), std::min(high, degree));
++                        EXPECT_EQ(projected.getTruncOrder(), source.getTruncOrder());
++                        for (int i = 0; i < projected.getSize(); ++i) {
++                            const int order = source.getOrder(i);
++                            EXPECT_DOUBLE_EQ(
++                                    projected[i], order >= low && order <= high ? source[i] : 0.);
++                        }
++                    }
++                EXPECT_EQ(source, original);
++                const auto empty = source.filter(Series::EXACT, Series::EXACT);
++                for (int i = 0; i < empty.getSize(); ++i)
++                    EXPECT_DOUBLE_EQ(empty[i], 0.);
++                EXPECT_EQ(source.filter(0, Series::EXACT), source);
++            }
++        std::istringstream input("Tps 2 1 2\n3 0 0\n4 1 0\n0 -1 -1\n");
++        Series finite;
++        input >> finite;
++        ASSERT_FALSE(input.fail());
++        const auto empty = finite.filter(4, 5);
++        EXPECT_EQ(empty.getVariables(), 2);
++        EXPECT_EQ(empty.getTruncOrder(), 1);
++        EXPECT_DOUBLE_EQ(empty[0], 0.);
++    }
++
++    TEST_F(TPSIntegration, FilterBoundsAreValidatedForScalarAndEmptyVectors) {
++        using Series = tps::Tps<double>;
++        for (auto source : {Series(2.), Series(0, 2), Series(3, 2)}) {
++            EXPECT_THROW(source.filter(-1, 1), ::CLRangeError);
++            EXPECT_THROW(source.filter(0, -1), ::CLRangeError);
++            EXPECT_THROW(source.filter(3, 1), ::CLRangeError);
++            EXPECT_THROW(source.truncate(-1), ::CLRangeError);
++        }
++        for (int dimension : {0, 3}) {
++            tps::Vps<double> source(dimension, 2);
++            EXPECT_THROW(source.filter(-1, 1), ::CLRangeError);
++            EXPECT_THROW(source.filter(0, -1), ::CLRangeError);
++            EXPECT_THROW(source.filter(3, 1), ::CLRangeError);
++            EXPECT_THROW(source.truncate(-1), ::CLRangeError);
++        }
++        tps::Vps<double> source(4, 2);
++        const auto x         = Series::makeVariable(2, 0);
++        source[0]            = Series(3.);
++        source[1]            = Series(0, 2);
++        source[1][0]         = 4.;
++        source[2]            = 1. + x;
++        source[3]            = x * x * x * x;
++        const auto projected = source.filter(3, 5);
++        EXPECT_EQ(projected.getDimension(), 4);
++        EXPECT_EQ(projected.getVariables(), 2);
++        for (int component = 0; component < 3; ++component)
++            for (int i = 0; i < projected[component].getSize(); ++i)
++                EXPECT_DOUBLE_EQ(projected[component][i], 0.);
++        EXPECT_EQ(projected[3], source[3]);
++    }
++
+     TEST_F(TPSIntegration, VectorSeriesStreamsReadIntoTemporaryBeforeCommit) {
+         using Series = tps::Tps<double>;
+         Series::setGlobalTruncOrder(Series::EXACT);

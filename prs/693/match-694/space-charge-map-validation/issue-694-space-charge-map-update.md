@@ -1,0 +1,177 @@
+## Objective
+
+Add a named `MATCH` command, following `COF`, to compute a periodic beam covariance before generating particles. COF supplies the reference orbit; MATCH supplies the matched second moments; DISTRIBUTION samples the result through the existing BEAM/source pipeline. For the linear model, `Sigma = M_turn * Sigma * transpose(M_turn)`. The user prescribes mode emittances.
+
+## Implementation status — 2026-11-27
+
+**Zero-current transverse MATCH, MATCH-based distribution initialization, analytic 3D RMS tensors, and the 6D coordinate/TPS-kick adapters are implemented and pushed** on [`694-add-named-match-command-part1`](https://github.com/OPALX-project/OPALX/tree/694-add-named-match-command-part1).
+
+- Named MATCH / typed COF optics: [6e6ce12dd65f](https://github.com/OPALX-project/OPALX/commit/6e6ce12dd65f74dfc798b16e973b197add50cdf1).
+- Six-significant-digit matrix display: [e279c1abb163](https://github.com/OPALX-project/OPALX/commit/e279c1abb1631ae1eeb72a0dd77e207d9c619e86). Entries with absolute value below double epsilon display as zero; calculations and JSON retain full precision.
+- Latest TPS review/algebra fixes merged: [8d3e13440dec](https://github.com/OPALX-project/OPALX/commit/8d3e13440dec9840ce1be0b22e9904e8fbd2417b), incorporating PR #693 through [7f4e13f18620](https://github.com/OPALX-project/OPALX/commit/7f4e13f18620d30761448483a409f66a5998e82b). The branch also retains the PR #698 prerequisite merge.
+- Distribution/source/TRACK integration: [32663868ebd9](https://github.com/OPALX-project/OPALX/commit/32663868ebd99e3bae8944b18e4f6acdcaea5f28).
+- Host analytic 3D uniform-ellipsoid and Gaussian RMS tensors: [bff2b3632169](https://github.com/OPALX-project/OPALX/commit/bff2b3632169f566351ec1b3382b5bb97f28be6c). This is the field-tensor foundation; space-charge MATCH transport/iteration and a selectable analytic tracking algorithm remain pending.
+
+- 6D coordinate adapters and TPS space-charge kicks: [72eabc58fac3](https://github.com/OPALX-project/OPALX/commit/72eabc58fac372fa3fb976963df39c31989361dc). Provides host coordinate/covariance conversions and individual analytic RMS kicks; NS/Strang interval transport, periodic space-charge matching and tracking integration remain pending.
+
+**The initial implementation deals with exactly one fresh bunch, one beam and one source in a static magnetic RING.** It computes a transverse 4D zero-current match with separately prescribed initial longitudinal widths. This is not a longitudinal/6D, cyclotron radial–longitudinal or space-charge equilibrium. The issue remains open for the acceptance hardening and follow-up work below.
+
+### Completed implementation
+
+- [x] Independent, typed COF optics snapshots identifying each successful COF execution; MATCH consumes them without parsing JSON or repeating the orbit solve.
+- [x] Host TPS/LAPACK transverse covariance, local mechanical-to-canonical tangent conversion, defined normalized RMS mode-emittance units and ordering, and symplectic/SPD/periodicity checks.
+- [x] Named result lookup, independent snapshots, diagnostics and optional atomic version-1 `opalx.transverse_match` JSON.
+- [x] `DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, MOMENTS=matched` through the existing BEAM → source list → EMISSIONSOURCE → Distribution → per-source sampler chain.
+- [x] Deferred name resolution, allowing DISTRIBUTION to precede MATCH; resolve the successful result against the actual beam/source at TRACK setup.
+- [x] Retain explicit positive `SIGMAZ` and `SIGMAPZ`; overwrite transverse SIGMA inputs and **all user correlation inputs**. The earlier proposal to reject conflicting transverse inputs is superseded by this agreed override policy.
+- [x] Section-to-common-time covariance conversion including reference rotation, section arrival and magnetic force; finite/symmetric/SPD validation before sampling.
+- [x] Inherit the reference launch from MATCH and validate any separately supplied INITIALORBIT against the same COF execution, avoiding double reference placement/momentum addition.
+- [x] Keep resolved covariance/launch snapshots out of shared Distribution target state; keep the source-aware sampler and coherent covariance/sigma/bounds setup.
+- [x] Compensate latent Gaussian cutoff variance on the MOMENTS path so requested moments describe the sampled **population**. Ordinary sampling retains its existing cutoff convention and RNG.
+- [x] Validate the initial single-bunch RING restrictions before output/container allocation and sampling; permit one RUN per MOMENTS TRACK.
+- [x] Doxygen mathematics and C++ numerical/parser/sampler regression coverage, including MPI. User Guide changes are prepared and rendered in the separate local manual checkout; manual publication is still separate from this source branch.
+
+### Analytic 3D tensor foundation — implemented
+
+- [x] Host `analytic3d::evaluateRestFrameTensor(profile, covariance, totalCharge, settings)` under `src/SpaceCharge/Analytic3D/FieldTensor.h/.cpp`.
+- [x] Uniform spatial ellipsoid with semiaxes `sqrt(5)*sigma_i`; Gaussian **RMS-equivalent** electric-field gradient, not its stronger core gradient. Neither model specifies a 6D particle sampler.
+- [x] Signed physical bunch charge [C], centered SPD **rest-frame** spatial covariance [m²], full symmetric gradient [V/m²], including rotated x-z/y-z coupling.
+- [x] Kokkos fixed arrays, existing LAPACKE principal axes, scale-normalized adaptive Gauss-Kronrod quadrature, componentwise absolute quadrature error estimates and work counters. Default relative integration target is `1e-10` per principal coefficient.
+- [x] Input/SPD/profile/tolerance checks, explicit quadrature-exhaustion and unrepresentable-result failures; zero charge validates inputs and returns exact zeros without quadrature.
+- [x] Doxygen equations, units, normalization, assumptions and tests. The Gaussian identity `A_RMS(C) = A_core(2*C) = A_core(C)/(2*sqrt(2))` and the uniform-spatial-ellipsoid/classical-KV distinction are documented.
+
+The tensor evaluator supplies host free-space rest-frame RMS gradients. Its coordinate and TPS-kick adapters are now implemented as described below. Existing tracker/PIC behavior is unchanged; MATCH attributes, NS/Strang interval transport, periodic space-charge matching and a particle field-provider adapter remain pending. **Overlapping-element scheduling is explicitly deferred.** Error estimates cover quadrature, not covariance/eigensolver/coordinate roundoff or model error; ill-conditioned supplied covariances can amplify those other errors.
+
+### 6D coordinate conversions and TPS space-charge kicks — implemented
+
+- [x] `SpaceChargeCoordinates` and `makeSpaceChargeKick` in `src/Algorithms/SpaceChargeMap.h/.cpp`.
+- [x] Analytic tangent Jacobians/inverses and first-order TPS maps among existing section `(x,xprime,y,yprime,zeta,delta)`, common-time mechanical `(rx,ux,ry,uy,rz,uz)` and local symmetric-gauge canonical coordinates. Retain transverse reference slopes and full external E/B fields, with explicit lab-to-section rotation.
+- [x] Arrival convention `zeta=-beta*c*(t-t0)` and external-force time projection, including longitudinal energy/arrival coupling. Canonical momentum uses `pi=du+(chargeE*c/(2*massEV))*(B cross r)` with all three B components; its transverse block agrees with existing MATCH normalization.
+- [x] Full covariance conversion with equilibrated LAPACK SPD validation before extracting the common-time spatial density block. No assumption that longitudinal widths alone define a matched 6D equilibrium.
+- [x] Single-reference relativistic tensor conversion: `D=I+(gamma-1)*n*n^T`, `C_rest=D*C_lab*D`, `H=D*A_rest*D/gamma`. Thin kick `du += h*chargeE/(beta*massEV)*H*r`, with h [m], species rest energy [eV] and H [V/m²]. Position is fixed; the canonical shear is symplectic. Both analytic profiles reuse the completed tensor evaluator.
+- [x] TPS chart parameters include species rest energy and canonical kappa*B gauge components, so incompatible normalization/gauges cannot compose silently. Existing segment charts are shared exactly; generic parameter validation has dedicated regression checks.
+- [x] Stable small slope derivatives near tangent sections and logarithmic scaling of final kick coefficients, with explicit unrepresentable-result failures. Zero force/path returns exact identity; signed path supports inverse checks. The new adapter requires a positive nongrazing crossing `n_s>1e-12`, tied to TPS frame accuracy; existing tracker/map tolerances are unchanged.
+- [x] Source Doxygen equations/units/assumptions, required header installation and regression fixtures on one and two MPI ranks.
+
+These are local tangent-coordinate adapters and a single frozen-density TPS kick, **not a completed 6D space-charge MATCH command**. No NS scheduler, external half-transports, periodic covariance iteration, parser attributes or particle algorithm was added. **Overlapping elements remain deferred.**
+
+## Command and distribution contract
+
+Core syntax, with lattice/beam/COF settings supplied normally:
+
+```text
+orbit: COF, LINE=ring, BEAM=beam, ...;
+matched: MATCH, ORBIT=orbit, MODEEMITTANCES_N={eps1, eps2},
+    OUTPUT="matched.json";
+```
+
+Distribution attributes:
+
+```text
+DIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=256,
+    MOMENTS=matched, SIGMAZ=1e-3, SIGMAPZ=1e-4;
+```
+
+`DIST` and its beam/source chain can be defined before COF/MATCH: the forward `MOMENTS` name is resolved when TRACK starts, after MATCH succeeds. Ordinary particle RUN then consumes the source through that beam. `SIGMAZ` is in metres; `SIGMAPZ` is normalized mechanical momentum `p/(mc)`. They are initial orbit-local population RMS widths, not matched longitudinal parameters.
+
+`MODEEMITTANCES_N` requires two positive finite normalized RMS eigenemittances in metres, without a pi multiplier. Modes are ordered by ascending phase of their positive-imaginary eigenvalues in `(0,1/2)`, not labelled horizontal/vertical. This does not select integer or oriented tune branches. Unsupported unstable, marginal or nearly degenerate cases fail explicitly.
+
+The fixed-energy MATCH chart is `(x,ux,y,uy)`, with positions in metres and mechanical momenta in `p/(mc)`. Canonical mode normalization uses the local section magnetic field, charge and rest energy; mechanical momenta are not simply relabelled canonical. Existing numerical acceptance checks are unchanged: unit-circle band `1e-8`, scaled symplectic/periodicity/basis residual ceilings `1e-7`, reference kinetic-energy drift at most `1e-8`, and phase separations from zero/one-half/other modes greater than `1e-6` turns. Refine DT and finite differences independently; no tolerances were relaxed.
+
+The sampling model combines the MATCH transverse covariance and an initially uncorrelated longitudinal block. Let G map orbit-local common-time deviations `(x,ux,y,uy,z,uz)` to `(section x,ux,y,uy, local z,uz)`. Then
+
+`Sigma_sample = inverse(G) * diag(Sigma_MATCH, SIGMAZ^2, SIGMAPZ^2) * transpose(inverse(G))`.
+
+G includes section-arrival-time and magnetic-force terms, retaining all three section magnetic-field components in the COF snapshot. The two longitudinal marginal widths are retained exactly in this linear conversion; necessary frame/arrival correlations may appear in sampler coordinates. Every supplied user correlation is replaced by this model/conversion.
+
+Independent latent normals retain the existing three-sigma cutoff. Its variance factor is `0.9733369246625415`. MOMENTS rescales the Cholesky columns to compensate that factor, so the bounded population has the requested covariance. Finite samples fluctuate statistically: their covariance is not forced to equal MATCH exactly, and their tails are not an unbounded Gaussian.
+
+## Implemented initial generation restrictions
+
+- Exactly one fresh bunch, one BEAM/container and one EMISSIONSOURCE in the compatible static magnetic RING. No multi-bunch/multi-beam or decay/global-process setup in this path.
+- `TYPE=MULTIVARIATEGAUSS`, `EMITTED=FALSE`, source `T0=0`, `EMISSIONMODEL=NONE`, `EKIN=0`, zero source `R0/P0`, and no emission/image-plane flags.
+- Explicit positive integer `NPARTDIST`, positive finite `SIGMAZ`/`SIGMAPZ`, and valid existing beam allocation/charge settings. Zero-width/semidefinite sampling is unsupported.
+- Beam species, rest mass, charge, explicit energy and RING must agree with MATCH. Source count, macroparticle charge and polarization handling stay in the existing pipeline.
+- TRACK inherits MATCH's reference state/time; `ZSTART=0`, and explicit TRACK `T0` must agree. A separate INITIALORBIT must identify the exact COF execution consumed by MATCH.
+- No restart, reuse of a populated bunch, or SPECTRALTUNES initialization. One RUN per MOMENTS TRACK; ordinary non-MOMENTS setup is not given a new launch policy.
+
+Named results are historical snapshots. Recompute COF/MATCH after lattice edits: every same-name lattice-content edit is not automatically fingerprinted. Unsupported centroid offsets, delayed injection, multiple sources and per-beam MATCH associations require separate policies/tests before relaxing these limits.
+
+## Validation
+
+### Latest integrated validation — 6D coordinate and TPS-kick commit
+
+- **182/182 CTest entries passed**, including **all 13 multi-rank MPI entries**, in **72.00 seconds**, Release/OpenMP with Clang 21.1.8. Command: `OMP_NUM_THREADS=2 OMP_PROC_BIND=false ctest --test-dir build_openmp --output-on-failure -j 8`; the existing configured MPI launcher was used unchanged.
+- **15 new GTest cases passed on both one and two ranks**, through `TestSpaceChargeMap` / `TestSpaceChargeMapMPI`. C++ fixtures only; no OPAL input files are executed by these tests.
+- Coordinate checks use independently constructed nonlinear section events and RK4 Lorentz flow back to a common time, central-difference Jacobians/refinement, every chart inverse/covariance round trip, magnetic gauge signs, existing transverse MATCH compatibility and species/gauge mismatch rejection.
+- Kick checks cover full correlated-density conversion; canonical symplecticity and all three covariance symplectic power invariants; existing Lorentz fields plus an independent SI time-impulse calculation at reference momenta 0.01, 2 and 50; charge/path/rest-energy scaling; extreme finite impulse scales; nearly tangent derivatives; reversal; ambient TPS order 0/1/4/EXACT; exact composition with existing external drift maps including longitudinal slip; zero-force identities, invalid inputs and MPI rank agreement.
+- `tps.map_context` parameter validation/composition regressions passed. All previous MATCH/MOMENTS, analytic tensor and TPS tests are included in the full suite.
+- Full build and focused TPS/optics Doxygen passed with **zero compiler/Doxygen warnings**; formatting and diff checks passed. The 11 committed files were SHA-256 verified against the tested snapshot before publication.
+- Numerical comparisons have documented regression error budgets; no existing acceptance tolerances were relaxed. CPU/OpenMP was checked locally; GPU hardware validation is not claimed. Local reproducible records: `~/git/opalx-documents/prs/693/match-694/space-charge-map-validation/`.
+
+### Previous integrated validation — analytic tensor commit
+
+
+- **180/180 CTest entries passed**, including **all 12 multi-rank MPI entries**, in **70.61 seconds** on Release/OpenMP, Clang 21.1.8. Command: `OMP_NUM_THREADS=2 OMP_PROC_BIND=false ctest --test-dir build_openmp --output-on-failure -j 8`; the existing configured CTest MPI launcher was used unchanged.
+- **12/12 new GTest cases passed** in `TestAnalytic3DFieldTensor`. C++ fixtures only; no OPAL input-file execution, particles or mesh required.
+- Regression coverage: uniform-sphere normalization; independent exact Gaussian radial force averaging and the core/RMS distinction; independent triaxial integral and Poisson trace; analytic prolate/oblate limits through RMS size ratios of `1e6`; rotations, axis permutations and longitudinal coupling; degenerate/nearly equal axes; signed-charge/size/profile scaling; extreme SI scales; quadrature refinement/error estimates; existing LorentzBoost/reference-force agreement at gamma 1, 2 and 100; zero charge, invalid inputs and numerical failures.
+- Independent SciPy QUADPACK reference checks passed. The spherical Gaussian core/RMS coefficient ratio is `2.8284271247461907`.
+- Full build passed with **zero compiler warnings**. Strict focused analytic Doxygen passed with **zero warnings**; formatting and diff checks passed.
+- The five committed source/build files were SHA-256 verified against the tested snapshot before publication. No numerical production tolerances or existing tracker behavior were changed. Default tensor comparisons allow `2e-10` relative error against a `1e-10` integration target; the independent relativistic comparison budgets both floating-point cancellations using their operation scales.
+- CPU/OpenMP validation only; local GPU hardware was not exercised. Reproducible local records are under `~/git/opalx-documents/prs/693/match-694/analytic3d-validation/`.
+
+### Previous MATCH/MOMENTS validation (before analytic tensors)
+
+
+- **179/179 CTest entries passed**, including **12 multi-rank MPI entries**, after integrating the latest TPS review fixes and the complete MOMENTS implementation. Release/OpenMP, Clang 21.1.8; `OMP_NUM_THREADS=2 OMP_PROC_BIND=false ctest --test-dir build_openmp --output-on-failure -j2` completed in 74.30 seconds.
+- Full build, formatting and diff checks passed. TPS Doxygen generation passed with **zero warnings**.
+- New MATCH tests use C++ fixtures; no OPAL input-file runs were added to unit_tests.
+- Regression coverage includes analytic/coupled covariance and canonical conversion, unsupported maps/invalid inputs, forward MOMENTS parsing, correlation override, count/width/emission validation, source restrictions, nontrivial frame/magnetic-force conversion, three-sigma population correction and preservation of the ordinary cutoff convention.
+- The correlated six-coordinate sampler check uses 400,000 particles and an entrywise margin `0.015 * sigma_i * sigma_j`: at least six Gaussian standard errors and below the 2.6663% uncompensated diagonal bias.
+- CPU/OpenMP was checked locally. ASan remains deferred; no local CUDA/HIP hardware validation is claimed.
+
+### Standalone native DBA studies
+
+Reproducible inputs/scripts/results are in local `~/git/dba-lattice/dba-match-1`, outside unit_tests. These integration studies were performed before the latest TPS merge; the final integrated unit suite above was run afterward.
+
+- Nine native rejection cases passed: delayed source, offset source, two sources, wrong INITIALORBIT execution, conflicting TRACK time, nonzero ZSTART, SPECTRALTUNES, missing MATCH and a second RUN.
+- Native MOMENTS launch inherits the reference without explicit INITIALORBIT and ignores deliberately conflicting transverse SIGMA/CORR inputs.
+- Full native one-turn tracking with 256 particles conserves IDs/counts and total macroparticle charge on one and two ranks. At `DT=2.5e-11 s`, the target-whitened covariance L2 difference from TPS transport of the **same launch sample** is **0.00872% on one rank** and **0.01348% on two ranks**. Rank-dependent seeds give different ensembles, so particle lists are not compared across rank counts.
+- Define `L*transpose(L)=Sigma_target` and `e4 = ||inverse(L)*(Sigma_sample-Sigma_target)*transpose(inverse(L))||_F/2`. Across six seeds per size, native MOMENTS sampling followed by one **TPS turn** gives:
+
+| Particles | RMS transverse second-moment L2 error |
+|---:|---:|
+|256|13.2720%|
+|1,024|6.6857%|
+|4,096|3.4030%|
+|16,384|1.7596%|
+|65,536|0.8231%|
+|262,144|0.4230%|
+
+The fitted slope is **-0.4982**, consistent with Monte Carlo `N^-1/2`; no cutoff-bias floor is observed. The initial longitudinal-block error at 262,144 is 0.2487%. Initial and one-turn transverse errors coincide as expected for a matched normalized linear map; this is not independent native-tracking validation.
+
+One-turn histograms, CSV/JSON results and PNG/PDF figures were generated. High-N convergence uses TPS, **not** native element tracking at 262,144 particles. A prior 1,024-particle native run exceeded its 600 s limit under standard all-particle boundary refinement; it remains recorded as incomplete, not a pass. No experimental boundary subsampling was enabled.
+
+The native 256-particle finite-sample covariance errors versus the target are about 11.3%/9.8%; those sampling fluctuations are distinct from the much smaller native-minus-TPS transport difference. Longitudinal bunch length evolves from approximately 1 nm to 0.284 mm in the one-rank DBA run: the transverse MATCH does not impose longitudinal equilibrium. Earlier explicit SIGMA/CORR studies in this issue exposed the 2.6663% uncompensated cutoff bias; the current MOMENTS population policy corrects it.
+
+## Remaining acceptance hardening
+
+Implemented restrictions and the tests listed above do not imply exhaustive coverage of every integration combination. Retain these explicit follow-ups:
+
+- [ ] Extend end-to-end checks for nonzero COF launch time versus zero source T0, alternate sections/energies and repeated independent runs; continue checking single placement/reference addition and historical snapshot behavior.
+- [ ] Broaden negative integration coverage for restart/populated reuse, multiple beams/decay/global processes, incompatible references/RINGs and all unsupported emission/image combinations. Validate diagnostics occur before particle allocation/sampling.
+- [ ] Add dedicated end-to-end polarization checks and small/odd/non-divisible particle-count/allocation/charge cases. Ordinary unspecified/zero-count fallback remains a separate distribution audit concern; MOMENTS requires an explicit positive count.
+- [ ] Verify ordinary checkpoint restoration neither resamples nor repositions particles, and expand reused-Distribution independence and ordinary emission/multi-beam regression coverage.
+- [ ] Publish the prepared User Guide changes and portable DBA example/results through their appropriate repositories/CI, and collect GPU/backend CI validation. Local examples currently remain in the DBA testbed.
+
+## Follow-up physics: tensors, coordinate adapters and kicks complete; interval transport and periodic matching pending
+
+1. Coupled 6D or cyclotron radial–longitudinal matching needs a defined longitudinal model/constraint, appropriate coordinates and stable modes. The old cyclotron matcher cannot be reproduced by the present fixed-energy transverse eigenanalysis; introduce an explicit supported cyclotron/radial–longitudinal mode/flag rather than inferring it from RING.
+2. Host analytic 3D tensors are implemented in [bff2b3632169](https://github.com/OPALX-project/OPALX/commit/bff2b3632169f566351ec1b3382b5bb97f28be6c); explicit 6D coordinate/covariance conversions and frozen-density TPS kicks are implemented in [72eabc58fac3](https://github.com/OPALX-project/OPALX/commit/72eabc58fac372fa3fb976963df39c31989361dc). **Next add NS-controlled interval transport using actual external half-maps and midpoint density**, then the periodic covariance iteration, longitudinal constraint/stable-mode validation and MATCH model/NS attributes. The intended Strang sequence is half external transport → full SC kick → half external transport; never infer half-maps from a matrix square root. NS/Strang transport, periodic SC matching and the analytic SpaceChargeAlgorithm tracking adapter remain **not implemented**. **Overlapping-element scheduling stays deferred**; eventual support must count each physical path interval once.
+3. Distinguish a uniform spatial 3D ellipsoid from a unique 6D KV distribution, and a Gaussian RMS linearization from its core gradient/full nonlinear field. Transport the full evolving covariance/density; do not freeze SIGMAZ while claiming a 3D equilibrium. Check whether a periodic longitudinal covariance exists instead of assuming transverse stability establishes it.
+
+The legacy matcher used linearized self-fields, not a PIC solve per matching iteration. Review its singular zero-current formulas, emittance conventions and splitting independently; do not restore Boost/FTps or claim second-order convergence without NS refinement and direct/PIC comparisons.
+
+## Dependencies
+
+Build on #692 Part 1 / PR #693; the MATCH branch includes those prerequisites and PR #698. MATCH remains a separate deliverable and does not block nonlinear map construction/analysis in #692. This issue stays open; NS/Strang interval transport, periodic space-charge matching and general 6D equilibrium solving remain future work, building on the implemented tensors, coordinate adapters and TPS kicks. Overlapping elements remain deferred.

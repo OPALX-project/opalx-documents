@@ -1,0 +1,256 @@
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp
+@@ -261,6 +261,11 @@
+         const size_t segments = solveReferencePath_m.extent(0) - 1;
+         if (segmentGeometry_m.extent(0) != segments)
+             segmentGeometry_m = SegmentGeometryView_t("FFT2D5SegmentGeometry", segments);
++        if (segmentPrefix_m.extent(0) != segments) {
++            segmentPrefix_m = decltype(segmentPrefix_m)("FFT2D5SegmentPrefix", segments);
++            hostSegmentPrefix_m =
++                    decltype(hostSegmentPrefix_m)("FFT2D5HostSegmentPrefix", segments);
++        }
+         size_t leaves = 1;
+         while (leaves < segments) {
+             if (leaves > std::numeric_limits<size_t>::max() / 4)
+@@ -277,6 +282,7 @@
+     void FFT2D5Algorithm::buildPathSegments(size_t leaves) {
+         const auto ref      = solveReferencePath_m;
+         const auto geometry = segmentGeometry_m, bounds = segmentBounds_m;
++        const auto prefix     = segmentPrefix_m;
+         const size_t segments = ref.extent(0) - 1;
+         Kokkos::parallel_for(
+                 "FFT2D5::preparePathSegments", leaves, KOKKOS_LAMBDA(const size_t i) {
+@@ -287,6 +293,7 @@
+                             geometry(i, d) = direction[d];
+                         geometry(i, 3) = direction.dot(direction);
+                         geometry(i, 4) = length;
++                        prefix(i)      = length;
+                     }
+                     for (unsigned d = 0; d < 3; ++d) {
+                         bounds(leaves + i, d) = i < segments
+@@ -302,30 +309,40 @@
+     void FFT2D5Algorithm::buildPathHierarchy(size_t leaves) {
+         const auto geometry = segmentGeometry_m, bounds = segmentBounds_m;
+         const size_t segments = solveReferencePath_m.extent(0) - 1;
++        // Keep the original increasing-index addition order. A parallel scan
++        // reassociates these sums, changing exact Frenet arc-length coordinates.
++        // Reuse contiguous buffers so only one scalar per segment crosses each way.
++        Kokkos::deep_copy(hostSegmentPrefix_m, segmentPrefix_m);
++        T sum = 0.0;
++        for (size_t i = 0; i < segments; ++i) {
++            const T length         = hostSegmentPrefix_m(i);
++            hostSegmentPrefix_m(i) = sum;
++            sum += length;
++        }
++        Kokkos::deep_copy(segmentPrefix_m, hostSegmentPrefix_m);
++
++        const auto prefix = segmentPrefix_m;
++        const Kokkos::DefaultExecutionSpace execution;
++        using Policy =
++                Kokkos::RangePolicy<Kokkos::DefaultExecutionSpace, Kokkos::IndexType<size_t>>;
+         Kokkos::parallel_for(
+-                "FFT2D5::preparePathHierarchy", Kokkos::TeamPolicy<>(1, Kokkos::AUTO),
+-                KOKKOS_LAMBDA(const Kokkos::TeamPolicy<>::member_type& team) {
+-                    Kokkos::single(Kokkos::PerTeam(team), [&] {
+-                        T prefix = 0.0;
+-                        for (size_t i = 0; i < segments; ++i) {
+-                            geometry(i, 5) = prefix;
+-                            prefix += geometry(i, 4);
++                "FFT2D5::storePathPrefix", Policy(execution, 0, segments),
++                KOKKOS_LAMBDA(const size_t i) { geometry(i, 5) = prefix(i); });
++        // Different blocks may own a parent and its children. Separate launches
++        // on this execution instance order complete levels without a device-side
++        // inter-block barrier. Each node retains its original two-child operation.
++        for (size_t first = leaves / 2; first > 0; first /= 2) {
++            Kokkos::parallel_for(
++                    "FFT2D5::preparePathHierarchyLevel", Policy(execution, 0, first),
++                    KOKKOS_LAMBDA(const size_t j) {
++                        const size_t i = first + j;
++                        for (unsigned d = 0; d < 3; ++d) {
++                            bounds(i, d) = Kokkos::min(bounds(2 * i, d), bounds(2 * i + 1, d));
++                            bounds(i, d + 3) =
++                                    Kokkos::max(bounds(2 * i, d + 3), bounds(2 * i + 1, d + 3));
+                         }
+                     });
+-                    for (size_t first = leaves / 2; first > 0; first /= 2) {
+-                        Kokkos::parallel_for(
+-                                Kokkos::TeamThreadRange(team, first), [&](const size_t j) {
+-                                    const size_t i = first + j;
+-                                    for (unsigned d = 0; d < 3; ++d) {
+-                                        bounds(i, d) =
+-                                                Kokkos::min(bounds(2 * i, d), bounds(2 * i + 1, d));
+-                                        bounds(i, d + 3) = Kokkos::max(
+-                                                bounds(2 * i, d + 3), bounds(2 * i + 1, d + 3));
+-                                    }
+-                                });
+-                        team.team_barrier();
+-                    }
+-                });
++        }
+     }
+ 
+     void FFT2D5Algorithm::projectContainer(size_t container, size_t leaves, T periodicLength) {
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.h
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.h
+@@ -596,10 +596,9 @@
+          * second nearest-segment search during gather. It is called by doRunSolver after
+          * solve() has put the reference path and every active particle container into the
+          * same Cartesian solve frame, and before coverage checking or charge deposition.
+-         * Two ordered preparation kernels precede the projection kernel for each active
+-         * container: independent segments/leaves, then one team for prefix and hierarchy. Geometry
+-         * must be complete before particles search it; no global inter-block barrier is assumed
+-         * inside a kernel.
++         * Independent segments/leaves precede an ordered host prefix pass and one device
++         * kernel per bounds-tree level. Geometry must be complete before particles search it;
++         * no global inter-block barrier is assumed inside a kernel.
+          *
+          * For path points R_i, segment i stores six doubles:
+          * - columns 0..2: d_i = R_(i+1) - R_i;
+@@ -607,9 +606,10 @@
+          * - column 4: l_i = |d_i|;
+          * - column 5: S_i = sum_(j<i) l_j, the arc length at the segment start.
+          * The squared length, rather than its reciprocal, retains the original division
+-         * in the closest-point calculation. One team thread
+-         * accumulates S_i in increasing segment order from the stored lengths; zero-length segments
+-         * contribute zero length and remain excluded from the nearest-segment search.
++         * in the closest-point calculation. Reusable contiguous device/host buffers carry the
++         * stored lengths to an increasing-index host sum and the prefixes back to the device.
++         * This preserves the original floating-point addition order, without a parallel scan.
++         * Zero-length segments contribute zero and remain excluded from the nearest search.
+          *
+          * For each non-invalid particle x, the unchanged segment projection is:
+          * @f[
+@@ -618,8 +618,8 @@
+          * @f]
+          * A balanced implicit binary hierarchy encloses contiguous segments in
+          * axis-aligned endpoint boxes. Its power-of-two leaves retain segment indices;
+-         * padded leaves are empty. Team threads merge one level at a time, with a team
+-         * barrier between levels. No inter-block barrier or parallel prefix scan is used.
++         * padded leaves are empty. Independent nodes merge in parallel, one kernel per level
++         * on the same execution-space instance, so parent kernels follow their children.
+          * Rebuild all boxes each solve, so frame
+          * or path changes cannot leave stale bounds. Search nearer boxes first, using
+          * the previous segment only as an initial upper bound (or segment zero for a
+@@ -702,8 +702,10 @@
+         /** @internal @brief Compute independent segment data and endpoint boxes in one kernel.
+          * @param leaves Complete heap leaf count; padded leaves receive empty boxes. */
+         void buildPathSegments(size_t leaves);
+-        /** @internal @brief Preserve ordered arc lengths and merge bounds level by level.
+-         * @param leaves Complete heap leaf count; preceding segment kernel shares the stream. */
++        /** @internal @brief Sum stored lengths in order on the host, then merge device levels.
++         * @param leaves Complete heap leaf count; completed segments supply lengths and leaves.
++         * Two scalar-array transfers retain exact prefix addition order; device levels use one
++         * ordered execution-space instance, followed by the caller's completed-work fence. */
+         void buildPathHierarchy(size_t leaves);
+         /** @internal @brief Refresh projections for one active container without moving particles.
+          * @param container Container index. @param leaves Heap leaf count.
+@@ -857,6 +859,8 @@
+         ReferenceView_t solveReferencePath_m;
+         SegmentGeometryView_t segmentGeometry_m;
+         SegmentGeometryView_t segmentBounds_m;
++        Kokkos::View<T*> segmentPrefix_m;
++        Kokkos::View<T*, Kokkos::HostSpace> hostSegmentPrefix_m;
+         std::vector<VectorView_t> projectedPositions_m;
+         std::vector<SegmentIndexView_t> projectedSegments_m;
+         std::unique_ptr<FFT2D5FieldStorage> fieldStorage_m;
+--- a/unit_tests/SpaceCharge/README.md
++++ b/unit_tests/SpaceCharge/README.md
+@@ -186,6 +186,30 @@
+ 
+ ## Native solver cleanup and stage boundaries
+ 
++### Ordered prefix and parallel bounds levels
++
++Geometry preparation stores each device-computed segment length in a reusable
++contiguous scalar buffer. It copies those lengths to a reusable host buffer,
++computes the exclusive prefix in the original increasing-index addition order,
++and copies the prefixes back. The 32768-segment PRAB path transfers 256 KiB each
++way per solve. This replaces a long serial GPU-thread loop without reassociating
++the floating-point sum. Two buffers add 16 bytes per segment (host plus device);
++there are no per-step allocations after geometry storage is sized.
++
++Independent bounds nodes run across the device in one kernel per tree level.
++All levels use the same execution-space instance, so children complete before
++their parent kernels; the existing phase fence completes the whole hierarchy
++before projection. Each node retains the original left/right min/max operation,
++including padded empty leaves and exact tie handling. All boxes and prefixes are
++rebuilt from the current transformed path each solve. MPI operations, units,
++boundary conditions and numerical tolerances are unchanged.
++
++The original exact serial-device geometry and exhaustive projection oracles are
++retained. `LargeHierarchyAndRepeatedPrefixMatchSerialDeviceExactly` additionally
++checks every geometry entry and bounds node for 32768/32769 segments, repeated
++zero-length segments and reused prefix buffers. The existing distributed field
++and migration tests cover the completed hierarchy on 1, 2 and 4 MPI ranks.
++
+ FFT2D5 now has one transverse backend: the native cell-integrated free-space
+ solver. The compile-time IPPL comparison switch and its unused parameter wiring
+ are removed. Row batching still uses the existing heFFTe executors; MPI Green
+--- a/unit_tests/SpaceCharge/TestFFT2D5Algorithm.cpp
++++ b/unit_tests/SpaceCharge/TestFFT2D5Algorithm.cpp
+@@ -738,6 +738,65 @@
+             }
+         }
+ 
++        TEST_F(FFT2D5AlgorithmTest, LargeHierarchyAndRepeatedPrefixMatchSerialDeviceExactly) {
++            // PRAB has 32768 segments; the adjacent count also checks padded leaves.
++            particles_m->createParticles(4);
++            Kokkos::deep_copy(particles_m->R.getView(), Vector(0., 0., .2));
++            Kokkos::deep_copy(particles_m->InvalidMask.getView(), false);
++            const std::array<std::uint8_t, 1> activity{1};
++            SpaceChargeStepState step;
++            step.timeStep = 1e-12;
++            SpaceChargeSolveContext context(activity, step);
++            for (size_t segments : {32768u, 32769u}) {
++                {
++                    std::ofstream path(pathFile_m);
++                    path << std::setprecision(17) << "s rx ry rz px py pz ex ey ez bx by bz ke t\n";
++                    Vector previous(0.);
++                    for (size_t i = 0; i <= segments; ++i) {
++                        const double angle = 2 * Physics::pi * i / segments;
++                        const Vector point =
++                                i > 0 && i % 101 == 0
++                                        ? previous
++                                        : Vector(.25 * std::sin(angle), 0., .25 * std::cos(angle));
++                        path << "0 " << point[0] << " " << point[1] << " " << point[2]
++                             << " 0 0 1 0 0 0 0 0 0 0 0\n";
++                        previous = point;
++                    }
++                }
++                std::array containers{particles_m.get()};
++                FFT2D5Algorithm solver(
++                        config(FFT2D5LongitudinalFieldMode::None), containers, bunchState_m);
++                solver.ensureInitialized();
++                FFT2D5Algorithm::SegmentGeometryView_t expectedGeometry("serialGeometry", segments);
++                solver.preparePathGeometryAndProjections(context);
++                FFT2D5Algorithm::SegmentGeometryView_t expectedBounds(
++                        "serialBounds", solver.getSegmentBounds().extent(0));
++                launchSerialGeometryOracle(
++                        solver.getReferencePath(), expectedGeometry, expectedBounds);
++                const auto geometry =
++                        Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), expectedGeometry);
++                const auto bounds =
++                        Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), expectedBounds);
++                for (unsigned repeat = 0; repeat < 3; ++repeat) {
++                    // The reused prefix buffer must be refilled from lengths each time.
++                    solver.preparePathGeometryAndProjections(context);
++                    const auto actualGeometry = Kokkos::create_mirror_view_and_copy(
++                            Kokkos::HostSpace(), solver.getSegmentGeometry());
++                    const auto actualBounds = Kokkos::create_mirror_view_and_copy(
++                            Kokkos::HostSpace(), solver.getSegmentBounds());
++                    for (size_t i = 0; i < segments; ++i)
++                        for (unsigned d = 0; d < 6; ++d)
++                            ASSERT_EQ(actualGeometry(i, d), geometry(i, d))
++                                    << segments << " " << repeat << " segment=" << i
++                                    << " col=" << d;
++                    for (size_t i = 1; i < bounds.extent(0); ++i)
++                        for (unsigned d = 0; d < 6; ++d)
++                            ASSERT_EQ(actualBounds(i, d), bounds(i, d))
++                                    << segments << " " << repeat << " node=" << i << " col=" << d;
++                }
++            }
++        }
++
+         TEST_F(FFT2D5AlgorithmTest, PreparedProjectionsMatchUncachedStagesAfterSourceChanges) {
+             // Nonuniform segments, a repeated vertex and a closed seam exercise geometry
+             // and first-nearest selection. Both boundary modes use this same spatial path.

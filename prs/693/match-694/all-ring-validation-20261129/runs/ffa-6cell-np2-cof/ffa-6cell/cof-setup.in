@@ -1,0 +1,38 @@
+// Six-cell MURA reconstruction, 180 keV electrons; see lattice.in caveats.
+// One instantaneous bunch; RF off, self fields off, transverse 4D matching.
+// Phase coordinates (x,px,y,py): positions [m], mechanical momenta p/(mc).
+// MODEEMITTANCES_N are normalized RMS mode emittances [m], without pi.
+// MOMENTS supplies the transverse block and COF launch automatically.
+// Longitudinal SIGMAZ [m] and SIGMAPZ [p/(mc)] are prescribed, uncorrelated.
+// These inputs do not define a longitudinal or space-charge equilibrium.
+OPTION, ECHO=FALSE, VERSION=10900, ENABLEHDF5=FALSE, ASCIIDUMP=FALSE,
+    ENABLELINEARTRANSFERMAPS=FALSE, PSDUMPFREQ=0, STATDUMPFREQ=0,
+    SEED=20261129, REPARTFREQ=0, STEPINFOFQ=1000;
+
+REAL N_PARTICLES=256;
+REAL COF_DT=5e-12;
+REAL TRACK_DT=1e-12;
+REAL EKIN_MEV=0.180;
+REAL E_MASS=1000*EMASS;
+REAL P0=SQRT((EKIN_MEV+E_MASS)^2-E_MASS^2);  // [MeV/c].
+REAL BG=P0/E_MASS;
+CALL, FILE="lattice.in";
+
+DIST: DISTRIBUTION, TYPE=MULTIVARIATEGAUSS, NPARTDIST=N_PARTICLES,
+    MOMENTS=MATCHED, SIGMAZ=1e-4, SIGMAPZ=BG*1e-5;
+SOURCE: EMISSIONSOURCE, DISTRIBUTION=DIST;
+SOURCES: EMISSIONSOURCELIST=(SOURCE);
+
+BEAM1: BEAM, PARTICLE=ELECTRON, CHARGE=-1, MASS=EMASS, PC=P0/1000,
+    NALLOC=N_PARTICLES, BCHARGE=1e-15, SOURCES=SOURCES;
+FS: FIELDSOLVER, TYPE=NONE, NX=16, NY=16, NZ=16;
+
+ORBIT: COF, LINE=SCHOOL, BEAM=BEAM1, DT=COF_DT,
+    TIMEINTEGRATOR="DOP853", MAXSTEPS=100000, MAXPATH=10,
+    X=0, PX=-0.0074156537266843563, Y=0, PY=0,
+    FDSTEP={1e-6, 1e-6*BG, 1e-6, 1e-6*BG},
+    SCALES={1, BG, 1, BG}, XTOL=1e-10, PTOL=1e-11, MAXIT=30,
+    OUTPUT="cof.json";
+
+// MATCH acceptance tolerances are the unchanged implementation defaults.
+

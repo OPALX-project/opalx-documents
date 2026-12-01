@@ -1,0 +1,24 @@
+Add transverse KV MATCH, distribution and native tracking
+
+Connect the fixed-current coasting KV outer solver to named MATCH using a
+retained COF lattice/reference snapshot and actual external half-maps.
+Publish converged covariance, folded plane eigenphases and diagnostics.
+
+Add true KV-shell MOMENTS sampling with section/common-time conversion,
+independent MPI streams and explicit longitudinal widths. Provide a
+stateless analytic KV tracking backend through the space-charge factory,
+using the same reference-velocity transverse coasting force model.
+
+Reuse synchronized boundary refinement for stateless KV, recognize only
+unresolved aligned hard-edge joins in the isolation guard, and allow an
+independent chamber aperture for ideal zero-gap SBENDs. Resolved overlaps
+remain rejected; overlapping elements and longitudinal/finite-bunch 6D
+matching remain deferred. Document force-equivalent E/B and reject spin.
+
+Validation: 195/195 CTest targets pass, including 18 two-rank targets.
+Native DBA COF/MATCH/one-turn tracking passes at 0, 100 and 1000 A on one
+and two ranks with all 256 particles retained. NS refinement is second
+order, sampler moments converge statistically, and DT refinement passes.
+Clang/OpenMP build, focused Doxygen, formatting and diff checks are clean.
+
+Refs #694

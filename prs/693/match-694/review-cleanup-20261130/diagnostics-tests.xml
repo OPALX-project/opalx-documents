@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Darwin-clang++"
+	tests="20"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="MacBook-Pro.local"
+	time="18"
+	timestamp="2026-11-30T17:55:43"
+	>
+	<testcase name="TestDbaKvSpaceCharge" classname="TestDbaKvSpaceCharge" time="2.5082" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = -DbaKvTest.ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport:DbaKvTest.FiniteBunchLengthConvergesToKvReference:DbaKvTest.OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs:DbaKvTest.OuterIterationConvergesToIndependentKvAtFineResolution:DbaKvTest.OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping:DbaKvTest.OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from DbaKvTest
+[ RUN      ] DbaKvTest.LongBunchKickHasKvRmsNormalizationForBothProfilesAndChargeSigns
+[       OK ] DbaKvTest.LongBunchKickHasKvRmsNormalizationForBothProfilesAndChargeSigns (1 ms)
+[ RUN      ] DbaKvTest.AnalyticOracleIsPeriodicAndAgreesWithPublishedDbaTunes
+[       OK ] DbaKvTest.AnalyticOracleIsPeriodicAndAgreesWithPublishedDbaTunes (0 ms)
+[ RUN      ...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceChargeMPI" classname="TestDbaKvSpaceChargeMPI" time="2.07499" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = -DbaKvTest.ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport:DbaKvTest.FiniteBunchLengthConvergesToKvReference:DbaKvTest.OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs:DbaKvTest.OuterIterationConvergesToIndependentKvAtFineResolution:DbaKvTest.OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping:DbaKvTest.OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed
+[==========] Running 6 tests from 1 test suite.
+Note: Google Test filter = -DbaKvTest.ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport:DbaKvTest.FiniteBunchLengthConvergesToKvReference:DbaKvTest.OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs:DbaKvTest.OuterIterationConvergesToIndependentKvAtFineResolution:DbaKvTest.OuterIterationPreservesActionsAndAgre...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport" classname="TestDbaKvSpaceCharge_ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport" time="1.87564" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport
+DBA_KV NS=1 covariance_error=0.003586907657462151 Qx=0.66304710539565759 Qy=1.6513918564931147
+DBA_KV_ZERO covariance_error=6.9148694568946062e-10
+DBA_KV NS=2 covariance_error=0.00087274043844354926 Qx=0.66360727818838905 Qy=1.6512690912586561
+DBA_KV NS=4 covariance_error=0.00020837969350260432 Qx=0.66374635096345447 Qy=1.6512385164551719
+DBA_KV NS=8 covariance_error=5.53432213019162e-05 Qx=0.66378105023664791 Qy=1.651230882617108
+DBA_KV NS=16 covariance_error=4.0098525984054381e-05 Qx=0.66378971951033727 Qy=1.6512289748133122
+DBA_KV_REFINEMENT level=1 change=0.0027149224739259096
+DBA_KV_REFINEMENT level=2 change=0....
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransportMPI" classname="TestDbaKvSpaceCharge_ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransportMPI" time="1.69044" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+Note: Google Test filter = DbaKvTest.ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport
+[ RUN      ] DbaKvTest.ActualDbaHalfMapsAndMidpointKicksConvergeToKvTransport
+DBA_KV NS=1 covariance_error=0.003586907657462151 Qx=0.66304710539565759 Qy=1.6513918564931147
+DBA_KV NS=1 covariance_error=0.003586907657462151 Qx=0.66304710539565759 Qy=1.6513918564931147
+DBA_KV_ZERO covariance_error=6.9...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_FiniteBunchLengthConvergesToKvReference" classname="TestDbaKvSpaceCharge_FiniteBunchLengthConvergesToKvReference" time="2.97827" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.FiniteBunchLengthConvergesToKvReference
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.FiniteBunchLengthConvergesToKvReference
+DBA_KV_FINITE sigma_z=0.003125 error=0.00015559
+DBA_KV_FINITE sigma_z=0.00625 error=4.31453e-05
+DBA_KV_FINITE sigma_z=0.0125 error=1.18512e-05
+[       OK ] DbaKvTest.FiniteBunchLengthConvergesToKvReference (2403 ms)
+[----------] 1 test from DbaKvTest (2403 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (2420 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_FiniteBunchLengthConvergesToKvReferenceMPI" classname="TestDbaKvSpaceCharge_FiniteBunchLengthConvergesToKvReferenceMPI" time="2.90071" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.FiniteBunchLengthConvergesToKvReference
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.FiniteBunchLengthConvergesToKvReference
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.FiniteBunchLengthConvergesToKvReference
+[ RUN      ] DbaKvTest.FiniteBunchLengthConvergesToKvReference
+DBA_KV_FINITE sigma_z=0.003125 error=0.00015559
+DBA_KV_FINITE sigma_z=0.003125 error=0.00015559
+DBA_KV_FINITE sigma_z=0.00625 error=4.31453e-05
+DBA_KV_FINITE sigma_z=0.00625 error=4.31453e-05
+DBA_KV_FINITE sigma_z=0.0125 error=1.18512e-05
+DBA_KV_FINITE sigma_z=0.0125 error=1.18512e...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs" classname="TestDbaKvSpaceCharge_OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs" time="3.38589" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs
+KV_OUTER NS=2 iterations=23 residual=9.5841858262244772e-09 update=5.9448876806495177e-09 covariance_error=0.00030437687221678488 Qx=0.66362816454780715 Qy=1.6512708185446621
+KV_OUTER NS=4 iterations=23 residual=9.5710663658055047e-09 update=5.9432683488775459e-09 covariance_error=7.5963400123594215e-05 Qx=0.66375110542142157 Qy=1.6512389394834803
+KV_OUTER NS=8 iterations=23 residual=9.5693707084629149e-09 update=5.942910696156456e-09 covariance_error=1.8981508251480196e-05 Qx=0.66378178480036265 Qy=1.6512309787639339
+KV_OUTER NS=16 iterations=23 residual=9.5672750043336345e-09 update=5.94282...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNsMPI" classname="TestDbaKvSpaceCharge_OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNsMPI" time="3.06775" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+Note: Google Test filter = DbaKvTest.OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs
+[ RUN      ] DbaKvTest.OuterIterationRecoversZeroCurrentAndConvergesToIndependentKvWithNs
+KV_OUTER NS=2 iterations=23 residual=9.5841858262244772e-09 update=5.9448876806495177e-09 covariance_error=0.00030437687221678488 Qx=0.66362816454780715 Qy=1.6512708185446621...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_OuterIterationConvergesToIndependentKvAtFineResolution" classname="TestDbaKvSpaceCharge_OuterIterationConvergesToIndependentKvAtFineResolution" time="3.66382" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.OuterIterationConvergesToIndependentKvAtFineResolution
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.OuterIterationConvergesToIndependentKvAtFineResolution
+KV_OUTER NS=16 iterations=23 residual=9.5672750043336345e-09 update=5.9428246464194761e-09 covariance_error=4.7444247544284196e-06 Qx=0.66378944981291921 Qy=1.6512289891941898
+KV_OUTER NS=32 iterations=23 residual=9.5676827059073515e-09 update=5.942804286489628e-09 covariance_error=1.1848863481626016e-06 Qx=0.66379136676356743 Qy=1.6512284918253304
+[       OK ] DbaKvTest.OuterIterationConvergesToIndependentKvAtFineResolution (3181 ms)
+[----------] 1 test from DbaKvTest (3181 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (3195 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_OuterIterationConvergesToIndependentKvAtFineResolutionMPI" classname="TestDbaKvSpaceCharge_OuterIterationConvergesToIndependentKvAtFineResolutionMPI" time="4.2507" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.OuterIterationConvergesToIndependentKvAtFineResolution
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+Note: Google Test filter = DbaKvTest.OuterIterationConvergesToIndependentKvAtFineResolution
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.OuterIterationConvergesToIndependentKvAtFineResolution
+[ RUN      ] DbaKvTest.OuterIterationConvergesToIndependentKvAtFineResolution
+KV_OUTER NS=16 iterations=23 residual=9.5672750043336345e-09 update=5.9428246464194761e-09 covariance_error=4.7444247544284196e-06 Qx=0.66378944981291921 Qy=1.6512289891941898
+KV_OUTER NS=16 iterations=23 residual=9.567275...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping" classname="TestDbaKvSpaceCharge_OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping" time="2.93028" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping
+[       OK ] DbaKvTest.OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping (2489 ms)
+[----------] 1 test from DbaKvTest (2489 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (2496 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDampingMPI" classname="TestDbaKvSpaceCharge_OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDampingMPI" time="3.42054" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping
+[==========] Running 1 test from 1 test suite.
+Note: Google Test filter = DbaKvTest.OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping
+[ RUN      ] DbaKvTest.OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping
+[       OK ] DbaKvTest.OuterIterationPreservesActionsAndAgreesForDifferentSeedsAndDamping (2931 ms)
+[       OK ] DbaKvTest.OuterIterationPreservesActionsAndAgreesForDifferent...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed" classname="TestDbaKvSpaceCharge_OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed" time="1.58077" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed
+[       OK ] DbaKvTest.OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed (1083 ms)
+[----------] 1 test from DbaKvTest (1083 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1090 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="TestDbaKvSpaceCharge_OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversedMPI" classname="TestDbaKvSpaceCharge_OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversedMPI" time="1.48388" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DbaKvTest.OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed
+[==========] Running 1 test from 1 test suite.
+Note: Google Test filter = DbaKvTest.OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[----------] Global test environment set-up.
+[----------] 1 test from DbaKvTest
+[ RUN      ] DbaKvTest.OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed
+[ RUN      ] DbaKvTest.OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed
+[       OK ] DbaKvTest.OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed (1048 ms)
+[       OK ] DbaKvTest.OuterIterationKeepsPlaneActionsWhenPositivePhaseOrderIsReversed (1...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmd" classname="TestMatchCmd" time="0.554468" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from MatchCommandTest
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[       OK ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones (0 ms)
+[ RUN      ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults
+[       OK ] MatchCommandTest.RejectsMissingWrongTypeAndUnexecutedNamedResults (0 ms)
+[ RUN      ] MatchCommandTest.JsonEscapingAndFiniteNumbers
+[       OK ] MatchCommandTest.JsonEscapingAndFiniteNumbers (0 ms)
+[ RUN      ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile
+[       OK ] MatchCommandTest.AtomicReplacementAndFailureKeepPreviousFile (1 ms)
+[ RUN      ] MatchCommandTest.CofOutputProtects...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdMPI" classname="TestMatchCmdMPI" time="1.06909" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from MatchCommandTest
+Note: Google Test filter = -MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot:MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from MatchCommandTest
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[ RUN      ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones
+[       OK ] MatchCommandTest.RegistrationAttributesAndUnexecutedClones (0 ms)
+[ RUN      ] MatchCommandTest.RejectsMi...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_PreservesRetainedCofSnapshot" classname="TestMatchCmdKv_PreservesRetainedCofSnapshot" time="1.95775" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[       OK ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot (1434 ms)
+[----------] 1 test from MatchCommandTest (1434 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1442 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_PreservesRetainedCofSnapshotMPI" classname="TestMatchCmdKv_PreservesRetainedCofSnapshotMPI" time="2.29857" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[ RUN      ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot
+[       OK ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot (1384 ms)
+[       OK ] MatchCommandTest.CoastingKvPreservesRetainedCofSnapshot (1384 ms)
+[----------] 1 test from MatchCommandTest (1384 ms total)
+
+[----------] Global test en...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_FailedRerunsInvalidateResults" classname="TestMatchCmdKv_FailedRerunsInvalidateResults" time="2.41444" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[       OK ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults (1094 ms)
+[----------] 1 test from MatchCommandTest (1094 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1100 ms total)
+[  PASSED  ] 1 test.
+</system-out>
+	</testcase>
+	<testcase name="TestMatchCmdKv_FailedRerunsInvalidateResultsMPI" classname="TestMatchCmdKv_FailedRerunsInvalidateResultsMPI" time="2.09183" status="run">
+		<properties>
+			<property name="cmake_labels" value="tps;unit"/>
+		</properties>
+		<system-out>Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+Running main() from /Users/adelmann/git/opalx/build_openmp/_deps/gtest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from MatchCommandTest
+[ RUN      ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[ RUN      ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults
+[       OK ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults (1063 ms)
+[       OK ] MatchCommandTest.CoastingKvFailedRerunsInvalidateResults (1063 ms)
+[----------] 1 test from MatchCommandTest (1063 ms total)
+
+[----------] Global t...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+</testsuite>

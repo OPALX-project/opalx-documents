@@ -1,0 +1,6 @@
+// Handoff smoke check: stop after one step; no one-turn validation claimed.
+// Native time-domain tracking with live global-RMS coasting KV fields.
+// DT controls particle integration; NS independently controls MATCH splitting.
+TRACK, LINE=LATTICE, BEAM=BEAM1, DT=TRACK_DT, MAXSTEPS=1;
+    RUN, METHOD="PARALLEL", FIELDSOLVER=FS;
+ENDTRACK;

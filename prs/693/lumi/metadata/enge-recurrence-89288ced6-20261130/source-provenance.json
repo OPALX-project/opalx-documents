@@ -1,0 +1,32 @@
+{
+  "opalx_head": "89288ced694b96d0f50e71c69469f49ae57264e3",
+  "ippl_head": "78651d0ba01a831333bf515cf37c2349a2511135",
+  "ippl_patch_sha256": "764b5261b1815b17e8e072276c6da49e8be68516cb341a835d3be6b5de4db0dd",
+  "source_fingerprint": "cc5a69f8fb3268a165d94a1c954765cb258bd076424dad8974bd6d5553e11303",
+  "archives": {
+    "opalx-source.tar.gz": "4ef17f48ff74063820c0daa6a4c77d974df909ec3637b6d6d7b6b575a0805a82",
+    "ippl-source.tar.gz": "81837c86414f8ca4e1289d58c93a20eadb0fe10b7e64a15e66f72a8dd0da2705",
+    "kokkoskernels-source.tar.gz": "b60b01db76eb6400aa68f9397cd650bc7b943e1083acfd719bdaa8af67b94b32"
+  },
+  "local_executable": "/Users/adelmann/git/opalx/build_openmp/bin/opalx",
+  "description": "General arbitrary-polynomial Enge Taylor recurrence, all orders0..12, on tested field-skip source; no buffer/support changes.",
+  "source_files": 3556,
+  "local_test_matrix": "47 PASS MPI launches on1/2/4,profiling off/on,Enge/Asymmetric/FFA/FFT2D5 integration.",
+  "reference_note": "Earlier RF executable used different OPALX/IPPL revisions; old runtime is context, not an isolated count-exchange comparison.",
+  "kokkoskernels_head": "a77a71ebe3939db7f1d855e22511e605e08677ac",
+  "kokkoskernels_note": "Exact local source including existing project CMake Getrf unused-variable cleanup; isolated copy avoids modifying old LUMI build sources.",
+  "parent_source_fingerprint": "3f9d2dfc266b0144a1ef3ba5ec2343367af534af4ae8d83fe9d5d847b3a93764",
+  "task_changed_files": [
+    "src/AbsBeamline/EndFieldModel/Enge-inl.icc",
+    "src/AbsBeamline/EndFieldModel/Enge.h",
+    "unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp",
+    "unit_tests/AbsBeamline/EndFieldModel/EngeRecurrence.md"
+  ],
+  "excludes_live_working_tree_edits": true,
+  "recurrence_overlay_sha256": {
+    "src/AbsBeamline/EndFieldModel/Enge-inl.icc": "c5b3525ee83bcacf76428409c19d9addc7a09a669a8b633176588f6b6c3872d5",
+    "src/AbsBeamline/EndFieldModel/Enge.h": "ea2f24076830a444a1e5a27b1f993efc3e89cdccd6cdec0c6ada7dafeb0a7eff",
+    "unit_tests/AbsBeamline/EndFieldModel/TestEnge.cpp": "58f5d8bb52a527fac2fd373c0fb11f8b0abdde16e5b9fbac6c37526443fe5de8",
+    "unit_tests/AbsBeamline/EndFieldModel/EngeRecurrence.md": "5f3c4dfa1217c92b6b002e49e48940f59b222190f5b388f99f43a27ca293868d"
+  }
+}

@@ -1,0 +1,13 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const r=JSON.parse(fs.readFileSync('comparison.json'));const checks=[];
+const check=(name,predicate)=>{assert(predicate,name);checks.push(name);};
+check('Old and new scalar field queries agree to roundoff at 4097 points',r.field_comparison.samples===4097&&r.field_comparison.max_absolute_difference.F_T<1e-12);
+check('Refined old-field orbit reconstruction agrees with OPALX to 0.1 nm',Math.abs(r.legacy_equation_reconstruction.difference_to_opalx_r_m)<1e-10);
+check('Old Gordon optics and actual native tracking both have growing real modes',Math.abs(r.legacy_equation_reconstruction.radial.eigenvalues[0])>1&&r.native_tracking.every(t=>Math.abs(t.radial.eigenvalues[0])>1&&t.vertical.eigenvalues[1]>1));
+const finest=r.native_tracking.at(-1),rel=Math.abs(finest.radial.eigenvalues[0]/r.opalx.radial.eigenvalues[0]-1);
+check('Refined native old radial growth agrees with OPALX within 2e-5 relative',rel<2e-5);
+const a=JSON.parse(fs.readFileSync('runs/opalx-np1/cof.json')).orbits[0],b=JSON.parse(fs.readFileSync('runs/opalx-np2/cof.json')).orbits[0];
+assert.deepEqual(a.optics.eigenvalues,b.optics.eigenvalues);assert.deepEqual(a.solution.section_coordinates,b.solution.section_coordinates);checks.push('Fresh OPALX one- and two-rank coordinates and eigenvalues are identical');
+for(const n of [1,2])check(`MATCH rejects unstable modes on ${n} rank(s)`,fs.readFileSync(`runs/opalx-np${n}/cof-match.in.log`,'utf8').includes('MATCH requires two stable, well-conditioned oscillatory modes.'));
+check('Old native one- and two-rank COF/tune runs converged', ['runs/old-rguess-325/run.log','runs/old-native-mpi2/run.log'].every(p=>fs.readFileSync(p,'utf8').includes('horizontal tune:')));
+fs.writeFileSync('verification.json',JSON.stringify({passed:true,checks,relative_native_old_radial_growth_difference:rel,note:'Diagnostic comparison thresholds; no project acceptance tolerances changed.'},null,2)+'\n');console.log(`${checks.length} diagnostic checks passed; native old/new radial growth relative difference ${rel}`);
