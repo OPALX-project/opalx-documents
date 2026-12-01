@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "date": "2026-11-28",
+  "pages": 10,
+  "source_head": "f8ac635389152f906f0df022978e6a834e671ba0",
+  "production_jobs": [
+    24065128,
+    24065129,
+    24065130
+  ],
+  "noRF_jobs": [
+    24039424,
+    24039425,
+    24039426
+  ],
+  "analysis_job": 24090654,
+  "reference_8turn_analysis_job": 24088871,
+  "pdf_sha256": "f56f98c236773b0b0c3da7b96e5b00d366c0925d5f0bcf4bb879164c7b463cc2",
+  "window": "All available ordered records from full10reference-turn run; skip0; N79..81 grouped without padding",
+  "method": "Unchanged signals/frequency/coherence>0.35/abs(FFT-phase)<0.05; same2cycleedgecut16/N<Q<4-16/N; minimum accepted Q in abs(initials)<0.15m",
+  "method_label": "Custom single-frequency Fourier maximization (NAFF-like); no nafflib call or harmonic subtraction. Earlier DBA used nafflib.tune/Hann order2; no paired equivalence test claimed.",
+  "comparison": [
+    {
+      "emittance": 50,
+      "paper_delta_Qx": -0.4913000000000003,
+      "paper_delta_Qy_visible_hull_approx": -0.5333319502074692,
+      "RF_wall_s_per_turn": 1199.9997195632031,
+      "noRF_wall_s_per_turn": 1161.9997284437018,
+      "RF_delta_Qx": -0.5227347488384853,
+      "noRF_delta_Qx": -0.49411698086933153,
+      "RF_8turn_delta_Qx": -0.5304576861917485,
+      "noRF_8turn_delta_Qx": -0.4833421041939023,
+      "RF_delta_Qy": -0.5513044684129484,
+      "noRF_delta_Qy": -0.48279343585201673,
+      "RF_8turn_delta_Qy": -0.566486973452939,
+      "noRF_8turn_delta_Qy": -0.4890692564479595
+    },
+    {
+      "emittance": 70,
+      "paper_delta_Qx": -0.35050000000000026,
+      "paper_delta_Qy_visible_hull_approx": -0.3839543568464734,
+      "RF_wall_s_per_turn": 1191.9997214327818,
+      "noRF_wall_s_per_turn": 1161.9997284437018,
+      "RF_delta_Qx": -0.39047457532950514,
+      "noRF_delta_Qx": -0.3797472527173231,
+      "RF_8turn_delta_Qx": -0.4209597535376446,
+      "noRF_8turn_delta_Qx": -0.3894722165707867,
+      "RF_delta_Qy": -0.39268494267716747,
+      "noRF_delta_Qy": -0.359941418330894,
+      "RF_8turn_delta_Qy": -0.411238525339332,
+      "noRF_8turn_delta_Qy": -0.36113345885199344
+    },
+    {
+      "emittance": 90,
+      "paper_delta_Qx": -0.2636000000000003,
+      "paper_delta_Qy_visible_hull_approx": -0.3009668049792529,
+      "RF_wall_s_per_turn": 1184.9997230686631,
+      "noRF_wall_s_per_turn": 1161.9997284437018,
+      "RF_delta_Qx": -0.32519705472424043,
+      "noRF_delta_Qx": -0.29871208293231,
+      "RF_8turn_delta_Qx": -0.3295403502560745,
+      "noRF_8turn_delta_Qx": -0.3104232258367765,
+      "RF_delta_Qy": -0.3417029877938891,
+      "noRF_delta_Qy": -0.2835387643435081,
+      "RF_8turn_delta_Qy": -0.3186921456888747,
+      "noRF_8turn_delta_Qy": -0.2821914109718597
+    }
+  ],
+  "checks": [
+    "All ten slides individually rendered/inspected; final method revision re-rendered and checked; original16:9Beamer style retained",
+    "Machine-parameter frame preserved exactly and all original user snapshot hashes verified",
+    "Full-run RF/no-RF/PIC/approximate vertical hull table values and native runtimes match extracted final PDF text",
+    "All six full-run diagnostics PASS; all available N79..81 records, skip0, no padding; eight-turn reference64after16 preserved",
+    "Six figure PDFs match immutable producer provenance hashes exactly; blue bare circles/hulls retained, no reference crosshairs",
+    "Exact normalized signals, mean removal, sin^4 window,8N FFT,7Newtonsteps,Q=-8f,cuts and core maximum described on one page",
+    "No LaTeX overflow,underflow,missing-character,warning or error messages",
+    "Separate timing PDF has2pages;294unique named aggregate rows,49permode/case, source hashes and per-turn arithmetic checked",
+    "Timing histogram/profile excluded from Beamer source; aggregate inclusive/nested timer scope disclosed",
+    "Both production configurations use STATDUMPFREQ=STEPINFOFQ=1000; RF and energy spread change together",
+    "Zhou vertical values explicitly approximate visible hull minima; extrema sensitivity and lack of convergence study stated"
+  ],
+  "rendered_images": "/Users/adelmann/git/opalx/output/prab-rf-presentation-20261128/rendered-full10/slide-{01..10}.png",
+  "final_method_render": "/Users/adelmann/git/opalx/output/prab-rf-presentation-20261128/rendered-full10/final-method.png",
+  "standalone_timing": {
+    "file": "figures/timing/timing-histogram.pdf",
+    "pages": 2,
+    "observations": 294,
+    "included_in_presentation": false
+  },
+  "baseline_repository_validation_errors": 538,
+  "repository_validation": {
+    "status": "PREEXISTING_FAILURES",
+    "baseline_errors": 538,
+    "remaining_errors": 526,
+    "introduced_errors": 0,
+    "owned_catalog_records": 81,
+    "verified_asset_and_script_checksums": 86,
+    "unrelated_manifest_records_preserved": 6082,
+    "all_new_pdf_assets_use_git_lfs": true
+  }
+}
