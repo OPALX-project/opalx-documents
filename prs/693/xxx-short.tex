@@ -15,7 +15,7 @@
 \renewcommand{\arraystretch}{1.15}
 \title{OPALX KV tune-shift benchmark}
 \author{OPALX}
-\date{26 November 2026}
+\date{28 November 2026}
 \begin{document}
 \begin{frame}{OPALX: benchmark parameters}
 \small
@@ -39,60 +39,98 @@ Longitudinal resolution & $127.9945$ cells across the initial 12 m bunch \\
 \src{Zhou et al., Phys. Rev. Accel. Beams \textbf{29}, 113301 (2026), Table I and Fig. 6; \href{https://doi.org/10.1103/q1xb-z29j}{doi:10.1103/q1xb-z29j}. PyFFA revision \texttt{2cca56b5}.}
 \end{frame}
 
-\begin{frame}{Adopted inputs and production settings}
+\begin{frame}{Adopted inputs and RF production settings}
 \small
 \begin{tabularx}{\linewidth}{lY}
 \toprule Quantity & OPALX choice \\
 \midrule
 Bunch length and cut & Gaussian $\sigma_s=1.5$ m; truncate at $\pm4\sigma_s$ \\
-Sampling & $131\,072$ macroparticles \\
-Initial energy spread & Zero; KV beam launched with zero-current optics \\
+Sampling and allocation & $131\,072$ macroparticles; two MPI ranks/two GPUs \\
+KV launch & Energy-dependent zero-current closed orbit and Twiss parameters \\
+Initial rms energy spread & $0.6$ MeV with RF; zero in the no-RF reference \\
+RF gaps & Two $60$ kV gaps; $0.05$ m hard-edge model \\
+RF drive & $h=1$, $f=2.734856$ MHz; synchronous phase $0^\circ$ \\
 Transverse mesh parameters & \texttt{PIPESIZEX=PIPESIZEY=0.4} m \\
 Magnetic expansion & \texttt{MAX\_Y\_POWER=5}, via shared \texttt{MAXYPOWER} \\
-Tracking and tune fit & Ten tracked turns; fit the last eight turns \\
+Tracking & Ten nominal turns \\
 Longitudinal self-fields & Disabled for this transverse comparison \\
 Emittance convention & Numeric rms $\epsilon=(50,70,90)\times10^{-6}$ m rad; no extra $\pi$ \\
 \bottomrule
 \end{tabularx}\par
-\vspace{3mm}
-
-Cavity: 50 kV, 0 degree
-dE = 0.6 MeV
-
-\footnotesize The paper does not supply a complete KV input. These adopted beam and mesh settings limit the comparison; one mesh and timestep do not establish convergence.
+\vspace{2mm}
+\footnotesize The paper does not supply a complete Fig.\ 6 input. The RF and spread values describe our tested configuration; one mesh and timestep do not establish convergence.
 \end{frame}
 
-\begin{frame}{Maximum tune depression: OPALX and the paper}
-\small
-\begin{center}\setlength{\tabcolsep}{5pt}\input{generated/short-production-paper.tex}\end{center}
-\vspace{1mm}
+\begin{frame}{Particle tune analysis: Laskar NAFF}
 \footnotesize
-$\Delta Q_i=Q_i-Q_{i0}$; OPALX bare tunes $(3.2331550674,\,2.8132163504)$.
-The paper uses $Q_{x0}=3.233$; its vertical coordinate is $z$.
-\begin{itemize}
-\item Maximum depression: minimum accepted particle tune in the central cohort $|s_{\rm initial}|<0.15$ m; no median estimator.
-\item The paper does not specify its PIC core statistic or a numerical vertical PIC core tune.
-\item Horizontal depression magnitude: $1.6\%$ smaller, $11.1\%$ larger and $17.8\%$ larger than the paper, respectively.
-\item All cases complete ten turns without particle loss. Runtime: native \texttt{timing.dat}, two MPI ranks/two GPUs, including startup; totals round to $11\,620$ s per case.
+\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}
+\textbf{Records and normalized motion}
+\begin{itemize}\setlength{\itemsep}{1mm}
+\item Eight $45^\circ$ probes. Use all $N=79$--$81$ records, with no discard or padding.
+\item Subtract the periodic closed orbit at the instantaneous momentum. Use
+\(a=(p/p_0)^{1/(k+1)}\) and spiral shift
+\(\delta\theta=-\tan\zeta\ln a\).
+Scale orbit radii and $\beta_i$ by $a$; take $\alpha_i$ and orbit direction from the shifted reference.
+\item Form the complex betatron signal
+\[
+ z_i=\frac{q_i+\mathrm{i}(\alpha_iq_i+\beta_i\eta_i)}{\sqrt{\beta_i}}.
+\]
+Here $q_x=r-r_{\rm co}$, $q_y=y$,
+$\eta_x=p_r/p-u_{\rm co}$ and $\eta_y=p_y/p$.
 \end{itemize}
-\src{Eight-turn fits after discarding the first two turns; unchanged acceptance cuts. Extrema depend on particle count and fit quality. Paper PIC values: Zhou et al., Fig. 6. Production and analysis jobs are listed in the accompanying data.}
+\end{column}
+\begin{column}{.49\textwidth}
+\textbf{NAFF frequency and unchanged cuts}
+\begin{itemize}\setlength{\itemsep}{1mm}
+\item Mean-remove $z$. Call \texttt{nafflib.tune}, Hann order 2; default FFT seed/refinement. Use its signed frequency: $Q=-8f$.
+\item Keep the previous acceptance definition: coherence $C>0.35$, $|Q-Q_\phi|<0.05$ and $16/N<Q<4-16/N$.
+$Q_\phi$ is the unwrapped phase slope; $C$ uses the previous $\sin^4$ window at the new frequency.
+\item In the initial core $|s_0|<0.15$ m, report maximum depression:
+\[
+ \Delta Q_i=\min_{\rm accepted}Q_i-Q_{i0}.
+\]
+\item Bare tunes: $(3.2331550674,2.8132163504)$.
+\end{itemize}
+\end{column}
+\end{columns}
+\src{DBA \texttt{nafflib 2.1.1}}
 \end{frame}
 
-\begin{frame}{OPALX KV footprint: $50$ \epsunit}
-\centering
-\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/opalx-production-f8-50.pdf}
-\src{Left: minimum accepted tune per 0.25 m initial slice; dashed curve: paper theory peak with the adopted Gaussian profile, not digitized data. Right: OPALX density; magenta: approximate paper Fig. 6 hull (CC BY 4.0), without fitting or rescaling; blue circle: bare tune.}
+\begin{frame}{Full-run tune depression: NAFF, custom and Zhou}
+\footnotesize
+\renewcommand{\arraystretch}{1.02}
+\textbf{With RF and 0.6 MeV rms spread}
+\begin{center}\setlength{\tabcolsep}{3pt}\input{generated/short-naff-comparison.tex}\end{center}
+\vspace{1mm}
+\textbf{No RF, zero initial spread}\hfill Native runtime: $1\,162$ s/turn in all cases
+\begin{center}\setlength{\tabcolsep}{8pt}\input{generated/short-naff-norf-comparison.tex}\end{center}
+\src{Emittance in \epsunit; each method's accepted core maximum. Timings include startup/diagnostics. $^\dagger$Zhou $Q_y$: approximate visible Fig.\ 6 hull minima; $Q_x$: reported PIC cores (extraction statistic unspecified).}
 \end{frame}
 
-\begin{frame}{OPALX KV footprint: $70$ \epsunit}
+\begin{frame}{NAFF and custom fit on the same particles}
 \centering
-\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/opalx-production-f8-70.pdf}
-\src{Same slice estimator and eight-turn fit as the preceding footprint. Magenta: approximate paper Fig. 6 hull; blue circle: bare tune.}
+\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{figures/naff-paired-frequency-differences.pdf}
+\par\smallskip\footnotesize\input{generated/short-naff-paired-summary.tex}
+\src{Both methods must pass the unchanged cuts. This compares frequencies particle by particle; the preceding table compares core maxima. All records cover the full ten-reference-turn run. Differences below $10^{-10}$ are outside the histogram range.}
 \end{frame}
 
-\begin{frame}{OPALX KV footprint: $90$ \epsunit}
+\begin{frame}{NAFF full ten-turn record: $50$ \epsunit}
 \centering
-\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/opalx-production-f8-90.pdf}
-\src{Same slice estimator and eight-turn fit as the preceding footprint. Magenta: approximate paper Fig. 6 hull; blue circle: bare tune.}
+\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/opalx-naff-full10-50.pdf}
+\src{Left: NAFF minimum accepted tune per initial slice, RF and no RF; orange: Zhou PIC core. Right: NAFF RF density; gray: NAFF no-RF accepted-point hull; magenta: approximate Zhou Fig.\ 6 hull (CC BY 4.0); blue circle: bare tune. All available records, with no initial discard.}
+\end{frame}
+
+\begin{frame}{NAFF full ten-turn record: $70$ \epsunit}
+\centering
+\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/opalx-naff-full10-70.pdf}
+\src{Same full-run NAFF estimator and color key. Gray: no-RF accepted-point hull; magenta: approximate Zhou Fig.\ 6 hull (CC BY 4.0); blue circle: bare tune.}
+\end{frame}
+
+\begin{frame}{NAFF full ten-turn record: $90$ \epsunit}
+\centering
+\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/opalx-naff-full10-90.pdf}
+\src{Same full-run NAFF estimator and color key. Gray: no-RF accepted-point hull; magenta: approximate Zhou Fig.\ 6 hull (CC BY 4.0); blue circle: bare tune.}
 \end{frame}
 \end{document}

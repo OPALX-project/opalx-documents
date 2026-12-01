@@ -1,0 +1,292 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,tabularx,array,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{navy}{HTML}{16324F}
+\definecolor{teal}{HTML}{007F86}
+\definecolor{muted}{HTML}{536272}
+\definecolor{warm}{HTML}{B56823}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{bg=navy!5}
+\setbeamercolor{alerted text}{fg=teal}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\leavevmode\hbox{\begin{beamercolorbox}[wd=.80\paperwidth,ht=2.6ex,dp=1.1ex,leftskip=5mm]{author in head/foot}\color{muted}\scriptsize OPALX PR \#693 \enspace|\enspace KV tune-shift benchmark\end{beamercolorbox}\begin{beamercolorbox}[wd=.20\paperwidth,ht=2.6ex,dp=1.1ex,rightskip=5mm plus1fil]{date in head/foot}\hfill\color{muted}\scriptsize\insertframenumber/\inserttotalframenumber\end{beamercolorbox}}}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\src}[1]{\par\vfill{\color{muted}\scriptsize #1\par}}
+\newcommand{\epsunit}{\ensuremath{\pi\,\mathrm{mm\,mrad}}}
+\newcommand{\qref}{\ensuremath{(Q_{x0},Q_{y0})=(3.2331550664,\,2.8132163500)}}
+\newcommand{\paperref}{Zhou et al., Phys. Rev. Accel. Beams \textbf{29}, 113301 (2026), \href{https://doi.org/10.1103/q1xb-z29j}{doi:10.1103/q1xb-z29j}}
+\title{KV tune-shift benchmark\\for PR \#693}
+\subtitle{Paper comparison, adopted parameters and turn-window sensitivity}
+\author{OPALX benchmark study}
+\institute{LUMI \quad 300 MeV spiral scaling FFA}
+\date{25 November 2026}
+\begin{document}
+\begin{frame}
+ \titlepage
+ \begin{center}\small The PR \#693 horizontal core medians reproduce the previous build\\within $2.7\times10^{-9}$ under unchanged tracking inputs.\end{center}
+\end{frame}
+
+\begin{frame}{Lattice reconstructed from the public PyFFA configuration}
+\small
+\begin{tabularx}{\linewidth}{lYl}
+\toprule Parameter & OPALX value & Source \\
+\midrule
+Lattice & 16 FD cells; $22.5^\circ$ per cell & Paper, Table I \\
+Reference radius & $R_0=12.0$ m & Paper / PyFFA \\
+Scaling law & $k=7.630003$; spiral angle $49.973388^\circ$ & PyFFA exact values \\
+Nominal fields & $B_F=1.650$ T; $B_D=-0.7673721$ T & PyFFA; paper rounded \\
+Magnet widths & $5.9083^\circ$ (F), $2.95415^\circ$ (D) & PyFFA \\
+Fringe model & Product of sigmoids; equivalent normalized linear Enge & PyFFA / reconstruction \\
+\bottomrule
+\end{tabularx}\par
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}[x=.54cm,y=1cm,font=\scriptsize]
+\fill[black!9] (0,0) rectangle (5.625,.40);
+\fill[navy!80] (5.625,0) rectangle (11.5333,.40);
+\fill[black!9] (11.5333,0) rectangle (13.92085,.40);
+\fill[warm!85] (13.92085,0) rectangle (16.875,.40);
+\fill[black!9] (16.875,0) rectangle (22.5,.40);
+\node at (2.8125,.65) {gap $5.625^\circ$};
+\node[white] at (8.57915,.20) {F};
+\node at (12.727,.65) {$2.38755^\circ$};
+\node[white] at (15.398,.20) {D};
+\node at (19.6875,.65) {gap $5.625^\circ$};
+\end{tikzpicture}
+\end{center}
+\footnotesize Fringe width $W_0=1.17W$ and steepness $16/W_0$ come from PyFFA, not Table I. The Enge lengths are $90.487$ mm (F) and $45.244$ mm (D).
+\src{\paperref. PyFFA \texttt{config\_Bmap.py}, revision \texttt{2cca56b5}.}
+\end{frame}
+
+\begin{frame}{Beam parameters used in all six production runs}
+\small
+\begin{tabularx}{\linewidth}{lY}
+\toprule Quantity & Value used \\
+\midrule
+Species and kinetic energy & Protons, $300$ MeV \\
+Physical protons per bunch & $2.08\times10^{13}$ \\
+Transverse distribution & Four-dimensional KV shell \\
+Emittance case labels & $50,70,90$ \epsunit, equal in both planes \\
+Longitudinal distribution & Gaussian, $\sigma_s=1.5$ m, truncated at $\pm4\sigma_s$ \\
+Macroparticles & $131\,072$ per run \\
+Initial energy spread & Zero \\
+Matching & Periodic zero-current Twiss optics at local bunch phase \\
+\bottomrule
+\end{tabularx}\par
+\vspace{3mm}
+\footnotesize The energy and physical population are Table I machine settings adopted for this benchmark; Fig. 6 gives the distribution family and emittance cases. The remaining source settings are adopted choices.
+\vspace{2mm}
+\par Emittance convention: numeric rms values in both planes are $(50,70,90)\times10^{-6}$ m rad; no additional factor of $\pi$ is applied.
+\src{The precise Fig. 6 production particle file is unavailable. Parameter assumptions are detailed on the following slides; exact input metadata is in \texttt{data/case-*.json}.}
+\end{frame}
+
+\begin{frame}{Numerical settings and diagnostics}
+\small
+\begin{tabularx}{\linewidth}{lY}
+\toprule Quantity & Value used \\
+\midrule
+Integration step & $0.02$ ns, matching Table I \\
+Transverse grid & $128\times128$, matching Table I; $0.4$ m width per plane \\
+Longitudinal grid & 763 full-ring cells: $127.9945$ cells across the initial 12 m bunch \\
+Reference path & Fixed closed orbit, circumference $71.5343$ m; $32\,769$ polyline points \\
+Duration & $182\,825$ fixed steps, approximately 10 nominal turns \\
+Space charge & FFT2D5, ORIGINAL model, free-space transverse kernel; midpoint field update \\
+Longitudinal fields / RF & \texttt{PIPEMODE=NONE}; no RF or acceleration \\
+Recorded particles & Every particle at eight probe stations per revolution \\
+Control and parallelism & Bunch charge scaled by $10^{-12}$; two MPI ranks / two MI250X GCDs \\
+\bottomrule
+\end{tabularx}\par
+\vspace{2mm}
+\footnotesize One nominal turn is $365.6499$ ns. Table I specifies 128 bunch slices; the fixed full-ring mesh requires 763 cells to obtain approximately that bunch resolution.
+\src{All source particles, input decks and analysis settings match the previous build. The charged and control cases both retain $131\,072$ macroparticles.}
+\end{frame}
+
+\begin{frame}{Adopted beam settings where the Fig. 6 input is missing}
+\small
+\begin{tabularx}{\linewidth}{P{2.6cm}P{3.4cm}Y}
+\toprule Missing detail & Adopted value & Consequence for interpretation \\
+\midrule
+Numeric bunch length & $\sigma_s=1.5$ m; support $\pm6$ m & Sets the peak line density and therefore the core space-charge force. \\
+Initial Twiss parameters & Zero-current matched KV & An unmatched space-charge envelope can evolve during the first turns. \\
+Sampling and particle count & Sobol seed 20261117; $131\,072$ macros & These choices control sampling noise; the paper's macro count is not given. \\
+Initial longitudinal phase space & Zero energy spread; no RF & A controlled fixed-energy test; Table I's 200 kV/turn belongs to the machine description. \\
+Emittance unit convention & Numeric rms $\epsilon=50,70,90$ $\mu$m rad & A reporting convention used consistently in both OPALX builds. \\
+\bottomrule
+\end{tabularx}\par
+\src{The paper states a transverse KV distribution and Gaussian line charge. The numerical choices above are documented assumptions, not recovered Fig. 6 production settings.}
+\end{frame}
+
+\begin{frame}{Adopted field and analysis settings}
+\small
+\begin{tabularx}{\linewidth}{P{2.7cm}P{3.5cm}Y}
+\toprule Missing / differing detail & OPALX choice & Consequence for interpretation \\
+\midrule
+Longitudinal self-field in the KV run & Disabled & Isolates transverse tune depression; differs from the paper's available longitudinal model. \\
+Physical transverse mesh extent & $0.4\times0.4$ m$^2$ & Same cell count alone does not fix field resolution or truncation. \\
+Magnetic off-midplane order & \texttt{MAX\_Y\_POWER=2} & Paper Fig. 6 production truncation order is unspecified. \\
+Record length and estimator & 10 tracked turns; 8-turn primary fit & The paper describes spectral extraction but does not specify its Fig. 6 record length. \\
+Definition of the core result & Median for $|s_{\rm initial}|<0.15$ m & A robust statistic; not the maximum-depression endpoint. \\
+\bottomrule
+\end{tabularx}\par
+\src{These choices were held fixed between the previous build and PR \#693. A parameter/mesh scan is still needed before assigning the paper discrepancy to the solver.}
+\end{frame}
+
+\begin{frame}{Tune extraction and the turn-window definition}
+\small
+\begin{itemize}
+\item Rotate laboratory probe coordinates into local transverse coordinates. Here $y$ is vertical; the paper denotes the vertical tune by $Q_z$.
+\item Subtract the energy-dependent closed orbit and normalize with zero-current Twiss functions. Fit the strongest oriented complex frequency with a Hann-squared window and continuous peak refinement.
+\item Eight samples per particle revolution resolve full tunes between 0 and 4. Peak selection uses no paper tune window.
+\end{itemize}
+\[
+\Delta Q_x=Q_x-Q_{x0},\qquad \Delta Q_y=Q_y-Q_{y0},\qquad \qref.
+\]
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=.38cm,font=\scriptsize]
+\draw[-{Latex}] (0,0)--(10.3,0);
+\foreach \x in {0,2,4,6,8,10}{\draw (\x,.1)--(\x,-.1) node[below] {\x};}
+\draw[black!35,line width=3pt] (0,1)--(2,1); \node[left] at (0,1) {discard};
+\draw[navy,line width=3pt] (2,2)--(6,2); \node[right] at (6,2) {4-turn fit};
+\draw[teal,line width=3pt] (2,3)--(8,3); \node[right] at (8,3) {6-turn fit};
+\draw[warm,line width=3pt] (2,4)--(10,4); \node[left] at (2,4) {8-turn fit};
+\end{tikzpicture}
+\end{center}
+\src{Windows start at each particle's first recorded crossing. Offset 16 samples; fit 32, 48 or 64 samples. The later four-turn check uses offset 48. All are fits to the same ten-turn histories.}
+\end{frame}
+
+\begin{frame}{Bare tunes and particle diagnostics pass}
+\small
+\begin{center}
+\begin{tabular}{lrr}
+\toprule Reference / calculation & $Q_x$ & $Q_y$ \\
+\midrule
+Paper (rounded) & 3.233 & 2.813 \\
+Previous independent reference & 3.2331550664 & 2.8132163500 \\
+PR \#693, one rank & 3.2331550669 & 2.8132163502 \\
+PR \#693, two ranks & 3.2331550670 & 2.8132163502 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item All 38 TPS-labelled tests pass, including one- and two-rank map checks.
+\item All three emittance cases pass one-/two-rank particle and probe checks.
+\item A 7,000-step, two-rank smoke run passes before production.
+\item All six production cases complete 10 turns with $131\,072$ particles and no loss.
+\end{itemize}
+\src{PR head \texttt{d7ed5ed2}; source and tolerances unchanged. LUMI dependency build uses pinned reference LAPACK 3.12.1 with GNU Fortran 7.5. Full build provenance is in the companion data.}
+\end{frame}
+
+\begin{frame}{Horizontal core shifts reproduce the previous build}
+\small
+\begin{center}\setlength{\tabcolsep}{5pt}\input{generated/build-comparison.tex}\end{center}
+\vspace{2mm}
+\[
+\max_{\epsilon}\left|\widetilde Q_x^{\rm PR693}-\widetilde Q_x^{\rm previous}\right|
+=2.61\times10^{-9}.
+\]
+\begin{block}{What the paper comparison establishes}
+The OPALX median depression magnitudes are 11.3\%, 8.5\% and 3.9\% smaller than the reported PIC values. This compares a core median with an incompletely specified paper endpoint statistic.
+\end{block}
+\footnotesize All emittances in the tables are in \epsunit. The paper uses $Q_{x0}=3.233$; OPALX uses the unrounded reference tune.
+\src{\paperref, Sec. VI C / Fig. 6. Data: \texttt{data/build-comparison.csv}. Tildes denote medians over the accepted core histories.}
+\end{frame}
+
+\begin{frame}{Horizontal and vertical tunes: full eight-turn fit}
+\small
+\begin{center}\setlength{\tabcolsep}{7pt}\input{generated/full-tunes.tex}\end{center}
+\vspace{3mm}
+\begin{itemize}
+\item Fit the final eight particle turns after discarding the first two.
+\item Core selection: $|s_{\rm initial}|<0.15$ m, fixed before tune extraction.
+\item Horizontal core acceptance is 99.40\%, 98.98\% and 98.61\% for the three emittances.
+\end{itemize}
+\src{Medians use the per-axis quality-screened cohort. The paper does not give numerical vertical PIC tune values for these three cases in its text; no vertical target is inferred from the plot.}
+\end{frame}
+
+\begin{frame}{Tunes and shifts over cumulative fit windows}
+\small
+\begin{center}\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.08}\input{generated/cumulative-windows.tex}\end{center}
+\vspace{2mm}
+\footnotesize Each fit starts two particle revolutions after the first recorded crossing. Cohorts are fixed to the accepted full eight-turn fit, separately for each axis; shorter windows are not refiltered.
+\src{PR \#693 only. These are 4-, 6- and 8-turn fits to the same 10-turn simulations, not independent tracking runs. Median variation across these windows is at most $1.22\times10^{-3}$.}
+\end{frame}
+
+\begin{frame}{Early and late four-turn windows}
+\small
+\begin{center}\setlength{\tabcolsep}{6pt}\input{generated/early-late-windows.tex}\end{center}
+\vspace{3mm}
+\footnotesize ``Offset + fit turns'' is counted from each particle's first crossing. The median per-particle late-minus-early horizontal changes are $-0.000226$, $+0.000637$ and $-0.000096$.
+\vspace{2mm}
+\par Individual changes are broader than these medians: the 50-case horizontal 5--95\% interval is approximately $[-0.0364,\,0.0316]$.
+\src{A median of per-particle differences is not the difference of the tabulated medians. Short-window sensitivity is not a mesh, timestep or long-time convergence test.}
+\end{frame}
+
+\begin{frame}{The estimator matters when comparing with the paper}
+\small
+\begin{center}\setlength{\tabcolsep}{5pt}\input{generated/estimator-comparison.tex}\end{center}
+\vspace{3mm}
+\begin{itemize}
+\item Entries are horizontal tunes $Q_x$, not shifts. OPALX values use the central-bunch cohort and the eight-turn fit.
+\item The minimum exposes sensitivity to isolated extreme fits; it is not a validated core endpoint and is not used for the headline comparison.
+\item Match the endpoint definition and missing beam inputs before interpreting a median discrepancy as solver bias.
+\end{itemize}
+\src{Paper theoretical core tunes: 2.7631, 2.8974 and 2.9719. Fig. 6 identifies the theoretical maximum-depression core; the numerical PIC endpoint estimator is not fully specified.}
+\end{frame}
+
+\begin{frame}{KV footprint: $50$ \epsunit}
+\centering\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/pr693-50-footprint.pdf}
+\src{Left: medians and 5--95\% ranges by initial longitudinal slice. The dashed curve combines the paper's analytical peak with a Gaussian profile; it is not digitized paper data. Right: PR \#693 particle footprint.}
+\end{frame}
+\begin{frame}{KV footprint: $70$ \epsunit}
+\centering\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/pr693-70-footprint.pdf}
+\src{Same sampling, mesh, diagnostic and estimator settings; the emittance is changed to 70. The paper's reported horizontal PIC core tune is 2.8825.}
+\end{frame}
+\begin{frame}{KV footprint: $90$ \epsunit}
+\centering\includegraphics[width=\linewidth,height=.79\textheight,keepaspectratio]{figures/pr693-90-footprint.pdf}
+\src{The paper's horizontal PIC point lies in the lower part of the OPALX core distribution; the median is a different statistic. Both transverse tunes retain the spread seen in the previous build.}
+\end{frame}
+
+\begin{frame}{Runtime and the scope of this comparison}
+\small
+\begin{center}\input{generated/runtime.tex}\end{center}
+\vspace{2mm}
+\begin{itemize}
+\item PR \#693 charged runs take 2 h 24 min to 2 h 27 min for ten turns.
+\item These single timings do not isolate a performance regression from system variability or other build differences.
+\item Tracking inputs disable runtime linear-map diagnostics, as before; the separate TPS and COF checks exercise the PR's map changes.
+\item The experiment verifies preservation of the previous tracking results. The adopted beam inputs and one mesh/timestep limit claims about physical reproduction of Fig. 6.
+\end{itemize}
+\src{Post-warmup full-tracker wall time on two MPI ranks / two MI250X GCDs. Previous build: \texttt{7cd3adb} with recorded communication patches; PR \#693: unmodified \texttt{d7ed5ed2}.}
+\end{frame}
+
+\begin{frame}{References and reproducibility}
+\small
+\begin{enumerate}
+\item \paperref\\Space charge modeling method in 2.5D for scaling fixed-field alternating-gradient accelerators. Sec. VI C, Fig. 6 and Table I.
+\item \href{https://github.com/acphymeow/PyFFA}{PyFFA public lattice configuration}, revision \texttt{2cca56b5}; \texttt{examples/config\_Bmap.py}.
+\item \href{https://github.com/OPALX-project/OPALX/pull/693}{OPALX PR \#693}, pinned head \texttt{d7ed5ed2}; completed production jobs 23987185--23987190; analysis 23987191.
+\end{enumerate}
+\vspace{2mm}
+\begin{block}{Companion files}
+Editable LaTeX source, generated tables, JSON/CSV data, figures and generation scripts are stored with this presentation. The turn-window postprocessing job is 24015477. No tracking rerun was needed for the window tables.
+\end{block}
+\footnotesize Raw all-particle probe histories remain on LUMI under\\\texttt{/flash/project\_465002453/2d5-PRAB-PAPER/pr693-20261124}.
+\end{frame}
+
+\begin{frame}{Fit-quality checks for the shorter windows}
+\small
+\begin{center}\renewcommand{\arraystretch}{1.08}\input{generated/window-quality.tex}\end{center}
+\vspace{2mm}
+\footnotesize Fraction of the fixed, per-axis full-window core cohort that also meets the shorter-window criteria: coherence $>0.35$, $|Q_{\rm FFT}-Q_{\rm phase}|<0.05$, and at least two cycles away from zero and Nyquist. Values are rounded to 0.1\%.
+\src{Passing fractions are diagnostic only; no shorter-window refiltering was used in the preceding tables. Full-precision values and cohort sizes are in \texttt{data/turn-window-summary.csv}.}
+\end{frame}
+\end{document}

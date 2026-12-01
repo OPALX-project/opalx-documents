@@ -1,0 +1,69 @@
+{
+  "created_date": "2026-11-25",
+  "paper": {
+    "title": "Space charge modeling method in 2.5D for scaling fixed-field alternating-gradient accelerators",
+    "authors": "K. Zhou et al.",
+    "journal": "Physical Review Accelerators and Beams 29,113301(2026)",
+    "doi": "10.1103/q1xb-z29j",
+    "relevant_sections": [
+      "VI C / Figure6",
+      "TableI"
+    ]
+  },
+  "pr_head": "d7ed5ed2ec9491923bc8e6feb4170a5b750ea0b8",
+  "pr_binary_sha256": "4017a9e5b489e7a7b5192a22a3989a9f70c0296b7617f6040433140a2f45edfd",
+  "previous_build": "7cd3adb1210609afde33d57c816daf998a7756bf plus recorded FFT2D5 Alltoall and IPPL metadata fence patches",
+  "pyffa_commit": "2cca56b5ce6fdcfab35dde63fa1f99eb932c09ed",
+  "remote_root": "/flash/project_465002453/2d5-PRAB-PAPER/pr693-20261124",
+  "jobs": {
+    "recovery": 24005085,
+    "charged": [
+      23987185,
+      23987187,
+      23987189
+    ],
+    "controls": [
+      23987186,
+      23987188,
+      23987190
+    ],
+    "analysis": 23987191,
+    "turn_windows": 24015477
+  },
+  "window_definition": "8 samples/particle revolution, offset16 samples, cumulative32/48/64 samples; late4turn offset48. Cohorts fixed per axis to full8turn quality-screened core; no shorter-window refiltering.",
+  "catalog_note": "Creation date is explicit here. PR-local catalog records follow existing prs entries with date:null.",
+  "sha256": {
+    "data/bare-validation.json": "366d438a8241906c141cd70bf712b7925ee7bd3c269f9cb88d7684b04292a08d",
+    "data/build-comparison.csv": "c5a2715a22e6d2c77940201839c888ad2014d4b5a93783f269d48e9d09c4060b",
+    "data/case-50.json": "1275f294e06de1e558d55917d9cbd84c7653b3df266c3650e86b4087e1451587",
+    "data/case-70.json": "32ac2f503756ce89f4d5cbba0cd8648a869ddce8eababd7aa5ad8ea6794f4fae",
+    "data/case-90.json": "ba4ceae3ea5a8db53c0dcdf3ac44793747188efc3467f1041842c9344322c5bf",
+    "data/pr693-50.json": "d294e713b2b6e006e50312fd80d992ad2f2698b5058571487debfcda90b0fcd6",
+    "data/pr693-70.json": "40e154f0eccd86b9487f8d2dbe093fbe7c1e4a47abd6f13bd7da28f09c719dd9",
+    "data/pr693-90.json": "ab0826d6254b2d6eed736acb6de6a75b237b37f8808bfd0db592951d18cf97ea",
+    "data/previous-50.json": "2d9b908edef94242c614f742ebd001f90788ea03ce8b9d486d7b685b85b194cd",
+    "data/previous-70.json": "a514a9679faa20a2dff8727a1a58c664223d88c510460ddb1f0478f99a048685",
+    "data/previous-90.json": "8fe6d8cf97107a0e60036e88765c9a143b4e4a461842eb67889154e8f8e0b39b",
+    "data/soak-validation.json": "33f2c92b85cd08297c30b953345541fa26f74b8b6402ec5fe6f3b372629244bb",
+    "data/turn-window-summary.csv": "036d88ac7c51d53c0620bbbb638e3138f20e4b97d64bef0d1457f102b51745fb",
+    "data/turn-window-summary.json": "e6fe922a37db4d6438d66dbade2ba13a199396435af9302f5771bf310706d80a",
+    "figures/pr693-50-footprint.pdf": "3cb09399d35b89f993566027336bb6a24f7a6c8a87ae7a5ca851f4fdb1b518bb",
+    "figures/pr693-70-footprint.pdf": "7aa52cfdb861338bfa9c60242d708c3803fca30363d55b7473cee16fa2839a35",
+    "figures/pr693-90-footprint.pdf": "c3de32d20f6a68049b6e375450d73154c577749e827567877f469b68070378da",
+    "generated/build-comparison.tex": "055557eec186b0130ef7fa414d1c090beef8cbff03723862f772265ab9538e74",
+    "generated/cumulative-windows.tex": "e0424b4de4f4a5626c78446ae2ca77951f9dcde16932f6d1547f3c55a39e00a9",
+    "generated/early-late-windows.tex": "beff86a6f23741048d98196639091772ec1f1977e400ef237d0b7baafeef202e",
+    "generated/estimator-comparison.tex": "3c0100edb3d25f531ea2c63a61e4045a42f45119868b57f1e7609a798a36da10",
+    "generated/full-tunes.tex": "5ac0e5daddbf1f93371d98a0abb861b7d7ecac845c5a76d0eaf060467ea9f34f",
+    "generated/runtime.tex": "a1ba03daac33f4fad50c2ee48100b05286290e686a2be5bb28febce386cf1918",
+    "generated/window-quality.tex": "34dc1ff5ea10c1eff76934241b4596537c6b6713125617184ef6d40c49d48dfa"
+  },
+  "script_sha256": {
+    "scripts/analyze_turn_windows.py": "797e5fa49f7a312bac2263e9c21b64b043a32de357e0d6e1bef6b8274b7d287f",
+    "scripts/catalog_beamer.py": "8806d5e37738cd5994fe2d74a72fb6aadc6c8344016a6bbcefc8e3e2832d8c80",
+    "scripts/prepare_presentation.py": "128d7e60fbcb29612e6984ca39cfc3562a765ea488577f8e974e4005293e0c7c",
+    "scripts/frequency-analysis/reproduce.py": "90bd3fc867435532c5c98cd97bbcdcc985903f45bc2c0e4f7a8daae4e3b12295",
+    "scripts/frequency-analysis/tune_analysis.py": "5e093632289a412173b49275bf8281fa141564193df84716023f6f79ed191676",
+    "scripts/frequency-analysis/reference.py": "412f382f72a7c83cad09fb3933c543a7152d01f39cd33c0f0e4cc51665d63e27"
+  }
+}
