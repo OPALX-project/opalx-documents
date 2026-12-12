@@ -1,6 +1,6 @@
 # PR #300 — BeamBeam interaction and validation
 
-Updated: 29 November 2026. This directory is the maintained Markdown record for
+Updated: 12 December 2026. This directory is the maintained Markdown record for
 [OPALX PR #300](https://github.com/OPALX-project/OPALX/pull/300).
 Update these notes here; the former paths contain redirects rather than copies.
 
@@ -8,27 +8,32 @@ Update these notes here; the former paths contain redirects rather than copies.
 
 Code: `/Users/adelmann/git/opalx-beambeam`, local branch
 `codex/beambeam-recovery`, tracking `origin/271-implement-interation-point-element`.
-Commit `4231c717f`, `fix(beambeam): cut off witness fields outside the longitudinal solve window`,
-has been pushed. Code, inputs, scripts, raw data, figures and the LaTeX manuscript
-remain in the source checkout. This relocation changes documentation only.
+The latest master merge is committed and pushed to PR300's existing head branch.
+It adds the approved generic interaction hook after master's population gate,
+preserving default solver dispatch, analytic bypass, RZ birth-step ordering and
+profiling. No physics kernel or numerical tolerance was changed by the conflict
+resolution. Code, inputs, scripts, raw data, figures and the LaTeX manuscript
+remain in the source checkout.
 
-Pushed follow-up `924d62767`: the legacy emitted-file header compatibility repair
-is implemented. Both legacy and explicit timed formats pass the 14-test emission
-suite on 1/2 ranks; the three affected CI cases complete on 1/2 ranks without
-changing their inputs. The P3M stored-reference discrepancy also occurs with
-the old parser. See [header repair and validation](diagnostics/EMITTED_HEADER_REPAIR_20261122.md)
-for exact scope, controls and the unrelated local OpenMP build blocker.
+Both legacy and explicit timed emitted-file formats remain supported. See the
+[header repair and validation](diagnostics/EMITTED_HEADER_REPAIR_20261122.md)
+for the original compatibility checks and independent P3M discrepancy.
 
-Pushed merge `8e98d11e7` incorporates master `89288ced6` using its new moments
-API and standard tracking/output schedule, retaining generic interaction hooks.
-Remote branch `271-implement-interation-point-element` is verified at this hash.
-GCC15/SERIAL validation passes all 13 focused CTest entries,
-additional two-rank BeamBeam/moments suites, and Track-12/full-population timed
-emission on 1/2 ranks. The AppleClang build remains blocked by unchanged master
-`LossDataSink.h:224`. Track-12 differs from the former one-rank result by at most
-0.196 nm in stored moving-frame coordinates; Experiment 3 has a 78.2 fs post-emission clock offset, so equal-step
-outputs are not equal-time comparisons. See [merge validation](HANDOFF.md).
+Current GCC15/SERIAL validation passes 22 focused CTest entries and 24 unit-suite
+launches across 1/2 ranks. Eight before/after runs of the existing coarse Track-12
+and timed-pair cases preserve witness clocks, IDs and phase space exactly at
+each fixed rank count. Survivor deletion/H5 checks pass. Raw ID labels differ
+between rank counts in both old and merged runs; this is not renumbering within
+a history. No OpenMP or GPU validation of this latest merge is claimed.
+See [scope, reproduction and compiler diagnosis](diagnostics/MASTER_MERGE_VALIDATION_20261211.md).
 
+GCC15 is not failing. The local AppleClang21/SDK27.2 build is blocked by the
+unchanged `LossDataSink.h` comparator. A standalone reproducer fails on that
+stack but passes with GCC15 and the other checkout's Homebrew Clang21.1.8/SDK26.2
+stack; an explicitly named comparator also compiles with AppleClang. No source
+fix for this separate portability issue has been applied.
+
+The earlier November merge changed Experiment 3's post-emission clock by 78.2 fs.
 The [identical-timestep control](diagnostics/IDENTICAL_TIMESTEP_COMPARISON_20261129.md)
 isolates that offset: old and merged Experiment 3 use the same 921.823140 fs
 timestep for 160 steps. On both 1/2 ranks, clocks, steps, IDs and emission counts
@@ -53,10 +58,12 @@ tests does not establish window-size, timestep or mesh convergence.
 
 | Case | Configuration | Result |
 | --- | --- | --- |
+| Latest master merge, CPU | GCC15/SERIAL, one thread/rank; 1/2 ranks | 22 CTest entries and 24 MPI suite launches pass; fixed-rank witness states unchanged in eight regression runs |
 | CPU regressions | Field services on 1/2/4 ranks; deletion/H5 on 1/2 ranks | Boundary, re-entry, collective guard, persistent survivor IDs and phase space pass |
 | Lumi GPU regressions | Field services on 1/2 ranks | Applicable tests pass |
 | Figure 6(b), new Track-12 | One MI250, 400,000 fixed primaries, 256×256×128, 1,501 steps | 472.25 s; manufactured relative L2 errors: x 0.853738%, longitudinal 0.117302% |
-| Track-12 repeatability | Same inputs; saved old executable repeated | Original→cutoff max position difference 0.302 nm; original→old repeat 0.982 nm. Consistent with run-to-run variation, not a statistical characterization |
+| Lumi Track-12 old/November-merged repeatability | Four ABBA runs, same GPU, 400,000 fixed primaries, 256×256×128, 1,501 steps | Old–old max y difference 0.0239 nm; merged–merged 0.00163 nm; old–merged 40.017–40.029 nm. Reproducible saved-build difference; source/dependency cause not isolated |
+| Nonzero-y source controls | CPU 1/2 ranks; Lumi one-rank ten-step controls, production mesh | Reflecting the source reverses the kick; centering bounds changes it by 0.58%; y-pairing at fixed total charge removes the initial kick to numerical precision. Full-length control analysis remains outstanding |
 | Full Lumi Experiment 4 | One MI250, 10,000 evolving primaries, 16³, 1,297 witnesses/species, 26,576 steps | Completes at 1.600001 ns in 477.98 s; 643 electrons/731 positrons survive, with no ID replacement or post-loss trajectory jump |
 | Matched old Lumi Experiment 4 | Identical inputs, pre-cutoff binary | Reproduces window-exit gather abort; common old/new histories agree within 1.25×10⁻¹⁵ m |
 
@@ -148,5 +155,5 @@ directories. Recent figures and manuscript (sibling-checkout links work locally)
 - [Source evolution and birth timeline](../../../opalx-beambeam/sandbox/lumi-experiment4-cutoff-20261122/model-comparison/primary_evolution_and_births.png).
 - [LaTeX manuscript](../../../opalx-beambeam/sandbox/note/bb-note.tex), unchanged in location with its figure assets.
 
-Generated figures are not published by this move. No commit or push is
-authorized for this documentation relocation.
+Generated figures remain in the source checkout; links above point to the
+retained local data and manuscript rather than publishing duplicate assets.

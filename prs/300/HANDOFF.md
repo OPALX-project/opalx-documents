@@ -1,6 +1,31 @@
 # BeamBeam recovery and master merge (2026-11-20)
 
-## Master merge completed — 29 November 2026 (current)
+## Current handoff — 12 December 2026
+
+The approved solver hook preserves master's population gate and default dispatch;
+handled steps do not trigger a second solve. RZ birth-step ordering and collective
+reference-local frames are retained. The code merge is committed and pushed.
+Use the [current validation note](diagnostics/MASTER_MERGE_VALIDATION_20261211.md)
+for exact commands, evidence paths and limitations rather than duplicating logs.
+
+Significant conditions: GCC15/Kokkos SERIAL, one thread per MPI rank, Open MPI
+unpinned/oversubscribed locally. The focused suites and existing coarse tracking
+regressions pass on 1/2 ranks. Cross-rank creation labels differ before and after
+the merge; surviving IDs do not change within a run. Do not equate label sets
+between runs or invent a cross-rank physics tolerance.
+
+Open items: AppleClang21/SDK27.2 comparator portability, current-merge OpenMP/GPU
+validation, full-length Lumi source-symmetry analysis, and remaining mesh/time/
+force-window convergence. Earlier Lumi controls identify finite-source asymmetry
+as the initial nonzero-y seed, not proof of full-trajectory convergence. The
+last recorded full-control submission is job 24128024; its current cluster
+status and full output have not been checked in this documentation update.
+Do not automatically resubmit or present it as a validated completed study.
+
+Unrelated source-checkout redirects and unrelated documents-repository work were
+excluded from the code commit and remain separate from the PR300 note update.
+
+## Master merge completed — 29 November 2026 (historical)
 
 Merge commit: `8e98d11e709eb471371a429f4955d82446a22f8c` on
 `codex/beambeam-recovery`, parents `924d62767` and `89288ced6`. Master ancestry
