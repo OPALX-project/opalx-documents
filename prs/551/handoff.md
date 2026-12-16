@@ -1,5 +1,41 @@
 # Issue 551 — current state
 
+## Update: 4 December validity/support work completed
+
+The authorized standalone study is complete; see
+[report](validity-support-20261204/report.md) and
+[derivation](validity-support-20261204/bounds.md).
+
+- Provisional actual-state/query vertical domain: |y|<=.45g. Physical half-gap
+  remains .5g. This is a conservative numerical scope choice, not measured
+  magnet acceptance.
+- Declare radial half-aperture a_x and require
+  (rho-a_x)*sin(|theta|/2)>2.35g. The separation proof covers zero-rotation
+  sector faces with angle up to pi/2; numerical optics tests use 30 degrees.
+- Prefer a vector-potential transition in remote tails: inward2.1--2.35g,
+  outward3.4--3.9g. Divergence is preserved analytically, with bounded curl
+  instead of exact source-free consistency in those transitions.
+- Two-face analytic bounds across |y|<=.5g: field error<2.45e-17 B0,
+  g*Jacobian error<5.14e-15 B0, g*curl<3.15e-16 B0. Floating-point errors
+  are separate; observed map differences are below numerical comparison scale.
+- Full-map, nonlinear, derivative, join, integral and bend-sign checks pass.
+  The initial negative control was not inaccurate enough for its guessed
+  contrast threshold; it was strengthened, not the accuracy budgets relaxed.
+- Production C++ and numerical baselines are unchanged. No native test directory,
+  commit, push or remote issue comment was created.
+
+The OPALX checkout is now on codex/pr703-restore-ffa, not the branch recorded
+at the original archive capture below. This study did not switch/reset it.
+Future native implementation belongs on the designated issue551 branch.
+
+Next: obtain the external common-species full-map reference, finalize native
+input/default/legacy semantics and assess physical acceptance before a C++ port.
+The earlier next-work item to establish a provisional numerical aperture/support
+contract is now completed for the stated initial scope. General overlap,
+finite-angle physics and production selection remain open.
+
+## Original archive state (1 December)
+
 Goal: clarify SBEND fringe geometry and FINT, validate a consistent replacement
 before changing production OPALX.
 

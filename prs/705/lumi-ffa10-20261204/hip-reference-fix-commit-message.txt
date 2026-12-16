@@ -1,0 +1,9 @@
+test: allow rounding in reference-path length checks
+
+Independent host evaluations of segment squared lengths and norms can
+round differently under HIP compilation. Use GoogleTest's four-ULP
+comparisons for these derived values.
+
+Keep segment coordinates, tree bounds, prefixes and total length exact.
+Check prefix accumulation against the stored segment lengths in their
+original order, rather than independently recomputing every norm.

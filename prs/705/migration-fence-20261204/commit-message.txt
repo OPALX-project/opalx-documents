@@ -1,0 +1,8 @@
+fix: fence particle migration metadata before host reads
+
+Queue the destination-rank, send-count and send-offset copies on one
+position execution-space instance and fence it before reading the host
+metadata. Correctness must not depend on optional profiling-timer fences.
+
+Preserve the synchronous destination-count copy and the existing count
+exchange policy. No particle ownership rules or numerical kernels change.

@@ -1,0 +1,12 @@
+parameter,OPALX,PyFFA_or_Zhou,comparison_status
+Kinetic energy,300 MeV,300 MeV,matched nominal injection
+Transverse emittance,"50,70,90 pi mm mrad","50,70,90 pi mm mrad",verify distribution/emittance convention with authors
+Magnetic expansion,MAX_Y_POWER=5,higher off-midplane terms,compare actual polynomial terms
+Macroparticles,131072,production ensemble not supplied,exact particle-by-particle replication unavailable
+Mesh,128 x 128 x 763,production settings not confirmed,perform independent convergence
+Initial longitudinal profile,Gaussian sigma_s=1.5 m; rms dE=0.6 MeV,exact Fig6 production ensemble not supplied,do not infer from separate waterbag longitudinal benchmark
+RF,two60kV gaps; on/off paired particles,production settings require confirmation,RF off retains same initial dE
+Longitudinal self-field,PIPEMODE=NONE in baseline,finite-disk model available in public PyFFA,exact Fig6 switch unconfirmed
+Enabled longitudinal model,g-factor derivative closure,finite-disk kernel; public default radius40mm,physical models differ
+Reference coordinates,fixed planar reference path,energy-dependent reconstructed local frame,sensitivity study needed
+Tune estimator,NAFF Hann2; eight stations; equal windows,published analysis settings require confirmation,hull overlay is qualitative

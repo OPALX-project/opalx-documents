@@ -37,6 +37,21 @@ def main():
         for index, script, flags in jobs:
             print(f'Running {script}', flush=True)
             subprocess.run([sys.executable, str(work/FOLDERS[index]/script), *flags], check=True)
+        # Replay the new scope study in a separate relative layout. Even --full
+        # must never overwrite the archived results.
+        scope_root = work/'scope-replay'
+        scope = scope_root/'validity-support-20261204'
+        shutil.copytree(P/'validity-support-20261204', scope,
+                        ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+        shutil.copytree(work/FOLDERS[2], scope_root/'investigations'/FOLDERS[2])
+        (scope_root/'inputs').mkdir()
+        shutil.copyfile(P/'inputs/opalx-551-reproduction.zip',
+                        scope_root/'inputs/opalx-551-reproduction.zip')
+        if args.full:
+            subprocess.run([sys.executable, str(scope/'study.py')], check=True)
+            subprocess.run([sys.executable, str(scope/'verify-study.py')], check=True)
+        else:
+            subprocess.run([sys.executable, str(scope/'verify-study.py'), '--saved-only'], check=True)
     print('Archived checks passed; archive files were not modified.')
 
 

@@ -1,0 +1,173 @@
+{
+  "status": "THREE_EMITTANCE_RF_PAIRS_RUNNING_HIGH_ENERGY_COF_DIAGNOSTIC_UNRESOLVED",
+  "created_UTC": "2026-12-04T02:16:49.083822+00:00",
+  "jobs": {
+    "table-01-models": {
+      "id": "24253961",
+      "command": [
+        "sbatch",
+        "--parsable",
+        "submit.sbatch"
+      ]
+    },
+    "table-03-performance": {
+      "id": "24253962",
+      "command": [
+        "sbatch",
+        "--parsable",
+        "submit.sbatch"
+      ]
+    },
+    "figure-01-optics": {
+      "id": "24253963",
+      "command": [
+        "sbatch",
+        "--parsable",
+        "submit.sbatch"
+      ]
+    },
+    "table-02-field-checks": {
+      "id": "24253964",
+      "command": [
+        "sbatch",
+        "--parsable",
+        "submit.sbatch"
+      ]
+    },
+    "input-gate": {
+      "id": "24253965",
+      "command": [
+        "sbatch",
+        "--parsable",
+        "--array=90",
+        "--export=ALL,MODE=smoke",
+        "--time=00:10:00",
+        "--job-name=ffa-input-gate",
+        "submit.sbatch"
+      ]
+    },
+    "figure-02-tune-footprints": {
+      "id": "24254002",
+      "dependency_options": [
+        "afterany:24253965",
+        "requires gate/VALIDATED.json"
+      ]
+    },
+    "figure-03-convergence": {
+      "id": "24254003",
+      "dependency_options": [
+        "--dependency=afterok:24254002"
+      ]
+    },
+    "figure-04-longitudinal": {
+      "id": "24254004",
+      "dependency_options": [
+        "--dependency=afterok:24254002"
+      ]
+    },
+    "figure-02-combine": {
+      "id": "24254027",
+      "dependency": "24254002"
+    },
+    "optics-analysis-schema-fix": {
+      "id": "24254092",
+      "scope": "completed postprocessing of original seven runs; high-energy native tunes unavailable"
+    },
+    "optics-fd-refinement": {
+      "id": "24254112",
+      "scope": "four extra COF runs,FD1e-5/1e-4m at450/600MeV,unchanged stability tolerance",
+      "result": "Four native runs completed; larger FD steps do not restore valid full tunes at450/600MeV. No stability tolerance changed."
+    }
+  },
+  "goal": "Matched CSNS-FFA study; no changes to historical runs or user jobs",
+  "updated_UTC": "2026-12-04T02:36:53.720674+00:00",
+  "gate_validation": {
+    "particles": 131072,
+    "steps": 32,
+    "time_s": 6.400000000000002e-10,
+    "input_sha256": "b9f7f22249a93fa118037035c3346b82316ee9d279b196ade73599dccef4cce4"
+  },
+  "gate_note": "Native32step Slurm step succeeded. Initial analysis required >1 stat row and failed; corrected >=1 and revalidated saved output. Array dependency changed to afterany of finished gate only AFTER successful revalidation; script requires gate/VALIDATED.json.",
+  "completed_supporting_deliverables": {
+    "table-01-models": {
+      "status": "COMPLETE_MODEL_AUDIT",
+      "direct_code_comparison": "pending exact reference inputs",
+      "manifest_sha256": "32bf1ffb247ebf44bcc856ac861e7f919697b1b23c5a6d976bd8945a79652829"
+    },
+    "table-02-field-checks": {
+      "status": "PASS_SUPPORTING_NATIVE_TESTS",
+      "tests": 20,
+      "missing": "Frozen identical-particle native field export and native PyFFA comparison; tests do not constitute cross-code field agreement."
+    },
+    "table-03-performance": {
+      "status": "REANALYZED_EXISTING_MATCHED_EXPERIMENT",
+      "job": 24252754,
+      "limitation": "One trial/rank count, IPC disabled; diagnostics have fences; no PyFFA timing or long-turn scaling claim.",
+      "elapsed_ratio_two_over_one": 1.4418070444104136,
+      "source_report": "/pfs/lustref1/flash/project_465002453/opalx-paper-ffa/common/historical-performance/README.md"
+    },
+    "figure-01-optics": {
+      "status": "PARTIAL_TUNE_AVAILABILITY",
+      "comparison": "native OPALX vs independent equations, not native PyFFA",
+      "max_tune_difference": 3.225093525571765e-09,
+      "unavailable_cases": [
+        {
+          "energy_MeV": 450,
+          "dt_s": 1e-09,
+          "fd_m": 1e-06,
+          "stability": "NON_UNIT_CIRCLE"
+        },
+        {
+          "energy_MeV": 450,
+          "dt_s": 5e-10,
+          "fd_m": 1e-06,
+          "stability": "NON_UNIT_CIRCLE"
+        },
+        {
+          "energy_MeV": 450,
+          "dt_s": 5e-10,
+          "fd_m": 0.0001,
+          "stability": "UNSTABLE"
+        },
+        {
+          "energy_MeV": 450,
+          "dt_s": 5e-10,
+          "fd_m": 1e-05,
+          "stability": "UNSTABLE"
+        },
+        {
+          "energy_MeV": 600,
+          "dt_s": 1e-09,
+          "fd_m": 1e-06,
+          "stability": "NON_UNIT_CIRCLE"
+        },
+        {
+          "energy_MeV": 600,
+          "dt_s": 5e-10,
+          "fd_m": 1e-06,
+          "stability": "NON_UNIT_CIRCLE"
+        },
+        {
+          "energy_MeV": 600,
+          "dt_s": 5e-10,
+          "fd_m": 0.0001,
+          "stability": "UNSTABLE"
+        },
+        {
+          "energy_MeV": 600,
+          "dt_s": 5e-10,
+          "fd_m": 1e-05,
+          "stability": "UNSTABLE"
+        }
+      ],
+      "limitation": "Original high-energy finite-difference maps fail unit-circle test; only available full tunes plotted."
+    }
+  },
+  "remaining_scientific_work": [
+    "Direct identical-snapshot native OPALX/PyFFA fields; current native tests are supporting verification only",
+    "Native PyFFA tracking comparison and exact Zhou production initial conditions",
+    "Matched finite-disk RF+longitudinal self-field implementation/validation",
+    "Particle-number and full tune timestep/mesh convergence beyond one-turn pilot",
+    "Review generated figures and numerical endpoints once fresh paired tracking finishes"
+  ]
+}

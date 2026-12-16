@@ -21,6 +21,8 @@ directory; this archive does not change the production field model.
   [comment snapshots](discussions/github-comments.json). Live comments may have
   been edited; the chat retains the originally drafted replies.
 - The accompanying reproduction email is preserved in the chat.
+- [4 December chat supplement](discussions/codex-chat-2026-12-04.md) preserves
+  the latest discussion and authorization of the standalone validity/support work.
 
 ## Investigations and evidence
 
@@ -30,6 +32,7 @@ directory; this archive does not change the production field model.
 | FINT convention and fringe-geometry investigation | [Convention proposal](investigations/issue551-fringe-convention-20261127/convention-proposal.md) |
 | Exact standalone Maxwell-consistent candidate | [Derivation and validation](investigations/issue551-maxwell-field-20261127/derivation.md) |
 | Eremey's independent confirmation and revised priorities | [Reply assessment](investigations/issue551-maxwell-field-20261127/eremey-reply-20261201.md) |
+| Provisional aperture, overlap and finite-support contract | [4 December study](validity-support-20261204/report.md), [bounds](validity-support-20261204/bounds.md) |
 | Candidate implementation | [field_model.py](investigations/issue551-maxwell-field-20261127/field_model.py) |
 | Numerical and nonlinear figure | [PNG](investigations/issue551-maxwell-field-20261127/validation_figure.png), [PDF](investigations/issue551-maxwell-field-20261127/validation_figure.pdf), [SVG](investigations/issue551-maxwell-field-20261127/validation_figure.svg) |
 | Original supplied bundle, byte-identical | [opalx-551-reproduction.zip](inputs/opalx-551-reproduction.zip) |
@@ -55,6 +58,17 @@ The first command checks this folder against the documents repository manifest.
 The second reconstructs the original relative layout in a temporary directory,
 extracts the supplied bundle and replays the saved-result checks without altering
 the archive. Add --full to recompute the standalone investigations and validations.
+
+For the separate 4 December validity/support study:
+
+~~~sh
+~/.venv-h6/bin/python validity-support-20261204/study.py
+~/.venv-h6/bin/python validity-support-20261204/verify-study.py
+~~~
+
+Saved-result verification is included in run-checks.py. The full study recomputes
+the aperture and overlap scans, tail bounds, potential transitions, full maps and
+nonlinear comparisons. These are standalone tests, not production C++ tests.
 
 Future discussion, decisions and handoffs for issue 551 should be saved here.
 Keep the current status in handoff.md and preserve original evidence separately

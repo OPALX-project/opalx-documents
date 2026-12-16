@@ -1,0 +1,204 @@
+diff --git a/src/Main.cpp b/src/Main.cpp
+index 5c3552679..30e78ef1f 100644
+--- a/src/Main.cpp
++++ b/src/Main.cpp
+@@ -1,3 +1,4 @@
++#include <cstdlib>
+ 
+ //
+ // Copyright (c) 2008 - 2020, Paul Scherrer Institut, Villigen PSI, Switzerland
+@@ -190,6 +191,7 @@ int main(int argc, char* argv[]) {
+         if (std::strcmp(argv[i], "--help") == 0 || std::strcmp(argv[i], "-h") == 0)
+             argv[i] = opalxHelp;
+     ippl::initialize(argc, argv);
++    if (std::getenv("OPALX_FFA_SCALING_CHECK")) ::Timer::enableFences = false;
+     {
+         gmsg         = new Inform("OPAL-X");
+         namespace fs = std::filesystem;
+diff --git a/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp b/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp
+index 6511ca599..c4ce6928c 100644
+--- a/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp
++++ b/src/SpaceCharge/FFT2D5/FFT2D5Algorithm.cpp
+@@ -15,7 +15,10 @@
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <cstdlib>
++#include <fstream>
+ #include <functional>
++#include <iomanip>
+ #include <limits>
+ #include <string>
+ #include <utility>
+@@ -27,6 +30,26 @@ namespace opalx::spacecharge {
+         using Projection = FFT2D5Algorithm::Projection;
+         using Vector     = FFT2D5Algorithm::Vector;
+ 
++        // Temporary, opt-in scaling diagnostics; no sampling or fences when disabled.
++        bool scalingSample            = false;
++        std::size_t scalingSolveIndex = 0;
++        std::array<double, 9> scalingTimes{};
++        double scalingStart                = 0.0;
++        std::size_t scalingParticlesBefore = 0;
++
++        template <class Call>
++        void scalingMeasure(std::size_t stage, Call&& call) {
++            if (!scalingSample) {
++                call();
++                return;
++            }
++            Kokkos::fence("scaling diagnostic stage begin");
++            const double start = MPI_Wtime();
++            call();
++            Kokkos::fence("scaling diagnostic stage end");
++            scalingTimes[stage] += 1000.0 * (MPI_Wtime() - start);
++        }
++
+         enum Timer {
+             Solve,
+             Project,
+@@ -226,6 +249,23 @@ namespace opalx::spacecharge {
+ 
+     void FFT2D5Algorithm::initialize() {
+         if (initialized()) return;
++        if (std::getenv("OPALX_FFA_SCALING_CHECK")) {
++            if (::Timer::enableFences)
++                throw OpalException("scaling validation", "IPPL timer fences must be off");
++            std::ofstream identity("identity-rank-" + std::to_string(ippl::Comm->rank()) + ".txt");
++            identity << "rank=" << ippl::Comm->rank() << "\nranks=" << ippl::Comm->size()
++                     << "\ntimer_fences=" << int(::Timer::enableFences) << '\n';
++            for (const char* key :
++                 {"ROCR_VISIBLE_DEVICES", "HIP_VISIBLE_DEVICES", "SLURM_STEP_GPUS",
++                  "SLURM_CPU_BIND_LIST", "SLURM_LOCALID"}) {
++                const char* value = std::getenv(key);
++                identity << key << '=' << (value ? value : "unset") << '\n';
++            }
++            std::ifstream status("/proc/self/status");
++            std::string line;
++            while (std::getline(status, line))
++                if (line.starts_with("Cpus_allowed_list:")) identity << line << '\n';
++        }
+         ScopedTimer timer(timers_m[Initialize]);
+         workspace_m       = std::make_unique<Workspace>(config_m);
+         const auto& cells = workspace_m->grid.cells();
+@@ -253,11 +293,30 @@ namespace opalx::spacecharge {
+                     "FFT2D5Algorithm::solve", "FFT2D5 does not support a fixed Cartesian domain.");
+         }
+         initialize();
++        static const std::size_t every = [] {
++            const char* value = std::getenv("OPALX_FFA_SAMPLE_EVERY");
++            return value ? std::strtoull(value, nullptr, 10) : 0ULL;
++        }();
++        ++scalingSolveIndex;
++        scalingSample = every > 0 && (scalingSolveIndex == 1 || scalingSolveIndex % every == 0);
++        if (scalingSample) {
++            scalingTimes.fill(0.0);
++            Kokkos::fence("scaling sample begin");
++            scalingStart           = MPI_Wtime();
++            scalingParticlesBefore = 0;
++            for (std::size_t c = 0; c < particles_m.size(); ++c)
++                if (context.trackingActive()[c])
++                    scalingParticlesBefore += particles_m[c]->getLocalNum();
++        }
+         ScopedTimer timer(timers_m[Solve]);
+         projectParticles(context);
+-        depositCharge(context);
++        scalingMeasure(3, [&] {
++            depositCharge(context);
++        });
+         solveFields();
+-        gatherFields(context);
++        scalingMeasure(8, [&] {
++            gatherFields(context);
++        });
+         // One backend solve per charged slice, summed over ranks, as the tracker reports it.
+         SpaceChargeSolveResult result;
+         result.backendSolves = static_cast<std::size_t>(workspace().grid.solvedSlices());
+@@ -265,23 +324,57 @@ namespace opalx::spacecharge {
+             const std::size_t local = result.backendSolves;
+             ippl::Comm->allreduce(local, result.backendSolves, 1, std::plus<std::size_t>());
+         }
++        if (scalingSample) {
++            Kokkos::fence("scaling sample complete");
++            const double total         = 1000.0 * (MPI_Wtime() - scalingStart);
++            std::size_t particlesAfter = 0;
++            for (std::size_t c = 0; c < particles_m.size(); ++c)
++                if (context.trackingActive()[c]) particlesAfter += particles_m[c]->getLocalNum();
++            static std::ofstream output(
++                    "scaling-rank-" + std::to_string(ippl::Comm->rank()) + ".csv");
++            static bool header = false;
++            if (!output) throw OpalException("scaling validation", "Cannot open diagnostic CSV");
++            if (!header) {
++                output << "solve,step,time_s,rank,particles_before,particles_after,charged_planes,"
++                          "first_slice,local_slices,project_before_ms,migration_ms,project_after_"
++                          "ms,"
++                          "scatter_ms,line_density_ms,charge_halo_ms,local_transverse_ms,"
++                          "field_halo_ms,gather_ms,solve_ms,timer_fences\n";
++                header = true;
++            }
++            output << std::setprecision(17) << scalingSolveIndex << ',' << context.stepState().step
++                   << ',' << context.stepState().time << ',' << ippl::Comm->rank() << ','
++                   << scalingParticlesBefore << ',' << particlesAfter << ','
++                   << workspace().grid.solvedSlices() << ',' << workspace().grid.firstLocalSlice()
++                   << ',' << workspace().grid.localSlices();
++            for (double value : scalingTimes)
++                output << ',' << value;
++            output << ',' << total << ',' << int(::Timer::enableFences) << '\n';
++            output.flush();
++        }
+         return result;
+     }
+ 
+     void FFT2D5Algorithm::projectParticles(const SpaceChargeSolveContext& context) {
+         {
+             ScopedTimer timer(timers_m[Project]);
+-            projectActive(context, false);
++            scalingMeasure(0, [&] {
++                projectActive(context, false);
++            });
+         }
+         if (ippl::Comm->size() == 1) return;
+         {
+             ScopedTimer timer(timers_m[Migration]);
+-            for (std::size_t c = 0; c < particles_m.size(); ++c)
+-                if (context.trackingActive()[c])
+-                    migrateToSlabs(*particles_m[c], projections_m[c].local, workspace().grid);
++            scalingMeasure(1, [&] {
++                for (std::size_t c = 0; c < particles_m.size(); ++c)
++                    if (context.trackingActive()[c])
++                        migrateToSlabs(*particles_m[c], projections_m[c].local, workspace().grid);
++            });
+         }
+         ScopedTimer timer(timers_m[Project]);
+-        projectActive(context, true);
++        scalingMeasure(2, [&] {
++            projectActive(context, true);
++        });
+     }
+ 
+     void FFT2D5Algorithm::projectActive(
+@@ -350,12 +443,20 @@ namespace opalx::spacecharge {
+         Workspace& ws = workspace();
+         {
+             ScopedTimer timer(timers_m[LineDensityTimer]);
+-            ws.lineDensity.update(ws.grid);
++            scalingMeasure(4, [&] {
++                ws.lineDensity.update(ws.grid);
++            });
+         }
+         ScopedTimer timer(timers_m[Poisson]);
+-        ws.grid.foldOrExchangeChargeHalos();
+-        ws.grid.solveTransverse(ws.poisson, 1 / Physics::epsilon_0);
+-        ws.grid.fillFieldGhosts();
++        scalingMeasure(5, [&] {
++            ws.grid.foldOrExchangeChargeHalos();
++        });
++        scalingMeasure(6, [&] {
++            ws.grid.solveTransverse(ws.poisson, 1 / Physics::epsilon_0);
++        });
++        scalingMeasure(7, [&] {
++            ws.grid.fillFieldGhosts();
++        });
+     }
+ 
+     void FFT2D5Algorithm::gatherFields(const SpaceChargeSolveContext& context) {

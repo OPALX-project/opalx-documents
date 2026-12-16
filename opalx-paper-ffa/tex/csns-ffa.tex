@@ -1,0 +1,185 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,graphicx}
+\usepackage[hidelinks]{hyperref}
+
+% Accept builds from the study root or from this source directory.
+\IfFileExists{figure-02-tune-footprints/tune-footprints.pdf}
+ {\newcommand{\studyroot}{.}}
+ {\newcommand{\studyroot}{..}}
+
+\begin{document}
+\begin{center}
+ {\Large\bfseries CSNS--FFA space-charge comparison\par}
+\end{center}
+\phantomsection
+\label{sec:csns-ffa}
+
+The CSNS--FFA lattice provides a test of collective dynamics in a nonlinear
+scaling ring. The comparison separates magnetic tracking, transverse self-fields,
+and longitudinal dynamics. This separation distinguishes numerical differences
+from differences between the physical models.
+
+The median-plane magnetic field follows
+\begin{equation}
+ B_y(r,\theta,0)=\left(\frac{r}{r_0}\right)^k
+ F\!\left(\theta-\tan\zeta\ln\frac{r}{r_0}\right),
+\end{equation}
+where $r_0$ is the reference radius, $k$ the field index, and $\zeta$ the spiral
+angle. The lattice has 16 cells. The OPALX model retains the off-midplane terms
+specified by \texttt{MAX\_Y\_POWER=5}. Closed orbits and full tunes are compared
+with independent polar-coordinate equations before space charge is introduced.
+% Insert measured energy-scan results from figure-01-optics/optics.csv after validation.
+
+At 300 MeV, we tracked 131\,072 macroparticles for ten turns at each of three
+transverse emittances, $50$, $70$, and $90\,\pi\,\mathrm{mm\,mrad}$, on a
+$128\times128\times763$ space-charge mesh. Each RF-on/off pair starts from
+identical six-dimensional particle coordinates with an initial rms energy
+spread of 0.6 MeV. The RF-on case uses two 60 kV gaps. Longitudinal self-fields
+are disabled in both cases. We extract full tunes from eight stations per turn
+using numerical analysis of fundamental frequencies (NAFF) with a Hann window
+of order two and retain the available records from the start of tracking.
+
+Figure~\ref{fig:csns-footprints} shows the three RF pairs. The dense part of
+each OPALX footprint appears narrower than the outline digitized from
+Zhou et al.~\cite{Zhou2026FFA}, with sparse tails extending beyond it.
+The outline provides a qualitative reference because the exact PyFFA
+production ensemble and tune analysis settings remain unavailable.
+Table~\ref{tab:csns-core-tunes} gives the median and minimum accepted tunes for
+particles that start within 0.15 m of the bunch center. The median tunes rise
+with emittance in both planes. Turning on RF lowers the medians by
+$0.0021$--$0.0036$ across the three emittances. The largest change in an
+individual minimum is in $Q_x$ at $70\,\pi\,\mathrm{mm\,mrad}$, where the
+RF-on minimum is higher by $0.0116$.
+
+\begin{table}[htbp]
+ \centering
+ \caption{Median and minimum accepted tunes over ten turns for particles with
+ $|s_{\mathrm{initial}}|<0.15\,\mathrm{m}$. The two minima may come from
+ different particles. The emittance $\varepsilon$ is in $\pi\,\mathrm{mm\,mrad}$.}
+ \label{tab:csns-core-tunes}
+ \begin{tabular}{lrrrrr}
+ \hline
+ & & \multicolumn{2}{c}{RF on} & \multicolumn{2}{c}{RF off} \\
+ Statistic & $\varepsilon$ & $Q_x$ & $Q_y$ & $Q_x$ & $Q_y$ \\
+ \hline
+ Median & 50 & 2.80031 & 2.36770 & 2.80359 & 2.37134 \\
+  & 70 & 2.91380 & 2.49350 & 2.91634 & 2.49623 \\
+  & 90 & 2.98057 & 2.56895 & 2.98266 & 2.57115 \\
+ \hline
+ Minimum & 50 & 2.71116 & 2.26355 & 2.71143 & 2.26639 \\
+  & 70 & 2.84363 & 2.42195 & 2.83202 & 2.42294 \\
+  & 90 & 2.90720 & 2.47101 & 2.90937 & 2.47228 \\
+ \hline
+ \end{tabular}
+\end{table}
+
+In a separate code-to-code benchmark, OPALX and PyFFA tracked the same
+200\,000 macroparticles at 300 MeV for 100 turns with two 50 kV RF gaps.
+The initial geometric rms emittance was $50\,\mathrm{mm\,mrad}$ per plane.
+Both codes used a 20 ps Boris step, transverse space charge, and no
+longitudinal self-field. OPALX updated FFT2D5 at each step midpoint on a
+$128\times128\times763$ fixed ring mesh. PyFFA updated its slice-based
+solver every 20 steps on 128 adaptive longitudinal slices with
+$128\times128$ transverse nodes per slice.
+
+We computed the transverse rms sizes and geometric rms emittances from the
+same 25\,000 macroparticle IDs at the $30^\circ$ observation plane on each
+turn (Fig.~\ref{fig:csns-beam-moments}). The rms differences between the
+turn-by-turn projected sizes were 0.044 mm radially and 0.069 mm vertically.
+The corresponding emittance differences were
+$0.134$ and $0.068\,\mathrm{mm\,mrad}$, respectively.
+
+For the radial dispersion correction, we subtracted the radius and slope
+of the same closed orbit, evaluated at each particle's kinetic energy.
+In both codes, the median reduction across the crossings was about
+0.08 mm in rms size and $0.40\,\mathrm{mm\,mrad}$ in rms emittance.
+The inter-code radial differences after correction were
+0.044 mm and $0.133\,\mathrm{mm\,mrad}$.
+
+The existing OPALX longitudinal closure,
+\begin{equation}
+ E_s(s)=-\frac{g}{4\pi\epsilon_0\gamma^2}
+             \frac{\mathrm{d}\lambda}{\mathrm{d}s},
+\end{equation}
+differs from the finite-disk model in public PyFFA. A quantitative RF comparison
+with longitudinal self-fields therefore requires agreement on the kernel, radius,
+frame convention, and longitudinal discretization. No equivalence between these
+models is assumed here.
+
+Numerical assessment separates time-step and mesh sensitivity from tune-window
+sensitivity. Short tracking comparisons test particle conservation and differences
+in the final phase-space coordinates; they do not establish long-term tune
+convergence. Performance comparisons use matched configurations and distinguish
+ordinary elapsed time from diagnostic timings. No PyFFA speedup is inferred from
+published physics plots.
+
+\paragraph{Follow-up simulations and model development.}
+The first priority is to obtain the PyFFA lattice, initial six-dimensional
+particle distributions, RF settings, and tune analysis settings used by
+Zhou et al.~\cite{Zhou2026FFA}. With those inputs, compare zero-current
+amplitude-dependent tunes and transverse space-charge kicks for an identical
+frozen particle snapshot. These checks can distinguish differences in
+magnetic tracking and field calculation before a full comparison of the three
+emittances. Start with the $50\,\pi\,\mathrm{mm\,mrad}$ case, which has the
+largest space-charge tune depression in our runs.
+
+For the matched tracking comparison, vary timestep, mesh resolution, and
+macroparticle count separately. Compare core tune quantiles and the full
+footprint over equal-length windows. Use the existing longer trajectories to
+estimate how long a matched run needs to be, then extend the production
+runs if the tune statistics still change appreciably with record length.
+
+For longitudinal dynamics, add a finite-disk option to the existing
+line-charge solver and specify its disk radius, frame convention, and
+treatment of charge within each slice. Compare the resulting field against
+PyFFA and an independent quadrature before repeating the RF-on case with
+longitudinal self-fields. Track bunch length, energy spread, and the tune
+footprint from the same initial ensemble. Separately, test the sensitivity
+to the fixed reference path at finite momentum spread and during
+acceleration. An energy-dependent reference frame would be warranted if
+the resulting differences exceed the numerical uncertainty.
+
+% Figures are included only when their owning analysis has produced them.
+\IfFileExists{\studyroot/figure-01-optics/optics.pdf}{%
+\begin{figure}
+ \centering
+ \includegraphics[width=\linewidth]{\studyroot/figure-01-optics/optics.pdf}
+ \caption{Closed-orbit launch radius and full tunes versus kinetic energy.
+ Native OPALX results are compared with independent polar-coordinate equations
+ for the same magnetic model. This comparison does not use native PyFFA tracking.}
+ \label{fig:csns-optics}
+\end{figure}}{}
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{\studyroot/figure-02-tune-footprints/tune-footprints.pdf}
+ \caption{Tune footprints for the three emittances with RF on (left) and off
+ (right). All panels use the same particle-count colour scale. Each RF pair
+ shares its initial particles. Longitudinal self-fields are disabled.
+ Red boundaries are digitized from Zhou et al.~\cite{Zhou2026FFA}.}
+ \label{fig:csns-footprints}
+\end{figure}
+
+\begin{figure}[p]
+ \centering
+ \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{\studyroot/matched-pyffa-50/beam-moments.pdf}
+ \caption{Transverse rms beam sizes (left) and geometric rms emittances (right)
+ for OPALX and PyFFA over 100 turns in the matched $50\,\mathrm{mm\,mrad}$
+ CSNS--FFA benchmark. The calculation uses the same 25\,000 particle IDs in
+ both codes at the $30^\circ$ observation plane. Turn zero is the first
+ crossing. The first row shows the projected radial moments, the second
+ the radial moments after subtraction of the energy-dependent closed orbit,
+ and the third the vertical moments.}
+ \label{fig:csns-beam-moments}
+\end{figure}
+
+\begin{thebibliography}{1}
+\bibitem{Zhou2026FFA}
+K. Zhou et al.,
+\emph{Space charge modeling method in 2.5D for scaling fixed-field alternating-gradient accelerators},
+Phys. Rev. Accel. Beams \textbf{29}, 113301 (2026).
+\href{https://doi.org/10.1103/q1xb-z29j}{doi:10.1103/q1xb-z29j}.
+\end{thebibliography}
+
+\end{document}

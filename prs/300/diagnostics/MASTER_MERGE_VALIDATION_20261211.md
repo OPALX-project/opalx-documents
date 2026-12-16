@@ -6,6 +6,11 @@ merge `7f66ffc53`; run evidence below predates the commit but uses its built
 sources. This note records validation conditions and unresolved issues, not a
 file-by-file merge history.
 
+Follow-up: this note describes local CPU validation. Subsequent GH200 CI
+findings and the blocked Lumi request are recorded in the
+[GH200 diagnosis](GH200_CI_DIAGNOSIS_20261212.md) and current handoff. Do not
+interpret the successful local gate as a passing GH200 unit-test suite.
+
 ## Solver contract and CPU evidence
 
 The approved optional interaction hook runs after master's population gate and

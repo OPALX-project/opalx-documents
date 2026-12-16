@@ -1,0 +1,330 @@
+{
+  "status": "PASS",
+  "source_head": "5c9f64624b302da4205a5e47bc02c6c6273cf5a1",
+  "ippl_head": "4f6530cced0d1319bd7397a148c707bbff7f778e",
+  "ippl_patched_header_sha256": "59f4103b4f3f2098222d23edb16f0b11124094813714988cb9c7a718d3d7516f",
+  "executable_sha256": "714a773ca712c4049ba0be12a0ed04d4972dda27f6a93bc23633cdcc5d8c26ff",
+  "diagnostic_source_sha256": "dd86794c9a61036538127012e103d80826f32e6337f72e9341a7f8b3792a36a2",
+  "elapsed_two_over_one_ratio": 1.4418070444104136,
+  "elapsed_speedup_one_over_two": 0.6935740839086564,
+  "cases": [
+    {
+      "name": "smoke-np2",
+      "ranks": 2,
+      "diagnostics": false,
+      "steps": 100,
+      "particles": 131072,
+      "final_time_s": 1.9999999999999972e-09,
+      "main_wall_s": 8.913,
+      "external_srun_wall_s": 9.76,
+      "elapsed_ms_per_step": 89.13,
+      "console_steady": null,
+      "identities": [
+        "rank=0\nranks=2\ntimer_fences=0\nROCR_VISIBLE_DEVICES=0\nHIP_VISIBLE_DEVICES=unset\nSLURM_STEP_GPUS=0\nSLURM_CPU_BIND_LIST=0x00000000000000FE00000000000000FE,0x000000000000FE00000000000000FE00\nSLURM_LOCALID=0\nCpus_allowed_list:\t1-7,65-71\n",
+        "rank=1\nranks=2\ntimer_fences=0\nROCR_VISIBLE_DEVICES=0\nHIP_VISIBLE_DEVICES=unset\nSLURM_STEP_GPUS=0\nSLURM_CPU_BIND_LIST=0x00000000000000FE00000000000000FE,0x000000000000FE00000000000000FE00\nSLURM_LOCALID=1\nCpus_allowed_list:\t9-15,73-79\n"
+      ],
+      "native_version": "b'OPALX 1.1.0 # git rev. 5c9f64624b302da4205a5e47bc02c6c6273cf5a1'",
+      "final_hdf_sha256": "ee9da111ea728325b0bc02c9bb17f97719655990edea0b36210eb1ca286e2001",
+      "final_mean_energy_MeV": 300.0000398670377,
+      "final_rms_energy_spread_MeV": 0.6000007191069726
+    },
+    {
+      "name": "elapsed-np1",
+      "ranks": 1,
+      "diagnostics": false,
+      "steps": 11000,
+      "particles": 131072,
+      "final_time_s": 2.1999999999997333e-07,
+      "main_wall_s": 130.6,
+      "external_srun_wall_s": 131.36,
+      "elapsed_ms_per_step": 11.872727272727273,
+      "console_steady": {
+        "ms_per_step": 11.200000000000253,
+        "fitted_standard_error_ms_per_step": 0.04923659639173145,
+        "samples": 10,
+        "first_step": 1000,
+        "last_step": 10000,
+        "limitation": "Regression of integer-second console timestamps; not a fenced GPU solve timer"
+      },
+      "identities": [
+        "rank=0\nranks=1\ntimer_fences=0\nROCR_VISIBLE_DEVICES=0,1\nHIP_VISIBLE_DEVICES=unset\nSLURM_STEP_GPUS=0,1\nSLURM_CPU_BIND_LIST=0x00000000000000FE00000000000000FE\nSLURM_LOCALID=0\nCpus_allowed_list:\t1-7,65-71\n"
+      ],
+      "native_version": "b'OPALX 1.1.0 # git rev. 5c9f64624b302da4205a5e47bc02c6c6273cf5a1'",
+      "final_hdf_sha256": "fd2b8931881069ae2c2cb9938d7e03d5fd6b343702e6445f9202d7b7bba5d821",
+      "final_mean_energy_MeV": 299.9992010425282,
+      "final_rms_energy_spread_MeV": 0.6000606550016967
+    },
+    {
+      "name": "elapsed-np2",
+      "ranks": 2,
+      "diagnostics": false,
+      "steps": 11000,
+      "particles": 131072,
+      "final_time_s": 2.1999999999997333e-07,
+      "main_wall_s": 188.3,
+      "external_srun_wall_s": 189.07,
+      "elapsed_ms_per_step": 17.118181818181817,
+      "console_steady": {
+        "ms_per_step": 15.11515151515179,
+        "fitted_standard_error_ms_per_step": 0.20963915825967216,
+        "samples": 10,
+        "first_step": 1000,
+        "last_step": 10000,
+        "limitation": "Regression of integer-second console timestamps; not a fenced GPU solve timer"
+      },
+      "identities": [
+        "rank=0\nranks=2\ntimer_fences=0\nROCR_VISIBLE_DEVICES=0\nHIP_VISIBLE_DEVICES=unset\nSLURM_STEP_GPUS=0\nSLURM_CPU_BIND_LIST=0x00000000000000FE00000000000000FE,0x000000000000FE00000000000000FE00\nSLURM_LOCALID=0\nCpus_allowed_list:\t1-7,65-71\n",
+        "rank=1\nranks=2\ntimer_fences=0\nROCR_VISIBLE_DEVICES=0\nHIP_VISIBLE_DEVICES=unset\nSLURM_STEP_GPUS=0\nSLURM_CPU_BIND_LIST=0x00000000000000FE00000000000000FE,0x000000000000FE00000000000000FE00\nSLURM_LOCALID=1\nCpus_allowed_list:\t9-15,73-79\n"
+      ],
+      "native_version": "b'OPALX 1.1.0 # git rev. 5c9f64624b302da4205a5e47bc02c6c6273cf5a1'",
+      "final_hdf_sha256": "e178806a84733d4ee7254e7340c8c1da42bb9d0a126693df83ff9d262133220e",
+      "final_mean_energy_MeV": 299.9992010426855,
+      "final_rms_energy_spread_MeV": 0.6000606550066071
+    },
+    {
+      "name": "diagnostic-np2",
+      "ranks": 2,
+      "diagnostics": true,
+      "steps": 11000,
+      "particles": 131072,
+      "final_time_s": 2.1999999999997333e-07,
+      "main_wall_s": 188.5,
+      "external_srun_wall_s": 189.29,
+      "elapsed_ms_per_step": 17.136363636363637,
+      "console_steady": {
+        "ms_per_step": 15.163636363636474,
+        "fitted_standard_error_ms_per_step": 0.20556982552903905,
+        "samples": 10,
+        "first_step": 1000,
+        "last_step": 10000,
+        "limitation": "Regression of integer-second console timestamps; not a fenced GPU solve timer"
+      },
+      "identities": [
+        "rank=0\nranks=2\ntimer_fences=0\nROCR_VISIBLE_DEVICES=0\nHIP_VISIBLE_DEVICES=unset\nSLURM_STEP_GPUS=0\nSLURM_CPU_BIND_LIST=0x00000000000000FE00000000000000FE,0x000000000000FE00000000000000FE00\nSLURM_LOCALID=0\nCpus_allowed_list:\t1-7,65-71\n",
+        "rank=1\nranks=2\ntimer_fences=0\nROCR_VISIBLE_DEVICES=0\nHIP_VISIBLE_DEVICES=unset\nSLURM_STEP_GPUS=0\nSLURM_CPU_BIND_LIST=0x00000000000000FE00000000000000FE,0x000000000000FE00000000000000FE00\nSLURM_LOCALID=1\nCpus_allowed_list:\t9-15,73-79\n"
+      ],
+      "native_version": "b'OPALX 1.1.0 # git rev. 5c9f64624b302da4205a5e47bc02c6c6273cf5a1'",
+      "final_hdf_sha256": "aa33f09e7ca0e00512d5048d498f66b87c54cd6fef5598f5933f546018466b48",
+      "final_mean_energy_MeV": 299.9992010426602,
+      "final_rms_energy_spread_MeV": 0.6000606549682886
+    },
+    {
+      "name": "diagnostic-np1",
+      "ranks": 1,
+      "diagnostics": true,
+      "steps": 11000,
+      "particles": 131072,
+      "final_time_s": 2.1999999999997333e-07,
+      "main_wall_s": 128.2,
+      "external_srun_wall_s": 128.96,
+      "elapsed_ms_per_step": 11.654545454545453,
+      "console_steady": {
+        "ms_per_step": 10.993939393939423,
+        "fitted_standard_error_ms_per_step": 0.05636689465968302,
+        "samples": 10,
+        "first_step": 1000,
+        "last_step": 10000,
+        "limitation": "Regression of integer-second console timestamps; not a fenced GPU solve timer"
+      },
+      "identities": [
+        "rank=0\nranks=1\ntimer_fences=0\nROCR_VISIBLE_DEVICES=0,1\nHIP_VISIBLE_DEVICES=unset\nSLURM_STEP_GPUS=0,1\nSLURM_CPU_BIND_LIST=0x00000000000000FE00000000000000FE\nSLURM_LOCALID=0\nCpus_allowed_list:\t1-7,65-71\n"
+      ],
+      "native_version": "b'OPALX 1.1.0 # git rev. 5c9f64624b302da4205a5e47bc02c6c6273cf5a1'",
+      "final_hdf_sha256": "48d5e155889d7fdd88fd16ea1f3b952e791f3249e25f4221eae27e7b2930e028",
+      "final_mean_energy_MeV": 299.999201042558,
+      "final_rms_energy_spread_MeV": 0.6000606549955987
+    }
+  ],
+  "coverage": {
+    "region_samples": {
+      "slab0_interior": 74,
+      "half_boundary": 18,
+      "slab1_interior": 10,
+      "seam": 9
+    },
+    "max_particle_fraction_per_rank": {
+      "0": 1.0,
+      "1": 1.0
+    },
+    "definition": "Interior: >=99% particles on one rank. In forward s motion, increasing rank-0 share is the ring seam; decreasing share is the half-ring boundary.",
+    "total_samples": 111,
+    "samples_at_least_99percent_particles_on_one_rank": 84,
+    "samples_all_particles_on_one_rank": 65,
+    "samples_all_charged_planes_on_one_rank": 64,
+    "max_difference_global_charged_planes": 0
+  },
+  "paired_phase_differences_vs_elapsed_np1": {
+    "elapsed-np1": {
+      "x": {
+        "max_abs": 0.0,
+        "p99_abs": 0.0
+      },
+      "y": {
+        "max_abs": 0.0,
+        "p99_abs": 0.0
+      },
+      "z": {
+        "max_abs": 0.0,
+        "p99_abs": 0.0
+      },
+      "px": {
+        "max_abs": 0.0,
+        "p99_abs": 0.0
+      },
+      "py": {
+        "max_abs": 0.0,
+        "p99_abs": 0.0
+      },
+      "pz": {
+        "max_abs": 0.0,
+        "p99_abs": 0.0
+      }
+    },
+    "elapsed-np2": {
+      "x": {
+        "max_abs": 5.496008079197701e-09,
+        "p99_abs": 8.997396161447536e-12
+      },
+      "y": {
+        "max_abs": 3.02358436898853e-10,
+        "p99_abs": 5.443693586182351e-12
+      },
+      "z": {
+        "max_abs": 3.790017755189723e-08,
+        "p99_abs": 6.939382124482295e-12
+      },
+      "px": {
+        "max_abs": 4.341800616952662e-09,
+        "p99_abs": 2.7754258613565913e-12
+      },
+      "py": {
+        "max_abs": 3.4278225765661807e-10,
+        "p99_abs": 1.362818887688102e-12
+      },
+      "pz": {
+        "max_abs": 2.051131819946761e-09,
+        "p99_abs": 2.0509038911597983e-13
+      }
+    },
+    "diagnostic-np2": {
+      "x": {
+        "max_abs": 6.22305063036066e-09,
+        "p99_abs": 9.170357390120275e-12
+      },
+      "y": {
+        "max_abs": 3.100980782919094e-10,
+        "p99_abs": 5.503410869384084e-12
+      },
+      "z": {
+        "max_abs": 2.8916116390220736e-08,
+        "p99_abs": 7.291177661627997e-12
+      },
+      "px": {
+        "max_abs": 5.410499888391929e-09,
+        "p99_abs": 2.7383394163305012e-12
+      },
+      "py": {
+        "max_abs": 3.4264832637909137e-10,
+        "p99_abs": 1.3252803975766193e-12
+      },
+      "pz": {
+        "max_abs": 2.874254279028321e-09,
+        "p99_abs": 2.260769349504642e-13
+      }
+    },
+    "diagnostic-np1": {
+      "x": {
+        "max_abs": 6.220424550451575e-09,
+        "p99_abs": 8.380368898830406e-12
+      },
+      "y": {
+        "max_abs": 3.610973655504557e-10,
+        "p99_abs": 5.177801087191674e-12
+      },
+      "z": {
+        "max_abs": 3.790087582666857e-08,
+        "p99_abs": 7.296425130753762e-12
+      },
+      "px": {
+        "max_abs": 5.411006323563505e-09,
+        "p99_abs": 2.840735147113802e-12
+      },
+      "py": {
+        "max_abs": 3.577841634072598e-10,
+        "p99_abs": 1.2740135248850966e-12
+      },
+      "pz": {
+        "max_abs": 2.874258164808907e-09,
+        "p99_abs": 2.4080737404119645e-13
+      }
+    }
+  },
+  "net_ownership_change": [
+    {
+      "nonzero_net_population_change": false,
+      "stage": "migration_ms",
+      "samples": 72,
+      "mean_ms": 0.8856320833451213,
+      "median_ms": 0.9058209999466271
+    },
+    {
+      "nonzero_net_population_change": false,
+      "stage": "halo_ms",
+      "samples": 72,
+      "mean_ms": 4.908261861118035,
+      "median_ms": 4.95107750009538
+    },
+    {
+      "nonzero_net_population_change": false,
+      "stage": "local_transverse_ms",
+      "samples": 72,
+      "mean_ms": 1.9723556250047143,
+      "median_ms": 1.9972879999841096
+    },
+    {
+      "nonzero_net_population_change": false,
+      "stage": "solve_ms",
+      "samples": 72,
+      "mean_ms": 6.830098500011496,
+      "median_ms": 6.841076999990037
+    },
+    {
+      "nonzero_net_population_change": true,
+      "stage": "migration_ms",
+      "samples": 34,
+      "mean_ms": 6.894139264706128,
+      "median_ms": 9.036290999915764
+    },
+    {
+      "nonzero_net_population_change": true,
+      "stage": "halo_ms",
+      "samples": 34,
+      "mean_ms": 9.17993088236311,
+      "median_ms": 11.628120499949546
+    },
+    {
+      "nonzero_net_population_change": true,
+      "stage": "local_transverse_ms",
+      "samples": 34,
+      "mean_ms": 2.119529941189606,
+      "median_ms": 1.4715160000378091
+    },
+    {
+      "nonzero_net_population_change": true,
+      "stage": "solve_ms",
+      "samples": 34,
+      "mean_ms": 13.168314558817977,
+      "median_ms": 15.102747499895486
+    }
+  ],
+  "timing_notes": [
+    "Elapsed runs have diagnostic sampling off and IPPL timer fences off.",
+    "Diagnostic stage times use local pre/post Kokkos fences; same binary.",
+    "Each max-rank stage statistic takes the per-solve maximum BEFORE averaging.",
+    "First 500 solve calls excluded from steady diagnostic summaries; raw data retained.",
+    "Local transverse includes active-slice work, pack/unpack, FFT plans and transforms.",
+    "Sum of max-rank stages is not the max-rank total or end-to-end critical path.",
+    "One elapsed run per GPU count; no statistical replication/error bar for elapsed scaling.",
+    "Both GPU counts share MPICH_GPU_IPC_ENABLED=0; no alternative IPC setting benchmarked."
+  ]
+}

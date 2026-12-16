@@ -1,6 +1,6 @@
 # BeamBeam recovery and master merge (2026-11-20)
 
-## Current handoff — 12 December 2026
+## Current handoff — 16 December 2026
 
 The approved solver hook preserves master's population gate and default dispatch;
 handled steps do not trigger a second solve. RZ birth-step ordering and collective
@@ -14,9 +14,24 @@ regressions pass on 1/2 ranks. Cross-rank creation labels differ before and afte
 the merge; surviving IDs do not change within a run. Do not equate label sets
 between runs or invent a cross-rank physics tolerance.
 
-Open items: AppleClang21/SDK27.2 comparator portability, current-merge OpenMP/GPU
-validation, full-length Lumi source-symmetry analysis, and remaining mesh/time/
-force-window convergence. Earlier Lumi controls identify finite-source asymmetry
+Open items: the four GH200 unit-test failures, AppleClang21/SDK27.2 comparator
+portability, a current-merge matched full Track-12 GPU comparison, full-length
+Lumi source-symmetry analysis, and remaining mesh/time/force-window convergence.
+The 12 December CI passed CUDA builds and all 436 GH200 numerical regression
+checks, but diagnostics/HDF5 and field-service unit entries failed. MI300 and
+OpenMP checks were green. Preserve that distinction; see the
+[GH200 diagnosis](diagnostics/GH200_CI_DIAGNOSIS_20261212.md). No source fix or
+CI rerun was performed during that read-only diagnosis.
+
+The requested Lumi update/rebuild/smoke/Track-12 workflow was blocked before
+login by maintenance on 12 December; no remote action occurred. Once access is
+available, inspect remote instructions and dirty state, preserve the previous
+binary/data, pull the published BeamBeam branch without discarding changes,
+build HIP and run the 1/2-rank smoke gate. Only if it passes rerun Track-12 with
+the same fixed source, mesh and timestep, then compare locally with previous
+Lumi output at matching IDs and physical times. Do not resubmit old studies.
+
+Earlier Lumi controls identify finite-source asymmetry
 as the initial nonzero-y seed, not proof of full-trajectory convergence. The
 last recorded full-control submission is job 24128024; its current cluster
 status and full output have not been checked in this documentation update.

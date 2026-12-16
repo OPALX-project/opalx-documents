@@ -1,0 +1,397 @@
+{
+  "status": "RUN_VALIDATED_WITH_UNIT_TEST_WARNING",
+  "scope": "PR705 90pi RF/NONE ten-turn physical tracking and exact full-record NAFF validation; numerical changes quantified without changing acceptance thresholds.",
+  "production_job": "24250289",
+  "analysis_job": "24250318",
+  "source_head": "10a229c3ddd417f3ca915b74e1ff154848567a8d",
+  "binary_sha256": "f423cf1aefe24cafb94e654d4497f0e3e60769e692e236019e7255aff9a24669",
+  "mpi_ranks": 1,
+  "gpu": "one MI250 GCD (HIP gfx90a)",
+  "pipe_mode": "NONE",
+  "RF": "two60kV gaps;0.6MeV rms initial spread",
+  "particles": 131072,
+  "minimum_particles": 131072,
+  "steps": 182825,
+  "physical_time_s": 3.656500000008057e-06,
+  "final_energy_MeV": 300.00010456412554,
+  "final_rms_energy_spread_MeV": 0.6021616726595308,
+  "final_rms_xyz_m": [
+    0.2754186144757935,
+    0.02048161931308567,
+    1.4543075829821561
+  ],
+  "station_crossings": [
+    1310736,
+    1310720,
+    1310720,
+    1310720,
+    1310720,
+    1310720,
+    1310720,
+    1310720
+  ],
+  "record_histogram": {
+    "79": 4999,
+    "80": 121058,
+    "81": 5015
+  },
+  "bare_tunes": [
+    3.2331550674403444,
+    2.813216350386136
+  ],
+  "extrema": {
+    "x": {
+      "Q": 2.9072041794054444,
+      "delta_Q": -0.3259508880349,
+      "id": 10957,
+      "source_row": 10957,
+      "coherence": 0.9384851479366528,
+      "phase_Q": 2.935021503034072,
+      "n_samples": 80,
+      "accepted_core": 10386
+    },
+    "y": {
+      "Q": 2.47100645334998,
+      "delta_Q": -0.342209897036156,
+      "id": 79743,
+      "source_row": 79743,
+      "coherence": 0.9311257794632122,
+      "phase_Q": 2.499864329728587,
+      "n_samples": 80,
+      "accepted_core": 10441
+    }
+  },
+  "comparisons": {
+    "original_two_gpu": {
+      "source": "/flash/project_465002453/2d5-PRAB-PAPER/analysis/results/naff-full10-20261128/rf/emittance-90/particle-tunes.csv.gz",
+      "source_sha256": "9c3dea088967acc1d31c4ba3895598da6f55edbea63199095434b8d2a7954667",
+      "reference_wall_s_per_turn": 1184.9997230686631,
+      "runtime_ratio": 0.17282700421940927,
+      "planes": {
+        "x": {
+          "old_core_Q": 2.907204384869689,
+          "new_core_Q": 2.9072041794054444,
+          "difference_core_Q": -2.054642447291144e-07,
+          "paired_common": 130397,
+          "paired_median_abs": 2.537797527679686e-08,
+          "paired_p95_abs": 1.2986800470571323e-07,
+          "paired_max_abs": 1.1781756725781634e-05,
+          "new_accepted": 130397,
+          "old_accepted": 130397
+        },
+        "y": {
+          "old_core_Q": 2.471005680561846,
+          "new_core_Q": 2.47100645334998,
+          "difference_core_Q": 7.727881339292253e-07,
+          "paired_common": 131054,
+          "paired_median_abs": 5.071488984320638e-08,
+          "paired_p95_abs": 1.8502961969257824e-07,
+          "paired_max_abs": 1.1010055961158116e-05,
+          "new_accepted": 131054,
+          "old_accepted": 131054
+        }
+      }
+    },
+    "optimized_one_gpu": {
+      "source": "/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/full10-044cef873-20261130/analysis/results/naff-comparison/emittance-90/particle-tunes.csv.gz",
+      "source_sha256": "522b19647e2ca548efbab006e04cacf3cc9befcf67a20e28f260585c2207c14d",
+      "reference_wall_s_per_turn": 311.49992720328146,
+      "runtime_ratio": 0.6574638844301766,
+      "planes": {
+        "x": {
+          "old_core_Q": 2.9072043828609364,
+          "new_core_Q": 2.9072041794054444,
+          "difference_core_Q": -2.0345549200939672e-07,
+          "paired_common": 130397,
+          "paired_median_abs": 2.5608337228533173e-08,
+          "paired_p95_abs": 1.312680754317341e-07,
+          "paired_max_abs": 1.3956728030617427e-05,
+          "new_accepted": 130397,
+          "old_accepted": 130397
+        },
+        "y": {
+          "old_core_Q": 2.471005648233041,
+          "new_core_Q": 2.47100645334998,
+          "difference_core_Q": 8.051169388956225e-07,
+          "paired_common": 131054,
+          "paired_median_abs": 5.049358509090496e-08,
+          "paired_p95_abs": 1.8681964129019235e-07,
+          "paired_max_abs": 9.372564253151694e-06,
+          "new_accepted": 131054,
+          "old_accepted": 131054
+        }
+      }
+    }
+  },
+  "timing": {
+    "file": "/pfs/lustref1/flash/project_465002453/2d5-PRAB-PAPER/analysis/benchmarks/pr705-10a229c3d-20261204/run/timing.dat",
+    "main_wall_s": 2048.0,
+    "ranks": 1,
+    "timers": {
+      "mainTimer": {
+        "ranks": 1,
+        "wall_total_s": 2048.0,
+        "wall_max_s": 2048.0,
+        "wall_min_s": 2048.0,
+        "wall_avg_s": 2048.0
+      },
+      "H5 open close": {
+        "ranks": 1,
+        "wall_max_s": 6.094,
+        "wall_min_s": 6.094,
+        "wall_avg_s": 6.094
+      },
+      "H5 total step": {
+        "ranks": 1,
+        "wall_max_s": 0.02758,
+        "wall_min_s": 0.02758,
+        "wall_avg_s": 0.02758
+      },
+      "H5 step header": {
+        "ranks": 1,
+        "wall_max_s": 0.0004165,
+        "wall_min_s": 0.0004165,
+        "wall_avg_s": 0.0004165
+      },
+      "H5 dataset write": {
+        "ranks": 1,
+        "wall_max_s": 0.01215,
+        "wall_min_s": 0.01215,
+        "wall_avg_s": 0.01215
+      },
+      "Write Stat": {
+        "ranks": 1,
+        "wall_max_s": 0.03328,
+        "wall_min_s": 0.03328,
+        "wall_avg_s": 0.03328
+      },
+      "samplingTime": {
+        "ranks": 1,
+        "wall_max_s": 0.1396,
+        "wall_min_s": 0.1396,
+        "wall_avg_s": 0.1396
+      },
+      "2D5 Solve": {
+        "ranks": 1,
+        "wall_max_s": 585.3,
+        "wall_min_s": 585.3,
+        "wall_avg_s": 585.3
+      },
+      "2D5 Project": {
+        "ranks": 1,
+        "wall_max_s": 134.5,
+        "wall_min_s": 134.5,
+        "wall_avg_s": 134.5
+      },
+      "2D5 Migration": {
+        "ranks": 1,
+        "wall_max_s": 0.0,
+        "wall_min_s": 0.0,
+        "wall_avg_s": 0.0
+      },
+      "2D5 Scatter": {
+        "ranks": 1,
+        "wall_max_s": 46.7,
+        "wall_min_s": 46.7,
+        "wall_avg_s": 46.7
+      },
+      "2D5 Line density": {
+        "ranks": 1,
+        "wall_max_s": 0.1353,
+        "wall_min_s": 0.1353,
+        "wall_avg_s": 0.1353
+      },
+      "2D5 Poisson": {
+        "ranks": 1,
+        "wall_max_s": 369.9,
+        "wall_min_s": 369.9,
+        "wall_avg_s": 369.9
+      },
+      "2D5 Gather": {
+        "ranks": 1,
+        "wall_max_s": 33.28,
+        "wall_min_s": 33.28,
+        "wall_avg_s": 33.28
+      },
+      "2D5 Initialize": {
+        "ranks": 1,
+        "wall_max_s": 5.062,
+        "wall_min_s": 5.062,
+        "wall_avg_s": 5.062
+      },
+      "computeMoments": {
+        "ranks": 1,
+        "wall_max_s": 47.32,
+        "wall_min_s": 47.32,
+        "wall_avg_s": 47.32
+      },
+      "TIntegration1": {
+        "ranks": 1,
+        "wall_max_s": 9.931,
+        "wall_min_s": 9.931,
+        "wall_avg_s": 9.931
+      },
+      "TIntegration2": {
+        "ranks": 1,
+        "wall_max_s": 17.88,
+        "wall_min_s": 17.88,
+        "wall_avg_s": 17.88
+      },
+      "OrbThreader": {
+        "ranks": 1,
+        "wall_max_s": 0.8458,
+        "wall_min_s": 0.8458,
+        "wall_avg_s": 0.8458
+      },
+      "OT reference": {
+        "ranks": 1,
+        "wall_max_s": 0.8274,
+        "wall_min_s": 0.8274,
+        "wall_avg_s": 0.8274
+      },
+      "OT output": {
+        "ranks": 1,
+        "wall_max_s": 0.01613,
+        "wall_min_s": 0.01613,
+        "wall_avg_s": 0.01613
+      }
+    },
+    "timing_scope": "OPALX mainTimer wall maximum; includes startup/warmup, excludes external srun launch overhead",
+    "nominal_turns": 10.000002336973854,
+    "wall_s_per_turn": 204.79995213878667,
+    "normalization": "Total mainTimer wall maximum divided by nominal tracked turns; startup/warmup included"
+  },
+  "sanity": {
+    "status": "PASS",
+    "synthetic": [
+      {
+        "n": 79,
+        "Q": 2.28,
+        "extracted_Q": 2.2800000001713543,
+        "error": 1.7135448615590576e-10
+      },
+      {
+        "n": 79,
+        "Q": 2.71,
+        "extracted_Q": 2.7100000002956595,
+        "error": 2.956594968850368e-10
+      },
+      {
+        "n": 79,
+        "Q": 3.23,
+        "extracted_Q": 3.2300000000724864,
+        "error": 7.248646127777647e-11
+      },
+      {
+        "n": 80,
+        "Q": 2.28,
+        "extracted_Q": 2.2800000004116323,
+        "error": 4.1163250585896094e-10
+      },
+      {
+        "n": 80,
+        "Q": 2.71,
+        "extracted_Q": 2.7099999999327222,
+        "error": -6.727773893544509e-11
+      },
+      {
+        "n": 80,
+        "Q": 3.23,
+        "extracted_Q": 3.229999999978947,
+        "error": -2.105293717136192e-11
+      },
+      {
+        "n": 81,
+        "Q": 2.28,
+        "extracted_Q": 2.279999999692878,
+        "error": -3.0712188348047675e-10
+      },
+      {
+        "n": 81,
+        "Q": 2.71,
+        "extracted_Q": 2.7099999999364495,
+        "error": -6.355049819717351e-11
+      },
+      {
+        "n": 81,
+        "Q": 3.23,
+        "extracted_Q": 3.2300000000997224,
+        "error": 9.972245251788081e-11
+      }
+    ],
+    "serial_worker_max_difference": 0.0
+  },
+  "naff_events": [],
+  "serial_worker_checks": [
+    {
+      "id": 30,
+      "axis": "x",
+      "worker_frequency": -0.3720888282103361,
+      "serial_frequency": -0.3720888282103361
+    },
+    {
+      "id": 30,
+      "axis": "y",
+      "worker_frequency": -0.3201797432428876,
+      "serial_frequency": -0.3201797432428876
+    },
+    {
+      "id": 13067,
+      "axis": "x",
+      "worker_frequency": -0.3732462722676961,
+      "serial_frequency": -0.3732462722676961
+    },
+    {
+      "id": 13067,
+      "axis": "y",
+      "worker_frequency": -0.32164878605785774,
+      "serial_frequency": -0.32164878605785774
+    },
+    {
+      "id": 26986,
+      "axis": "x",
+      "worker_frequency": -0.37153681604207495,
+      "serial_frequency": -0.37153681604207495
+    },
+    {
+      "id": 26986,
+      "axis": "y",
+      "worker_frequency": -0.32233659161750605,
+      "serial_frequency": -0.32233659161750605
+    },
+    {
+      "id": 40884,
+      "axis": "x",
+      "worker_frequency": -0.3724765162727737,
+      "serial_frequency": -0.3724765162727737
+    },
+    {
+      "id": 40884,
+      "axis": "y",
+      "worker_frequency": -0.3197119876353719,
+      "serial_frequency": -0.3197119876353719
+    }
+  ],
+  "method": "DBA nafflib2.1.1 tune, Hannorder2. Existing mean removal, normalized complex signals, signed Q=-8f, coherence window and acceptance thresholds retained. Native library window used internally.",
+  "window": "All available ordered records from full10reference-turn run; skip0; N79..81 grouped without padding",
+  "analysis_wall_s": 40.48461522720754,
+  "postprocess_sha256": {
+    "analyze_naff_full10.py": "c61fee61aeace2b444d89ab001ed7119d4ccf430c29e2401554314223d95b699",
+    "tune_analysis.py": "5e093632289a412173b49275bf8281fa141564193df84716023f6f79ed191676",
+    "reference.py": "412f382f72a7c83cad09fb3933c543a7152d01f39cd33c0f0e4cc51665d63e27",
+    "reproduce.py": "90bd3fc867435532c5c98cd97bbcdcc985903f45bc2c0e4f7a8daae4e3b12295"
+  },
+  "analysis_script_sha256": "2d53b023ee70faa06de0b7ae2b548e30c420251a6e50ddd44fc4c7cc05072375",
+  "known_unit_test_failure": {
+    "status": "KNOWN_UNIT_TEST_FAILURE",
+    "test": "ReferencePathTest.LargePathsHaveOrderedPrefixesAndExactBoxes",
+    "source_line": 272,
+    "values": [
+      2.297946338273856e-09,
+      2.2979463382738558e-09
+    ],
+    "ulp_distance": 1,
+    "relative_difference": 1.7998257809065713e-16,
+    "note": "The ASSERT_EQ aborts this large-path test. Three other path tests pass. No source/tolerance edits; continue independent solver, path and native tracking checks, report this remaining failure."
+  }
+}

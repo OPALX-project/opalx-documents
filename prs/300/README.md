@@ -1,6 +1,6 @@
 # PR #300 — BeamBeam interaction and validation
 
-Updated: 12 December 2026. This directory is the maintained Markdown record for
+Updated: 16 December 2026. This directory is the maintained Markdown record for
 [OPALX PR #300](https://github.com/OPALX-project/OPALX/pull/300).
 Update these notes here; the former paths contain redirects rather than copies.
 
@@ -24,8 +24,25 @@ launches across 1/2 ranks. Eight before/after runs of the existing coarse Track-
 and timed-pair cases preserve witness clocks, IDs and phase space exactly at
 each fixed rank count. Survivor deletion/H5 checks pass. Raw ID labels differ
 between rank counts in both old and merged runs; this is not renumbering within
-a history. No OpenMP or GPU validation of this latest merge is claimed.
+a history. This local validation used SERIAL, not OpenMP or GPU execution.
 See [scope, reproduction and compiler diagnosis](diagnostics/MASTER_MERGE_VALIDATION_20261211.md).
+
+The latest GH200 CI inspected on 16 December has successful CUDA Debug/Release
+builds and 231/233 passing unit entries. Field services now pass; the remaining
+failures are the corrupt-HDF5 diagnostics crash and its two-rank timeout.
+The unchanged full diagnostics suite passes on Merlin6 A100 on 1/2 ranks,
+including three independent repeats per rank count without GDB. No source fix
+is justified yet: a native backtrace from the failing GH200 environment is
+needed. See [current A100 checks and GH200 limitation](diagnostics/HDF5_A100_RECHECK_20261216.md).
+The [12 December CI record](diagnostics/GH200_CI_DIAGNOSIS_20261212.md) is historical,
+including its 44 passing regressions and 436/436 numerical checks; those totals
+were not revalidated for the latest pipeline. These checks do not substitute
+for a new matched full Track-12 GPU comparison.
+
+The requested Lumi pull, rebuild, 1/2-rank smoke gate and conditional Track-12
+rerun did not start: both SSH attempts on 12 December were closed before login
+with a maintenance message. No remote source or run data changed. Access must
+be checked before resuming; do not describe that requested workflow as complete.
 
 GCC15 is not failing. The local AppleClang21/SDK27.2 build is blocked by the
 unchanged `LossDataSink.h` comparator. A standalone reproducer fails on that
@@ -59,6 +76,9 @@ tests does not establish window-size, timestep or mesh convergence.
 | Case | Configuration | Result |
 | --- | --- | --- |
 | Latest master merge, CPU | GCC15/SERIAL, one thread/rank; 1/2 ranks | 22 CTest entries and 24 MPI suite launches pass; fixed-rank witness states unchanged in eight regression runs |
+| GH200 CI, 12 December | CUDA Debug/Release; unit jobs and regression artifact | Builds pass; units 226/230 pass; all 44 regression simulations and 436 numerical checks pass. Four unit entries remain unresolved |
+| GH200 CI, inspected 16 December | CUDA Debug/Release | Builds pass; units 231/233 pass. Diagnostics crash/two-rank timeout remain; field services pass |
+| Merlin6 A100, 16 December | Current unchanged diagnostics source; CUDA/SERIAL, shared RelWithDebInfo, HDF5 2.2.0; 1/2 ranks | All 11 tests pass under GDB and in three independent plain launches per rank count; no timeout. GH200 failure not reproduced |
 | CPU regressions | Field services on 1/2/4 ranks; deletion/H5 on 1/2 ranks | Boundary, re-entry, collective guard, persistent survivor IDs and phase space pass |
 | Lumi GPU regressions | Field services on 1/2 ranks | Applicable tests pass |
 | Figure 6(b), new Track-12 | One MI250, 400,000 fixed primaries, 256×256×128, 1,501 steps | 472.25 s; manufactured relative L2 errors: x 0.853738%, longitudinal 0.117302% |

@@ -1,0 +1,26 @@
+{
+  "pipeline": {
+    "project_id": 82981356,
+    "pipeline_id": 3189181651,
+    "iid": 3070,
+    "observed_date": "2026-12-12",
+    "code_revision": "7f66ffc5302535dbb3196362e6f78e2e46f49f74"
+  },
+  "builds": {"cuda_debug": "success", "cuda_release": "success"},
+  "unit_jobs": [18908965251, 18908965252, 18908965253],
+  "unit_tests": {
+    "total": 230,
+    "passed": 226,
+    "failed": 4,
+    "failures": [
+      {"name": "TestBeamBeamDiagnosticsWriter", "case": "FailedHdf5OpenIsCheckedWithoutAssertions", "error": "Segmentation fault", "exit_code": 139},
+      {"name": "TestBeamBeamDiagnosticsWriterMPI2", "error": "Rank-zero segmentation fault; collective test times out", "timeout_seconds": 30},
+      {"name": "TestBeamBeamFieldServices", "error": "Unknown C++ exception thrown in the test body.", "failed_cases": ["CopyDoublesEAndCancelsBAtExactOverlap", "LongitudinalCutoffRetainsParticlesAndAllowsReentry", "GaussianFieldsAndPassiveWitnessGather"]},
+      {"name": "TestBeamBeamFieldServicesMPI2", "error": "Unknown C++ exception thrown in the test body.", "failed_cases": ["CopyDoublesEAndCancelsBAtExactOverlap", "LongitudinalCutoffRetainsParticlesAndAllowsReentry", "GaussianFieldsAndPassiveWitnessGather"]}
+    ]
+  },
+  "regression_job": 18908965254,
+  "regression": {"simulations": 44, "checks": 436, "passed": 436, "failed": 0, "crashed": 0, "broken": 0},
+  "interpretation": "The combined job fails because of unit-test failures; all regression numerical checks pass. Exception types and root causes remain unestablished.",
+  "actions": {"source_changed": false, "ci_restarted": false, "tolerances_changed": false}
+}

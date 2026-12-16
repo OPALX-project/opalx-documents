@@ -1,0 +1,114 @@
+{
+  "scope": "Independent smooth truncated Gaussian profile, no PIC sampling, geometry evolution, native tracking or tune prediction",
+  "case_source": "/Users/adelmann/git/opalx-documents/prs/693/data/full10-20261128/rf/emittance-90/native-case.json",
+  "case_sha256": "82002c1472de6b59ffbc71ca4a2db4e7fe5892ce5d5e991724f831691aea765d",
+  "Q_C": 3.33252739872e-06,
+  "sigma_s_m": 1.5,
+  "cut_m": 6.0,
+  "gamma": 1.3197366797745302,
+  "g": 6.36,
+  "a_m": 0.04,
+  "circumference_m": 71.53432229993774,
+  "source_reconstruction": "Exact Gaussian charge per cell for all discrete methods; linear hats use the cell mean values as nodal coefficients",
+  "moving_reference": "Replace longitudinal disk-kernel separation by gamma*s; no additional gamma multiplier",
+  "particle_frame_note": "Nominal gamma(300MeV), not OPALX container mean-momentum gamma; this is a continuum model comparison, not a regression of a native snapshot.",
+  "field_values": [
+    {
+      "s_m": 0.75,
+      "opal_g_V_per_m": 8557.283642102499,
+      "zhou_disk_V_per_m": 18369.036190061553,
+      "moving_disk_V_per_m": 11292.035013521825,
+      "zhou_over_opal": 2.1465966255558566,
+      "moving_over_opal": 1.3195817137536656
+    },
+    {
+      "s_m": 1.5,
+      "opal_g_V_per_m": 11762.65860558082,
+      "zhou_disk_V_per_m": 26164.990098279563,
+      "moving_disk_V_per_m": 16047.678717856925,
+      "zhou_over_opal": 2.2244112471193818,
+      "moving_over_opal": 1.3642901027700547
+    },
+    {
+      "s_m": 3.0,
+      "opal_g_V_per_m": 5249.20779686911,
+      "zhou_disk_V_per_m": 14251.689296204102,
+      "moving_disk_V_per_m": 8640.746435194513,
+      "zhou_over_opal": 2.7150171697726506,
+      "moving_over_opal": 1.646104854212151
+    },
+    {
+      "s_m": 4.5,
+      "opal_g_V_per_m": 646.3218221738393,
+      "zhou_disk_V_per_m": 3519.877557620779,
+      "moving_disk_V_per_m": 2077.528208433957,
+      "zhou_over_opal": 5.4460137919868155,
+      "moving_over_opal": 3.214386606112721
+    }
+  ],
+  "discretization": [
+    {
+      "slices": 763,
+      "ds_m": 0.093754026605423,
+      "ds_over_a": 2.343850665135575,
+      "method": "point_disks",
+      "relative_L2_error_3sigma": 0.14491714582586332
+    },
+    {
+      "slices": 763,
+      "ds_m": 0.093754026605423,
+      "ds_over_a": 2.343850665135575,
+      "method": "uniform_cells",
+      "relative_L2_error_3sigma": 0.08812151139873899
+    },
+    {
+      "slices": 763,
+      "ds_m": 0.093754026605423,
+      "ds_over_a": 2.343850665135575,
+      "method": "linear_hats",
+      "relative_L2_error_3sigma": 0.0008817680601272756
+    },
+    {
+      "slices": 1526,
+      "ds_m": 0.0468770133027115,
+      "ds_over_a": 1.1719253325677874,
+      "method": "point_disks",
+      "relative_L2_error_3sigma": 0.05123517274494184
+    },
+    {
+      "slices": 1526,
+      "ds_m": 0.0468770133027115,
+      "ds_over_a": 1.1719253325677874,
+      "method": "uniform_cells",
+      "relative_L2_error_3sigma": 0.026643242853061837
+    },
+    {
+      "slices": 1526,
+      "ds_m": 0.0468770133027115,
+      "ds_over_a": 1.1719253325677874,
+      "method": "linear_hats",
+      "relative_L2_error_3sigma": 0.0002104799878724555
+    },
+    {
+      "slices": 3052,
+      "ds_m": 0.02343850665135575,
+      "ds_over_a": 0.5859626662838937,
+      "method": "point_disks",
+      "relative_L2_error_3sigma": 0.013508916029448158
+    },
+    {
+      "slices": 3052,
+      "ds_m": 0.02343850665135575,
+      "ds_over_a": 0.5859626662838937,
+      "method": "uniform_cells",
+      "relative_L2_error_3sigma": 0.006779177201211824
+    },
+    {
+      "slices": 3052,
+      "ds_m": 0.02343850665135575,
+      "ds_over_a": 0.5859626662838937,
+      "method": "linear_hats",
+      "relative_L2_error_3sigma": 5.171933272319919e-05
+    }
+  ]
+}
