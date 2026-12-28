@@ -1,0 +1,292 @@
+Ippl{0}[2]> [AutoTune] seeding built-in scatter/gather defaults for Kokkos::OpenMP (set IPPL_AUTO_TUNE=1 to run the sweep instead)
+OPAL-X{0}>               ____  _____        _       __   __
+OPAL-X{0}> [1;32m
+OPAL-X{0}> 
+OPAL-X{0}>   ██████  ██████   █████  ██      ██   ██
+OPAL-X{0}>  ██    ██ ██   ██ ██   ██ ██       ██ ██
+OPAL-X{0}>  ██    ██ ██████  ███████ ██        ███
+OPAL-X{0}>  ██    ██ ██      ██   ██ ██       ██ ██
+OPAL-X{0}>   ██████  ██      ██   ██ ███████ ██   ██
+OPAL-X{0}> 
+OPAL-X{0}>          This is OPALX (Object Oriented Parallel Accelerator Library for Exascale)
+OPAL-X{0}> 
+OPAL-X{0}> [0m
+OPAL-X{0}> 
+OPAL-X{0}> OPALX is the performance portable version of OPAL :: Version 1.0.0
+OPAL-X{0}>             git rev. 8467ce03c26a3d39e2b1f53f2f49d600b270c5b7
+OPAL-X{0}> 
+OPAL-X{0}> 
+OPAL-X{0}>              (c) PSI, https://github.com/OPALX-project/OPALX
+OPAL-X{0}> 
+OPAL-X{0}> 
+OPAL-X{0}> Please send cookies, goodies or other motivations (wine and beer ... ) 
+OPAL-X{0}> to the OPAL developers https://github.com/OPALX-project/OPALX/issues
+OPAL-X{0}> 
+OPAL-X{0}> Time: 14:47:35 date: 27/11/2026
+OPAL-X{0}> 
+OPAL-X{0}> * Executable: /Users/adelmann/git/opalx/build_openmp/bin/opalx
+OPAL-X{0}> * Build configuration: Release
+OPAL-X{0}> * Compiler: Clang 21.1.8
+OPAL-X{0}> * CMake C++ flags (configure-time):  -O3 -DNDEBUG
+OPAL-X{0}> * MPI ranks: 2
+OPAL-X{0}> * C++ assertions: disabled (NDEBUG)
+OPAL-X{0}> * OpenMP max threads: 1; dynamic teams: 0
+OPAL-X{0}> * Kokkos host concurrency: 1
+OPAL-X{0}> * Host:   OpenMP
+OPAL-X{0}> * Device: OpenMP
+OPAL-X{0}> 
+OPAL-X{0}> * Reading input stream 'A-fint0.in'
+OPAL-X{0}> * ************* F I E L D S O L V E R ********************************************** 
+OPAL-X{0}> * FIELDSOLVER  FS
+OPAL-X{0}> * BINS         NONE
+OPAL-X{0}> * TYPE         NONE
+OPAL-X{0}> * RANKS        2
+OPAL-X{0}> * NX           16
+OPAL-X{0}> * NY           16
+OPAL-X{0}> * NZ           16
+OPAL-X{0}> * BBOXINCR     1
+OPAL-X{0}> * GREENSF      INTEGRATED
+OPAL-X{0}> * XDIM         parallel  
+OPAL-X{0}> * YDIM         parallel  
+OPAL-X{0}> * ZDIM         parallel  
+OPAL-X{0}> * ********************************************************************************** 
+OPAL-X{0}> 
+OPAL-X{0}> * RUN resolved beams: BEAM1
+OPAL-X{0}> * ************* B E A M ************************************************************ 
+OPAL-X{0}> * BEAM        BEAM1
+OPAL-X{0}> * PARTICLE    ELECTRON
+OPAL-X{0}> * REST MASS   0.000510999 [GeV]
+OPAL-X{0}> * CHARGE      -e * 1 
+OPAL-X{0}> * MOMENTUM    1e-09 [GeV/c]
+OPAL-X{0}> * BCHARGE     1.60218e-19 [C]
+OPAL-X{0}> * NALLOC      1
+OPAL-X{0}> * ********************************************************************************** 
+OPAL-X{0}> 
+OPAL-X{0}[2]> * Beam[0] BEAM1 macro charge per particle [C]: -1.60218e-19
+OPAL-X{0}[2]> * Beam[0] BEAM1 macro mass per particle [GeV/c^2]: 0.000510999
+OPAL-X{0}[2]> * Beam[0] BEAM1 particles per macro particle: 1
+OPAL-X{0}> 
+OPAL-X{0}> * Creating new file for data: 'A-fint0.stat'
+OPAL-X{0}> * Creating new file for data: 'A-fint0.lbal'
+OPAL-X{0}[2]> * BCHandler<3>: [OPEN, OPEN, OPEN]
+FromFile::generateParticles{0}> FromFile: Loaded 1 particles from file 'reference-particle.txt'
+FromFile::generateParticles{1}> FromFile: Loaded 1 particles from file 'reference-particle.txt'
+FromFile::generateParticles{1}> Rank 1: 0 local particles
+FromFile::generateParticles{0}> Rank 0: 1 local particles
+OPAL-X{0}[2]> * Particle sampling / sampler setup for all emission sources done.
+OPAL-X{0}> 
+OPAL-X{0}> * ************** B U N C H ********************************************************* 
+OPAL-X{0}> * CONTAINER       = 0
+OPAL-X{0}> * PARTICLES       = 1
+OPAL-X{0}> * CHARGE          = -1.602177e-19 (Cb) 
+OPAL-X{0}> * QM STORAGE MODE = SINGLE
+OPAL-X{0}> * <EKIN>          = 250.000 [MeV]
+OPAL-X{0}> * <dEKIN>         = 0.000 [eV]
+OPAL-X{0}> * INTEGRATOR      = LF2
+OPAL-X{0}> * LB Threshold    = 5.000000e-02
+OPAL-X{0}> * MIN R (origin)  = (      0.00000 ,      0.00000 ,      0.00000 ) [um]
+OPAL-X{0}> * MAX R (max ext) = (      0.00000 ,      0.00000 ,      0.00000 ) [um]
+OPAL-X{0}> * RMS R           = (      0.00000 ,      0.00000 ,      0.00000 ) [um]
+OPAL-X{0}> * RMS P           = ( 0.000000e+00 , 0.000000e+00 , 0.000000e+00 ) [beta gamma]
+OPAL-X{0}> * Mean R          = ( 0.000000e+00 , 0.000000e+00 , 0.000000e+00 ) [m]
+OPAL-X{0}> * Mean P          = ( 0.000000e+00 , 0.000000e+00 , 4.902368e+02 ) [beta gamma]
+OPAL-X{0}> * MESH SPACING    = (    375.00000 ,    375.00000 ,    375.00000 ) [mm]
+OPAL-X{0}> * COMPDOM INCR    = 1.000000e+00 (%) 
+OPAL-X{0}> * FIELD LAYOUT    = Domain = {[0:15:1],[0:15:1],[0:15:1]}
+OPAL-X{0}> Total number of boxes = 2
+OPAL-X{0}>     Box 0 {[0:7:1],[0:15:1],[0:15:1]}
+OPAL-X{0}>     Box 1 {[8:15:1],[0:15:1],[0:15:1]}
+OPAL-X{0}> 
+OPAL-X{0}> * Centroid : 
+OPAL-X{0}> * 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 4.902368e+02 
+OPAL-X{0}> * Cov Matrix : 
+OPAL-X{0}> * 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 
+OPAL-X{0}> * 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 
+OPAL-X{0}> * 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 
+OPAL-X{0}> * 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 
+OPAL-X{0}> * 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 
+OPAL-X{0}> * 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00 
+OPAL-X{0}> * * ********************************************************************************** 
+OPAL-X{0}> 
+ParallelTracker::execute{0}[2]> Dump initial phase space done.
+OPAL-X{0}> * OrbitThreader settings: design_beam=1 maps=1 dt_s=1e-11 integrator=DOP853 richardson_levels=1 period_m=0; reference and map rays execute serially on the host.
+OPAL-X{0}> 
+OPAL-X{0}> * OrbitThreader dt_m= 1e-11
+OPAL-X{0}> * Linear-map integrator: DOP853; Richardson levels: 1; formal differentiation order: 4; rays per segment: 24
+OPAL-X{0}> * Linear-map starting perturbations (x,x',y,y',zeta,delta): 1.000000000000e-04 1.000000000000e-04 1.000000000000e-04 1.000000000000e-04 1.000000000000e-04 1.000000000000e-04
+OPAL-X{0}> * Linear-map RK stepping: fixed nominal DT with support subdivision; no adaptive error controller.
+OPAL-X{0}> 
+OPAL-X{0}> * Combined linear transfer map  (x, x', y, y', zeta, delta):
+OPAL-X{0}>      6.543692085486e-01   2.537133850297e+00   0.000000000000e+00   0.000000000000e+00   0.000000000000e+00   7.687865467452e-01
+OPAL-X{0}>     -2.253750368162e-01   6.543605039530e-01   0.000000000000e+00   0.000000000000e+00   0.000000000000e+00   5.009096378903e-01
+OPAL-X{0}>      0.000000000000e+00   0.000000000000e+00   1.015003624058e+00   3.067573286408e+00   0.000000000000e+00   0.000000000000e+00
+OPAL-X{0}>      0.000000000000e+00   0.000000000000e+00   1.002460166336e-02   1.015514798015e+00   0.000000000000e+00   0.000000000000e+00
+OPAL-X{0}>     -5.010451395565e-01  -7.678112460069e-01   0.000000000000e+00   0.000000000000e+00   1.000000000000e+00  -5.130126875707e-02
+OPAL-X{0}>      3.848991312410e-11   7.132899458071e-11   0.000000000000e+00   0.000000000000e+00   0.000000000000e+00   9.999999999796e-01
+OPAL-X{0}> * Volume-preservation diagnostic: PASS
+OPAL-X{0}> *   |det(M) - 1| = 3.0998204e-11  (tolerance 1.0000000e-06)
+OPAL-X{0}> * Canonical-form symplecticity diagnostic: PASS
+OPAL-X{0}> *   max_ij |(M^T J M - J)_ij| = 8.3565705e-11  (tolerance 1.0000000e-06)
+OPAL-X{0}> *   The reported slopes and mechanical momenta are not globally canonical;
+OPAL-X{0}> *   this test is diagnostic unless the entrance/exit coordinates are canonical.
+OPAL-X{0}> 
+OPAL-X{0}> 
+OPAL-X{0}> * Size of map 4 sections 
+OPAL-X{0}> * Key: (0.000000 - 1.000024) number of overlapping elements 2
+OPAL-X{0}> *                            D0
+OPAL-X{0}> *                            B
+OPAL-X{0}> * Key: (1.000024 - 2.044979) number of overlapping elements 1
+OPAL-X{0}> *                            B
+OPAL-X{0}> * Key: (2.044979 - 3.045007) number of overlapping elements 2
+OPAL-X{0}> *                            D1
+OPAL-X{0}> *                            B
+OPAL-X{0}> * Key: (3.045007 - 3.047198) number of overlapping elements 0
+OPAL-X{0}> 
+OPAL-X{0}> * Creating new file for data: 'data/A-fint0_ElementPositions.sdds'
+OPAL-X{0}> * OrbitThreader work (this pass, rank 0 local; accepted includes localization trials):
+OPAL-X{0}> * OT reference: nominal_steps=1017 advances=1055 trials=1279 accepted_steps=1167 cap_splits=0 support_splits=112 max_depth=38 min_accepted_dt_s=3.63798e-23 step_cap_s=8.3391e-10
+OPAL-X{0}> * OT reference: support_lookups=26114 body_lookups=0 element_tests=78342 field_samples=21743 element_fields=33966 membership_reuses=218
+OPAL-X{0}> * OT reference: reference_samples=1130 segments=0 rays=0 ray_tracking_s=0 ray_transport_s=0 ray_exit_s=0 exit_iterations=0 log_rows=1128 log_write_s=0.00277018
+OPAL-X{0}> * OT segmentation: nominal_steps=0 advances=15 trials=15 accepted_steps=15 cap_splits=0 support_splits=0 max_depth=0 min_accepted_dt_s=9.09495e-24 step_cap_s=8.3391e-10
+OPAL-X{0}> * OT segmentation: support_lookups=1401 body_lookups=1131 element_tests=7596 field_samples=255 element_fields=459 membership_reuses=0
+OPAL-X{0}> * OT segmentation: reference_samples=0 segments=0 rays=0 ray_tracking_s=0 ray_transport_s=0 ray_exit_s=0 exit_iterations=0 log_rows=0 log_write_s=0
+OPAL-X{0}> * OT maps: nominal_steps=24432 advances=24733 trials=47133 accepted_steps=35933 cap_splits=0 support_splits=11200 max_depth=38 min_accepted_dt_s=2.85922e-23 step_cap_s=8.3391e-10
+OPAL-X{0}> * OT maps: support_lookups=863054 body_lookups=0 element_tests=2589162 field_samples=801261 element_fields=1100388 membership_reuses=21794
+OPAL-X{0}> * OT maps: reference_samples=0 segments=4 rays=96 ray_tracking_s=0.116387 ray_transport_s=0.0859968 ray_exit_s=0.0303813 exit_iterations=301 log_rows=0 log_write_s=0
+OPAL-X{0}> * OT output: nominal_steps=0 advances=0 trials=0 accepted_steps=0 cap_splits=0 support_splits=0 max_depth=0 min_accepted_dt_s=0 step_cap_s=0
+OPAL-X{0}> * OT output: support_lookups=0 body_lookups=0 element_tests=0 field_samples=0 element_fields=0 membership_reuses=0
+OPAL-X{0}> * OT output: reference_samples=0 segments=0 rays=0 ray_tracking_s=0 ray_transport_s=0 ray_exit_s=0 exit_iterations=0 log_rows=0 log_write_s=0
+OPAL-X{0}> 
+OPAL-X{0}> * Track start at: 14:47:35, t= 0.000 [fs]; sStart at: 0.000 [um]
+OPAL-X{0}> * Initial dt = 10.000 [ps]
+OPAL-X{0}> * Max integration steps = 1, next step = 0
+OPAL-X{0}>                dt [ns]           sStop [m]        num Steps [1]
+OPAL-X{0}> ->         1.000000e-11        3.047198e+00                   1
+ParallelTracker::execute{0}[2]> Starting track with dt = 10.000 [ps], track steps = 0 to 1.
+OPAL-X{0}> * 14:47:35 Step      0 container[0] at 2.998 [mm], t= 10.000 [ps], E=250.000 [MeV]
+OPAL-X{0}> Boris boundary trials=0, rejected=0
+ParallelTracker::execute{0}[2]> Total FieldSolver calls: 0
+ParallelTracker::execute{0}[2]> Total binary repartitions: 0
+OPAL-X{0}> 
+OPAL-X{0}> * Done executing ParallelTracker at 14:47:35
+OPAL-X{0}> 
+OPAL-X{0}> * End of input stream 'A-fint0.in'
+Timings{0}> ---------------------------------------------
+Timings{0}>      Timing results for 2 rank(s):
+Timings{0}> ---------------------------------------------
+Timings{0}> mainTimer........... Wall tot =   0.136644
+Timings{0}> 
+Timings{0}> H5 open close....... Wall max = 0.00504263
+Timings{0}>                      Wall avg = 0.00498835
+Timings{0}>                      Wall min = 0.00493408
+Timings{0}> 
+Timings{0}> H5 total step....... Wall max =          0
+Timings{0}>                      Wall avg =          0
+Timings{0}>                      Wall min =          0
+Timings{0}> 
+Timings{0}> H5 step header...... Wall max =          0
+Timings{0}>                      Wall avg =          0
+Timings{0}>                      Wall min =          0
+Timings{0}> 
+Timings{0}> H5 device host copy. Wall max =          0
+Timings{0}>                      Wall avg =          0
+Timings{0}>                      Wall min =          0
+Timings{0}> 
+Timings{0}> H5 dataset write.... Wall max =          0
+Timings{0}>                      Wall avg =          0
+Timings{0}>                      Wall min =          0
+Timings{0}> 
+Timings{0}> Write Stat.......... Wall max =  0.0005655
+Timings{0}>                      Wall avg = 0.000536688
+Timings{0}>                      Wall min = 0.000507875
+Timings{0}> 
+Timings{0}> findInternal........ Wall max =   4.17e-07
+Timings{0}>                      Wall avg =   3.96e-07
+Timings{0}>                      Wall min =   3.75e-07
+Timings{0}> 
+Timings{0}> findPeriodic........ Wall max =    4.2e-08
+Timings{0}>                      Wall avg =    4.2e-08
+Timings{0}>                      Wall min =    4.2e-08
+Timings{0}> 
+Timings{0}> samplingTime........ Wall max = 7.1875e-05
+Timings{0}>                      Wall avg = 6.8875e-05
+Timings{0}>                      Wall min = 6.5875e-05
+Timings{0}> 
+Timings{0}> computeMoments...... Wall max = 3.5416e-05
+Timings{0}>                      Wall avg = 3.50825e-05
+Timings{0}>                      Wall min = 3.4749e-05
+Timings{0}> 
+Timings{0}> TIntegration1....... Wall max =    6.1e-05
+Timings{0}>                      Wall avg = 3.78125e-05
+Timings{0}>                      Wall min = 1.4625e-05
+Timings{0}> 
+Timings{0}> TIntegration2....... Wall max =  6.458e-06
+Timings{0}>                      Wall avg = 6.0415e-06
+Timings{0}>                      Wall min =  5.625e-06
+Timings{0}> 
+Timings{0}> External field eval. Wall max =  8.208e-06
+Timings{0}>                      Wall avg = 7.9585e-06
+Timings{0}>                      Wall min =  7.709e-06
+Timings{0}> 
+Timings{0}> OrbThreader......... Wall max =   0.123782
+Timings{0}>                      Wall avg =    0.12378
+Timings{0}>                      Wall min =   0.123778
+Timings{0}> 
+Timings{0}> OT reference........ Wall max =   0.005978
+Timings{0}>                      Wall avg = 0.00460106
+Timings{0}>                      Wall min = 0.00322412
+Timings{0}> 
+Timings{0}> OT segmentation..... Wall max = 0.000145584
+Timings{0}>                      Wall avg = 0.000143542
+Timings{0}>                      Wall min =  0.0001415
+Timings{0}> 
+Timings{0}> OT maps............. Wall max =   0.116521
+Timings{0}>                      Wall avg =   0.115963
+Timings{0}>                      Wall min =   0.115404
+Timings{0}> 
+Timings{0}> OT output........... Wall max = 0.000966501
+Timings{0}>                      Wall avg = 0.000512938
+Timings{0}>                      Wall min = 5.9375e-05
+Timings{0}> 
+Timings{0}> ---------------------------------------------
+Timings{0}>      Measurement counts:
+Timings{0}> ---------------------------------------------
+Timings{0}> mainTimer........... Count =          1
+Timings{0}> H5 open close....... Count =          2
+Timings{0}> H5 total step....... Count =          0
+Timings{0}> H5 step header...... Count =          0
+Timings{0}> H5 device host copy. Count =          0
+Timings{0}> H5 dataset write.... Count =          0
+Timings{0}> Write Stat.......... Count =          1
+Timings{0}> findInternal........ Count =          1
+Timings{0}> findPeriodic........ Count =          1
+Timings{0}> samplingTime........ Count =          1
+Timings{0}> computeMoments...... Count =          5
+Timings{0}> TIntegration1....... Count =          1
+Timings{0}> TIntegration2....... Count =          1
+Timings{0}> External field eval. Count =          1
+Timings{0}> OrbThreader......... Count =          1
+Timings{0}> OT reference........ Count =          1
+Timings{0}> OT segmentation..... Count =          1
+Timings{0}> OT maps............. Count =          2
+Timings{0}> OT output........... Count =          2
+Timings{0}> ---------------------------------------------
+Timings{0}> ---------------------------------------------
+Timings{0}>      Per-occurrence statistics:
+Timings{0}> ---------------------------------------------
+Timings{0}> mainTimer........... n=    1  mean=  0.133177  std=         0  min=  0.133177  max=  0.133177
+Timings{0}> H5 open close....... n=    2  mean=0.00246704  std=0.00315929  min=0.000233084  max=  0.004701
+Timings{0}> Write Stat.......... n=    1  mean=0.000507875  std=         0  min=0.000507875  max=0.000507875
+Timings{0}> findInternal........ n=    1  mean=  4.17e-07  std=         0  min=  4.17e-07  max=  4.17e-07
+Timings{0}> findPeriodic........ n=    1  mean=   4.2e-08  std=         0  min=   4.2e-08  max=   4.2e-08
+Timings{0}> samplingTime........ n=    1  mean=6.5875e-05  std=         0  min=6.5875e-05  max=6.5875e-05
+Timings{0}> computeMoments...... n=    5  mean=7.0832e-06  std=4.24907e-06  min=     4e-06  max=1.2833e-05
+Timings{0}> TIntegration1....... n=    1  mean=   6.1e-05  std=         0  min=   6.1e-05  max=   6.1e-05
+Timings{0}> TIntegration2....... n=    1  mean= 5.625e-06  std=         0  min= 5.625e-06  max= 5.625e-06
+Timings{0}> External field eval. n=    1  mean= 8.208e-06  std=         0  min= 8.208e-06  max= 8.208e-06
+Timings{0}> OrbThreader......... n=    1  mean=  0.123778  std=         0  min=  0.123778  max=  0.123778
+Timings{0}> OT reference........ n=    1  mean=  0.005978  std=         0  min=  0.005978  max=  0.005978
+Timings{0}> OT segmentation..... n=    1  mean= 0.0001415  std=         0  min= 0.0001415  max= 0.0001415
+Timings{0}> OT maps............. n=    2  mean= 0.0582605  std= 0.0823895  min= 2.333e-06  max=  0.116519
+Timings{0}> OT output........... n=    2  mean=0.00048325  std=0.000578708  min=7.4042e-05  max=0.000892459
+Timings{0}> ---------------------------------------------

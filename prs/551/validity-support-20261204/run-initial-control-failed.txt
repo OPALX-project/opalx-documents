@@ -1,0 +1,17 @@
+Aperture, overlap and tail bounds passed
+map {'g': 0.2, 'mode': 'scalar', 'maximum_map_difference': np.float64(2.220446049250313e-15), 'step_refinement_difference': np.float64(2.3092638912203256e-13), 'canonical_symplectic_residual': np.float64(6.8833827526759706e-15), 'path_difference': 4.440892098500626e-16}
+map {'g': 0.2, 'mode': 'vector', 'maximum_map_difference': np.float64(2.220446049250313e-15), 'step_refinement_difference': np.float64(2.3092638912203256e-13), 'canonical_symplectic_residual': np.float64(6.8833827526759706e-15), 'path_difference': 4.440892098500626e-16}
+map {'g': 0.02, 'mode': 'scalar', 'maximum_map_difference': np.float64(1.2434497875801753e-14), 'step_refinement_difference': np.float64(1.5853984791647235e-13), 'canonical_symplectic_residual': np.float64(5.573319583618286e-14), 'path_difference': 4.440892098500626e-16}
+map {'g': 0.02, 'mode': 'vector', 'maximum_map_difference': np.float64(1.2434497875801753e-14), 'step_refinement_difference': np.float64(1.5853984791647235e-13), 'canonical_symplectic_residual': np.float64(5.573319583618286e-14), 'path_difference': 4.440892098500626e-16}
+map {'g': 0.002, 'mode': 'scalar', 'maximum_map_difference': np.float64(7.271960811294775e-15), 'step_refinement_difference': np.float64(1.6577850203702837e-12), 'canonical_symplectic_residual': np.float64(5.406786129924512e-13), 'path_difference': 1.7763568394002505e-15}
+map {'g': 0.002, 'mode': 'vector', 'maximum_map_difference': np.float64(7.271960811294775e-15), 'step_refinement_difference': np.float64(1.6577850203702837e-12), 'canonical_symplectic_residual': np.float64(5.406786129924512e-13), 'path_difference': 1.7763568394002505e-15}
+Traceback (most recent call last):
+  File "/Users/adelmann/git/opalx-documents/prs/551/validity-support-20261204/study.py", line 254, in <module>
+    main()
+  File "/Users/adelmann/git/opalx-documents/prs/551/validity-support-20261204/study.py", line 245, in main
+    result['maps']=map_study()
+                   ^^^^^^^^^^^
+  File "/Users/adelmann/git/opalx-documents/prs/551/validity-support-20261204/study.py", line 193, in map_study
+    assert coarse_error > 1e-6
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError
