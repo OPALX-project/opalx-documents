@@ -1,5 +1,14 @@
 schema-version: 1
 assets:
+  - title: SwissFEL injector with 200 pC and axisymmetric space charge
+    date: "2027-01-01"
+    category: examples/swissfel
+    source: "OPALX experiment 27, merlin6/swiss, run 355628 on 2026-12-29. The manual example uses the same physics and saves particle data every 100 steps."
+    destination: examples/2027/swissfel/2027-01-01-swissfel-injector-200pc.zip
+    description: "Continuous 15 m OPALX development input, 10,000 cathode particles, four field maps, reference moments and SHA-256 checksums."
+    status: experimental
+    sha256: 2b83d4644ed7b2ac93c2668fef483053329dd1f77b12b871b6772587e859c0a8
+
   - title: PSI Accelerator School 2027 — PSI Ring and SwissFEL with OPALX 1.2.0
     date: "2027"
     category: tutorials/psi
@@ -66547,3 +66556,30 @@ assets:
     description: "Dependency order, file ownership, implementation and validation of OPALX I/O through IPPL."
     status: experimental
     sha256: ba8a74cabe8f5648e0c47c5a80fd240b613a91a4aef8504e68586ed002b2bd54
+
+  - title: "The first 15 metres of the SwissFEL injector with OPALX"
+    date: "2027-01-01"
+    category: reports/swissfel
+    source: "OPALX PR 721 and SwissFEL injector study, experiment 27"
+    destination: reports/2027/swissfel/2027-01-01-swissfel-injector.pdf
+    description: "Four-page study of the 200 pC injector, magnetic images, travelling waves and sensitivity of the waist to focusing."
+    status: experimental
+    sha256: bbe8e78a1ee34d0364b10117981193c69e756a99c5fd8f95a424f38796aad18d
+
+  - title: "SwissFEL injector paper sources"
+    date: null
+    category: prs
+    source: "OPALX PR 721 and SwissFEL injector study, experiment 27"
+    destination: prs/721/2027-01-01-swissfel-source.zip
+    description: "LaTeX manuscript, plot inputs, figure preparation and original run references for the four-page study."
+    status: experimental
+    sha256: 69b5dac5b0601fa98fa989ec762214ea4c3208949a6a7acc325bc49d9d5404f8
+
+  - title: "SwissFEL injector model and verification"
+    date: null
+    category: prs
+    source: "OPALX PR 721 and SwissFEL injector study, experiment 27"
+    destination: prs/721/description.md
+    description: "OPALX travelling-wave options, stage solves and magnetic image convention with numerical limitations and validation."
+    status: experimental
+    sha256: 88ba80e5b1f4fd6fe2ad24601adc4bbc7eb2a900afb672aff0f05f6c3ddc9575
